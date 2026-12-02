@@ -3480,8 +3480,10 @@ export default class Viewer {
     vs.removeEventListener('click', this.toggleValidationReportVisibility);
     vs.addEventListener('click', this.manualValidate);
     Viewer.changeStatus(vs, 'manual', ['wait', 'ok', 'error']);
+    // the report is outdated: take it away, but keep whether it was shown or
+    // hidden (its visibility) for the next validation
     let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) reportDiv.style.visibility = 'hidden';
+    if (reportDiv) reportDiv.style.display = 'none';
     if (this.updateLinting && typeof this.updateLinting === 'function') {
       this.updateLinting(cm, []); // clear errors in CodeMirror
     }
@@ -3498,8 +3500,12 @@ export default class Viewer {
 
   /**
    * Highlight validation results in CodeMirror editor linting system
+   * and list them in the #validation-report panel. The panel stays shown or
+   * hidden as it was before (style.visibility keeps that state; style.display
+   * removes the panel while there is nothing to report).
    * @param {string} mei
    * @param {Object} messages
+   * @param {boolean} showValidation show the report, even if it was hidden
    * @returns
    */
   highlightValidation(mei, messages, showValidation = false) {
@@ -3542,7 +3548,7 @@ export default class Viewer {
     let reportDiv = document.getElementById('validation-report');
     if (reportDiv) {
       reportDiv.innerHTML = '';
-      reportDiv.style.visibility = 'hidden';
+      reportDiv.style.display = 'none'; // nothing to report (yet)
     }
 
     let msg = '';
@@ -3565,6 +3571,7 @@ export default class Viewer {
         let CM = document.querySelector('.CodeMirror');
         CM.parentElement?.appendChild(reportDiv);
       }
+      reportDiv.style.display = '';
 
       let closeButton = document.createElement('span');
       closeButton.classList.add('rightButton');
@@ -3618,9 +3625,9 @@ export default class Viewer {
       vs.removeEventListener('click', this.toggleValidationReportVisibility);
       vs.addEventListener('click', this.toggleValidationReportVisibility);
 
-      let currentVisibility = reportDiv.style.visibility;
-      // show or not validation report, if not already defined
-      if (!currentVisibility || !document.getElementById('autoValidate')?.checked || showValidation)
+      // leave the report shown or hidden as it was; decide only for the first
+      // report, or when asked to show it
+      if (!reportDiv.style.visibility || showValidation)
         reportDiv.style.visibility =
           document.getElementById('autoShowValidationReport')?.checked ||
           !document.getElementById('autoValidate')?.checked ||
@@ -3631,12 +3638,14 @@ export default class Viewer {
   } // highlightValidation()
 
   /**
-   * Show/hide #validation-report panel, or force visibility (by string)
+   * Show/hide #validation-report panel, or force visibility (by string).
+   * Does nothing while there is no report, so that the state kept for the
+   * next report cannot change unseen.
    * @param {string} forceVisibility
    */
   toggleValidationReportVisibility(forceVisibility = '') {
     let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) {
+    if (reportDiv && reportDiv.style.display !== 'none') {
       if (typeof forceVisibility === 'string') {
         reportDiv.style.visibility = forceVisibility;
       } else {

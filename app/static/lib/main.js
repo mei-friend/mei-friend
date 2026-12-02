@@ -519,7 +519,7 @@ export async function validate(meiXML, updateLinting, options) {
           ? translator.lang.noErrors.text + '.'
           : validation.length + ' ' + translator.lang.errorsFound.text + '.'
       );
-      v.highlightValidation(meiXML, validation, options.forceValidate);
+      v.highlightValidation(meiXML, validation);
     } else if (v.validatorWithSchema && !document.getElementById('autoValidate').checked) {
       v.setValidationStatusToManual();
     }

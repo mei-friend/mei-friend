@@ -2,6 +2,7 @@
 
 ### 1.6.5 improve schema validation
 * Schema validation now uses [salve](https://github.com/salve-iterum/salve) by default: one message per error, naming the element and attribute concerned, and no pauses on Safari. The new `Schema validator` setting (editor settings) switches back to libxml2.
+* The validation report stays shown or hidden as it was when the encoding is validated again or the schema validator is changed.
 
 ### 1.6.4 patch: Speed mode with mdiv support
 * Speed mode now supports `mdiv` elements, with the section selector showing the `@label`, `@n` or `@source` of each mdiv, section, ending, lem and rdg element instead of only the `xml:id`.
