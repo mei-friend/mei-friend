@@ -292,7 +292,7 @@ test.describe('Schematron validation', () => {
     // while the first run is under way, give the slur its end: one message less
     await expect(status(page)).toHaveClass(/schematronRunning/, { timeout: 60000 });
     await expect(status(page).locator('.schematronBusy')).toBeVisible();
-    await expect(pane(page).locator('.validation-section.running')).toHaveText('Schematron validation: running…');
+    await expect(pane(page).locator('.validation-section.running')).toHaveText(/^Schematron validation: running…/);
     await page.evaluate(() => {
       const cm = (document.querySelector('.CodeMirror') as any).CodeMirror;
       cm.setValue(

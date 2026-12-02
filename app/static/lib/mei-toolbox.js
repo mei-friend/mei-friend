@@ -142,6 +142,7 @@ let runTab = null; // tab of the current (or last) run
 let running = false;
 let ownChangeTab = null; // tab whose fix is currently changing the encoding
 let validationReport = null; // last report of showValidation(), also from before the panel was built
+let validationTimer = null; // counts the seconds of a validation under way
 const panes = {}; // tab -> pane object, see buildPane()
 
 // ############################################################################
@@ -186,6 +187,7 @@ export function toggleToolbox(tab = '') {
  */
 export function showValidation(report = validationReport) {
   validationReport = report;
+  clearInterval(validationTimer);
   if (!panel || !report) return; // shown once the panel is built
   const p = panes.validate;
   clearResults(p);
@@ -200,6 +202,15 @@ export function showValidation(report = validationReport) {
   for (const section of report.sections) {
     const div = el('div', 'validation-item mtInfo validation-section ' + section.state, section.text);
     if (section.meta) div.append(' ', el('span', 'validation-meta', section.meta));
+    if (section.state === 'running') {
+      // the seconds it has been under way, to show that it is still at work
+      const elapsed = el('span', 'validation-meta');
+      const start = Date.now();
+      validationTimer = setInterval(() => {
+        elapsed.textContent = Math.round((Date.now() - start) / 1000) + ' s';
+      }, 1000);
+      div.append(' ', elapsed);
+    }
     p.list.appendChild(div);
     for (const m of section.messages) {
       addEntry(
