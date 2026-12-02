@@ -26,6 +26,10 @@ const restoreSolidTimeoutDelay = 1500; // how long to wait for above timeout, in
 export var cm;
 export var v; // viewer instance
 export var validator; // validator object
+export var validatorEngine = ''; // library behind it, one of validatorEngines
+let validatorWorker = null; // worker of the validator, if it runs in one
+let mainThreadValidator = null; // validator in the page (Safari), loaded only once
+let mainThreadValidatorReady = null; // promise of its runtime
 export var rngLoader; // object for loading a relaxNG schema for hinting
 export let gm; // git manager object - TODO, handle multiple git providers
 export let storage = new Storage();
@@ -152,6 +156,8 @@ import {
   isSafari,
   supportedLanguages,
   supportedVerovioVersions,
+  defaultValidatorEngine,
+  validatorEngines,
   validatorUrl,
 } from './defaults.js';
 import Translator from './translator.js';
@@ -427,6 +433,58 @@ export async function updateGithubInLocalStorage() {
 }
 
 /**
+ * Sets up the validator with the given library and has it read the current schema.
+ * Does nothing when that library is in use already.
+ * @param {string} engine one of validatorEngines; anything else gives the default
+ */
+export function setValidatorEngine(engine) {
+  if (!validatorEngines.includes(engine)) engine = defaultValidatorEngine;
+  if (engine === validatorEngine) return;
+  validatorEngine = engine;
+  if (validatorWorker) validatorWorker.terminate();
+  validatorWorker = null;
+  if (engine === 'salve') {
+    validatorWorker = new Worker(`${root}lib/salve-worker.js`);
+  } else if (!isSafari) {
+    validatorWorker = new Worker(`${root}lib/validator-worker.js`);
+  }
+  let newValidator;
+  let ready;
+  if (validatorWorker) {
+    newValidator = new WorkerProxy(validatorWorker);
+    ready = newValidator.onRuntimeInitialized();
+  } else {
+    // Safari runs libxml2 in the page: in a worker, reading the schema overflows the
+    // stack of JavaScriptCore (see validator-main.js). Its script cannot be loaded into
+    // the page a second time, so this validator is kept when another one takes over.
+    if (!mainThreadValidator) {
+      mainThreadValidator = new MainThreadValidator(validatorUrl);
+      mainThreadValidatorReady = mainThreadValidator.onRuntimeInitialized();
+    }
+    newValidator = mainThreadValidator;
+    ready = mainThreadValidatorReady;
+  }
+  validator = newValidator;
+  v.validatorInitialized = false;
+  v.validatorWithSchema = false;
+  ready.then(async () => {
+    if (validator !== newValidator) return; // replaced in the meantime
+    console.log('Validator: onRuntimeInitialized() of ' + engine);
+    v.validatorInitialized = true;
+    if (v.currentSchema) await v.replaceSchema(v.currentSchema);
+  });
+} // setValidatorEngine()
+
+/**
+ * Whether validating stops the interface from answering, as libxml2 does on Safari,
+ * where it cannot run in a worker (see validator-main.js)
+ * @returns {boolean}
+ */
+export function validatorBlocksInterface() {
+  return isSafari && validatorEngine !== 'salve';
+} // validatorBlocksInterface()
+
+/**
  * Carries out code validation using validator.validateNG() and calls
  * v.highlightValidation()
  * @param {string} meiXML
@@ -635,20 +693,8 @@ async function completeInitialLoad() {
     ...defaultVerovioOptions,
   };
 
-  // Safari validates in the page: in a worker, reading the schema overflows the stack
-  // of JavaScriptCore (see validator-main.js)
-  validator = isSafari
-    ? new MainThreadValidator(validatorUrl)
-    : new WorkerProxy(new Worker(`${root}lib/validator-worker.js`));
   rngLoader = new RNGLoader();
-
-  validator.onRuntimeInitialized().then(async () => {
-    console.log('Validator: onRuntimeInitialized()');
-    v.validatorInitialized = true;
-    if (!v.validatorWithSchema && v.currentSchema) {
-      await v.replaceSchema(v.currentSchema);
-    }
-  });
+  setValidatorEngine(window.localStorage.getItem('cm-validatorEngine'));
 
   v.busy();
   const resetButton = document.getElementById('filterReset');
@@ -665,12 +711,6 @@ async function completeInitialLoad() {
   let av = document.getElementById('autoValidate');
   if (autoValidateParam !== null && av) {
     av.checked = autoValidateParam === 'true';
-  }
-  if (isSafari && autoValidateParam === null) {
-    // validating blocks the interface on Safari (see validator-main.js), so it is not
-    // done after every change unless the user asks for it (in the settings panel, which
-    // warns about the pauses, or through the URL parameter)
-    av.checked = false;
   }
   // add event listener to validation status icon, if no autoValidation
   if (av && !av.checked) {

@@ -23,12 +23,14 @@ import {
   handleEditorChanges,
   meiFileName,
   rngLoader,
+  setValidatorEngine,
   storage,
   tkVersion,
   tkVersionNumber,
   translator,
   validate,
   validator,
+  validatorBlocksInterface,
   version,
   versionDate,
 } from './main.js';
@@ -2378,7 +2380,7 @@ export default class Viewer {
         if (option === 'autoValidate') {
           // validate if auto validation is switched on again
           if (value) {
-            if (isSafari) {
+            if (validatorBlocksInterface()) {
               // on Safari, each validation blocks the interface (see validator-main.js)
               this.showAlert(translator.lang.safariAutoValidateWarning.text, 'warning');
             }
@@ -2558,6 +2560,9 @@ export default class Viewer {
           this.updateLinkedEditorMarks(cm);
           this.updateLinkedElementNav(cm);
         }
+        break;
+      case 'validatorEngine':
+        setValidatorEngine(value);
         break;
       case 'matchTags':
         cm.setOption(
@@ -3351,6 +3356,7 @@ export default class Viewer {
       }
       data = await response.text();
       const res = await validator.setRelaxNGSchema(data);
+      if (!res) throw new Error('not a RelaxNG schema the validator can read');
     } catch (err) {
       this.throwSchemaError({
         err: translator.lang.errorLoadingSchema.text + ': ' + err,
@@ -3579,7 +3585,8 @@ export default class Viewer {
         let p = document.createElement('div');
         p.classList.add('validation-item');
         p.id = 'validationError' + i;
-        p.innerHTML = 'Line ' + m.line + ': ' + m.message;
+        // as text: messages quote names and values of the encoding, also as <element>
+        p.textContent = 'Line ' + m.line + ': ' + m.message;
         p.addEventListener('click', (ev) => {
           cm.scrollIntoView({
             from: {

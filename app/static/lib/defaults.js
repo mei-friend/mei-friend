@@ -306,6 +306,11 @@ export const isFirefox = navigator.userAgent.toLowerCase().includes('firefox');
 // classic worker cannot import it from here
 export const validatorUrl = 'https://www.verovio.org/javascript/validator/xml-validator.js';
 
+// libraries to validate against the RelaxNG schema with: libxml2 (the Verovio build
+// above, WebAssembly) or salve (JavaScript, see salve-worker.js)
+export const validatorEngines = ['libxml2', 'salve'];
+export const defaultValidatorEngine = 'salve';
+
 // guidelines base URL, needed to construct element / attribute URLs
 // TODO ideally determine version part automatically
 export const guidelinesBase = 'https://music-encoding.org/guidelines/v5/';
@@ -1129,6 +1134,17 @@ export const codeMirrorSettingsOptions = {
     description: 'Show validation report automatically after validation has been performed',
     type: 'bool',
     default: false,
+  },
+  validatorEngine: {
+    title: 'Schema validator',
+    description: 'Library used to validate the encoding against its RelaxNG schema',
+    type: 'select',
+    values: validatorEngines,
+    valuesDescriptions: [
+      'libxml2 (WebAssembly build provided by Verovio)',
+      'salve (JavaScript): one message per error, naming element and attribute',
+    ],
+    default: defaultValidatorEngine,
   },
   autoCloseBrackets: {
     title: 'Auto close brackets',
