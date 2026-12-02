@@ -1283,7 +1283,7 @@ export const lang = {
   schematronValidate: {
     text: 'Schematron validacija',
     description:
-      'Nakon validacije sheme validiraj i prema Schematron pravilima ugrađenima u shemu. Zadano uključeno za sheme MEI 4.0.1 i 5.1; za druge sheme traje nekoliko sekundi dulje.',
+      'Nakon validacije sheme validiraj i prema Schematron pravilima ugrađenima u shemu. Zadano uključeno za sheme MEI 4.0.1, 5.0 i 5.1; za druge sheme traje nekoliko sekundi dulje.',
   },
   validatorEngine: {
     text: 'Validator sheme',

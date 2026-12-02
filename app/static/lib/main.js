@@ -1,5 +1,5 @@
 // mei-friend version and date
-export const version = '1.6.5';
+export const version = '1.7.0';
 export const versionDate = '2 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
@@ -507,6 +507,7 @@ export function setSchematronDefault() {
   const checkbox = document.getElementById('schematronValidate');
   if (!checkbox || window.localStorage.getItem('cm-schematronValidate') !== null) return;
   checkbox.checked = compiledSchematron(v.currentSchema) !== '';
+  meiToolbox.syncValidationOptions();
 } // setSchematronDefault()
 
 /**
@@ -538,22 +539,23 @@ function compiledSchematron(schemaUrl) {
 } // compiledSchematron()
 
 /**
- * Reports the messages of schema validation and, if the setting asks for it, validates
+ * Reports the result of schema validation and, if the setting asks for it, validates
  * the encoding against the Schematron rules of the schema and reports what is found
  * as well. Called when schema validation is through; a Schematron validation still
  * waiting or running is ended.
  * @param {string} meiXML
- * @param {Array} messages of schema validation: [{line, message}]
+ * @param {Object} schema result of schema validation: {state: 'done'|'off', messages,
+ * duration}
  * @param {boolean} immediately without waiting for the editor to rest
  */
-function validateSchematron(meiXML, messages, immediately = false) {
+function validateSchematron(meiXML, schema, immediately = false) {
   stopSchematron();
   const off = !document.getElementById('schematronValidate')?.checked;
   if (off || !schematronSchema || schematronRules === 0) {
-    v.highlightValidation(meiXML, messages, false, { state: off ? 'off' : 'noRules' });
+    v.highlightValidation(meiXML, schema, { state: off ? 'off' : 'noRules' });
     return;
   }
-  v.highlightValidation(meiXML, messages, false, { state: 'running' });
+  v.highlightValidation(meiXML, schema, { state: 'running' });
   schematronTimer = setTimeout(
     async () => {
       schematronTimer = null;
@@ -572,6 +574,7 @@ function validateSchematron(meiXML, messages, immediately = false) {
         schematronWorkerCompiled = compiled;
       }
       const proxy = schematronProxy;
+      const start = performance.now(); // reading the rules is part of the work
       let found = [];
       if (schematronRules === null) {
         const rules = await proxy.setSchema(schematronSchema, compiled);
@@ -593,9 +596,10 @@ function validateSchematron(meiXML, messages, immediately = false) {
       schematronRun++; // even: done
       v.highlightValidation(
         meiXML,
-        messages,
-        false,
-        schematronRules > 0 ? { state: 'done', messages: found } : { state: 'noRules' }
+        schema,
+        schematronRules > 0
+          ? { state: 'done', messages: found, duration: performance.now() - start }
+          : { state: 'noRules' }
       );
     },
     immediately ? 0 : schematronDelay
@@ -612,11 +616,14 @@ export function validatorBlocksInterface() {
 } // validatorBlocksInterface()
 
 /**
- * Carries out code validation using validator.validateNG() and calls
- * v.highlightValidation()
+ * Validates the encoding, automatically after a change or on demand: against its
+ * schema (validator.validateNG()) and against the Schematron rules embedded in the
+ * schema (validateSchematron()), each as its setting asks for it. The results go to
+ * v.highlightValidation().
  * @param {string} meiXML
  * @param {Function} updateLinting
- * @param {Object} options
+ * @param {Object} options {forceValidate: validate although 'Auto validation' is
+ * switched off}
  * @returns
  */
 export async function validate(meiXML, updateLinting, options) {
@@ -625,30 +632,39 @@ export async function validate(meiXML, updateLinting, options) {
     if (updateLinting && typeof updateLinting === 'function') {
       v.updateLinting = updateLinting;
     }
+    if (!v.validatorWithSchema) return;
 
-    if (v.validatorWithSchema && (document.getElementById('autoValidate').checked || options.forceValidate)) {
-      let vs = document.getElementById('validation-status');
-      vs.innerHTML = clock;
-      Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']); // darkorange
-      vs.querySelector('svg').classList.add('clockwise');
-      vs.setAttribute('title', translator.lang.validatingAgainst.text + ' ' + v.currentSchema);
-      const validationString = await validator.validateNG(meiXML);
-      let validation;
-      try {
-        validation = JSON.parse(validationString);
-      } catch (err) {
-        console.error('Could not parse validation json:', err);
-        return;
+    if (document.getElementById('autoValidate').checked || options.forceValidate) {
+      const schemaValidate = document.getElementById('schemaValidate')?.checked !== false;
+      let schema = { state: 'off' };
+      if (schemaValidate) {
+        let vs = document.getElementById('validation-status');
+        vs.innerHTML = clock;
+        Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']); // darkorange
+        vs.querySelector('svg').classList.add('clockwise');
+        vs.setAttribute('title', translator.lang.validatingAgainst.text + ' ' + v.currentSchema);
+        const start = performance.now();
+        const validationString = await validator.validateNG(meiXML);
+        const duration = performance.now() - start;
+        let validation;
+        try {
+          validation = JSON.parse(validationString);
+        } catch (err) {
+          console.error('Could not parse validation json:', err);
+          return;
+        }
+        console.log(
+          translator.lang.validationComplete.text + ': ',
+          validation.length === 0
+            ? translator.lang.noErrors.text + '.'
+            : validation.length + ' ' + translator.lang.errorsFound.text + '.'
+        );
+        schema = { state: 'done', messages: validation, duration };
       }
-      console.log(
-        translator.lang.validationComplete.text + ': ',
-        validation.length === 0
-          ? translator.lang.noErrors.text + '.'
-          : validation.length + ' ' + translator.lang.errorsFound.text + '.'
-      );
-      // reports the messages, and those of Schematron validation when they are there
-      validateSchematron(meiXML, validation, !!options.forceValidate);
-    } else if (v.validatorWithSchema && !document.getElementById('autoValidate').checked) {
+      // reports the result, and that of Schematron validation when it is there
+      validateSchematron(meiXML, schema, !!options.forceValidate);
+    } else {
+      stopSchematron();
       v.setValidationStatusToManual();
     }
   }
@@ -840,10 +856,12 @@ async function completeInitialLoad() {
   if (autoValidateParam !== null && av) {
     av.checked = autoValidateParam === 'true';
   }
-  // add event listener to validation status icon, if no autoValidation
+  // a click on the validation status icon validates or shows the report
+  document.getElementById('validation-status').addEventListener('click', () => v.validationStatusClicked());
   if (av && !av.checked) {
     v.setValidationStatusToManual();
   }
+  v.updateValidationOptions();
 
   // set up midi-player event listeners
   mp.addEventListener('note', (e) => highlightNotesAtMidiPlaybackTime(e));
@@ -2169,7 +2187,10 @@ export let cmd = {
     }
   },
   indentSelection: () => e.indentSelection(v, cm),
-  validate: () => v.manualValidate(),
+  validate: () => {
+    v.manualValidate();
+    meiToolbox.openToolbox('validate'); // where the report is
+  },
   notesZoomIn: () => v.zoom(+1, storage),
   notesZoomOut: () => v.zoom(-1, storage),
   notesZoom50: () => v.zoom(50, storage),
@@ -2331,7 +2352,6 @@ export let cmd = {
       cmd.pageModeOff();
     } else {
       v.hideAlerts();
-      v.toggleValidationReportVisibility('hidden');
       // hide midi playback control bar if it was open
       if (document.getElementById('showMidiPlaybackControlBar').checked) {
         cmd.toggleMidiPlaybackControlBar();

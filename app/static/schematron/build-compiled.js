@@ -4,7 +4,10 @@
  * compile them for every validation. Run with Node from a directory in which saxon-js
  * and xslt3 are installed (see README.md):
  *
- *   node /path/to/app/static/schematron/build-compiled.js
+ *   node /path/to/app/static/schematron/build-compiled.js [version ...]
+ *
+ * Without arguments, all schemas are compiled; with MEI versions as arguments (5.0),
+ * only those of these versions.
  *
  * The schemas compiled here have to be those named by schematronCompiledSchemas in
  * lib/defaults.js.
@@ -17,6 +20,7 @@ const SaxonJS = require(require.resolve('saxon-js', { paths: [process.cwd()] }))
 
 const schemas = {
   '4.0.1': ['mei-all', 'mei-all_anyStart', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
+  '5.0': ['mei-all', 'mei-all_anyStart', 'mei-basic', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
   5.1: ['mei-all', 'mei-all_anyStart', 'mei-basic', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
 };
 const here = __dirname;
@@ -31,7 +35,9 @@ const transform = (stylesheet, sourceText) =>
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
+  const versions = process.argv.slice(2);
   for (const [version, names] of Object.entries(schemas)) {
+    if (versions.length > 0 && !versions.includes(version)) continue;
     for (const name of names) {
       const url = 'https://music-encoding.org/schema/' + version + '/' + name + '.rng';
       const response = await fetch(url);

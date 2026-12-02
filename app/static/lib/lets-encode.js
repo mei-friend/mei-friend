@@ -18,6 +18,7 @@
 
 import { cm, storage, translator, v, validator, version } from './main.js';
 import { isSafari } from './defaults.js';
+import { openToolbox } from './mei-toolbox.js';
 import { checkAndClone } from './github-menu.js';
 import { parseRawGithubUrl } from './fork-repository.js';
 
@@ -1046,7 +1047,10 @@ export async function completeLetsEncodeTask(commit, gm) {
   const messages = await validateLetsEncodeTask();
   if (!messages || messages.length > 0) {
     // underline the problems and open the report, as a manual validation would
-    if (messages) v.highlightValidation(mei, messages, true);
+    if (messages) {
+      v.highlightValidation(mei, { state: 'done', messages });
+      openToolbox('validate');
+    }
     showLetsEncodeOverlay({
       message: messages
         ? translator.lang.letsEncodeInvalidPrompt.text

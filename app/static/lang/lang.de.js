@@ -201,6 +201,20 @@ export const lang = {
   convertAttributesToElementsNone: { text: 'Keine Attribute gefunden, die in Elemente umgewandelt werden können.' },
   convertAttributesToElementsProblems: { text: '{count} Attribute konnten nicht umgewandelt werden.' },
   // CHECKER PANEL
+  meiToolboxTabValidate: {
+    text: 'Validieren',
+    description:
+      'Validiert die Kodierung in zwei Schritten: gegen ihr Schema (RelaxNG), das die erlaubten Elemente und Attribute festlegt, und gegen die im Schema eingebetteten Schematron-Regeln, die weitere Bedingungen stellen (etwa, dass ein Bogen ein Ende braucht). Meldungen werden im Editor markiert; ein Klick auf eine Meldung führt zu ihrer Zeile. Das Validierungssymbol in der Ecke des Editors zeigt das Ergebnis und öffnet diesen Reiter.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Validieren',
+    description:
+      'Validiert die Kodierung jetzt, wie unten eingestellt. Nicht nötig, solange die automatische Validierung eingeschaltet ist.',
+  },
+  meiToolboxValidateLine: { text: 'Zeile' },
+  meiToolboxValidateNothing: { text: 'Validierung ausgeschaltet' },
+  meiToolboxValidateAutomatic: { text: 'automatisch' },
+  meiToolboxValidateOnDemand: { text: 'auf Anforderung' },
   meiToolboxTabCheck: {
     text: 'Prüfen',
     description:
@@ -1296,16 +1310,13 @@ export const lang = {
   },
   autoValidate: {
     text: 'Automatische Validatierung',
-    description: 'Automatische Validierung der Kodierung nach jeder Eingabe',
-  },
-  autoShowValidationReport: {
-    text: 'Validierungsbericht automatisch anzeigen',
-    description: 'Validierungsbericht automatisch anzeigen, nachdem eine Validierung durchgeführt wurde.',
-  },
-  schematronValidate: {
-    text: 'Schematron-Validierung',
     description:
-      'Nach der Schema-Validierung auch gegen die im Schema eingebetteten Schematron-Regeln validieren. Standardmäßig eingeschaltet für die Schemata von MEI 4.0.1 und 5.1; bei anderen Schemata dauert es einige Sekunden länger.',
+      'Die Kodierung nach jeder Änderung automatisch validieren. Wenn ausgeschaltet, mit der Schaltfläche Validieren des MEI-Werkzeugkastens oder per Klick auf das Validierungssymbol validieren.',
+  },
+  schemaValidate: {
+    text: 'Schema-Validierung',
+    description:
+      'Die Kodierung gegen ihr RelaxNG-Schema validieren: Elemente, Attribute und Werte, wie sie das in der Kodierung genannte Schema (xml-model) oder ihre MEI-Version festlegt',
   },
   validatorEngine: {
     text: 'Schema-Validator',
@@ -1313,6 +1324,11 @@ export const lang = {
       'Bibliothek, mit der die Kodierung gegen ihr RelaxNG-Schema validiert wird: ' +
       'libxml2 (von Verovio bereitgestellter WebAssembly-Build) oder ' +
       'salve (JavaScript), das pro Fehler eine Meldung ausgibt und das betroffene Element und Attribut benennt',
+  },
+  schematronValidate: {
+    text: 'Schematron-Validierung',
+    description:
+      'Nach der Schema-Validierung auch gegen die im Schema eingebetteten Schematron-Regeln validieren. Beginnt, sobald der Editor zwei Sekunden geruht hat, und nach jeder Änderung von Neuem; langsam bei großen Kodierungen. Standardmäßig eingeschaltet für die Schemata von MEI 4.0.1, 5.0 und 5.1; bei anderen Schemata dauert es einige Sekunden länger.',
   },
   autoCloseBrackets: {
     text: 'Klammern schließen',
@@ -1390,7 +1406,7 @@ export const lang = {
   schemaValidation: { text: 'Schema-Validierung' },
   schematronValidation: { text: 'Schematron-Validierung' },
   schematronValidationRunning: { text: 'läuft…' },
-  schematronValidationOff: { text: 'ausgeschaltet (siehe Editor-Einstellungen)' },
+  validationSwitchedOff: { text: 'ausgeschaltet' },
   schematronValidationNoRules: { text: 'keine Schematron-Regeln im Schema' },
   validationComplete: { text: 'Validierung abgeschlossen' },
   validationFailed: { text: 'Validierung fehlgeschlagen' },

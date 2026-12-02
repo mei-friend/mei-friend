@@ -1225,7 +1225,7 @@ export const lang = {
   schematronValidate: {
     text: 'Schematron 验证',
     description:
-      '在模式验证之后，还根据嵌入模式中的 Schematron 规则进行验证。对于 MEI 4.0.1 和 5.1 的模式默认开启；对于其他模式需要多花几秒钟。',
+      '在模式验证之后，还根据嵌入模式中的 Schematron 规则进行验证。对于 MEI 4.0.1、5.0 和 5.1 的模式默认开启；对于其他模式需要多花几秒钟。',
   },
   validatorEngine: {
     text: '模式验证器',

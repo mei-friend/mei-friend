@@ -255,7 +255,9 @@ test.describe('2 File menu shortcuts', () => {
           .filter((b) => b.style.display !== 'none')
           .map((b) => b.value);
         const message = document.getElementById('letsEncodeOverlayMessage')!.innerText;
-        const report = document.getElementById('validation-report')?.style.visibility;
+        // the report is in the Validate tab of the MEI toolbox
+        const pane = document.querySelector('.mtPane[data-tab="validate"]') as HTMLElement | null;
+        const report = pane && pane.offsetParent !== null && pane.querySelector('.mtEntry') ? 'visible' : 'hidden';
         le.hideLetsEncodeOverlay();
         return { message, buttons, report, commits };
       }, edit);

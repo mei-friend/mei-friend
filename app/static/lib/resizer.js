@@ -155,7 +155,7 @@ function sizeEncodingPanel(cm, encodingWidth, encodingHeight) {
   }
   cm.setSize(encodingWidth - mtWidth, encodingHeight - mtHeight);
   // offsets of the editor from each edge of #encoding, so that overlays anchored to
-  // the editor (#validation-status, #validation-report, #linkedNavUp/Down, cf.
+  // the editor (#validation-status, #linkedNavUp/Down, cf.
   // default.css) stay on it instead of the toolbox
   const encoding = document.getElementById('encoding');
   if (encoding) {

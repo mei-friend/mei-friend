@@ -1294,7 +1294,7 @@ export const lang = {
   schematronValidate: {
     text: 'Schematron-validering',
     description:
-      'Validér også mod de Schematron-regler, der er indlejret i skemaet, efter skemavalideringen. Slået til som standard for skemaerne til MEI 4.0.1 og 5.1; for andre skemaer tager det nogle sekunder længere.',
+      'Validér også mod de Schematron-regler, der er indlejret i skemaet, efter skemavalideringen. Slået til som standard for skemaerne til MEI 4.0.1, 5.0 og 5.1; for andre skemaer tager det nogle sekunder længere.',
   },
   validatorEngine: {
     text: 'Skemavalidator',

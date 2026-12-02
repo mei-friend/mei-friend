@@ -1292,7 +1292,7 @@ export const lang = {
   schematronValidate: {
     text: 'Schematron-validigo',
     description:
-      'Post la skemo-validigo validigi ankaŭ laŭ la Schematron-reguloj enmetitaj en la skemo. Defaŭlte ŝaltita por la skemoj de MEI 4.0.1 kaj 5.1; por aliaj skemoj ĝi daŭras kelkajn sekundojn pli longe.',
+      'Post la skemo-validigo validigi ankaŭ laŭ la Schematron-reguloj enmetitaj en la skemo. Defaŭlte ŝaltita por la skemoj de MEI 4.0.1, 5.0 kaj 5.1; por aliaj skemoj ĝi daŭras kelkajn sekundojn pli longe.',
   },
   validatorEngine: {
     text: 'Validigilo de skemo',

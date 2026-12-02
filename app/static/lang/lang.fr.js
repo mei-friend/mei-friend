@@ -1317,7 +1317,7 @@ export const lang = {
   schematronValidate: {
     text: 'Validation Schematron',
     description:
-      'Valider aussi par rapport aux règles Schematron intégrées au schéma, après la validation du schéma. Activée par défaut pour les schémas de MEI 4.0.1 et 5.1 ; pour les autres schémas, elle prend quelques secondes de plus.',
+      'Valider aussi par rapport aux règles Schematron intégrées au schéma, après la validation du schéma. Activée par défaut pour les schémas de MEI 4.0.1, 5.0 et 5.1 ; pour les autres schémas, elle prend quelques secondes de plus.',
   },
   validatorEngine: {
     text: 'Validateur de schéma',

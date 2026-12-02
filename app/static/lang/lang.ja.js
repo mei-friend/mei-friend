@@ -1264,7 +1264,7 @@ export const lang = {
   schematronValidate: {
     text: 'Schematron検証',
     description:
-      'スキーマ検証の後、スキーマに埋め込まれたSchematronルールに対しても検証します。MEI 4.0.1および5.1のスキーマでは既定で有効です。その他のスキーマでは数秒長くかかります。',
+      'スキーマ検証の後、スキーマに埋め込まれたSchematronルールに対しても検証します。MEI 4.0.1、5.0および5.1のスキーマでは既定で有効です。その他のスキーマでは数秒長くかかります。',
   },
   validatorEngine: {
     text: 'スキーマ検証エンジン',

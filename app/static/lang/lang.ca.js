@@ -1314,7 +1314,7 @@ export const lang = {
   schematronValidate: {
     text: 'Validació Schematron',
     description:
-      "Valida també amb les regles Schematron incloses a l'esquema, després de la validació de l'esquema. Activada per defecte per als esquemes de MEI 4.0.1 i 5.1; amb altres esquemes triga uns segons més.",
+      "Valida també amb les regles Schematron incloses a l'esquema, després de la validació de l'esquema. Activada per defecte per als esquemes de MEI 4.0.1, 5.0 i 5.1; amb altres esquemes triga uns segons més.",
   },
   validatorEngine: {
     text: "Validador d'esquema",

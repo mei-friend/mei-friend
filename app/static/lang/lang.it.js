@@ -1319,7 +1319,7 @@ export const lang = {
   schematronValidate: {
     text: 'Validazione Schematron',
     description:
-      'Valida anche rispetto alle regole Schematron incorporate nello schema, dopo la validazione dello schema. Attiva per impostazione predefinita per gli schemi di MEI 4.0.1 e 5.1; con altri schemi richiede alcuni secondi in più.',
+      'Valida anche rispetto alle regole Schematron incorporate nello schema, dopo la validazione dello schema. Attiva per impostazione predefinita per gli schemi di MEI 4.0.1, 5.0 e 5.1; con altri schemi richiede alcuni secondi in più.',
   },
   validatorEngine: {
     text: 'Validatore dello schema',

@@ -217,6 +217,20 @@ export const lang = {
   convertAttributesToElementsProblems: { text: '{count} attributes could not be converted.' },
   // MEI TOOLBOX
   meiToolboxClose: { text: 'Close MEI toolbox' },
+  meiToolboxTabValidate: {
+    text: 'Validate',
+    description:
+      'Validates the encoding in two steps: against its schema (RelaxNG), which defines the elements and attributes allowed, and against the Schematron rules embedded in the schema, which state further conditions (for instance, that a slur needs an end). Messages are marked in the editor; click a message to go to its line. The validation status icon in the corner of the editor shows the result and opens this tab.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Validate',
+    description:
+      'Validates the encoding now, as the options below say. Not needed while auto validation is switched on.',
+  },
+  meiToolboxValidateLine: { text: 'Line' },
+  meiToolboxValidateNothing: { text: 'Validation switched off' },
+  meiToolboxValidateAutomatic: { text: 'automatic' },
+  meiToolboxValidateOnDemand: { text: 'on demand' },
   meiToolboxTabCheck: {
     text: 'Check',
     description:
@@ -1311,17 +1325,13 @@ export const lang = {
   },
   autoValidate: {
     text: 'Auto validation',
-    description: 'Validate encoding against schema automatically after each edit',
-  },
-  autoShowValidationReport: {
-    text: 'Auto show validation report',
-    description: 'Show validation report automatically after validation has been performed',
-  },
-  schematronValidate: {
-    text: 'Schematron validation',
     description:
-      'Validate also against the Schematron rules embedded in the schema, after schema validation. ' +
-      'On by default for the schemas of MEI 4.0.1 and 5.1; for other schemas it takes several seconds longer.',
+      'Validate the encoding automatically after each edit. When off, validate with the Validate button of the MEI toolbox or by clicking the validation status icon.',
+  },
+  schemaValidate: {
+    text: 'Schema validation',
+    description:
+      'Validate the encoding against its RelaxNG schema: elements, attributes and values, as the schema named in the encoding (xml-model) or its MEI version defines them',
   },
   validatorEngine: {
     text: 'Schema validator',
@@ -1329,6 +1339,11 @@ export const lang = {
       'Library used to validate the encoding against its RelaxNG schema: ' +
       'libxml2 (WebAssembly build provided by Verovio) or ' +
       'salve (JavaScript), which gives one message per error, naming the element and attribute concerned',
+  },
+  schematronValidate: {
+    text: 'Schematron validation',
+    description:
+      'Validate also against the Schematron rules embedded in the schema, after schema validation. Starts once the editor has rested for two seconds and begins anew after each change; slow for large encodings. On by default for the schemas of MEI 4.0.1, 5.0 and 5.1; for other schemas it takes several seconds longer.',
   },
   autoCloseBrackets: {
     text: 'Auto close brackets',
@@ -1405,7 +1420,7 @@ export const lang = {
   schemaValidation: { text: 'Schema validation' },
   schematronValidation: { text: 'Schematron validation' },
   schematronValidationRunning: { text: 'running…' },
-  schematronValidationOff: { text: 'switched off (see editor settings)' },
+  validationSwitchedOff: { text: 'switched off' },
   schematronValidationNoRules: { text: 'no Schematron rules in the schema' },
   validationComplete: { text: 'Validation complete' },
   validationFailed: { text: 'Validation failed' },

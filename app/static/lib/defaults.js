@@ -315,6 +315,7 @@ export const defaultValidatorEngine = 'salve';
 // schematron/compiled/<schema>-<version>.sef.json, see schematron/build-compiled.js)
 export const schematronCompiledSchemas = {
   '4.0.1': ['mei-all', 'mei-all_anyStart', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
+  '5.0': ['mei-all', 'mei-all_anyStart', 'mei-basic', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
   5.1: ['mei-all', 'mei-all_anyStart', 'mei-basic', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
 };
 
@@ -1136,23 +1137,19 @@ export const codeMirrorSettingsOptions = {
   },
   autoValidate: {
     title: 'Auto validation',
-    description: 'Validate encoding against schema automatically after each edit',
+    description:
+      'Validate the encoding automatically after each edit. When off, validate with the Validate button ' +
+      'of the MEI toolbox or by clicking the validation status icon.',
     type: 'bool',
     default: true,
   },
-  autoShowValidationReport: {
-    title: 'Auto show validation report',
-    description: 'Show validation report automatically after validation has been performed',
-    type: 'bool',
-    default: false,
-  },
-  schematronValidate: {
-    title: 'Schematron validation',
+  schemaValidate: {
+    title: 'Schema validation',
     description:
-      'Validate also against the Schematron rules embedded in the schema, after schema validation. ' +
-      'On by default for the schemas of MEI 4.0.1 and 5.1; for other schemas it takes several seconds longer.',
+      'Validate the encoding against its RelaxNG schema: elements, attributes and values, as the schema ' +
+      'named in the encoding (xml-model) or its MEI version defines them',
     type: 'bool',
-    default: false, // unless the rules of the schema come compiled, see setSchematronDefault() in main.js
+    default: true,
   },
   validatorEngine: {
     title: 'Schema validator',
@@ -1164,6 +1161,15 @@ export const codeMirrorSettingsOptions = {
       'salve (JavaScript): one message per error, naming element and attribute',
     ],
     default: defaultValidatorEngine,
+  },
+  schematronValidate: {
+    title: 'Schematron validation',
+    description:
+      'Validate also against the Schematron rules embedded in the schema, after schema validation. ' +
+      'Starts once the editor has rested for two seconds and begins anew after each change; slow for large encodings. ' +
+      'On by default for the schemas of MEI 4.0.1, 5.0 and 5.1; for other schemas it takes several seconds longer.',
+    type: 'bool',
+    default: false, // unless the rules of the schema come compiled, see setSchematronDefault() in main.js
   },
   autoCloseBrackets: {
     title: 'Auto close brackets',
