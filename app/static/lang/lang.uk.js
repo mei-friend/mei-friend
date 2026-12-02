@@ -1282,6 +1282,11 @@ export const lang = {
     text: 'Автоматично показувати звіт про перевірку',
     description: 'Автоматично показувати звіт про перевірку після виконання перевірки',
   },
+  schematronValidate: {
+    text: 'Валідація Schematron',
+    description:
+      'Після валідації за схемою перевіряти також за правилами Schematron, вбудованими у схему. Типово увімкнено для схем MEI 4.0.1 і 5.1; для інших схем це триває на кілька секунд довше.',
+  },
   validatorEngine: {
     text: 'Валідатор схеми',
     description:
@@ -1361,6 +1366,11 @@ export const lang = {
   validatingAgainst: { text: 'Перевірка за' },
   validatedAgainst: { text: 'Перевірено за' },
   validationMessages: { text: 'повідомленнями про перевірку' },
+  schemaValidation: { text: 'Валідація за схемою' },
+  schematronValidation: { text: 'Валідація Schematron' },
+  schematronValidationRunning: { text: 'триває…' },
+  schematronValidationOff: { text: 'вимкнено (див. налаштування редактора)' },
+  schematronValidationNoRules: { text: 'у схемі немає правил Schematron' },
   validationComplete: { text: 'Перевірка завершена' },
   validationFailed: { text: 'Перевірка не пройшла' },
   noErrors: { text: 'немає помилок' },

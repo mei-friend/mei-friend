@@ -311,6 +311,17 @@ export const validatorUrl = 'https://www.verovio.org/javascript/validator/xml-va
 export const validatorEngines = ['libxml2', 'salve'];
 export const defaultValidatorEngine = 'salve';
 
+// schemas whose Schematron rules come compiled, by MEI version (the files are
+// schematron/compiled/<schema>-<version>.sef.json, see schematron/build-compiled.js)
+export const schematronCompiledSchemas = {
+  '4.0.1': ['mei-all', 'mei-all_anyStart', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
+  5.1: ['mei-all', 'mei-all_anyStart', 'mei-basic', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
+};
+
+// ms the editor has to rest after an automatic schema validation before Schematron
+// validation starts (it starts at once after a validation the user asked for)
+export const schematronDelay = 2000;
+
 // guidelines base URL, needed to construct element / attribute URLs
 // TODO ideally determine version part automatically
 export const guidelinesBase = 'https://music-encoding.org/guidelines/v5/';
@@ -1134,6 +1145,14 @@ export const codeMirrorSettingsOptions = {
     description: 'Show validation report automatically after validation has been performed',
     type: 'bool',
     default: false,
+  },
+  schematronValidate: {
+    title: 'Schematron validation',
+    description:
+      'Validate also against the Schematron rules embedded in the schema, after schema validation. ' +
+      'On by default for the schemas of MEI 4.0.1 and 5.1; for other schemas it takes several seconds longer.',
+    type: 'bool',
+    default: false, // unless the rules of the schema come compiled, see setSchematronDefault() in main.js
   },
   validatorEngine: {
     title: 'Schema validator',

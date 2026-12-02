@@ -1311,6 +1311,11 @@ export const lang = {
     text: 'Mostra el informe de validació automàticament',
     description: "Mostra l'informe de validació automàticament després que s'hagi realitzat la validació",
   },
+  schematronValidate: {
+    text: 'Validació Schematron',
+    description:
+      "Valida també amb les regles Schematron incloses a l'esquema, després de la validació de l'esquema. Activada per defecte per als esquemes de MEI 4.0.1 i 5.1; amb altres esquemes triga uns segons més.",
+  },
   validatorEngine: {
     text: "Validador d'esquema",
     description:
@@ -1392,6 +1397,11 @@ export const lang = {
   validatingAgainst: { text: 'Validant contra' },
   validatedAgainst: { text: 'Validat contra' },
   validationMessages: { text: 'missatges de validació' },
+  schemaValidation: { text: "Validació de l'esquema" },
+  schematronValidation: { text: 'Validació Schematron' },
+  schematronValidationRunning: { text: 'en curs…' },
+  schematronValidationOff: { text: "desactivada (vegeu la configuració de l'editor)" },
+  schematronValidationNoRules: { text: "l'esquema no conté regles Schematron" },
   validationComplete: { text: 'Validació completa' },
   validationFailed: { text: 'Validació fallida' },
   noErrors: { text: 'sense errors' },

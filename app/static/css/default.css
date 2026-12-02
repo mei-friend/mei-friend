@@ -2003,6 +2003,76 @@ input.urlResolves {
   line-height: 1.5em;
 }
 
+/* result of schema validation and of Schematron validation, each above its messages */
+.validation-section {
+  display: flex;
+  align-items: center;
+  line-height: 1.5em;
+  font-weight: bold;
+  padding-left: 1.2em;
+  position: relative;
+}
+
+.validation-section::before {
+  position: absolute;
+  left: 0.15em;
+}
+
+.validation-section.ok::before {
+  content: '\2713';
+  color: green;
+}
+
+.validation-section.error::before {
+  content: '\2717';
+  color: red;
+}
+
+.validation-section.off,
+.validation-section.noRules {
+  font-weight: normal;
+  font-style: italic;
+}
+
+.validation-section.off::before,
+.validation-section.noRules::before {
+  content: '\2013';
+}
+
+.validation-section.running {
+  color: darkorange;
+  animation: schematronRunning 0.8s ease-in-out infinite alternate;
+}
+
+.validation-section.running::before {
+  content: '\2026';
+}
+
+.validation-item.warning {
+  color: darkorange;
+}
+
+/* a second, turning icon beside the status icon while Schematron validation is under
+   way; the status icon itself shows what is known so far */
+#validation-status .schematronBusy {
+  display: flex;
+  fill: darkorange;
+  color: darkorange;
+}
+
+#validation-status .schematronBusy svg {
+  height: 1em;
+}
+
+@keyframes schematronRunning {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+
 .wait {
   fill: darkorange;
   color: darkorange;

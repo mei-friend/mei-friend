@@ -1296,6 +1296,11 @@ export const lang = {
     text: 'Automatisch validatierapport weergeven',
     description: 'Automatisch validatierapport weergeven na validatie',
   },
+  schematronValidate: {
+    text: 'Schematron-validatie',
+    description:
+      'Valideer na de schemavalidatie ook tegen de Schematron-regels die in het schema zijn ingebed. Standaard ingeschakeld voor de schema’s van MEI 4.0.1 en 5.1; bij andere schema’s duurt het enkele seconden langer.',
+  },
   validatorEngine: {
     text: 'Schemavalidator',
     description:
@@ -1376,6 +1381,11 @@ export const lang = {
   validatingAgainst: { text: 'Valideren tegen' },
   validatedAgainst: { text: 'Gevalideerd tegen' },
   validationMessages: { text: 'validatieberichten' },
+  schemaValidation: { text: 'Schemavalidatie' },
+  schematronValidation: { text: 'Schematron-validatie' },
+  schematronValidationRunning: { text: 'bezig…' },
+  schematronValidationOff: { text: 'uitgeschakeld (zie editorinstellingen)' },
+  schematronValidationNoRules: { text: 'geen Schematron-regels in het schema' },
   validationComplete: { text: 'Validatie voltooid' },
   validationFailed: { text: 'Validatie mislukt' },
   noErrors: { text: 'geen fouten' },

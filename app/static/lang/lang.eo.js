@@ -1289,6 +1289,11 @@ export const lang = {
     text: 'Aŭtomate montri raporton pri validigo',
     description: 'Aŭtomate montri raporton pri validigo post validigo',
   },
+  schematronValidate: {
+    text: 'Schematron-validigo',
+    description:
+      'Post la skemo-validigo validigi ankaŭ laŭ la Schematron-reguloj enmetitaj en la skemo. Defaŭlte ŝaltita por la skemoj de MEI 4.0.1 kaj 5.1; por aliaj skemoj ĝi daŭras kelkajn sekundojn pli longe.',
+  },
   validatorEngine: {
     text: 'Validigilo de skemo',
     description:
@@ -1368,6 +1373,11 @@ export const lang = {
   validatingAgainst: { text: 'Validigante kontraŭ' },
   validatedAgainst: { text: 'Validigita kontraŭ' },
   validationMessages: { text: 'validigaj mesaĝoj' },
+  schemaValidation: { text: 'Skemo-validigo' },
+  schematronValidation: { text: 'Schematron-validigo' },
+  schematronValidationRunning: { text: 'okazas…' },
+  schematronValidationOff: { text: 'malŝaltita (vidu la agordojn de la redaktilo)' },
+  schematronValidationNoRules: { text: 'neniuj Schematron-reguloj en la skemo' },
   validationComplete: { text: 'Validigo kompletigita' },
   validationFailed: { text: 'Validigo malsukcesis' },
   noErrors: { text: 'neniaj eraroj' },

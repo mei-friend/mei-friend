@@ -1303,6 +1303,11 @@ export const lang = {
     text: 'Automatycznie pokaż raport walidacji',
     description: 'Automatycznie pokaż raport walidacji po przeprowadzeniu walidacji',
   },
+  schematronValidate: {
+    text: 'Walidacja Schematron',
+    description:
+      'Po walidacji schematu waliduj również względem reguł Schematron osadzonych w schemacie. Domyślnie włączona dla schematów MEI 4.0.1 i 5.1; dla innych schematów trwa kilka sekund dłużej.',
+  },
   validatorEngine: {
     text: 'Walidator schematu',
     description:
@@ -1383,6 +1388,11 @@ export const lang = {
   validatingAgainst: { text: 'Walidacja względem' },
   validatedAgainst: { text: 'Zwalidowano względem' },
   validationMessages: { text: 'wiadomości walidacji' },
+  schemaValidation: { text: 'Walidacja schematu' },
+  schematronValidation: { text: 'Walidacja Schematron' },
+  schematronValidationRunning: { text: 'w toku…' },
+  schematronValidationOff: { text: 'wyłączona (zobacz ustawienia edytora)' },
+  schematronValidationNoRules: { text: 'brak reguł Schematron w schemacie' },
   validationComplete: { text: 'Walidacja zakończona' },
   validationFailed: { text: 'Walidacja nie powiodła się' },
   noErrors: { text: 'brak błędów' },

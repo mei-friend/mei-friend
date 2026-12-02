@@ -1310,6 +1310,11 @@ export const lang = {
     text: 'Mostrar informe de validación automáticamente',
     description: 'Mostrar el informe de validación automáticamente después de que se haya realizado la validación',
   },
+  schematronValidate: {
+    text: 'Validación Schematron',
+    description:
+      'Validar también con las reglas Schematron incluidas en el esquema, después de la validación del esquema. Activada por defecto para los esquemas de MEI 4.0.1 y 5.1; con otros esquemas tarda unos segundos más.',
+  },
   validatorEngine: {
     text: 'Validador de esquema',
     description:
@@ -1390,6 +1395,11 @@ export const lang = {
   validatingAgainst: { text: 'Validando contra' },
   validatedAgainst: { text: 'Validado contra' },
   validationMessages: { text: 'Mensajes de validación' },
+  schemaValidation: { text: 'Validación del esquema' },
+  schematronValidation: { text: 'Validación Schematron' },
+  schematronValidationRunning: { text: 'en curso…' },
+  schematronValidationOff: { text: 'desactivada (véanse los ajustes del editor)' },
+  schematronValidationNoRules: { text: 'el esquema no contiene reglas Schematron' },
   validationComplete: { text: 'Validación completa' },
   validationFailed: { text: 'Validación fallida' },
   noErrors: { text: 'ningún error' },

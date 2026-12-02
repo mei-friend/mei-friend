@@ -1261,6 +1261,11 @@ export const lang = {
     text: '自動的に検証レポートを表示',
     description: '検証が実行された後、自動的に検証レポートを表示',
   },
+  schematronValidate: {
+    text: 'Schematron検証',
+    description:
+      'スキーマ検証の後、スキーマに埋め込まれたSchematronルールに対しても検証します。MEI 4.0.1および5.1のスキーマでは既定で有効です。その他のスキーマでは数秒長くかかります。',
+  },
   validatorEngine: {
     text: 'スキーマ検証エンジン',
     description:
@@ -1340,6 +1345,11 @@ export const lang = {
   validatingAgainst: { text: '検証中' },
   validatedAgainst: { text: '検証済み' },
   validationMessages: { text: '検証メッセージ' },
+  schemaValidation: { text: 'スキーマ検証' },
+  schematronValidation: { text: 'Schematron検証' },
+  schematronValidationRunning: { text: '実行中…' },
+  schematronValidationOff: { text: '無効（エディター設定を参照）' },
+  schematronValidationNoRules: { text: 'スキーマにSchematronルールがありません' },
   validationComplete: { text: '検証完了' },
   validationFailed: { text: '検証に失敗しました' },
   noErrors: { text: 'エラーなし' },

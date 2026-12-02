@@ -1317,6 +1317,12 @@ export const lang = {
     text: 'Auto show validation report',
     description: 'Show validation report automatically after validation has been performed',
   },
+  schematronValidate: {
+    text: 'Schematron validation',
+    description:
+      'Validate also against the Schematron rules embedded in the schema, after schema validation. ' +
+      'On by default for the schemas of MEI 4.0.1 and 5.1; for other schemas it takes several seconds longer.',
+  },
   validatorEngine: {
     text: 'Schema validator',
     description:
@@ -1396,6 +1402,11 @@ export const lang = {
   validatingAgainst: { text: 'Validating against' },
   validatedAgainst: { text: 'Validated against' },
   validationMessages: { text: 'validation messages' },
+  schemaValidation: { text: 'Schema validation' },
+  schematronValidation: { text: 'Schematron validation' },
+  schematronValidationRunning: { text: 'running…' },
+  schematronValidationOff: { text: 'switched off (see editor settings)' },
+  schematronValidationNoRules: { text: 'no Schematron rules in the schema' },
   validationComplete: { text: 'Validation complete' },
   validationFailed: { text: 'Validation failed' },
   noErrors: { text: 'no errors' },

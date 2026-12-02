@@ -1222,6 +1222,11 @@ export const lang = {
     text: '自动显示验证报告',
     description: '验证后自动显示验证报告',
   },
+  schematronValidate: {
+    text: 'Schematron 验证',
+    description:
+      '在模式验证之后，还根据嵌入模式中的 Schematron 规则进行验证。对于 MEI 4.0.1 和 5.1 的模式默认开启；对于其他模式需要多花几秒钟。',
+  },
   validatorEngine: {
     text: '模式验证器',
     description:
@@ -1301,6 +1306,11 @@ export const lang = {
   validatingAgainst: { text: '验证中，针对' },
   validatedAgainst: { text: '验证通过，针对' },
   validationMessages: { text: '验证消息' },
+  schemaValidation: { text: '模式验证' },
+  schematronValidation: { text: 'Schematron 验证' },
+  schematronValidationRunning: { text: '进行中…' },
+  schematronValidationOff: { text: '已关闭（参见编辑器设置）' },
+  schematronValidationNoRules: { text: '模式中没有 Schematron 规则' },
   validationComplete: { text: '验证完成' },
   validationFailed: { text: '验证失败' },
   noErrors: { text: '没有错误' },

@@ -30,6 +30,15 @@ export var validatorEngine = ''; // library behind it, one of validatorEngines
 let validatorWorker = null; // worker of the validator, if it runs in one
 let mainThreadValidator = null; // validator in the page (Safari), loaded only once
 let mainThreadValidatorReady = null; // promise of its runtime
+
+// Schematron validation (schematron-worker.js), a step of its own after schema validation
+let schematronWorker = null; // created when first needed
+let schematronProxy = null; // WorkerProxy around it
+let schematronWorkerCompiled = ''; // compiled stylesheet the worker was started for, if any
+let schematronSchema = ''; // text of the RelaxNG schema the rules are embedded in
+let schematronRules = null; // number of rules the worker has read from it; null: not read
+let schematronTimer = null; // start of a run that waits for the editor to rest
+let schematronRun = 0; // counts runs, to tell a result that has been overtaken
 export var rngLoader; // object for loading a relaxNG schema for hinting
 export let gm; // git manager object - TODO, handle multiple git providers
 export let storage = new Storage();
@@ -157,6 +166,8 @@ import {
   supportedLanguages,
   supportedVerovioVersions,
   defaultValidatorEngine,
+  schematronCompiledSchemas,
+  schematronDelay,
   validatorEngines,
   validatorUrl,
 } from './defaults.js';
@@ -476,6 +487,122 @@ export function setValidatorEngine(engine) {
 } // setValidatorEngine()
 
 /**
+ * Hands the RelaxNG schema to Schematron validation, which uses the rules embedded
+ * in it. They are read when validation needs them.
+ * @param {string} schema content of the schema file; empty if there is none
+ */
+export function setSchematronSchema(schema) {
+  stopSchematron();
+  schematronSchema = schema;
+  schematronRules = null;
+  setSchematronDefault();
+} // setSchematronSchema()
+
+/**
+ * Sets the 'Schematron validation' setting to its default, unless the user has chosen:
+ * on for the schemas whose rules come compiled, off for any other schema, where each
+ * validation has to compile the rules first (see schematron-worker.js)
+ */
+export function setSchematronDefault() {
+  const checkbox = document.getElementById('schematronValidate');
+  if (!checkbox || window.localStorage.getItem('cm-schematronValidate') !== null) return;
+  checkbox.checked = compiledSchematron(v.currentSchema) !== '';
+} // setSchematronDefault()
+
+/**
+ * Ends a Schematron validation that waits or runs. The only way to end a run is to
+ * terminate its worker, which is created anew for the next run.
+ */
+export function stopSchematron() {
+  clearTimeout(schematronTimer);
+  schematronTimer = null;
+  if (schematronRun % 2 === 1) {
+    // odd while a run is in the worker
+    schematronRun++;
+    schematronWorker.terminate();
+    schematronWorker = null;
+    schematronProxy = null;
+    schematronRules = null;
+  }
+} // stopSchematron()
+
+/**
+ * The compiled Schematron rules of a schema, for the common MEI schemas
+ * @param {string} schemaUrl
+ * @returns {string} URL of the compiled stylesheet; empty if there is none
+ */
+function compiledSchematron(schemaUrl) {
+  const match = /^https?:\/\/(?:www\.)?music-encoding\.org\/schema\/([^/]+)\/([^/]+)\.rng$/.exec(schemaUrl || '');
+  if (!match || !schematronCompiledSchemas[match[1]]?.includes(match[2])) return '';
+  return `${root}schematron/compiled/${match[2]}-${match[1]}.sef.json`;
+} // compiledSchematron()
+
+/**
+ * Reports the messages of schema validation and, if the setting asks for it, validates
+ * the encoding against the Schematron rules of the schema and reports what is found
+ * as well. Called when schema validation is through; a Schematron validation still
+ * waiting or running is ended.
+ * @param {string} meiXML
+ * @param {Array} messages of schema validation: [{line, message}]
+ * @param {boolean} immediately without waiting for the editor to rest
+ */
+function validateSchematron(meiXML, messages, immediately = false) {
+  stopSchematron();
+  const off = !document.getElementById('schematronValidate')?.checked;
+  if (off || !schematronSchema || schematronRules === 0) {
+    v.highlightValidation(meiXML, messages, false, { state: off ? 'off' : 'noRules' });
+    return;
+  }
+  v.highlightValidation(meiXML, messages, false, { state: 'running' });
+  schematronTimer = setTimeout(
+    async () => {
+      schematronTimer = null;
+      const run = ++schematronRun; // odd: running
+      // a compiled stylesheet runs in a worker with the small SaxonJS, any other schema
+      // needs one with the full SaxonJS (see schematron-worker.js)
+      const compiled = compiledSchematron(v.currentSchema);
+      if (schematronWorker && !!compiled !== !!schematronWorkerCompiled) {
+        schematronWorker.terminate();
+        schematronWorker = null;
+        schematronRules = null;
+      }
+      if (!schematronWorker) {
+        schematronWorker = new Worker(`${root}lib/schematron-worker.js` + (compiled ? '?saxon=rt' : ''));
+        schematronProxy = new WorkerProxy(schematronWorker);
+        schematronWorkerCompiled = compiled;
+      }
+      const proxy = schematronProxy;
+      let found = [];
+      if (schematronRules === null) {
+        const rules = await proxy.setSchema(schematronSchema, compiled);
+        if (run !== schematronRun) return; // ended in the meantime
+        schematronRules = rules;
+        console.log(
+          'Schematron: ' + (compiled ? 'compiled rules ' + compiled : rules + ' assertions and reports') + ' for ' + v.currentSchema
+        );
+      }
+      if (schematronRules > 0) {
+        const result = await proxy.validate(meiXML);
+        if (run !== schematronRun) return;
+        try {
+          found = JSON.parse(result);
+        } catch (err) {
+          console.error('Could not parse Schematron validation json:', err);
+        }
+      }
+      schematronRun++; // even: done
+      v.highlightValidation(
+        meiXML,
+        messages,
+        false,
+        schematronRules > 0 ? { state: 'done', messages: found } : { state: 'noRules' }
+      );
+    },
+    immediately ? 0 : schematronDelay
+  );
+} // validateSchematron()
+
+/**
  * Whether validating stops the interface from answering, as libxml2 does on Safari,
  * where it cannot run in a worker (see validator-main.js)
  * @returns {boolean}
@@ -519,7 +646,8 @@ export async function validate(meiXML, updateLinting, options) {
           ? translator.lang.noErrors.text + '.'
           : validation.length + ' ' + translator.lang.errorsFound.text + '.'
       );
-      v.highlightValidation(meiXML, validation);
+      // reports the messages, and those of Schematron validation when they are there
+      validateSchematron(meiXML, validation, !!options.forceValidate);
     } else if (v.validatorWithSchema && !document.getElementById('autoValidate').checked) {
       v.setValidationStatusToManual();
     }

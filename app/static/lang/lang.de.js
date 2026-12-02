@@ -1302,6 +1302,11 @@ export const lang = {
     text: 'Validierungsbericht automatisch anzeigen',
     description: 'Validierungsbericht automatisch anzeigen, nachdem eine Validierung durchgeführt wurde.',
   },
+  schematronValidate: {
+    text: 'Schematron-Validierung',
+    description:
+      'Nach der Schema-Validierung auch gegen die im Schema eingebetteten Schematron-Regeln validieren. Standardmäßig eingeschaltet für die Schemata von MEI 4.0.1 und 5.1; bei anderen Schemata dauert es einige Sekunden länger.',
+  },
   validatorEngine: {
     text: 'Schema-Validator',
     description:
@@ -1382,6 +1387,11 @@ export const lang = {
   validatingAgainst: { text: 'Validieren gegen' },
   validatedAgainst: { text: 'Validiert gegen' },
   validationMessages: { text: 'Validierungsmeldungen' },
+  schemaValidation: { text: 'Schema-Validierung' },
+  schematronValidation: { text: 'Schematron-Validierung' },
+  schematronValidationRunning: { text: 'läuft…' },
+  schematronValidationOff: { text: 'ausgeschaltet (siehe Editor-Einstellungen)' },
+  schematronValidationNoRules: { text: 'keine Schematron-Regeln im Schema' },
   validationComplete: { text: 'Validierung abgeschlossen' },
   validationFailed: { text: 'Validierung fehlgeschlagen' },
   noErrors: { text: 'keine Fehler' },

@@ -1278,6 +1278,11 @@ export const lang = {
     text: 'Аутоматски прикажи извештај о валидацији',
     description: 'Аутоматски прикажи извештај о валидацији након што је валидација извршена',
   },
+  schematronValidate: {
+    text: 'Schematron валидација',
+    description:
+      'Након валидације шеме валидирај и према Schematron правилима уграђеним у шему. Подразумевано укључено за шеме MEI 4.0.1 и 5.1; за друге шеме траје неколико секунди дуже.',
+  },
   validatorEngine: {
     text: 'Валидатор шеме',
     description:
@@ -1357,6 +1362,11 @@ export const lang = {
   validatingAgainst: { text: 'Валидација против' },
   validatedAgainst: { text: 'Валидирано против' },
   validationMessages: { text: 'поруке о валидацији' },
+  schemaValidation: { text: 'Валидација шеме' },
+  schematronValidation: { text: 'Schematron валидација' },
+  schematronValidationRunning: { text: 'у току…' },
+  schematronValidationOff: { text: 'искључено (види подешавања уређивача)' },
+  schematronValidationNoRules: { text: 'нема Schematron правила у шеми' },
   validationComplete: { text: 'Валидација завршена' },
   validationFailed: { text: 'Валидација није успела' },
   noErrors: { text: 'нема грешака' },

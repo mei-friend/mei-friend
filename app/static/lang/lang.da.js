@@ -1291,6 +1291,11 @@ export const lang = {
     text: 'Automatisk vis valideringsrapport',
     description: 'Vis valideringsrapport automatisk efter validering er udført',
   },
+  schematronValidate: {
+    text: 'Schematron-validering',
+    description:
+      'Validér også mod de Schematron-regler, der er indlejret i skemaet, efter skemavalideringen. Slået til som standard for skemaerne til MEI 4.0.1 og 5.1; for andre skemaer tager det nogle sekunder længere.',
+  },
   validatorEngine: {
     text: 'Skemavalidator',
     description:
@@ -1370,6 +1375,11 @@ export const lang = {
   validatingAgainst: { text: 'Validerer mod' },
   validatedAgainst: { text: 'Valideret mod' },
   validationMessages: { text: 'valideringsbeskeder' },
+  schemaValidation: { text: 'Skemavalidering' },
+  schematronValidation: { text: 'Schematron-validering' },
+  schematronValidationRunning: { text: 'kører…' },
+  schematronValidationOff: { text: 'slået fra (se editorindstillinger)' },
+  schematronValidationNoRules: { text: 'ingen Schematron-regler i skemaet' },
   validationComplete: { text: 'Validering fuldført' },
   validationFailed: { text: 'Validering mislykkedes' },
   noErrors: { text: 'ingen fejl' },
