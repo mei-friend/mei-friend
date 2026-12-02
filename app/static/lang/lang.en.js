@@ -1317,6 +1317,13 @@ export const lang = {
     text: 'Auto show validation report',
     description: 'Show validation report automatically after validation has been performed',
   },
+  validatorEngine: {
+    text: 'Schema validator',
+    description:
+      'Library used to validate the encoding against its RelaxNG schema: ' +
+      'libxml2 (WebAssembly build provided by Verovio) or ' +
+      'salve (JavaScript), which gives one message per error, naming the element and attribute concerned',
+  },
   autoCloseBrackets: {
     text: 'Auto close brackets',
     description: 'Automatically close brackets at input',
@@ -1359,11 +1366,11 @@ export const lang = {
   // main.js alert messages
   safariAutoValidateWarning: {
     text:
-      'On Safari, mei-friend has to validate in the browser window itself, ' +
-      'because validation does not run in a worker there. With automatic validation ' +
+      'On Safari, the libxml2 schema validator has to run in the browser window itself, ' +
+      'because it does not run in a worker there. With automatic validation ' +
       'switched on, the interface therefore pauses briefly after each change, the ' +
       'longer the larger the encoding. Switch it off to validate on demand, by ' +
-      'clicking the validation status icon.',
+      'clicking the validation status icon, or choose salve as schema validator.',
   },
   githubLoggedOutWarning: {
     text: `You have logged out of mei-friend's GitHub integration, but your browser is still logged in to GitHub!

@@ -184,6 +184,7 @@ export const lang = {
   toggleDotsText: { text: 'Puntjes wisselen' },
   cleanAccidText: { text: 'Controleer @accid.ges' },
   meterConformanceText: { text: 'Controleer @metcon' },
+  checkLinkedElementsText: { text: 'Gekoppelde elementen controleren' },
   renumberMeasuresTestText: { text: 'Herhaal maten (test)' },
   renumberMeasuresExecText: { text: 'Herhaal maten (uitvoeren)' },
   convertAttributesToElementsText: {
@@ -411,9 +412,6 @@ export const lang = {
   addDiminuendoHairpinText: { text: 'Diminuendo haak' },
   addBeamText: { text: 'Balk' },
   addBeamSpanText: { text: 'Balkspan' },
-  addSuppliedText: { text: 'Toegevoegd' },
-  addSuppliedArticText: { text: 'Toegevoegd (Articulatie)' },
-  addSuppliedAccidText: { text: 'Toegevoegd (Accident)' },
   addArpeggioText: { text: 'Arpeggio' },
   addFermataText: { text: 'Fermate' },
   addGlissandoText: { text: 'Glissando' },
@@ -470,6 +468,13 @@ export const lang = {
   verovioLoaded: { text: 'geladen' },
   convertedToPdf: { text: 'omgezet naar PDF' },
   statusBarCompute: { text: 'Berekenen' },
+  notationStaleXmlInvalid: { text: 'Weergave gepauzeerd – wachten op geldige XML' },
+  notationErrorBadgeLabel: { text: 'Verovio-fout:' },
+  notationErrorBadgeLabelPlural: { text: 'Verovio-fouten:' },
+  notationWarningBadgeLabel: { text: 'Verovio-waarschuwing:' },
+  notationWarningBadgeLabelPlural: { text: 'Verovio-waarschuwingen:' },
+  notationBadgeClickToExpand: { text: 'klik om uit te klappen' },
+  notationBadgeClickToContract: { text: 'klik om in te klappen' },
   middleFooterPage: { text: 'pagina' },
   middleFooterOf: { text: 'van' },
   middleFooterLoaded: { text: 'geladen' },
@@ -502,6 +507,9 @@ export const lang = {
   breaksSelectLine: { text: 'Systeem' },
   breaksSelectEncoded: { text: 'Systeem en pagina' },
   breaksSelectSmart: { text: 'Slim' },
+  choiceSelect: { description: 'Kies welke inhoud van choice-elementen wordt weergegeven' },
+  choiceDefault: { text: '(standaardkeuze)' },
+  noChoice: { text: '(geen keuze beschikbaar)' },
   updateControlsLabel: {
     text: 'Bijwerken',
     description: 'Controleer bijwerkgedrag van notatie na wijzigingen in codering',
@@ -678,9 +686,40 @@ export const lang = {
   annotationCloseButtonText: { text: 'Annotatiespaneel sluiten' },
   hideAnnotationPanelButton: { description: 'Annotatiespaneel sluiten' },
   closeAnnotationPanelButton: { description: 'Annotatiespaneel sluiten' },
-  annotationToolsButton: { text: 'Gereedschappen', description: 'Annotatiegereedschappen' },
-  annotationListButton: { text: 'Lijst', description: 'Annotaties lijst' },
+  markupToolsButton: { description: 'Markup-gereedschappen' },
+  annotationToolsButton: { description: 'Annotatiegereedschappen' },
+  annotationListButton: { description: 'Annotaties lijst' },
   writeAnnotStandoffText: { text: 'Web Annotatie' },
+  annotationToolDomainSelectorLegend: { text: 'Opslag voor annotaties kiezen' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Type doel',
+    description: 'Kies een doeltype voor de annotatie',
+  },
+  annotationToolTargetTypeElements: {
+    description: 'De geselecteerde MEI-elementen annoteren met @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Opsomming van elementen',
+    description: 'De geselecteerde MEI-elementen annoteren met @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Het bereik van de geselecteerde MEI-elementen annoteren met @startid en @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Elementbereik',
+    description: 'Het bereik van de geselecteerde MEI-elementen annoteren met @startid en @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description:
+      'Het tijdsinterval dat overeenkomt met de geselecteerde MEI-elementen annoteren met @tstamp en @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Metrisch bereik',
+    description:
+      'Het tijdsinterval dat overeenkomt met de geselecteerde MEI-elementen annoteren met @tstamp en @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Annotatie invoegen' },
+  insertStandoffAnnotationLegend: { text: 'Stand-off-annotatie invoegen' },
   annotationToolsIdentifyTitle: { text: 'Identificeren' },
   annotationToolsIdentifySpan: { text: 'Muzikaal Object Identificeren' },
   annotationToolsHighlightTitle: { text: 'Markeren' },
@@ -696,6 +735,9 @@ export const lang = {
   loadWebAnnotationMessage2: { text: 'probeer het opnieuw' },
   noAnnotationsToDisplay: { text: 'Geen annotaties om weer te geven' },
   flipPageToAnnotationText: { description: 'Blader naar deze annotatie' },
+  describeMarkup: { description: 'Deze markup beschrijven' },
+  deleteMarkup: { description: 'Deze markup verwijderen' },
+  deleteMarkupConfirmation: { text: 'Weet u zeker dat u deze markup wilt verwijderen?' },
   deleteAnnotation: { description: 'Verwijder deze annotatie' },
   deleteAnnotationConfirmation: { text: 'Weet u zeker dat u deze annotatie wilt verwijderen?' },
   makeStandOffAnnotation: {
@@ -719,6 +761,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Sorry, kan momenteel geen annotaties buiten &lt;score&gt; plaatsen',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: 'De annotatie kan niet worden geschreven: ten minste één element in de selectie heeft geen xml:id.',
+    text2: 'Ken identifiers toe via "Bewerken" -> "IDs aan MEI toevoegen" en probeer het opnieuw.',
   },
   annotationWithoutIdWarning: {
     text1: 'Kan geen annotatie schrijven omdat MEI ankerpunt geen xml:id heeft.',
@@ -1049,17 +1095,149 @@ export const lang = {
     text: 'Redactionele inhoud beheren',
     description: 'Controleer de behandeling van <supplied> elementen',
   },
-  showSupplied: {
-    text: 'Toon <supplied> elementen',
-    description: 'Markeer alle elementen die door een <supplied> element worden omvat',
+  showMarkup: {
+    text: 'Redactionele markup-elementen tonen',
+    description: 'Alle elementen binnen redactionele markup-elementen markeren',
+  },
+  markupToPDF: {
+    text: 'Markup in PDF tonen',
+    description: 'Redactionele markup in de PDF-export tonen',
+  },
+  alternativeVersionContent: {
+    text: 'Inhoud van alternatieve coderingen',
+    description:
+      'Kies de standaardinhoud van alternatieve coderingen: nieuw aangemaakte alternatieve coderingen zijn leeg of kopieën van de oorspronkelijke lezing',
+    labels: ['leeg', 'kopie'],
   },
   suppliedColor: {
     text: 'Selecteer <supplied> markeerkleur',
     description: 'Selecteer <supplied> markeerkleur',
   },
+  unclearColor: {
+    text: 'Markeerkleur voor <unclear> kiezen',
+    description: 'Markeerkleur voor <unclear> kiezen',
+  },
+  sicColor: {
+    text: 'Markeerkleur voor <sic> kiezen',
+    description: 'Markeerkleur voor <sic> kiezen',
+  },
+  corrColor: {
+    text: 'Markeerkleur voor <corr> kiezen',
+    description: 'Markeerkleur voor <corr> kiezen',
+  },
+  origColor: {
+    text: 'Markeerkleur voor <orig> kiezen',
+    description: 'Markeerkleur voor <orig> kiezen',
+  },
+  regColor: {
+    text: 'Markeerkleur voor <reg> kiezen',
+    description: 'Markeerkleur voor <reg> kiezen',
+  },
+  addColor: {
+    text: 'Markeerkleur voor <add> kiezen',
+    description: 'Markeerkleur voor <add> kiezen',
+  },
+  delColor: {
+    text: 'Markeerkleur voor <del> kiezen',
+    description: 'Markeerkleur voor <del> kiezen',
+  },
   respSelect: {
     text: 'Selecteer <supplied> verantwoordelijkheid',
     description: 'Selecteer verantwoordelijkheids-id',
+  },
+  selectionSelect: {
+    text: 'Standaardselectie voor markup',
+    description:
+      'Kies of nieuw aangemaakte markup de geselecteerde elementen, articulaties of accidentalen omsluit',
+    labels: ['Geselecteerde elementen', 'Articulatie', 'Accidentalen'],
+    valuesDescriptions: [
+      'Markup toevoegen aan de geselecteerde elementen.',
+      'Markup toevoegen aan articulaties binnen de selectie.',
+      'Markup toevoegen aan accidentalen binnen de selectie.',
+    ],
+  },
+  alternativeEncodingsGrp: {
+    text: 'Alternatieve codering toevoegen',
+    description: 'Markup-elementen invoegen die meerdere versies bevatten.',
+  },
+  addChoiceText: {
+    text: '<choice>',
+    description: 'Groepeert een aantal alternatieve coderingen voor dezelfde plaats in een tekst. ',
+  },
+  choiceSicCorr: {
+    description: 'Zet de selectie in <sic> en voeg <corr> toe.',
+  },
+  choiceCorrSic: {
+    description: 'Zet de selectie in <corr> en voeg <sic> toe.',
+  },
+  choiceOrigReg: {
+    description: 'Zet de selectie in <orig> en voeg <reg> toe.',
+  },
+  choiceRegOrig: {
+    description: 'Zet de selectie in <reg> en voeg <orig> toe.',
+  },
+  choiceContentTarget: {
+    description: 'Kies eerst inhoud voor dit element door met de muis over <choice> te gaan.',
+  },
+  addSubstText: {
+    text: '<subst>',
+    description:
+      '(substitutie) – Groepeert transcriptie-elementen wanneer de combinatie als één ingreep in de tekst moet worden beschouwd.',
+  },
+  substAddDel: {
+    description: 'Zet de selectie in <add> en voeg <del> toe.',
+  },
+  substDelAdd: {
+    description: 'Zet de selectie in <del> en voeg <add> toe.',
+  },
+  substContentTarget: {
+    description: 'Kies eerst inhoud voor dit element door met de muis over <subst> te gaan.',
+  },
+  editInterventionsGrp: {
+    text: 'Redactionele ingreep toevoegen',
+    description: 'Markup-elementen invoegen waarmee redactionele ingrepen worden gecodeerd.',
+  },
+  addSuppliedText: {
+    text: '<supplied>',
+    description: 'Bevat materiaal dat om welke reden dan ook door de transcribent of redacteur is aangevuld.',
+  },
+  addUnclearText: {
+    text: '<unclear>',
+    description:
+      'Bevat materiaal dat niet met zekerheid kan worden getranscribeerd omdat het in de bron onleesbaar of onverstaanbaar is.',
+  },
+  addSicText: { text: '<sic>', description: 'Bevat kennelijk onjuist of onnauwkeurig materiaal.' },
+  addCorrText: {
+    text: '<corr>',
+    description: '(correctie) – Bevat de juiste vorm van een kennelijk foutieve passage.',
+  },
+  addOrigText: {
+    text: '<orig>',
+    description:
+      '(origineel) – Bevat materiaal dat als volgend op het origineel is gemarkeerd, in plaats van genormaliseerd of gecorrigeerd te zijn.',
+  },
+  addRegText: {
+    text: '<reg>',
+    description: '(regularisering) – Bevat materiaal dat in zekere zin is geregulariseerd of genormaliseerd.',
+  },
+  descMarkupGrp: {
+    text: 'Beschrijvende markup toevoegen',
+    description: 'Markup-elementen waarmee ingrepen in het bronmateriaal worden gecodeerd.',
+  },
+  addAddText: { text: '<add>', description: '(toevoeging) – Markeert een toevoeging aan de tekst.' },
+  addDelText: {
+    text: '<del>',
+    description:
+      '(deletie) – Bevat informatie die door een auteur, kopiist, annotator of corrector in de brontekst is geschrapt, als geschrapt is gemarkeerd of anderszins als overbodig of onecht is aangeduid.',
+  },
+  missingParentIdWarning: {
+    text: 'De actie is alleen mogelijk als het bovenliggende element een xml:id heeft. Voeg eerst xml:ids aan het document toe.',
+  },
+  handleMissingParentIdAbort: {
+    text: 'Annuleren',
+  },
+  handleMissingParentIdProceed: {
+    text: 'IDs aan MEI toevoegen',
   },
 
   //  EDITOR SETTINGS / CODEMIRROR SETTINGS
@@ -1118,6 +1296,13 @@ export const lang = {
     text: 'Automatisch validatierapport weergeven',
     description: 'Automatisch validatierapport weergeven na validatie',
   },
+  validatorEngine: {
+    text: 'Schemavalidator',
+    description:
+      'Bibliotheek waarmee de codering tegen haar RelaxNG-schema wordt gevalideerd: ' +
+      'libxml2 (WebAssembly-build geleverd door Verovio) of ' +
+      'salve (JavaScript), dat per fout één melding geeft en het betrokken element en attribuut noemt',
+  },
   autoCloseBrackets: {
     text: 'Automatisch haakjes sluiten',
     description: 'Sluit haakjes automatisch bij invoer',
@@ -1157,14 +1342,16 @@ export const lang = {
     text: 'Standaard',
     description: 'Herstellen naar Verovio voor mei-friend standaardinstellingen',
   },
+  safariAutoValidateWarning: {
+    text:
+      'In Safari moet mei-friend in het browservenster zelf valideren, ' +
+      'omdat validatie daar niet in een worker draait. Met automatische validatie ' +
+      'ingeschakeld hapert de interface daarom na elke wijziging kort, en wel langer ' +
+      'naarmate de codering groter is. Schakel haar uit om op verzoek te valideren, ' +
+      'door op het validatiepictogram te klikken.',
+  },
 
   // main.js alert messages
-  isSafariWarning: {
-    text:
-      'Het lijkt erop dat u Safari als uw browser gebruikt, waarop ' +
-      'mei-friend helaas geen schema validatie ondersteunt. ' +
-      'Gebruik een andere browser voor volledige validatieondersteuning.',
-  },
   githubLoggedOutWarning: {
     text: `U bent uitgelogd van mei-friend's GitHub-integratie, maar uw browser is nog steeds ingelogd bij GitHub!
       <a href="https://github.com/logout" target="_blank">Klik hier om uit te loggen van GitHub</a>.`,
@@ -1241,6 +1428,13 @@ export const lang = {
     text:
       "Wilt u deze taak voltooien? Uw werk wordt opgeslagen en doorgegeven aan ‘Let's\u00a0Encode!’, en de taak wordt afgesloten.",
   },
+  letsEncodeValidating: { text: 'Uw codering wordt gecontroleerd…' },
+  letsEncodeInvalidPrompt: {
+    text: 'Uw codering is nog geen geldige MEI, en een taak kan pas worden afgerond wanneer dat zo is. Het validatierapport somt de problemen op en waar ze te vinden zijn. U kunt uw werk intussen blijven opslaan.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'Uw codering kan op dit moment niet worden gecontroleerd, en een taak kan pas worden afgerond wanneer zij als geldige MEI is herkend. Sla uw werk op en probeer het later opnieuw.',
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Deze taak afbreken? Uw werk eraan gaat verloren, ook wat u al hebt opgeslagen, en ‘Let's\u00a0Encode!’ krijgt te horen dat u de taak niet hebt voltooid.",
@@ -1271,6 +1465,17 @@ export const lang = {
   githubMessage: { text: 'Bericht' },
   none: { text: 'Geen' },
   commitFileNameText: { text: 'Bestandsnaam' },
+  cloneError: { text: 'Fout bij het klonen van de repository. ' },
+  repoTooLargeError: { text: 'De repository is te groot om te klonen: ' },
+  repoSizeWarning: {
+    text: 'Om het gevraagde bestand van GitHub te openen, moet mei-friend deze tamelijk grote repository klonen. Weet u zeker dat u wilt doorgaan? Hoeveelheid te downloaden gegevens: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Annuleren',
+  },
+  repoSizeWarningProceed: {
+    text: 'Doorgaan',
+  },
   forkRepository: { text: 'Fork repository' },
   forkError: { text: 'Sorry, kon repository niet fork' },
   forkBranchMissingError: {
@@ -1296,20 +1501,30 @@ export const lang = {
   accidGesCodeCheckerTitle: {
     text: 'Controleer @accid.ges attributen (tegen toonsoort, maat-accidenten en bindbogen).',
   },
+  metConCodeCheckerTitle: {
+    text: 'Controle van de maatsoortconformiteit (ten minste één laag per notenbalk heeft het aantal tellen van de maatsoort).',
+  },
   codeCheckerFix: { text: 'Repareren' },
   codeCheckerFixAll: { text: 'Alles repareren' },
   codeCheckerIgnore: { text: 'Negeren' },
   codeCheckerIgnoreAll: { text: 'Alles negeren' },
+  codeCheckerStop: { text: 'Stoppen' },
+  codeCheckerStopped: { text: 'Controle gestopt.' },
   codeCheckerCheckingCode: { text: 'Code controleren...' },
   codeCheckerNoAccidMessagesFound: { text: 'Alle accid.ges attributen lijken correct.' },
+  codeCheckerMeterConformanceMessage: { text: 'Alle maten voldoen aan hun maatsoort.' },
   codeCheckerMeasure: { text: 'Maat' },
+  codeCheckerStaff: { text: 'Notenbalk' },
   codeCheckerNote: { text: 'Noot' },
   codeCheckerHasBoth: { text: 'heeft beide' },
   codeCheckerAnd: { text: 'en' },
+  codeCheckerHasADurationOf: { text: 'heeft een duur van' },
+  codeCheckerInsteadOf: { text: 'in plaats van' },
   codeCheckerRemove: { text: 'Verwijderen' },
   codeCheckerFixTo: { text: 'Repareren naar' },
   codeCheckerAdd: { text: 'Toevoegen' },
   codeCheckerWithContradictingContent: { text: 'met tegenstrijdige inhoud' },
+  codeCheckerWithAgreeingContent: { text: 'met overeenkomende inhoud' },
   codeCheckerTiedNote: { text: 'Gebonden noot' },
   codeCheckerNotSamePitchAs: { text: 'niet dezelfde toonhoogte als' },
   codeCheckerNotSameOctaveAs: { text: 'niet hetzelfde octaaf als' },
@@ -1318,6 +1533,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'heeft extra' }, // has superfluous
   codeCheckerLacksAn: { text: 'mist een' },
   codeCheckerBecauseAlreadyDefined: { text: 'omdat het eerder in de maat is gedefinieerd' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Controle van gekoppelde elementen (verwijzingen via startid, endid, plist en andere koppelingsattributen).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Alle verwijzingen naar gekoppelde elementen zijn in de codering gevonden.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— doel niet in de codering gevonden' },
+  codeCheckerLinkingAttrEmpty: { text: '— koppelingsattribuut zonder waarde' },
+  codeCheckerPlistMultipleBlanks: { text: '— bevat meerdere of omringende spaties tussen de items' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

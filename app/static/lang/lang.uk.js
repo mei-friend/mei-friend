@@ -1273,9 +1273,6 @@ export const lang = {
   },
 
   // main.js alert messages
-  isSafariWarning: {
-    text: 'Схоже, що ви використовуєте Safari як свій браузер, на якому на жаль, mei-friend не підтримує схемну перевірку. Будь ласка, використовуйте інший браузер для повної підтримки перевірки.',
-  },
   githubLoggedOutWarning: {
     text: `Ви вийшли зі свого облікового запису GitHub у mei-friend, але ваш браузер все ще залишається увійденим в GitHub! <a href="https://github.com/logout" target="_blank">Клацніть тут, щоб вийти з GitHub</a>.`,
   },

@@ -1279,12 +1279,6 @@ export const lang = {
   },
 
   // Alert-mesaĝoj en main.js
-  isSafariWarning: {
-    text:
-      'Ŝajnas, ke vi uzas Safari kiel vian retumilon, sur kiu ' +
-      'mei-friend bedaŭrinde ne subtenas ŝemvalidan. ' +
-      'Bonvolu uzi alian retumilon por plena validan subteno.',
-  },
   githubLoggedOutWarning: {
     text: `Vi elsalutis el mei-friend's GitHub-integriĝo, sed via retumilo ankoraŭ estas ensalutita en GitHub!
     <a href="https://github.com/logout" target="_blank">Klaku ĉi tie por elsaluti el GitHub</a>.`,

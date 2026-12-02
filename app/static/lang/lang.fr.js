@@ -190,6 +190,7 @@ export const lang = {
   toggleDotsText: { text: 'Activar punxat' },
   cleanAccidText: { text: 'Vérifier les @accid.ges' },
   meterConformanceText: { text: 'Vérifier les @metcon' },
+  checkLinkedElementsText: { text: 'Vérifier les éléments liés' },
   renumberMeasuresTestText: { text: 'Renommer les mesures (test)' },
   renumberMeasuresExecText: { text: 'Renommer les mesures (exécution)' },
   convertAttributesToElementsText: {
@@ -475,6 +476,13 @@ export const lang = {
   verovioLoaded: { text: 'chargé' },
   convertedToPdf: { text: 'converti en PDF' },
   statusBarCompute: { text: 'Calculer' },
+  notationStaleXmlInvalid: { text: 'Rendu suspendu – en attente de XML valide' },
+  notationErrorBadgeLabel: { text: 'Erreur Verovio :' },
+  notationErrorBadgeLabelPlural: { text: 'Erreurs Verovio :' },
+  notationWarningBadgeLabel: { text: 'Avertissement Verovio :' },
+  notationWarningBadgeLabelPlural: { text: 'Avertissements Verovio :' },
+  notationBadgeClickToExpand: { text: 'cliquer pour développer' },
+  notationBadgeClickToContract: { text: 'cliquer pour réduire' },
   middleFooterPage: { text: 'page' },
   middleFooterOf: { text: 'sur' },
   middleFooterLoaded: { text: 'chargées' },
@@ -691,6 +699,36 @@ export const lang = {
   annotationToolsButton: { description: "Outils d'annotation" },
   annotationListButton: { description: 'Liste des annotations' },
   writeAnnotStandoffText: { text: 'Annotation Web' },
+  annotationToolDomainSelectorLegend: { text: "Choisir le stockage de l'annotation" },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Type de cible',
+    description: "Choisir un type de cible pour l'annotation",
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Annoter les éléments MEI sélectionnés au moyen de @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: "Énumération d'éléments",
+    description: 'Annoter les éléments MEI sélectionnés au moyen de @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: "Annoter l'étendue des éléments MEI sélectionnés au moyen de @startid et @endid",
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: "Étendue d'éléments",
+    description: "Annoter l'étendue des éléments MEI sélectionnés au moyen de @startid et @endid",
+  },
+  annotationToolTargetTypeInterval: {
+    description:
+      "Annoter l'intervalle de temps correspondant aux éléments MEI sélectionnés au moyen de @tstamp et @tstamp2",
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Étendue métrique',
+    description:
+      "Annoter l'intervalle de temps correspondant aux éléments MEI sélectionnés au moyen de @tstamp et @tstamp2",
+  },
+  insertInlineAnnotationLegend: { text: 'Insérer une annotation' },
+  insertStandoffAnnotationLegend: { text: 'Insérer une annotation distante' },
   annotationToolsIdentifyTitle: { text: 'Identifier' },
   annotationToolsIdentifySpan: { text: 'Identifier un objet musical' },
   annotationToolsHighlightTitle: { text: 'Surligner' },
@@ -731,6 +769,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: "Désolé, il est actuellement impossible d'écrire des annotations placées à l'extérieur de la balise <score>",
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: "Impossible d'écrire l'annotation : au moins un élément de la sélection n'a pas de xml:id.",
+    text2: 'Veuillez attribuer des identifiants via « Manipuler » -> « Ajouter des IDs au MEI », puis réessayez.',
   },
   annotationWithoutIdWarning: {
     text1: "Impossible d'écrire une annotation car le point d'ancrage MEI ne possède pas d'identifiant xml:",
@@ -826,6 +868,15 @@ export const lang = {
     text: '<del>',
     description:
       '(suppression) - Contient des informations supprimées, marquées comme supprimées ou indiquées comme superflues ou erronées dans le texte de copie par un auteur, un scribe, un annotateur ou un correcteur.',
+  },
+  missingParentIdWarning: {
+    text: "L'action n'est possible que si l'élément parent possède un xml:id. Veuillez d'abord ajouter des xml:ids au document.",
+  },
+  handleMissingParentIdAbort: {
+    text: 'Annuler',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Ajouter des IDs au MEI',
   },
 
   // MIDI
@@ -1263,6 +1314,13 @@ export const lang = {
     text: 'Afficher le rapport de validation automatiquement',
     description: 'Afficher automatiquement le rapport de validation après que la validation a été effectuée',
   },
+  validatorEngine: {
+    text: 'Validateur de schéma',
+    description:
+      "Bibliothèque utilisée pour valider l'encodage par rapport à son schéma RelaxNG : " +
+      'libxml2 (build WebAssembly fourni par Verovio) ou ' +
+      "salve (JavaScript), qui donne un message par erreur en nommant l'élément et l'attribut concernés",
+  },
   autoCloseBrackets: {
     text: 'Fermeture automatique des crochets',
     description: "Ferme automatiquement les crochets à l'entrée",
@@ -1302,14 +1360,16 @@ export const lang = {
     text: 'Défaut',
     description: 'Réinitialise Verovio aux valeurs par défaut de mei-friend',
   },
+  safariAutoValidateWarning: {
+    text:
+      "Sur Safari, mei-friend doit valider dans la fenêtre du navigateur elle-même, " +
+      "car la validation n'y fonctionne pas dans un worker. Avec la validation automatique " +
+      "activée, l'interface se fige donc brièvement après chaque modification, d'autant plus " +
+      "longtemps que l'encodage est volumineux. Désactivez-la pour valider à la demande, " +
+      "en cliquant sur l'icône d'état de validation.",
+  },
 
   // main.js alert messages / Messages d'alerte main.js
-  isSafariWarning: {
-    text:
-      'Il semble que vous utilisez Safari comme navigateur, sur lequel ' +
-      'mei-friend ne prend malheureusement pas en charge la validation de schéma pour le moment. ' +
-      'Veuillez utiliser un autre navigateur pour une validation complète.',
-  },
   githubLoggedOutWarning: {
     text: `Vous vous êtes déconnecté de l'intégration GitHub de mei-friend, 
   mais votre navigateur est toujours connecté à GitHub! 
@@ -1393,6 +1453,13 @@ export const lang = {
     text:
       "Voulez-vous terminer cette tâche ? Votre travail sera enregistré et transmis à «\u00a0Let's\u00a0Encode!\u00a0», et la tâche sera clôturée.",
   },
+  letsEncodeValidating: { text: 'Vérification de votre encodage…' },
+  letsEncodeInvalidPrompt: {
+    text: "Votre encodage n'est pas encore du MEI valide, et une tâche ne peut être terminée qu'une fois qu'il l'est. Le rapport de validation énumère les problèmes et leur emplacement. Vous pouvez continuer à enregistrer votre travail entre-temps.",
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: "Votre encodage ne peut pas être vérifié pour le moment, et une tâche ne peut être terminée que lorsqu'il est reconnu comme du MEI valide. Veuillez enregistrer votre travail et réessayer plus tard.",
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Abandonner cette tâche ? Votre travail sera perdu, y compris ce que vous avez déjà enregistré, et «\u00a0Let's\u00a0Encode!\u00a0» sera informé que vous n'avez pas terminé la tâche.",
@@ -1424,6 +1491,17 @@ export const lang = {
   githubMessage: { text: 'Message' },
   none: { text: 'Aucun' },
   commitFileNameText: { text: 'Nom du fichier' },
+  cloneError: { text: 'Erreur lors du clonage du dépôt. ' },
+  repoTooLargeError: { text: 'Le dépôt est trop volumineux pour être cloné : ' },
+  repoSizeWarning: {
+    text: "Pour ouvrir le fichier demandé depuis GitHub, mei-friend doit cloner ce dépôt plutôt volumineux. Voulez-vous vraiment continuer ? Volume de données à télécharger : ",
+  },
+  repoSizeWarningCancel: {
+    text: 'Annuler',
+  },
+  repoSizeWarningProceed: {
+    text: 'Continuer',
+  },
   forkRepository: { text: 'Créer une copie du répertoire' },
   forkError: { text: 'Désolé, impossible de créer une copie du répertoire' },
   forkBranchMissingError: {
@@ -1458,6 +1536,8 @@ export const lang = {
   codeCheckerFixAll: { text: 'Tout corriger' },
   codeCheckerIgnore: { text: 'Ignorer' },
   codeCheckerIgnoreAll: { text: 'Tout ignorer' },
+  codeCheckerStop: { text: 'Arrêter' },
+  codeCheckerStopped: { text: 'Vérification arrêtée.' },
   codeCheckerCheckingCode: { text: 'Vérification du code en cours...' },
   codeCheckerNoAccidMessagesFound: { text: 'Tous les attributs accid.ges semblent corrects.' },
   codeCheckerMeterConformanceMessage: { text: 'Toutes les mesures sont conformes à leurs signatures temporelles.' },
@@ -1472,6 +1552,7 @@ export const lang = {
   codeCheckerFixTo: { text: 'Corriger à' },
   codeCheckerAdd: { text: 'Ajouter' },
   codeCheckerWithContradictingContent: { text: 'avec un contenu contradictoire' },
+  codeCheckerWithAgreeingContent: { text: 'au contenu concordant' },
   codeCheckerTiedNote: { text: 'Note liée' },
   codeCheckerNotSamePitchAs: { text: 'pas la même hauteur que' },
   codeCheckerNotSameOctaveAs: { text: 'pas le même octave que' },
@@ -1480,6 +1561,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'possède un élément supplémentaire' },
   codeCheckerLacksAn: { text: "manque d'un" },
   codeCheckerBecauseAlreadyDefined: { text: 'car il a été défini plus tôt dans la mesure' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Vérification des éléments liés (références via startid, endid, plist et autres attributs de liaison).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: "Toutes les références d'éléments liés ont été trouvées dans l'encodage.",
+  },
+  codeCheckerLinkedElementNotFound: { text: "— cible introuvable dans l'encodage" },
+  codeCheckerLinkingAttrEmpty: { text: '— attribut de liaison sans valeur' },
+  codeCheckerPlistMultipleBlanks: { text: '— contient des espaces multiples ou superflus entre les entrées' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

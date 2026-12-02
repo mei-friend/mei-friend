@@ -397,8 +397,6 @@ export const lang = {
   addBeamText: { text: '符尾连线' },
   addBeamSpanText: { text: '符尾连线范围' },
   addSuppliedText: { text: '补充' },
-  addSuppliedArticText: { text: '补充（Artic）' },
-  addSuppliedAccidText: { text: '补充（Accid）' },
   addArpeggioText: { text: '琶音' },
   addFermataText: { text: '延长' },
   addGlissandoText: { text: '滑音' },
@@ -644,8 +642,8 @@ export const lang = {
   annotationCloseButtonText: { text: '关闭注释面板' },
   hideAnnotationPanelButton: { description: '关闭注释面板' },
   closeAnnotationPanelButton: { description: '关闭注释面板' },
-  annotationToolsButton: { text: '工具', description: '注释工具' },
-  annotationListButton: { text: '列表', description: '列出注释' },
+  annotationToolsButton: { description: '注释工具' },
+  annotationListButton: { description: '列出注释' },
   writeAnnotStandoffText: { text: '网络注释' },
   annotationToolsIdentifyTitle: { text: '识别' },
   annotationToolsIdentifySpan: { text: '识别音乐对象' },
@@ -986,10 +984,6 @@ export const lang = {
     text: '处理编辑内容',
     description: '控制 <supplied> 元素的处理',
   },
-  showSupplied: {
-    text: '显示 <supplied> 元素',
-    description: '突出显示所有包含在 <supplied> 元素中的元素',
-  },
   suppliedColor: {
     text: '选择 <supplied> 高亮颜色',
     description: '选择 <supplied> 高亮颜色',
@@ -1096,12 +1090,6 @@ export const lang = {
   },
 
   // main.js alert messages
-  isSafariWarning: {
-    text:
-      '看起来您正在使用 Safari 浏览器，' +
-      'mei-friend 在 Safari 上不支持模式验证。' +
-      '请使用其他浏览器以获得完整的验证支持。',
-  },
   githubLoggedOutWarning: {
     text: `您已注销 mei-friend 的 GitHub 集成，但您的浏览器仍然登录 GitHub！
       <a href="https://github.com/logout" target="_blank">点击此处退出 GitHub</a>。`,

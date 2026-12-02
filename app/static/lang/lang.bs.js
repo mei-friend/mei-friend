@@ -411,8 +411,6 @@ export const lang = {
   addBeamText: { text: 'Grupa nota' },
   addBeamSpanText: { text: 'Razmak između grupa nota' },
   addSuppliedText: { text: 'Ispravka' },
-  addSuppliedArticText: { text: 'Ispravka (Artikulacija)' },
-  addSuppliedAccidText: { text: 'Ispravka (Akcent)' },
   addArpeggioText: { text: 'Arpeđo' },
   addFermataText: { text: 'Fermata' },
   addGlissandoText: { text: 'Gliđando' },
@@ -674,8 +672,8 @@ export const lang = {
   annotationCloseButtonText: { text: 'Zatvori panel sa napomenama' },
   hideAnnotationPanelButton: { description: 'Zatvori panel sa napomenama' },
   closeAnnotationPanelButton: { description: 'Zatvori panel sa napomenama' },
-  annotationToolsButton: { text: 'Alatke', description: 'Alatke za napomene' },
-  annotationListButton: { text: 'Lista', description: 'Lista napomena' },
+  annotationToolsButton: { description: 'Alatke za napomene' },
+  annotationListButton: { description: 'Lista napomena' },
   writeAnnotStandoffText: { text: 'Web napomena' },
   annotationToolsIdentifyTitle: { text: 'Identifikacija' },
   annotationToolsIdentifySpan: { text: 'Identifikacija muzičkog objekta' },
@@ -1035,10 +1033,6 @@ export const lang = {
     text: 'Rukovanje uredničkim sadržajem',
     description: 'Kontrola rukovanja <supplied> elementima',
   },
-  showSupplied: {
-    text: 'Prikaži <supplied> elemente',
-    description: 'Istakni sve elemente sadržane u <supplied> elementu',
-  },
   suppliedColor: {
     text: 'Izbor boje za <supplied> elemente',
     description: 'Izbor boje za isticanje <supplied> elemenata',
@@ -1145,12 +1139,6 @@ export const lang = {
   },
 
   // Alert poruke u main.js
-  isSafariWarning: {
-    text:
-      'Čini se da koristite Safari kao svoj preglednik, na kojem ' +
-      'mei-friend, nažalost, ne podržava validaciju šeme. ' +
-      'Molimo koristite drugi preglednik za potpunu podršku za validaciju.',
-  },
   githubLoggedOutWarning: {
     text: `Izlogovali ste se iz mei-friend GitHub integracije, ali vaš preglednik je i dalje prijavljen na GitHub!
     <a href="https://github.com/logout" target="_blank">Kliknite ovde da se izlogujete sa GitHub-a</a>.`,

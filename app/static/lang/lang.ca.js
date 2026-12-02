@@ -190,6 +190,7 @@ export const lang = {
   toggleDotsText: { text: 'Afegeix un punt' },
   cleanAccidText: { text: 'Verificar @accid.ges' },
   meterConformanceText: { text: 'Verificar @metcon' },
+  checkLinkedElementsText: { text: 'Verifica els elements enllaçats' },
   renumberMeasuresTestText: { text: 'Reenumera compassos (prova)' },
   renumberMeasuresExecText: { text: 'Reenumera compassos (execució)' },
   convertAttributesToElementsText: {
@@ -423,9 +424,6 @@ export const lang = {
   addDiminuendoHairpinText: { text: 'Diminuendo' },
   addBeamText: { text: 'Barra (unir pliques)' },
   addBeamSpanText: { text: 'Amplada de la barra' },
-  addSuppliedText: { text: 'Afegit (supplied)' },
-  addSuppliedArticText: { text: 'Afegit (articulació)' },
-  addSuppliedAccidText: { text: 'Afegit (accidentals)' },
   addArpeggioText: { text: 'Arpeggio' },
   addFermataText: { text: 'Fermata' },
   addGlissandoText: { text: 'Glissando' },
@@ -482,6 +480,13 @@ export const lang = {
   verovioLoaded: { text: 'carregat' },
   convertedToPdf: { text: 'convertit a PDF' },
   statusBarCompute: { text: 'Calcular' },
+  notationStaleXmlInvalid: { text: 'Representació en pausa: esperant XML vàlid' },
+  notationErrorBadgeLabel: { text: 'Error de Verovio:' },
+  notationErrorBadgeLabelPlural: { text: 'Errors de Verovio:' },
+  notationWarningBadgeLabel: { text: 'Advertiment de Verovio:' },
+  notationWarningBadgeLabelPlural: { text: 'Advertiments de Verovio:' },
+  notationBadgeClickToExpand: { text: 'feu clic per desplegar' },
+  notationBadgeClickToContract: { text: 'feu clic per plegar' },
   middleFooterPage: { text: 'pàgina' },
   middleFooterOf: { text: 'de' },
   middleFooterLoaded: { text: 'carregat' },
@@ -704,6 +709,36 @@ export const lang = {
   annotationToolsButton: { description: "Eines d'annotació" },
   annotationListButton: { description: "Llista d'annotacions" },
   writeAnnotStandoffText: { text: 'Anotació web' },
+  annotationToolDomainSelectorLegend: { text: "Selecciona l'emmagatzematge d'anotacions" },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Tipus de destinació',
+    description: "Selecciona un tipus de destinació de l'anotació",
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Anota els elements MEI seleccionats mitjançant @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: "Enumeració d'elements",
+    description: 'Anota els elements MEI seleccionats mitjançant @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Anota el rang dels elements MEI seleccionats mitjançant @startid i @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: "Rang d'elements",
+    description: 'Anota el rang dels elements MEI seleccionats mitjançant @startid i @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description:
+      'Anota l’interval temporal corresponent als elements MEI seleccionats mitjançant @tstamp i @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Rang mètric',
+    description:
+      'Anota l’interval temporal corresponent als elements MEI seleccionats mitjançant @tstamp i @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Insereix una anotació' },
+  insertStandoffAnnotationLegend: { text: 'Insereix una anotació independent' },
   annotationToolsIdentifyTitle: { text: 'Identifica' },
   annotationToolsIdentifySpan: { text: 'Identifica objecte musical' },
   annotationToolsHighlightTitle: { text: 'Resalta' },
@@ -744,6 +779,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Ho sentim, actualment no es poden escriure anotacions situades fora de <score>',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: "No es pot escriure l'anotació, perquè com a mínim un element de la selecció no té xml:id.",
+    text2: 'Assigneu identificadors a «Manipula» -> «Afegeix IDs al MEI» i torneu-ho a provar.',
   },
   annotationWithoutIdWarning: {
     text1: "No es pot escriure l'annotació perquè el punt d'ancoratge MEI no té xml:id.",
@@ -837,6 +876,15 @@ export const lang = {
     text: '<del>',
     description:
       '(supressió) – Conté informació eliminada, marcada com a eliminada o indicada com a superflua o espúria al text original per un autor, escriptor, annotador o corrector.',
+  },
+  missingParentIdWarning: {
+    text: "L'acció només és possible si l'element pare té un xml:id. Primer afegiu xml:ids al document.",
+  },
+  handleMissingParentIdAbort: {
+    text: 'Cancel·la',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Afegeix IDs al MEI',
   },
 
   // MIDI
@@ -1263,6 +1311,13 @@ export const lang = {
     text: 'Mostra el informe de validació automàticament',
     description: "Mostra l'informe de validació automàticament després que s'hagi realitzat la validació",
   },
+  validatorEngine: {
+    text: "Validador d'esquema",
+    description:
+      "Biblioteca emprada per validar la codificació amb el seu esquema RelaxNG: " +
+      'libxml2 (compilació WebAssembly proporcionada per Verovio) o ' +
+      "salve (JavaScript), que dóna un missatge per error i anomena l'element i l'atribut afectats",
+  },
   autoCloseBrackets: {
     text: 'Tancament automàtic de claudàtors',
     description: 'Tanca els claudàtors automàticament en introduir-los',
@@ -1302,11 +1357,16 @@ export const lang = {
     text: 'Predeterminat',
     description: 'Restableix Verovio als valors per defecte de mei-friend',
   },
+  safariAutoValidateWarning: {
+    text:
+      'A Safari, mei-friend ha de validar a la mateixa finestra del navegador, ' +
+      'perquè allà la validació no s’executa en un worker. Amb la validació automàtica ' +
+      'activada, la interfície s’atura breument després de cada canvi, tant més ' +
+      'com més gran sigui la codificació. Desactiveu-la per validar a demanda, ' +
+      'fent clic a la icona d’estat de validació.',
+  },
 
   // main.js alert messages / Missatges d'alerta del fitxer main.js
-  isSafariWarning: {
-    text: "Sembla que esteu utilitzant Safari com a navegador, el qual, desafortunadament, no és compatible actualment amb la validació de l'esquema de mei-friend. Si us plau, utilitzeu un altre navegador per obtenir suport complet de validació.",
-  },
   githubLoggedOutWarning: {
     text: `Heu tancat la sessió d'integració de mei-friend amb GitHub, 
     però el vostre navegador encara té oberta la sessió a GitHub! 
@@ -1387,6 +1447,13 @@ export const lang = {
     text:
       "Vols completar aquesta tasca? La teva feina es desarà i es lliurarà a «Let's\u00a0Encode!», i la tasca quedarà tancada.",
   },
+  letsEncodeValidating: { text: 'Comprovant la vostra codificació…' },
+  letsEncodeInvalidPrompt: {
+    text: 'La vostra codificació encara no és MEI vàlid, i una tasca només es pot completar quan ho sigui. L’informe de validació enumera els problemes i on trobar-los. Mentrestant podeu continuar desant la vostra feina.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'La vostra codificació no es pot comprovar ara mateix, i una tasca només es pot completar quan es reconegui com a MEI vàlid. Deseu la vostra feina i torneu-ho a provar més tard.',
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Vols abandonar aquesta tasca? La feina que hi has fet es perdrà, fins i tot el que ja hagis desat, i es comunicarà a «Let's\u00a0Encode!» que no has completat la tasca.",
@@ -1417,6 +1484,17 @@ export const lang = {
   githubMessage: { text: 'Missatge' },
   none: { text: 'Cap' },
   commitFileNameText: { text: 'Nom del fitxer' },
+  cloneError: { text: 'Error en clonar el repositori. ' },
+  repoTooLargeError: { text: 'El repositori és massa gran per clonar-lo: ' },
+  repoSizeWarning: {
+    text: 'Per obrir el fitxer sol·licitat des de GitHub, mei-friend haurà de clonar aquest repositori força gran. Segur que voleu continuar? Volum de dades que es descarregaran: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Cancel·la',
+  },
+  repoSizeWarningProceed: {
+    text: 'Continua',
+  },
   forkRepository: { text: 'Bifurcar el repositori' },
   forkError: { text: "Ho sentim, no s'ha pogut bifurcar el repositori" },
   forkBranchMissingError: {
@@ -1451,10 +1529,13 @@ export const lang = {
   codeCheckerFixAll: { text: 'Corregir tot' },
   codeCheckerIgnore: { text: 'Ignora' },
   codeCheckerIgnoreAll: { text: 'Ignora tot' },
+  codeCheckerStop: { text: 'Atura' },
+  codeCheckerStopped: { text: 'Verificació aturada.' },
   codeCheckerCheckingCode: { text: 'Comprovant codi...' },
   codeCheckerNoAccidMessagesFound: { text: 'Tots els atributs accid.ges semblen correctes.' },
   codeCheckerMeterConformanceMessage: { text: 'Tots els compassos compleixen amb les seves signatures de compàs.' },
   codeCheckerMeasure: { text: 'compàs' },
+  codeCheckerStaff: { text: 'Pentagrama' },
   codeCheckerNote: { text: 'Nota' },
   codeCheckerHasBoth: { text: 'té ambdós' },
   codeCheckerAnd: { text: 'i' },
@@ -1464,6 +1545,7 @@ export const lang = {
   codeCheckerFixTo: { text: 'Corregir a' },
   codeCheckerAdd: { text: 'Afegir' },
   codeCheckerWithContradictingContent: { text: 'amb contingut contradictori' },
+  codeCheckerWithAgreeingContent: { text: 'amb contingut coincident' },
   codeCheckerTiedNote: { text: 'Nota lligada' },
   codeCheckerNotSamePitchAs: { text: 'no té la mateixa alçada que' },
   codeCheckerNotSameOctaveAs: { text: 'no té el mateix octavatge que' },
@@ -1472,6 +1554,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'té extra' },
   codeCheckerLacksAn: { text: 'li falta un' },
   codeCheckerBecauseAlreadyDefined: { text: "perquè ja s'ha definit anteriorment a la compàs" },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Verificació dels elements enllaçats (referències amb startid, endid, plist i altres atributs d’enllaç).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Totes les referències a elements enllaçats s’han trobat a la codificació.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— destinació no trobada a la codificació' },
+  codeCheckerLinkingAttrEmpty: { text: '— atribut d’enllaç sense valor' },
+  codeCheckerPlistMultipleBlanks: { text: '— conté espais múltiples o sobrants entre les entrades' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

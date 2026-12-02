@@ -1295,12 +1295,6 @@ export const lang = {
   },
 
   // main.js alert messages
-  isSafariWarning: {
-    text:
-      'Wygląda na to, że używasz przeglądarki Safari, która ' +
-      'niestety obecnie nie obsługuje pełnej walidacji schematu w mei-friend. ' +
-      'Proszę użyć innej przeglądarki, aby uzyskać pełne wsparcie dla walidacji.',
-  },
   githubLoggedOutWarning: {
     text: `Wylogowałeś się z integracji GitHub mei-friend, ale twoja przeglądarka wciąż jest zalogowana do GitHub!
       <a href="https://github.com/logout" target="_blank">Kliknij tutaj, aby się wylogować z GitHub</a>.`,

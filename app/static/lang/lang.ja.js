@@ -407,9 +407,6 @@ export const lang = {
   addDiminuendoHairpinText: { text: 'ディミヌエンド' },
   addBeamText: { text: '連桁' },
   addBeamSpanText: { text: '小節をまたぐ連桁' },
-  addSuppliedText: { text: '供給' },
-  addSuppliedArticText: { text: '供給（アーティキュレーション）' },
-  addSuppliedAccidText: { text: '供給（アクシデント）' },
   addArpeggioText: { text: 'アルペジオ' },
   addFermataText: { text: 'フェルマータ' },
   addGlissandoText: { text: 'グリッサンド' },
@@ -1255,9 +1252,6 @@ export const lang = {
   },
 
   // main.js alert messages
-  isSafariWarning: {
-    text: 'お使いのブラウザはSafariのようです。残念ながら、mei-friendは現在スキーマ検証をサポートしていないため、完全な検証サポートのために他のブラウザをご使用ください。',
-  },
   githubLoggedOutWarning: {
     text: `mei-friendのGitHub統合からログアウトしましたが、お使いのブラウザはまだGitHubにログインしています！
           <a href="https://github.com/logout" target="_blank">こちらをクリックしてGitHubからログアウト</a>してください。`,
