@@ -188,6 +188,7 @@ export const lang = {
   toggleDotsText: { text: 'Skift punktering' },
   cleanAccidText: { text: 'Kontroller @accid.ges' },
   meterConformanceText: { text: 'Kontroller @metcon' },
+  checkLinkedElementsText: { text: 'Kontroller forbundne elementer' },
   renumberMeasuresTestText: { text: 'Omdøbn mål (test)' },
   renumberMeasuresExecText: { text: 'Omdøbn mål (exec)' },
   convertAttributesToElementsText: {
@@ -417,9 +418,6 @@ export const lang = {
   addDiminuendoHairpinText: { text: 'Diminuendo hårnål' },
   addBeamText: { text: 'Bjælke' },
   addBeamSpanText: { text: 'Bjælke span' },
-  addSuppliedText: { text: 'Tilføjet' },
-  addSuppliedArticText: { text: 'Tilføjet (Artic)' },
-  addSuppliedAccidText: { text: 'Tilføjet (Accid)' },
   addArpeggioText: { text: 'Arpeggio' },
   addFermataText: { text: 'Fermata' },
   addGlissandoText: { text: 'Glissando' },
@@ -476,6 +474,13 @@ export const lang = {
   verovioLoaded: { text: 'indlæst' },
   convertedToPdf: { text: 'konverteret til PDF' },
   statusBarCompute: { text: 'Beregne' },
+  notationStaleXmlInvalid: { text: 'Gengivelse sat på pause – venter på gyldig XML' },
+  notationErrorBadgeLabel: { text: 'Verovio-fejl:' },
+  notationErrorBadgeLabelPlural: { text: 'Verovio-fejl:' },
+  notationWarningBadgeLabel: { text: 'Verovio-advarsel:' },
+  notationWarningBadgeLabelPlural: { text: 'Verovio-advarsler:' },
+  notationBadgeClickToExpand: { text: 'klik for at folde ud' },
+  notationBadgeClickToContract: { text: 'klik for at folde sammen' },
   middleFooterPage: { text: 'side' },
   middleFooterOf: { text: 'af' },
   middleFooterLoaded: { text: 'indlæst' },
@@ -506,6 +511,9 @@ export const lang = {
   breaksSelectLine: { text: 'System' },
   breaksSelectEncoded: { text: 'System og side' },
   breaksSelectSmart: { text: 'Smart' },
+  choiceSelect: { description: 'Vælg hvilket indhold af choice-elementer der vises' },
+  choiceDefault: { text: '(standardvalg)' },
+  noChoice: { text: '(intet valg tilgængeligt)' },
   updateControlsLabel: {
     text: 'Opdater',
     description: 'Kontroller opdateringsopførsel af notation efter ændringer i kodning',
@@ -682,9 +690,38 @@ export const lang = {
   annotationCloseButtonText: { text: 'Luk annotationspanel' },
   hideAnnotationPanelButton: { description: 'Luk annotationspanel' },
   closeAnnotationPanelButton: { description: 'Luk annotationspanel' },
-  annotationToolsButton: { text: 'Værktøjer', description: 'Annotations værktøjer' },
-  annotationListButton: { text: 'Liste', description: 'Liste over annotationer' },
+  markupToolsButton: { description: 'Markup-værktøjer' },
+  annotationToolsButton: { description: 'Annotations værktøjer' },
+  annotationListButton: { description: 'Liste over annotationer' },
   writeAnnotStandoffText: { text: 'Web Annotation' },
+  annotationToolDomainSelectorLegend: { text: 'Vælg lagring af annotationer' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Måltype',
+    description: 'Vælg en måltype for annotationen',
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Annotér de valgte MEI-elementer med @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Opregning af elementer',
+    description: 'Annotér de valgte MEI-elementer med @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Annotér de valgte MEI-elementers område med @startid og @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Elementområde',
+    description: 'Annotér de valgte MEI-elementers område med @startid og @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description: 'Annotér tidsintervallet, der svarer til de valgte MEI-elementer, med @tstamp og @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Metrisk område',
+    description: 'Annotér tidsintervallet, der svarer til de valgte MEI-elementer, med @tstamp og @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Indsæt annotation' },
+  insertStandoffAnnotationLegend: { text: 'Indsæt stand-off-annotation' },
   annotationToolsIdentifyTitle: { text: 'Identificer' },
   annotationToolsIdentifySpan: { text: 'Identificer musisk objekt' },
   annotationToolsHighlightTitle: { text: 'Fremhæv' },
@@ -700,6 +737,9 @@ export const lang = {
   loadWebAnnotationMessage2: { text: 'prøv venligst igen' },
   noAnnotationsToDisplay: { text: 'Ingen annotationer at vise' },
   flipPageToAnnotationText: { description: 'Skift side til denne annotation' },
+  describeMarkup: { description: 'Beskriv denne markup' },
+  deleteMarkup: { description: 'Slet denne markup' },
+  deleteMarkupConfirmation: { text: 'Er du sikker på, at du vil slette denne markup?' },
   deleteAnnotation: { description: 'Slet denne annotation' },
   deleteAnnotationConfirmation: { text: 'Er du sikker på, at du ønsker at slette denne annotation?' },
   makeStandOffAnnotation: {
@@ -722,6 +762,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Beklager, kan i øjeblikket ikke skrive annotationer placeret uden for &lt;score&gt;',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: 'Annotationen kan ikke skrives, da mindst ét element i markeringen mangler et xml:id.',
+    text2: 'Tildel identifikatorer via "Bearbejd" -> "Tilføj ID\'er til MEI", og prøv igen.',
   },
   annotationWithoutIdWarning: {
     text1: 'Kan ikke skrive annotation, da MEI forankringspunktet mangler xml:id.',
@@ -1047,17 +1091,148 @@ export const lang = {
     text: 'Håndter redaktionelt indhold',
     description: 'Kontroller håndtering af <supplied> elementer',
   },
-  showSupplied: {
-    text: 'Vis <supplied> elementer',
-    description: 'Fremhæv alle elementer indeholdt af et <supplied> element',
+  showMarkup: {
+    text: 'Vis redaktionelle markup-elementer',
+    description: 'Fremhæv alle elementer, der er indeholdt i redaktionelle markup-elementer',
+  },
+  markupToPDF: {
+    text: 'Vis markup i PDF',
+    description: 'Vis redaktionel markup i PDF-eksporten',
+  },
+  alternativeVersionContent: {
+    text: 'Indhold af alternative kodninger',
+    description:
+      'Vælg standardindholdet af alternative kodninger: nyoprettede alternative kodninger er tomme eller kopier af den oprindelige læsning',
+    labels: ['tom', 'kopi'],
   },
   suppliedColor: {
     text: 'Vælg <supplied> fremhævningsfarve',
     description: 'Vælg <supplied> fremhævningsfarve',
   },
+  unclearColor: {
+    text: 'Vælg fremhævningsfarve for <unclear>',
+    description: 'Vælg fremhævningsfarve for <unclear>',
+  },
+  sicColor: {
+    text: 'Vælg fremhævningsfarve for <sic>',
+    description: 'Vælg fremhævningsfarve for <sic>',
+  },
+  corrColor: {
+    text: 'Vælg fremhævningsfarve for <corr>',
+    description: 'Vælg fremhævningsfarve for <corr>',
+  },
+  origColor: {
+    text: 'Vælg fremhævningsfarve for <orig>',
+    description: 'Vælg fremhævningsfarve for <orig>',
+  },
+  regColor: {
+    text: 'Vælg fremhævningsfarve for <reg>',
+    description: 'Vælg fremhævningsfarve for <reg>',
+  },
+  addColor: {
+    text: 'Vælg fremhævningsfarve for <add>',
+    description: 'Vælg fremhævningsfarve for <add>',
+  },
+  delColor: {
+    text: 'Vælg fremhævningsfarve for <del>',
+    description: 'Vælg fremhævningsfarve for <del>',
+  },
   respSelect: {
     text: 'Vælg <supplied> ansvar',
     description: 'Vælg ansvar id',
+  },
+  selectionSelect: {
+    text: 'Standardmarkering for markup',
+    description: 'Vælg om ny markup skal omslutte de valgte elementer, artikulationer eller fortegn',
+    labels: ['Valgte elementer', 'Artikulation', 'Fortegn'],
+    valuesDescriptions: [
+      'Tilføj markup til de valgte elementer.',
+      'Tilføj markup til artikulationer i markeringen.',
+      'Tilføj markup til fortegn i markeringen.',
+    ],
+  },
+  alternativeEncodingsGrp: {
+    text: 'Tilføj alternativ kodning',
+    description: 'Indsæt markup-elementer, der indeholder flere versioner.',
+  },
+  addChoiceText: {
+    text: '<choice>',
+    description: 'Grupperer flere alternative kodninger af det samme sted i en tekst. ',
+  },
+  choiceSicCorr: {
+    description: 'Sæt markeringen i <sic>, og tilføj <corr>.',
+  },
+  choiceCorrSic: {
+    description: 'Sæt markeringen i <corr>, og tilføj <sic>.',
+  },
+  choiceOrigReg: {
+    description: 'Sæt markeringen i <orig>, og tilføj <reg>.',
+  },
+  choiceRegOrig: {
+    description: 'Sæt markeringen i <reg>, og tilføj <orig>.',
+  },
+  choiceContentTarget: {
+    description: 'Vælg først indhold til dette element ved at holde musen over <choice>.',
+  },
+  addSubstText: {
+    text: '<subst>',
+    description:
+      '(substitution) – Grupperer transskriptionselementer, når kombinationen skal betragtes som ét enkelt indgreb i teksten.',
+  },
+  substAddDel: {
+    description: 'Sæt markeringen i <add>, og tilføj <del>.',
+  },
+  substDelAdd: {
+    description: 'Sæt markeringen i <del>, og tilføj <add>.',
+  },
+  substContentTarget: {
+    description: 'Vælg først indhold til dette element ved at holde musen over <subst>.',
+  },
+  editInterventionsGrp: {
+    text: 'Tilføj redaktionelt indgreb',
+    description: 'Indsæt markup-elementer, der koder redaktionelle indgreb.',
+  },
+  addSuppliedText: {
+    text: '<supplied>',
+    description: 'Indeholder materiale, som transskribenten eller udgiveren har tilføjet af en eller anden grund.',
+  },
+  addUnclearText: {
+    text: '<unclear>',
+    description:
+      'Indeholder materiale, der ikke kan transskriberes med sikkerhed, fordi det er ulæseligt eller uhørligt i kilden.',
+  },
+  addSicText: { text: '<sic>', description: 'Indeholder tilsyneladende forkert eller unøjagtigt materiale.' },
+  addCorrText: {
+    text: '<corr>',
+    description: '(korrektion) – Indeholder den korrekte form af en tilsyneladende fejlagtig passage.',
+  },
+  addOrigText: {
+    text: '<orig>',
+    description:
+      '(original) – Indeholder materiale, der er markeret som følgende originalen frem for at være normaliseret eller korrigeret.',
+  },
+  addRegText: {
+    text: '<reg>',
+    description: '(regularisering) – Indeholder materiale, der på en eller anden måde er regulariseret eller normaliseret.',
+  },
+  descMarkupGrp: {
+    text: 'Tilføj beskrivende markup',
+    description: 'Markup-elementer, der koder indgreb i kildematerialet.',
+  },
+  addAddText: { text: '<add>', description: '(tilføjelse) – Markerer en tilføjelse til teksten.' },
+  addDelText: {
+    text: '<del>',
+    description:
+      '(deletion) – Indeholder information, der af en forfatter, skriver, annotator eller korrekturlæser er slettet, markeret som slettet eller på anden måde angivet som overflødig eller uægte i kildeteksten.',
+  },
+  missingParentIdWarning: {
+    text: 'Handlingen er kun mulig, hvis det overordnede element har et xml:id. Tilføj først xml:id\'er til dokumentet.',
+  },
+  handleMissingParentIdAbort: {
+    text: 'Annuller',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Tilføj ID\'er til MEI',
   },
 
   //  EDITOR SETTINGS / CODEMIRROR SETTINGS
@@ -1116,6 +1291,18 @@ export const lang = {
     text: 'Automatisk vis valideringsrapport',
     description: 'Vis valideringsrapport automatisk efter validering er udført',
   },
+  schematronValidate: {
+    text: 'Schematron-validering',
+    description:
+      'Validér også mod de Schematron-regler, der er indlejret i skemaet, efter skemavalideringen. Slået til som standard for skemaerne til MEI 4.0.1, 5.0 og 5.1; for andre skemaer tager det nogle sekunder længere.',
+  },
+  validatorEngine: {
+    text: 'Skemavalidator',
+    description:
+      'Bibliotek, der bruges til at validere kodningen mod dens RelaxNG-skema: ' +
+      'libxml2 (WebAssembly-build leveret af Verovio) eller ' +
+      'salve (JavaScript), som giver én meddelelse pr. fejl og nævner det pågældende element og attribut',
+  },
   autoCloseBrackets: {
     text: 'Automatisk luk klammer',
     description: 'Luk klammer automatisk ved indtastning',
@@ -1154,14 +1341,16 @@ export const lang = {
     text: 'Standard',
     description: 'Nulstil Verovio til mei-friend standarder',
   },
+  safariAutoValidateWarning: {
+    text:
+      'I Safari skal mei-friend validere i selve browservinduet, ' +
+      'fordi validering dér ikke kører i en worker. Med automatisk validering ' +
+      'slået til går grænsefladen derfor kortvarigt i stå efter hver ændring, og ' +
+      'jo større kodningen er, jo længere. Slå den fra for at validere efter behov ' +
+      'ved at klikke på valideringsikonet.',
+  },
 
   // main.js alert messages
-  isSafariWarning: {
-    text:
-      'Det ser ud til, at du bruger Safari som din browser, på hvilken ' +
-      'mei-friend desværre ikke understøtter schema validering. ' +
-      'Brug venligst en anden browser for fuld valideringsunderstøttelse.',
-  },
   githubLoggedOutWarning: {
     text: `Du er logget ud af mei-friends GitHub integration, men din browser er stadig logget ind på GitHub!
       <a href="https://github.com/logout" target="_blank">Klik her for at logge ud af GitHub</a>.`,
@@ -1186,6 +1375,11 @@ export const lang = {
   validatingAgainst: { text: 'Validerer mod' },
   validatedAgainst: { text: 'Valideret mod' },
   validationMessages: { text: 'valideringsbeskeder' },
+  schemaValidation: { text: 'Skemavalidering' },
+  schematronValidation: { text: 'Schematron-validering' },
+  schematronValidationRunning: { text: 'kører…' },
+  schematronValidationOff: { text: 'slået fra (se editorindstillinger)' },
+  schematronValidationNoRules: { text: 'ingen Schematron-regler i skemaet' },
   validationComplete: { text: 'Validering fuldført' },
   validationFailed: { text: 'Validering mislykkedes' },
   noErrors: { text: 'ingen fejl' },
@@ -1237,6 +1431,13 @@ export const lang = {
   letsEncodeConfirmCompletePrompt: {
     text: "Vil du afslutte denne opgave? Dit arbejde gemmes og overdrages til »Let's\u00a0Encode!«, og opgaven lukkes.",
   },
+  letsEncodeValidating: { text: 'Din kodning kontrolleres…' },
+  letsEncodeInvalidPrompt: {
+    text: 'Din kodning er endnu ikke gyldig MEI, og en opgave kan først afsluttes, når den er det. Valideringsrapporten viser problemerne, og hvor de findes. Du kan fortsat gemme dit arbejde undervejs.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'Din kodning kan ikke kontrolleres lige nu, og en opgave kan først afsluttes, når den er anerkendt som gyldig MEI. Gem dit arbejde, og prøv igen senere.',
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Opgive denne opgave? Dit arbejde med den går tabt, også det, du allerede har gemt, og »Let's\u00a0Encode!« får besked om, at du ikke afsluttede opgaven.",
@@ -1265,6 +1466,17 @@ export const lang = {
   githubMessage: { text: 'Besked' },
   none: { text: 'Ingen' },
   commitFileNameText: { text: 'Filnavn' },
+  cloneError: { text: 'Fejl ved kloning af repositoriet. ' },
+  repoTooLargeError: { text: 'Repositoriet er for stort til at klone: ' },
+  repoSizeWarning: {
+    text: 'For at åbne den ønskede fil fra GitHub skal mei-friend klone dette temmelig store repositorium. Er du sikker på, at du vil fortsætte? Mængden af data, der skal hentes: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Annuller',
+  },
+  repoSizeWarningProceed: {
+    text: 'Fortsæt',
+  },
   forkRepository: { text: 'Fork repository' },
   forkError: { text: 'Beklager, kunne ikke fork repository' },
   forkBranchMissingError: {
@@ -1288,20 +1500,30 @@ export const lang = {
 
   // Code checker @accid.ges
   accidGesCodeCheckerTitle: { text: 'Kontroller @accid.ges attributter (mod toneart, mål accids og bindinger).' },
+  metConCodeCheckerTitle: {
+    text: 'Kontrol af taktartsoverensstemmelse (mindst ét lag pr. nodesystem har det antal slag, taktangivelsen angiver).',
+  },
   codeCheckerFix: { text: 'Fix' },
   codeCheckerFixAll: { text: 'Fix alle' },
   codeCheckerIgnore: { text: 'Ignorer' },
   codeCheckerIgnoreAll: { text: 'Ignorer alle' },
+  codeCheckerStop: { text: 'Stop' },
+  codeCheckerStopped: { text: 'Kontrol stoppet.' },
   codeCheckerCheckingCode: { text: 'Kontrollerer kode...' },
   codeCheckerNoAccidMessagesFound: { text: 'Alle accid.ges attributter synes korrekte.' },
+  codeCheckerMeterConformanceMessage: { text: 'Alle takter svarer til deres taktangivelse.' },
   codeCheckerMeasure: { text: 'Mål' },
+  codeCheckerStaff: { text: 'Nodesystem' },
   codeCheckerNote: { text: 'Note' },
   codeCheckerHasBoth: { text: 'har både' },
   codeCheckerAnd: { text: 'og' },
+  codeCheckerHasADurationOf: { text: 'har en varighed på' },
+  codeCheckerInsteadOf: { text: 'i stedet for' },
   codeCheckerRemove: { text: 'Fjern' },
   codeCheckerFixTo: { text: 'Fix til' },
   codeCheckerAdd: { text: 'Tilføj' },
   codeCheckerWithContradictingContent: { text: 'med modstridende indhold' },
+  codeCheckerWithAgreeingContent: { text: 'med overensstemmende indhold' },
   codeCheckerTiedNote: { text: 'Bundet note' },
   codeCheckerNotSamePitchAs: { text: 'ikke samme tone som' },
   codeCheckerNotSameOctaveAs: { text: 'ikke samme oktav som' },
@@ -1310,6 +1532,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'har ekstra' }, // har overflødig
   codeCheckerLacksAn: { text: 'mangler en' },
   codeCheckerBecauseAlreadyDefined: { text: 'fordi det er defineret tidligere i målet' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Kontrol af forbundne elementer (henvisninger via startid, endid, plist og andre forbindelsesattributter).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Alle henvisninger til forbundne elementer blev fundet i kodningen.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— mål ikke fundet i kodningen' },
+  codeCheckerLinkingAttrEmpty: { text: '— forbindelsesattribut uden værdi' },
+  codeCheckerPlistMultipleBlanks: { text: '— indeholder flere eller omgivende mellemrum mellem posterne' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

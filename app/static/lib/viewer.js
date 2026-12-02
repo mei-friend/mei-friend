@@ -23,12 +23,17 @@ import {
   handleEditorChanges,
   meiFileName,
   rngLoader,
+  setSchematronDefault,
+  setSchematronSchema,
+  setValidatorEngine,
+  stopSchematron,
   storage,
   tkVersion,
   tkVersionNumber,
   translator,
   validate,
   validator,
+  validatorBlocksInterface,
   version,
   versionDate,
 } from './main.js';
@@ -2375,10 +2380,24 @@ export default class Viewer {
         } else {
           storage['cm-' + option] = value; // save changes in localStorage object
         }
+        if (option === 'schematronValidate' || option === 'schemaValidate') {
+          // validate anew, with or without the schema or its Schematron rules
+          if (option === 'schematronValidate' && !value) stopSchematron();
+          if (document.getElementById('autoValidate').checked) {
+            validate(cm.getValue(), this.updateLinting, {
+              forceValidate: true,
+            });
+          } else {
+            this.setValidationStatusToManual();
+          }
+        }
+        if (['autoValidate', 'schemaValidate', 'validatorEngine', 'schematronValidate'].includes(option)) {
+          this.updateValidationOptions();
+        }
         if (option === 'autoValidate') {
           // validate if auto validation is switched on again
           if (value) {
-            if (isSafari) {
+            if (validatorBlocksInterface()) {
               // on Safari, each validation blocks the interface (see validator-main.js)
               this.showAlert(translator.lang.safariAutoValidateWarning.text, 'warning');
             }
@@ -2397,6 +2416,8 @@ export default class Viewer {
         if (ev.target.id === 'cmReset') {
           this.addCmOptionsToSettingsPanel(mfDefaults, false);
           this.applySettingsFilter();
+          // once the defaults that depend on the schema are set (see applyEditorOption())
+          setTimeout(() => this.updateValidationOptions(), 10);
         }
       });
       // automatically switch color scheme, if on default schemes
@@ -2541,6 +2562,21 @@ export default class Viewer {
     });
   }
 
+  /**
+   * Brings what depends on the validation options up to date: the schema validator
+   * can only be chosen while schema validation is switched on, and the Validate tab
+   * of the MEI toolbox mirrors the options.
+   */
+  updateValidationOptions() {
+    const engine = document.getElementById('validatorEngine');
+    const schemaValidate = document.getElementById('schemaValidate');
+    if (engine && schemaValidate) {
+      engine.disabled = !schemaValidate.checked;
+      engine.closest('.optionsItem')?.classList.toggle('disabled', !schemaValidate.checked);
+    }
+    meiToolbox.syncValidationOptions();
+  } // updateValidationOptions()
+
   // Apply options to CodeMirror object and handle other specialized options
   applyEditorOption(cm, option, value, matchTheme = false) {
     switch (option) {
@@ -2558,6 +2594,18 @@ export default class Viewer {
           this.updateLinkedEditorMarks(cm);
           this.updateLinkedElementNav(cm);
         }
+        break;
+      case 'validatorEngine':
+        setValidatorEngine(value);
+        break;
+      case 'schematronValidate':
+        // read from its checkbox when validating (see validateSchematron() in main.js);
+        // its default depends on the schema, and is set once the settings panel is built
+        setTimeout(() => setSchematronDefault());
+        break;
+      case 'schemaValidate':
+        // read from its checkbox when validating (see validate() in main.js)
+        setTimeout(() => this.updateValidationOptions());
         break;
       case 'matchTags':
         cm.setOption(
@@ -3351,6 +3399,8 @@ export default class Viewer {
       }
       data = await response.text();
       const res = await validator.setRelaxNGSchema(data);
+      if (!res) throw new Error('not a RelaxNG schema the validator can read');
+      setSchematronSchema(data);
     } catch (err) {
       this.throwSchemaError({
         err: translator.lang.errorLoadingSchema.text + ': ' + err,
@@ -3382,6 +3432,7 @@ export default class Viewer {
    */
   throwSchemaError(msgObj) {
     this.validatorWithSchema = false;
+    setSchematronSchema('');
     if (this.updateLinting && typeof this.updateLinting === 'function') {
       // clear validation error reports in CodeMirror
       this.updateLinting(cm, []);
@@ -3463,26 +3514,23 @@ export default class Viewer {
   } // updateSchemaStatusDisplay()
 
   /**
-   * Switch validation-status icon to manual mode and add click event handlers.
+   * Sets the validation status icon to 'not validated': the encoding has changed
+   * since, or has not been validated at all. A click on the icon validates.
    */
   setValidationStatusToManual() {
     let vs = document.getElementById('validation-status');
     vs.innerHTML = icons.unverified;
     vs.style.cursor = 'pointer';
+    vs.classList.remove('schematronRunning');
     vs.setAttribute('title', translator.lang.notValidated.text);
-    vs.removeEventListener('click', this.manualValidate);
-    vs.removeEventListener('click', this.toggleValidationReportVisibility);
-    vs.addEventListener('click', this.manualValidate);
     Viewer.changeStatus(vs, 'manual', ['wait', 'ok', 'error']);
-    let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) reportDiv.style.visibility = 'hidden';
     if (this.updateLinting && typeof this.updateLinting === 'function') {
       this.updateLinting(cm, []); // clear errors in CodeMirror
     }
   } // setValidationStatusToManual()
 
   /**
-   * Callback for manual validation
+   * Validates on demand, whatever the 'Auto validation' setting says
    */
   manualValidate() {
     validate(cm.getValue(), undefined, {
@@ -3491,15 +3539,37 @@ export default class Viewer {
   } // manualValidate()
 
   /**
-   * Highlight validation results in CodeMirror editor linting system
+   * Click on the validation status icon: validates when the encoding is not
+   * validated, and shows the Validate tab of the MEI toolbox with the report
+   * (or hides the toolbox, when that tab is showing already)
+   */
+  validationStatusClicked() {
+    const vs = document.getElementById('validation-status');
+    if (vs.classList.contains('manual')) {
+      this.manualValidate();
+      meiToolbox.openToolbox('validate');
+    } else {
+      meiToolbox.toggleToolbox('validate');
+    }
+  } // validationStatusClicked()
+
+  /**
+   * Highlight validation results in CodeMirror editor linting system, show them
+   * in the validation status icon, and list them in the Validate tab of the MEI
+   * toolbox, schema validation and Schematron validation each under a line that
+   * states its result and time.
    * @param {string} mei
-   * @param {Object} messages
+   * @param {Object} schema schema validation: {state: 'done'|'off', messages:
+   * [{line, message}], duration} (messages and duration in ms with state 'done')
+   * @param {Object} schematron Schematron validation: {state:
+   * 'running'|'done'|'off'|'noRules', messages: [{line, message, severity}],
+   * duration} (messages and duration with state 'done'); the state '' leaves it
+   * out of the report
    * @returns
    */
-  highlightValidation(mei, messages, showValidation = false) {
+  highlightValidation(mei, schema, schematron = { state: '' }) {
     let lines;
     let found = [];
-    let i = 0;
 
     try {
       lines = mei.split('\n');
@@ -3508,137 +3578,97 @@ export default class Viewer {
       return;
     }
 
-    // sort messages by line number
-    messages.sort((a, b) => {
-      if (a.line < b.line) return -1;
-      if (a.line > b.line) return 1;
-      return 0;
-    });
+    const byLine = (a, b) => a.line - b.line;
+    const schemaMessages = schema.state === 'done' ? schema.messages || [] : [];
+    schemaMessages.sort(byLine);
+    const schematronMessages = schematron.state === 'done' ? schematron.messages || [] : [];
+    schematronMessages.sort(byLine);
+    const count = schemaMessages.length + schematronMessages.length;
+
+    // when which validation came to its result: schema validation whenever its
+    // messages are new, Schematron validation when it is done
+    const now = new Date().toLocaleTimeString();
+    if (schematron.state !== 'done' || !this.schemaValidationTime) this.schemaValidationTime = now;
+    if (schematron.state === 'done') this.schematronValidationTime = now;
 
     // parse error messages into an array for CodeMirror
-    while (i < messages.length) {
-      let line = Math.max(messages[i].line - 1, 0);
+    schemaMessages.concat(schematronMessages).forEach((m) => {
+      let line = Math.min(Math.max(m.line - 1, 0), lines.length - 1);
       found.push({
         from: new CodeMirror.Pos(line, 0),
         to: new CodeMirror.Pos(line, lines[line].length),
-        severity: 'error',
-        message: messages[i].message,
+        severity: m.severity || 'error',
+        message: (m.source === 'schematron' ? 'Schematron: ' : '') + m.message,
       });
-      i += 1;
-    }
+    });
     if (this.updateLinting && typeof this.updateLinting === 'function') {
       this.updateLinting(cm, found);
     }
 
     // update overall status of validation
+    const lang = translator.lang;
+    const running = schematron.state === 'running';
+    const anyDone = schema.state === 'done' || schematron.state === 'done';
     let vs = document.getElementById('validation-status');
-    vs.querySelector('svg').classList.remove('clockwise');
-    let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) {
-      reportDiv.innerHTML = '';
-      reportDiv.style.visibility = 'hidden';
-    }
-
-    let msg = '';
-    if (found.length === 0 && this.validatorWithSchema) {
+    vs.style.cursor = 'pointer';
+    if (!anyDone && running) {
+      // nothing to show yet but that Schematron validation is under way
+      Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']);
+      vs.innerHTML = icons.clock;
+      vs.querySelector('svg').classList.add('clockwise');
+    } else if (!anyDone) {
+      // nothing is validated: both validations are switched off
+      Viewer.changeStatus(vs, 'manual', ['wait', 'ok', 'error']);
+      vs.innerHTML = icons.unverified;
+    } else if (count === 0) {
       Viewer.changeStatus(vs, 'ok', ['error', 'wait', 'manual']);
       vs.innerHTML = icons.verified;
-      msg = 'Everything ok, no errors.';
     } else {
       Viewer.changeStatus(vs, 'error', ['wait', 'ok', 'manual']);
       vs.innerHTML = icons.alert;
-      vs.innerHTML += '<span>' + Object.keys(messages).length + '</span>';
-      msg = 'Validation failed. ' + Object.keys(messages).length + ' validation messages:';
-      messages.forEach((m) => (msg += '\nLine ' + m.line + ': ' + m.message));
-
-      // detailed validation report
-      if (!reportDiv) {
-        reportDiv = document.createElement('div');
-        reportDiv.id = 'validation-report';
-        reportDiv.classList.add('validation-report');
-        let CM = document.querySelector('.CodeMirror');
-        CM.parentElement?.appendChild(reportDiv);
-      }
-
-      let closeButton = document.createElement('span');
-      closeButton.classList.add('rightButton');
-      closeButton.innerHTML = '&times';
-      closeButton.addEventListener('click', (ev) => (reportDiv.style.visibility = 'hidden'));
-      reportDiv.appendChild(closeButton);
-      let p = document.createElement('div');
-      p.classList.add('validation-title');
-      p.innerHTML =
-        translator.lang.validationFailed.text +
-        '. ' +
-        Object.keys(messages).length +
-        ' ' +
-        translator.lang.validationMessages.text +
-        ':';
-      reportDiv.appendChild(p);
-      messages.forEach((m, i) => {
-        let p = document.createElement('div');
-        p.classList.add('validation-item');
-        p.id = 'validationError' + i;
-        p.innerHTML = 'Line ' + m.line + ': ' + m.message;
-        p.addEventListener('click', (ev) => {
-          cm.scrollIntoView({
-            from: {
-              line: Math.max(0, m.line - 5),
-              ch: 0,
-            },
-            to: {
-              line: Math.min(cm.lineCount() - 1, m.line + 5),
-              ch: 0,
-            },
-          });
-        });
-        reportDiv.appendChild(p);
-      });
+      vs.innerHTML += '<span>' + count + '</span>';
     }
+    // a second, turning icon while Schematron validation is under way
+    vs.classList.toggle('schematronRunning', running);
+    if (running && anyDone) {
+      vs.innerHTML += '<span class="schematronBusy">' + icons.clock + '</span>';
+      vs.querySelector('.schematronBusy svg').classList.add('clockwise');
+    }
+
+    // the result of each validation in one line: what the report says above its
+    // messages, and the title attribute of the status icon. When it came to that
+    // result and how long it took are kept apart, as the report sets them smaller.
+    const took = (ms) => (ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s');
+    const section = (name, validation, messages, time) => {
+      let text = name + ': ';
+      let meta = '';
+      if (validation.state === 'running') text += lang.schematronValidationRunning.text;
+      else if (validation.state === 'off') text += lang.validationSwitchedOff.text;
+      else if (validation.state === 'noRules') text += lang.schematronValidationNoRules.text;
+      else {
+        text += messages.length === 0 ? lang.noErrors.text : messages.length + ' ' + lang.validationMessages.text;
+        meta = time + (typeof validation.duration === 'number' ? ' \u00b7 ' + took(validation.duration) : '');
+      }
+      return {
+        state: validation.state === 'done' ? (messages.length === 0 ? 'ok' : 'error') : validation.state,
+        text: text,
+        meta: meta,
+        messages: messages,
+      };
+    };
+    const sections = [section(lang.schemaValidation.text, schema, schemaMessages, this.schemaValidationTime)];
+    if (schematron.state) {
+      sections.push(
+        section(lang.schematronValidation.text, schematron, schematronMessages, this.schematronValidationTime)
+      );
+    }
+    const title = lang.validatedAgainst.text + ' ' + this.currentSchema;
     vs.setAttribute(
       'title',
-      translator.lang.validatedAgainst.text +
-        ' ' +
-        this.currentSchema +
-        ': ' +
-        Object.keys(messages).length +
-        ' ' +
-        translator.lang.validationMessages.text +
-        '.'
+      [title].concat(sections.map((s) => s.text + (s.meta ? ' (' + s.meta + ')' : ''))).join('\n')
     );
-    if (reportDiv) {
-      vs.removeEventListener('click', this.manualValidate);
-      vs.removeEventListener('click', this.toggleValidationReportVisibility);
-      vs.addEventListener('click', this.toggleValidationReportVisibility);
-
-      let currentVisibility = reportDiv.style.visibility;
-      // show or not validation report, if not already defined
-      if (!currentVisibility || !document.getElementById('autoValidate')?.checked || showValidation)
-        reportDiv.style.visibility =
-          document.getElementById('autoShowValidationReport')?.checked ||
-          !document.getElementById('autoValidate')?.checked ||
-          showValidation
-            ? 'visible'
-            : 'hidden';
-    }
+    meiToolbox.showValidation({ title, sections });
   } // highlightValidation()
-
-  /**
-   * Show/hide #validation-report panel, or force visibility (by string)
-   * @param {string} forceVisibility
-   */
-  toggleValidationReportVisibility(forceVisibility = '') {
-    let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) {
-      if (typeof forceVisibility === 'string') {
-        reportDiv.style.visibility = forceVisibility;
-      } else {
-        if (reportDiv.style.visibility === '' || reportDiv.style.visibility === 'visible')
-          reportDiv.style.visibility = 'hidden';
-        else reportDiv.style.visibility = 'visible';
-      }
-    }
-  } // toggleValidationReportVisibility()
 
   /**
    * Starts a new run of a check in the Check tab of the MEI toolbox (see

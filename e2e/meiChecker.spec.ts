@@ -196,12 +196,31 @@ test.describe('accid.ges code checker', () => {
     await loadFixture(page, 'checker-accid-contradiction.mei', 'c1');
     const messages = await runChecker(page, 'accidGes');
     // c1/c2 keep both at the note, c3 the gestural one at a child accid element,
-    // c4 both at the same child
-    for (const id of ['c1', 'c2', 'c3', 'c4']) {
+    // c4 both at the same child, c6 both at the note in different spellings
+    for (const id of ['c1', 'c2', 'c3', 'c4', 'c6']) {
       expect(naming(messages, id).length, `messages naming ${id}`).toBeGreaterThan(0);
     }
     // c5 carries a notated accidental alone, which is not a contradiction
     expect(naming(messages, 'c5'), 'messages naming c5').toEqual([]);
+
+    // the message says whether the two agree, taken from the language pack rather
+    // than spelled out here, as the wording follows the browser language
+    const [contradicting, agreeing] = await page.evaluate(async () => {
+      const main = await import('/static/lib/main.js');
+      return [
+        main.translator.lang.codeCheckerWithContradictingContent.text,
+        main.translator.lang.codeCheckerWithAgreeingContent.text,
+      ];
+    });
+    for (const id of ['c1', 'c3', 'c4']) {
+      expect(naming(messages, id).join(' '), `${id} reported as contradicting`).toContain(contradicting);
+    }
+    // c2 holds the same accidental twice; c6 the same sounding one, spelled as the
+    // natural-flat it is notated with
+    for (const id of ['c2', 'c6']) {
+      expect(naming(messages, id).join(' '), `${id} reported as agreeing`).toContain(agreeing);
+      expect(naming(messages, id).join(' '), `${id} not reported as contradicting`).not.toContain(contradicting);
+    }
   });
 
   test('fixing a contradiction removes the gestural accidental wherever it is encoded', async ({ page }) => {
@@ -210,9 +229,11 @@ test.describe('accid.ges code checker', () => {
     await fixAll(page);
 
     const mei = await editorValue(page);
-    for (const id of ['c1', 'c2', 'c3', 'c4', 'c5']) {
+    for (const id of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) {
       expect(element(mei, id), `${id} without a gestural accidental`).not.toContain('accid.ges');
     }
+    // the notated accidental of the agreeing pair stays as it was written
+    expect(element(mei, 'c6'), 'natural-flat kept').toContain('accid="nf"');
     // the notated accidentals survive, at the note and at a child accid element
     expect(element(mei, 'c1')).toContain('accid="s"');
     expect(element(mei, 'c3')).toContain('accid="s"');

@@ -182,6 +182,7 @@ export const lang = {
   toggleDotsText: { text: 'Toggle dotting' }, // TODO: translate
   cleanAccidText: { text: 'Провери @accid.ges' },
   meterConformanceText: { text: 'Провери @metcon' },
+  checkLinkedElementsText: { text: 'Провери повезане елементе' },
   renumberMeasuresTestText: { text: ' Ренумерирај мере (тест)' },
   renumberMeasuresExecText: { text: ' Ренумерирај мере (изврши)' },
   convertAttributesToElementsText: {
@@ -409,9 +410,6 @@ export const lang = {
   addDiminuendoHairpinText: { text: 'Диминуендо дужина' },
   addBeamText: { text: 'Група нота' },
   addBeamSpanText: { text: 'Размак између група нота' },
-  addSuppliedText: { text: 'Исправка' },
-  addSuppliedArticText: { text: 'Исправка (Артикулација)' },
-  addSuppliedAccidText: { text: 'Исправка (Акцент)' },
   addArpeggioText: { text: 'Арпеджо' },
   addFermataText: { text: 'Фермата' },
   addGlissandoText: { text: 'Глиђандо' },
@@ -468,6 +466,13 @@ export const lang = {
   verovioLoaded: { text: 'учитан' },
   convertedToPdf: { text: 'претворен у PDF' },
   statusBarCompute: { text: 'Израчун' },
+  notationStaleXmlInvalid: { text: 'Приказ заустављен – чека се исправан XML' },
+  notationErrorBadgeLabel: { text: 'Verovio грешка:' },
+  notationErrorBadgeLabelPlural: { text: 'Verovio грешке:' },
+  notationWarningBadgeLabel: { text: 'Verovio упозорење:' },
+  notationWarningBadgeLabelPlural: { text: 'Verovio упозорења:' },
+  notationBadgeClickToExpand: { text: 'кликните за проширивање' },
+  notationBadgeClickToContract: { text: 'кликните за сажимање' },
   middleFooterPage: { text: 'страница' },
   middleFooterOf: { text: 'од' },
   middleFooterLoaded: { text: 'учитано' },
@@ -498,6 +503,9 @@ export const lang = {
   breaksSelectLine: { text: 'Систем' },
   breaksSelectEncoded: { text: 'Систем и страница' },
   breaksSelectSmart: { text: 'Паметно' },
+  choiceSelect: { description: 'Изаберите који се садржај елемената choice приказује' },
+  choiceDefault: { text: '(подразумевани избор)' },
+  noChoice: { text: '(нема доступног избора)' },
   updateControlsLabel: {
     text: 'Ажурирај',
     description: 'Понашање ажурирања контроле нотације након промена у кодирању',
@@ -672,9 +680,38 @@ export const lang = {
   annotationCloseButtonText: { text: 'Затвори панел са напоменама' },
   hideAnnotationPanelButton: { description: 'Затвори панел са напоменама' },
   closeAnnotationPanelButton: { description: 'Затвори панел са напоменама' },
-  annotationToolsButton: { text: 'Алатке', description: 'Алатке за напомене' },
-  annotationListButton: { text: 'Листа', description: 'Листа напомена' },
+  markupToolsButton: { description: 'Алати за означавање' },
+  annotationToolsButton: { description: 'Алатке за напомене' },
+  annotationListButton: { description: 'Листа напомена' },
   writeAnnotStandoffText: { text: 'Web напомена' },
+  annotationToolDomainSelectorLegend: { text: 'Изаберите складиште анотација' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Врста циља',
+    description: 'Изаберите врсту циља анотације',
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Анотирај изабране MEI елементе помоћу @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Набрајање елемената',
+    description: 'Анотирај изабране MEI елементе помоћу @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Анотирај распон изабраних MEI елемената помоћу @startid и @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Распон елемената',
+    description: 'Анотирај распон изабраних MEI елемената помоћу @startid и @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description: 'Анотирај временски интервал који одговара изабраним MEI елементима помоћу @tstamp и @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Метрички распон',
+    description: 'Анотирај временски интервал који одговара изабраним MEI елементима помоћу @tstamp и @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Уметни анотацију' },
+  insertStandoffAnnotationLegend: { text: 'Уметни издвојену (stand-off) анотацију' },
   annotationToolsIdentifyTitle: { text: 'Идентификација' },
   annotationToolsIdentifySpan: { text: 'Идентификација музичког објекта' },
   annotationToolsHighlightTitle: { text: 'Истакни' },
@@ -690,6 +727,9 @@ export const lang = {
   loadWebAnnotationMessage2: { text: 'покушајте поново' },
   noAnnotationsToDisplay: { text: 'Нема напомена за приказ' },
   flipPageToAnnotationText: { description: 'Пређите на ову напомену' },
+  describeMarkup: { description: 'Опиши ову ознаку' },
+  deleteMarkup: { description: 'Обриши ову ознаку' },
+  deleteMarkupConfirmation: { text: 'Да ли сте сигурни да желите да обришете ову ознаку?' },
   deleteAnnotation: { description: 'Обришите ову напомену' },
   deleteAnnotationConfirmation: { text: 'Да ли сте сигурни да желите да обришете ову напомену?' },
   makeStandOffAnnotation: {
@@ -712,6 +752,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Нажалост, тренутно није могуће уписивање напомена изван &lt;score&gt;',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: 'Анотација се не може записати јер бар један елемент у избору нема xml:id.',
+    text2: 'Доделите идентификаторе преко „Манипулиши“ -> „Додај ID-јеве у MEI“ и покушајте поново.',
   },
   annotationWithoutIdWarning: {
     text1: 'Није могуће уписивање напомене јер MEI референтна тачка нема xml:id.',
@@ -1034,17 +1078,148 @@ export const lang = {
     text: 'Управљање уредничким садржајем',
     description: 'Контрола управљања <supplied> елементима',
   },
-  showSupplied: {
-    text: 'Прикажи <supplied> елементе',
-    description: 'Истакни све елементе садржане у <supplied> елементу',
+  showMarkup: {
+    text: 'Прикажи елементе уредничких ознака',
+    description: 'Истакни све елементе садржане у елементима уредничких ознака',
+  },
+  markupToPDF: {
+    text: 'Прикажи ознаке у PDF-у',
+    description: 'Прикажи уредничке ознаке при извозу у PDF',
+  },
+  alternativeVersionContent: {
+    text: 'Садржај алтернативних кодирања',
+    description:
+      'Изаберите подразумевани садржај алтернативних кодирања: новонастала алтернативна кодирања су празна или копије изворног читања',
+    labels: ['празно', 'копија'],
   },
   suppliedColor: {
     text: 'Изабери боју за <supplied> елементе',
     description: 'Изабери боју за истицање <supplied> елемената',
   },
+  unclearColor: {
+    text: 'Изабери боју за <unclear> елементе',
+    description: 'Изабери боју за истицање <unclear> елемената',
+  },
+  sicColor: {
+    text: 'Изабери боју за <sic> елементе',
+    description: 'Изабери боју за истицање <sic> елемената',
+  },
+  corrColor: {
+    text: 'Изабери боју за <corr> елементе',
+    description: 'Изабери боју за истицање <corr> елемената',
+  },
+  origColor: {
+    text: 'Изабери боју за <orig> елементе',
+    description: 'Изабери боју за истицање <orig> елемената',
+  },
+  regColor: {
+    text: 'Изабери боју за <reg> елементе',
+    description: 'Изабери боју за истицање <reg> елемената',
+  },
+  addColor: {
+    text: 'Изабери боју за <add> елементе',
+    description: 'Изабери боју за истицање <add> елемената',
+  },
+  delColor: {
+    text: 'Изабери боју за <del> елементе',
+    description: 'Изабери боју за истицање <del> елемената',
+  },
   respSelect: {
     text: 'Изабери одговорност за <supplied> елементе',
     description: 'Изабери одговорност ID-а',
+  },
+  selectionSelect: {
+    text: 'Подразумевани избор за ознаке',
+    description: 'Изаберите да ли нове ознаке обухватају изабране елементе, артикулације или предзнаке',
+    labels: ['Изабрани елементи', 'Артикулација', 'Предзнаци'],
+    valuesDescriptions: [
+      'Додај ознаку изабраним елементима.',
+      'Додај ознаку артикулацијама унутар избора.',
+      'Додај ознаку предзнацима унутар избора.',
+    ],
+  },
+  alternativeEncodingsGrp: {
+    text: 'Додај алтернативно кодирање',
+    description: 'Уметни елементе ознака који садрже више верзија.',
+  },
+  addChoiceText: {
+    text: '<choice>',
+    description: 'Групише више алтернативних кодирања за исто место у тексту. ',
+  },
+  choiceSicCorr: {
+    description: 'Стави избор у <sic> и додај <corr>.',
+  },
+  choiceCorrSic: {
+    description: 'Стави избор у <corr> и додај <sic>.',
+  },
+  choiceOrigReg: {
+    description: 'Стави избор у <orig> и додај <reg>.',
+  },
+  choiceRegOrig: {
+    description: 'Стави избор у <reg> и додај <orig>.',
+  },
+  choiceContentTarget: {
+    description: 'Прво изаберите садржај за овај елемент преласком мишем преко <choice>.',
+  },
+  addSubstText: {
+    text: '<subst>',
+    description:
+      '(замена) – Групише транскрипцијске елементе када се њихова комбинација треба сматрати једним захватом у тексту.',
+  },
+  substAddDel: {
+    description: 'Стави избор у <add> и додај <del>.',
+  },
+  substDelAdd: {
+    description: 'Стави избор у <del> и додај <add>.',
+  },
+  substContentTarget: {
+    description: 'Прво изаберите садржај за овај елемент преласком мишем преко <subst>.',
+  },
+  editInterventionsGrp: {
+    text: 'Додај уредничку интервенцију',
+    description: 'Уметни елементе ознака којима се кодирају уреднички захвати.',
+  },
+  addSuppliedText: {
+    text: '<supplied>',
+    description: 'Садржи материјал који је транскриптор или уредник из било ког разлога додао.',
+  },
+  addUnclearText: {
+    text: '<unclear>',
+    description:
+      'Садржи материјал који се не може са сигурношћу транскрибовати јер је у извору нечитак или неразговетан.',
+  },
+  addSicText: { text: '<sic>', description: 'Садржи очигледно нетачан или непрецизан материјал.' },
+  addCorrText: {
+    text: '<corr>',
+    description: '(корекција) – Садржи исправан облик наизглед погрешног места.',
+  },
+  addOrigText: {
+    text: '<orig>',
+    description:
+      '(оригинал) – Садржи материјал означен као веран оригиналу, уместо да је нормализован или исправљен.',
+  },
+  addRegText: {
+    text: '<reg>',
+    description: '(регуларизација) – Садржи материјал који је у неком смислу регуларизован или нормализован.',
+  },
+  descMarkupGrp: {
+    text: 'Додај описну ознаку',
+    description: 'Елементи ознака којима се кодирају захвати у изворном материјалу.',
+  },
+  addAddText: { text: '<add>', description: '(додатак) – Означава додатак тексту.' },
+  addDelText: {
+    text: '<del>',
+    description:
+      '(брисање) – Садржи податке које је аутор, преписивач, анотатор или коректор у изворном тексту избрисао, означио као избрисане или на други начин назначио као сувишне или неверодостојне.',
+  },
+  missingParentIdWarning: {
+    text: 'Радња је могућа само ако надређени елемент има xml:id. Прво додајте xml:id-јеве у документ.',
+  },
+  handleMissingParentIdAbort: {
+    text: 'Откажи',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Додај ID-јеве у MEI',
   },
 
   // ПОСТАВКЕ УРЕЂИВАЧА / ПОСТАВКЕ КОДМИРА
@@ -1103,6 +1278,18 @@ export const lang = {
     text: 'Аутоматски прикажи извештај о валидацији',
     description: 'Аутоматски прикажи извештај о валидацији након што је валидација извршена',
   },
+  schematronValidate: {
+    text: 'Schematron валидација',
+    description:
+      'Након валидације шеме валидирај и према Schematron правилима уграђеним у шему. Подразумевано укључено за шеме MEI 4.0.1, 5.0 и 5.1; за друге шеме траје неколико секунди дуже.',
+  },
+  validatorEngine: {
+    text: 'Валидатор шеме',
+    description:
+      'Библиотека којом се кодирање проверава према његовој RelaxNG шеми: ' +
+      'libxml2 (WebAssembly верзија коју пружа Verovio) или ' +
+      'salve (JavaScript), који даје једну поруку по грешци и именује елемент и атрибут на који се односи',
+  },
   autoCloseBrackets: {
     text: 'Аутоматско затварање заграда',
     description: 'Аутоматски затварај заграде приликом уноса',
@@ -1141,14 +1328,16 @@ export const lang = {
     text: 'Подразумевано',
     description: 'Поништи Веровио на меи-фриенд подразумеване поставке',
   },
+  safariAutoValidateWarning: {
+    text:
+      'У Safariју mei-friend мора да проверава у самом прозору прегледача, ' +
+      'јер се тамо провера не извршава у workeru. Уз укључену аутоматску проверу ' +
+      'интерфејс се стога накратко зауставља после сваке измене, и то дуже ' +
+      'што је кодирање веће. Искључите је да бисте проверавали по потреби, ' +
+      'кликом на икону стања провере.',
+  },
 
   // Alert поруке у main.js
-  isSafariWarning: {
-    text:
-      'Чини се да користите Сафари као свој прегледник, на којем ' +
-      'меи-фриенд, на жалост, не подржава валидацију шеме. ' +
-      'Молимо користите други прегледник за потпуну подршку за валидацију.',
-  },
   githubLoggedOutWarning: {
     text: `Излоговали сте се из меи-фриенд GitHub интеграције, али ваш прегледник је и даље пријављен на GitHub!
     <a href="https://github.com/logout" target="_blank">Кликните овде да се излогујете са GitHub-а</a>.`,
@@ -1173,6 +1362,11 @@ export const lang = {
   validatingAgainst: { text: 'Валидација против' },
   validatedAgainst: { text: 'Валидирано против' },
   validationMessages: { text: 'поруке о валидацији' },
+  schemaValidation: { text: 'Валидација шеме' },
+  schematronValidation: { text: 'Schematron валидација' },
+  schematronValidationRunning: { text: 'у току…' },
+  schematronValidationOff: { text: 'искључено (види подешавања уређивача)' },
+  schematronValidationNoRules: { text: 'нема Schematron правила у шеми' },
   validationComplete: { text: 'Валидација завршена' },
   validationFailed: { text: 'Валидација није успела' },
   noErrors: { text: 'нема грешака' },
@@ -1225,6 +1419,13 @@ export const lang = {
     text:
       "Желите ли да завршите овај задатак? Ваш рад ће бити сачуван и прослеђен платформи „Let's\u00a0Encode!“, а задатак ће бити затворен.",
   },
+  letsEncodeValidating: { text: 'Ваше кодирање се проверава…' },
+  letsEncodeInvalidPrompt: {
+    text: 'Ваше кодирање још није исправан MEI, а задатак се може завршити тек када буде. Извештај о провери наводи проблеме и где се налазе. У међувремену можете наставити да чувате свој рад.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'Ваше кодирање тренутно не може да се провери, а задатак се може завршити тек када буде препознато као исправан MEI. Сачувајте свој рад и покушајте касније.',
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Одустати од овог задатка? Ваш рад на њему биће изгубљен, укључујући и оно што сте већ сачували, а платформа „Let's\u00a0Encode!“ биће обавештена да нисте завршили задатак.",
@@ -1255,6 +1456,17 @@ export const lang = {
   githubMessage: { text: 'Порука' },
   none: { text: 'Ништа' },
   commitFileNameText: { text: 'Име фајла' },
+  cloneError: { text: 'Грешка при клонирању репозиторијума. ' },
+  repoTooLargeError: { text: 'Репозиторијум је превелик за клонирање: ' },
+  repoSizeWarning: {
+    text: 'Да би отворио тражену датотеку са GitHub-а, mei-friend мора да клонира овај прилично велик репозиторијум. Да ли заиста желите да наставите? Количина података за преузимање: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Откажи',
+  },
+  repoSizeWarningProceed: {
+    text: 'Настави',
+  },
   forkRepository: { text: 'Форкуј репозиторијум' },
   forkError: { text: 'Извињавамо се, није могуће форковање репозиторијума' },
   forkBranchMissingError: {
@@ -1280,20 +1492,30 @@ export const lang = {
   accidGesCodeCheckerTitle: {
     text: 'Провера @accid.ges атрибута (против тонова, акциденталних тонова по тактовима и веза).',
   },
+  metConCodeCheckerTitle: {
+    text: 'Провера усклађености са тактом (бар један слој по систему има број доба наведен у тактовној ознаци).',
+  },
   codeCheckerFix: { text: 'Исправи' },
   codeCheckerFixAll: { text: 'Исправи све' },
   codeCheckerIgnore: { text: 'Занемари' },
   codeCheckerIgnoreAll: { text: 'Занемари све' },
+  codeCheckerStop: { text: 'Заустави' },
+  codeCheckerStopped: { text: 'Провера заустављена.' },
   codeCheckerCheckingCode: { text: 'Проверавање кода...' },
   codeCheckerNoAccidMessagesFound: { text: 'Сви @accid.ges атрибути изгледају исправно.' },
+  codeCheckerMeterConformanceMessage: { text: 'Сви тактови одговарају својим тактовним ознакама.' },
   codeCheckerMeasure: { text: 'Такт' },
+  codeCheckerStaff: { text: 'Систем' },
   codeCheckerNote: { text: 'Напомена' },
   codeCheckerHasBoth: { text: 'има и' },
   codeCheckerAnd: { text: 'и' },
+  codeCheckerHasADurationOf: { text: 'има трајање' },
+  codeCheckerInsteadOf: { text: 'уместо' },
   codeCheckerRemove: { text: 'Уклони' },
   codeCheckerFixTo: { text: 'Исправи на' },
   codeCheckerAdd: { text: 'Додај' },
   codeCheckerWithContradictingContent: { text: 'са контрадикторним садржајем' },
+  codeCheckerWithAgreeingContent: { text: 'са подударним садржајем' },
   codeCheckerTiedNote: { text: 'Повезана нота' },
   codeCheckerNotSamePitchAs: { text: 'није истог тона као' },
   codeCheckerNotSameOctaveAs: { text: 'није исте октаве као' },
@@ -1302,6 +1524,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'има сувишно' }, // има суперфлуозно
   codeCheckerLacksAn: { text: 'недостаје' },
   codeCheckerBecauseAlreadyDefined: { text: 'зато што је већ дефинисано раније у такту' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Провера повезаних елемената (референце преко startid, endid, plist и других атрибута повезивања).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Све референце на повезане елементе пронађене су у кодирању.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— циљ није пронађен у кодирању' },
+  codeCheckerLinkingAttrEmpty: { text: '— атрибут повезивања нема вредност' },
+  codeCheckerPlistMultipleBlanks: { text: '— садржи вишеструке или сувишне размаке између ставки' },
 
   // Упозорење за недостајућим идентификаторима
   missingIdsWarningAlert: {

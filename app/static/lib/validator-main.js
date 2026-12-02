@@ -13,8 +13,9 @@
  *
  * The price is that both calls block the interface while they run, which is why they
  * let the browser paint first: the validation status icon shows that work is going on
- * before the thread stops answering. For the same reason, automatic validation is off
- * by default on Safari (see main.js), and switching it on warns about the pauses.
+ * before the thread stops answering. For the same reason, switching on automatic
+ * validation warns about the pauses when libxml2 is the schema validator on Safari. The
+ * default validator, salve (salve-worker.js), runs in a worker there as elsewhere.
  */
 
 const loadTimeout = 20000; // ms waited for the validator to come up, per attempt

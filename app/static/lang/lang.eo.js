@@ -186,6 +186,7 @@ export const lang = {
   toggleDotsText: { text: 'Ŝalti punktadon' },
   cleanAccidText: { text: 'Kontroli @accid.ges' },
   meterConformanceText: { text: 'Kontroli @metcon' },
+  checkLinkedElementsText: { text: 'Kontroli ligitajn elementojn' },
   renumberMeasuresTestText: { text: ' Reenumeri taktojn (testo)' },
   renumberMeasuresExecText: { text: ' Reenumeri taktojn (ekzekuti)' },
   convertAttributesToElementsText: {
@@ -473,6 +474,13 @@ export const lang = {
   verovioLoaded: { text: 'ŝargita' },
   convertedToPdf: { text: 'konvertita al PDF' },
   statusBarCompute: { text: 'Kalkuli' },
+  notationStaleXmlInvalid: { text: 'Bildigo paŭzita – atendante validan XML' },
+  notationErrorBadgeLabel: { text: 'Verovio-eraro:' },
+  notationErrorBadgeLabelPlural: { text: 'Verovio-eraroj:' },
+  notationWarningBadgeLabel: { text: 'Verovio-averto:' },
+  notationWarningBadgeLabelPlural: { text: 'Verovio-avertoj:' },
+  notationBadgeClickToExpand: { text: 'klaku por malfaldi' },
+  notationBadgeClickToContract: { text: 'klaku por faldi' },
   middleFooterPage: { text: 'paĝo' },
   middleFooterOf: { text: 'de' },
   middleFooterLoaded: { text: 'ŝargita' },
@@ -683,9 +691,38 @@ export const lang = {
   annotationCloseButtonText: { text: 'Fermi la Panelon de Notoj' },
   hideAnnotationPanelButton: { description: 'Fermi la Panelon de Notoj' },
   closeAnnotationPanelButton: { description: 'Fermi la Panelon de Notoj' },
+  markupToolsButton: { description: 'Iloj de markiloj' },
   annotationToolsButton: { description: 'Iloj de Notoj' },
   annotationListButton: { description: 'Listigi Notojn' },
   writeAnnotStandoffText: { text: 'Reteja Noto' },
+  annotationToolDomainSelectorLegend: { text: 'Elekti konservejon de notoj' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Speco de celo',
+    description: 'Elekti specon de celo de la noto',
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Noti la elektitajn MEI-elementojn per @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Listigo de elementoj',
+    description: 'Noti la elektitajn MEI-elementojn per @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Noti la amplekson de la elektitaj MEI-elementoj per @startid kaj @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Amplekso de elementoj',
+    description: 'Noti la amplekson de la elektitaj MEI-elementoj per @startid kaj @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description: 'Noti la tempintervalon respondan al la elektitaj MEI-elementoj per @tstamp kaj @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Metrika amplekso',
+    description: 'Noti la tempintervalon respondan al la elektitaj MEI-elementoj per @tstamp kaj @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Enmeti noton' },
+  insertStandoffAnnotationLegend: { text: 'Enmeti apartan (stand-off) noton' },
   annotationToolsIdentifyTitle: { text: 'Identigi' },
   annotationToolsIdentifySpan: { text: 'Identigi Muzikan Objekton' },
   annotationToolsHighlightTitle: { text: 'Emfazi' },
@@ -726,6 +763,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Bedaŭrinde, estas neeble enmeti notojn ekster &lt;score&gt;',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: 'La noto ne skribeblas, ĉar almenaŭ unu elemento en la elekto ne havas xml:id.',
+    text2: 'Bonvolu doni identigilojn per „Manipuli“ -> „Aldoni ID-ojn al MEI“ kaj reprovu.',
   },
   annotationWithoutIdWarning: {
     text1: 'Ne eblas enmeti noton ĉar la MEI ankorpunkto ne havas xml:id.',
@@ -819,6 +860,15 @@ export const lang = {
     text: '<del>',
     description:
       '(forigo) – Enhavas informon forigitan, markitan kiel forigita, aŭ alie indikitan kiel superflua aŭ fuŝa en la kopia teksto de aŭtoro, skribanto, notanto, aŭ korektisto.',
+  },
+  missingParentIdWarning: {
+    text: 'La ago eblas nur se la patra elemento havas xml:id. Bonvolu unue aldoni xml:id-ojn al la dokumento.',
+  },
+  handleMissingParentIdAbort: {
+    text: 'Nuligi',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Aldoni ID-ojn al MEI',
   },
 
   // MIDI
@@ -1239,6 +1289,18 @@ export const lang = {
     text: 'Aŭtomate montri raporton pri validigo',
     description: 'Aŭtomate montri raporton pri validigo post validigo',
   },
+  schematronValidate: {
+    text: 'Schematron-validigo',
+    description:
+      'Post la skemo-validigo validigi ankaŭ laŭ la Schematron-reguloj enmetitaj en la skemo. Defaŭlte ŝaltita por la skemoj de MEI 4.0.1, 5.0 kaj 5.1; por aliaj skemoj ĝi daŭras kelkajn sekundojn pli longe.',
+  },
+  validatorEngine: {
+    text: 'Validigilo de skemo',
+    description:
+      'Biblioteko uzata por validigi la kodigon laŭ ĝia RelaxNG-skemo: ' +
+      'libxml2 (WebAssembly-versio provizita de Verovio) aŭ ' +
+      'salve (JavaScript), kiu donas unu mesaĝon por ĉiu eraro, nomante la koncernajn elementon kaj atributon',
+  },
   autoCloseBrackets: {
     text: 'Aŭtomate fermi krampojn',
     description: 'Aŭtomate fermi krampojn post entajpado',
@@ -1277,14 +1339,16 @@ export const lang = {
     text: 'Rekomendiĝoj',
     description: 'Rekomencigi Verovion al la mei-friend rekomendiĝoj',
   },
+  safariAutoValidateWarning: {
+    text:
+      'En Safari, mei-friend devas validigi en la retumila fenestro mem, ' +
+      'ĉar tie la validigo ne funkcias en laborulo (worker). Kun ŝaltita aŭtomata ' +
+      'validigo la interfaco do mallonge haltas post ĉiu ŝanĝo, kaj des pli longe, ' +
+      'ju pli granda estas la kodigo. Malŝaltu ĝin por validigi laŭbezone, ' +
+      'klakante la piktogramon de validiga stato.',
+  },
 
   // Alert-mesaĝoj en main.js
-  isSafariWarning: {
-    text:
-      'Ŝajnas, ke vi uzas Safari kiel vian retumilon, sur kiu ' +
-      'mei-friend bedaŭrinde ne subtenas ŝemvalidan. ' +
-      'Bonvolu uzi alian retumilon por plena validan subteno.',
-  },
   githubLoggedOutWarning: {
     text: `Vi elsalutis el mei-friend's GitHub-integriĝo, sed via retumilo ankoraŭ estas ensalutita en GitHub!
     <a href="https://github.com/logout" target="_blank">Klaku ĉi tie por elsaluti el GitHub</a>.`,
@@ -1309,6 +1373,11 @@ export const lang = {
   validatingAgainst: { text: 'Validigante kontraŭ' },
   validatedAgainst: { text: 'Validigita kontraŭ' },
   validationMessages: { text: 'validigaj mesaĝoj' },
+  schemaValidation: { text: 'Skemo-validigo' },
+  schematronValidation: { text: 'Schematron-validigo' },
+  schematronValidationRunning: { text: 'okazas…' },
+  schematronValidationOff: { text: 'malŝaltita (vidu la agordojn de la redaktilo)' },
+  schematronValidationNoRules: { text: 'neniuj Schematron-reguloj en la skemo' },
   validationComplete: { text: 'Validigo kompletigita' },
   validationFailed: { text: 'Validigo malsukcesis' },
   noErrors: { text: 'neniaj eraroj' },
@@ -1361,6 +1430,13 @@ export const lang = {
     text:
       "Ĉu fini ĉi tiun taskon? Via laboro estos konservita kaj transdonita al “Let's\u00a0Encode!”, kaj la tasko estos fermita.",
   },
+  letsEncodeValidating: { text: 'Via kodigo estas kontrolata…' },
+  letsEncodeInvalidPrompt: {
+    text: 'Via kodigo ankoraŭ ne estas valida MEI, kaj tasko finiĝeblas nur kiam ĝi estas. La validiga raporto listigas la problemojn kaj kie trovi ilin. Dume vi povas plu konservi vian laboron.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'Via kodigo nun ne kontroleblas, kaj tasko finiĝeblas nur kiam ĝi estas rekonita kiel valida MEI. Bonvolu konservi vian laboron kaj reprovi poste.',
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Ĉu rezigni ĉi tiun taskon? Via laboro pri ĝi perdiĝos, inkluzive de tio, kion vi jam konservis, kaj “Let's\u00a0Encode!” estos informita, ke vi ne finis la taskon.",
@@ -1391,6 +1467,17 @@ export const lang = {
   githubMessage: { text: 'Mesaĝo' },
   none: { text: 'Neniu' },
   commitFileNameText: { text: 'Dosiernomo' },
+  cloneError: { text: 'Eraro dum klonado de la deponejo. ' },
+  repoTooLargeError: { text: 'La deponejo estas tro granda por kloni: ' },
+  repoSizeWarning: {
+    text: 'Por malfermi la petitan dosieron el GitHub, mei-friend devas kloni ĉi tiun sufiĉe grandan deponejon. Ĉu vi certe volas daŭrigi? Kvanto da elŝutotaj datumoj: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Nuligi',
+  },
+  repoSizeWarningProceed: {
+    text: 'Daŭrigi',
+  },
   forkRepository: { text: 'Forki deponejon' },
   forkError: { text: 'Pardonu, ne povis forki deponejon' },
   forkBranchMissingError: {
@@ -1416,20 +1503,30 @@ export const lang = {
   accidGesCodeCheckerTitle: {
     text: 'Kontroli @accid.ges atributojn (kontraŭ ŝlosilsigno, mezur-spezifaj akcidentoj, kaj ligoj).',
   },
+  metConCodeCheckerTitle: {
+    text: 'Kontroli konformecon al la taktindiko (almenaŭ unu tavolo por ĉiu liniaro havas la nombron da taktoeroj indikitan en la taktindiko).',
+  },
   codeCheckerFix: { text: 'Korekti' },
   codeCheckerFixAll: { text: 'Korekti ĉion' },
   codeCheckerIgnore: { text: 'Ignori' },
   codeCheckerIgnoreAll: { text: 'Ignori ĉion' },
+  codeCheckerStop: { text: 'Halti' },
+  codeCheckerStopped: { text: 'Kontrolo haltigita.' },
   codeCheckerCheckingCode: { text: 'Kontrolante kodo...' },
   codeCheckerNoAccidMessagesFound: { text: 'Ŝajnas, ke ĉiuj @accid.ges atributoj estas ĝustaj.' },
+  codeCheckerMeterConformanceMessage: { text: 'Ĉiuj taktoj konformas al siaj taktindikoj.' },
   codeCheckerMeasure: { text: 'takto' },
+  codeCheckerStaff: { text: 'Liniaro' },
   codeCheckerNote: { text: 'Noto' },
   codeCheckerHasBoth: { text: 'havas kaj' },
   codeCheckerAnd: { text: 'kaj' },
+  codeCheckerHasADurationOf: { text: 'havas daŭron de' },
+  codeCheckerInsteadOf: { text: 'anstataŭ' },
   codeCheckerRemove: { text: 'Forigi' },
   codeCheckerFixTo: { text: 'Korekti al' },
   codeCheckerAdd: { text: 'Aldoni' },
   codeCheckerWithContradictingContent: { text: 'kun kontraŭdiranta enhavo' },
+  codeCheckerWithAgreeingContent: { text: 'kun konforma enhavo' },
   codeCheckerTiedNote: { text: 'Ligita noto' },
   codeCheckerNotSamePitchAs: { text: 'ne la sama alteco kiel' },
   codeCheckerNotSameOctaveAs: { text: 'ne la sama oktavo kiel' },
@@ -1438,6 +1535,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'havas ekstran' }, // havas superfluan
   codeCheckerLacksAn: { text: 'mankas unu' },
   codeCheckerBecauseAlreadyDefined: { text: 'ĉar ĝi jam estas difinita antaŭe en la takto' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Kontrolo de ligitaj elementoj (referencoj per startid, endid, plist kaj aliaj ligaj atributoj).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Ĉiuj referencoj al ligitaj elementoj troviĝis en la kodigo.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— celo ne trovita en la kodigo' },
+  codeCheckerLinkingAttrEmpty: { text: '— liga atributo sen valoro' },
+  codeCheckerPlistMultipleBlanks: { text: '— enhavas plurajn aŭ superfluajn spacojn inter la eroj' },
 
   // Averto pri mankantaj ID-oj
   missingIdsWarningAlert: {

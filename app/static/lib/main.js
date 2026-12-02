@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.6.4';
-export const versionDate = '26 Nov 2026'; // use full or 3-character english months, will be translated
+export const version = '1.7.0';
+export const versionDate = '2 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -26,6 +26,19 @@ const restoreSolidTimeoutDelay = 1500; // how long to wait for above timeout, in
 export var cm;
 export var v; // viewer instance
 export var validator; // validator object
+export var validatorEngine = ''; // library behind it, one of validatorEngines
+let validatorWorker = null; // worker of the validator, if it runs in one
+let mainThreadValidator = null; // validator in the page (Safari), loaded only once
+let mainThreadValidatorReady = null; // promise of its runtime
+
+// Schematron validation (schematron-worker.js), a step of its own after schema validation
+let schematronWorker = null; // created when first needed
+let schematronProxy = null; // WorkerProxy around it
+let schematronWorkerCompiled = ''; // compiled stylesheet the worker was started for, if any
+let schematronSchema = ''; // text of the RelaxNG schema the rules are embedded in
+let schematronRules = null; // number of rules the worker has read from it; null: not read
+let schematronTimer = null; // start of a run that waits for the editor to rest
+let schematronRun = 0; // counts runs, to tell a result that has been overtaken
 export var rngLoader; // object for loading a relaxNG schema for hinting
 export let gm; // git manager object - TODO, handle multiple git providers
 export let storage = new Storage();
@@ -152,6 +165,10 @@ import {
   isSafari,
   supportedLanguages,
   supportedVerovioVersions,
+  defaultValidatorEngine,
+  schematronCompiledSchemas,
+  schematronDelay,
+  validatorEngines,
   validatorUrl,
 } from './defaults.js';
 import Translator from './translator.js';
@@ -427,11 +444,186 @@ export async function updateGithubInLocalStorage() {
 }
 
 /**
- * Carries out code validation using validator.validateNG() and calls
- * v.highlightValidation()
+ * Sets up the validator with the given library and has it read the current schema.
+ * Does nothing when that library is in use already.
+ * @param {string} engine one of validatorEngines; anything else gives the default
+ */
+export function setValidatorEngine(engine) {
+  if (!validatorEngines.includes(engine)) engine = defaultValidatorEngine;
+  if (engine === validatorEngine) return;
+  validatorEngine = engine;
+  if (validatorWorker) validatorWorker.terminate();
+  validatorWorker = null;
+  if (engine === 'salve') {
+    validatorWorker = new Worker(`${root}lib/salve-worker.js`);
+  } else if (!isSafari) {
+    validatorWorker = new Worker(`${root}lib/validator-worker.js`);
+  }
+  let newValidator;
+  let ready;
+  if (validatorWorker) {
+    newValidator = new WorkerProxy(validatorWorker);
+    ready = newValidator.onRuntimeInitialized();
+  } else {
+    // Safari runs libxml2 in the page: in a worker, reading the schema overflows the
+    // stack of JavaScriptCore (see validator-main.js). Its script cannot be loaded into
+    // the page a second time, so this validator is kept when another one takes over.
+    if (!mainThreadValidator) {
+      mainThreadValidator = new MainThreadValidator(validatorUrl);
+      mainThreadValidatorReady = mainThreadValidator.onRuntimeInitialized();
+    }
+    newValidator = mainThreadValidator;
+    ready = mainThreadValidatorReady;
+  }
+  validator = newValidator;
+  v.validatorInitialized = false;
+  v.validatorWithSchema = false;
+  ready.then(async () => {
+    if (validator !== newValidator) return; // replaced in the meantime
+    console.log('Validator: onRuntimeInitialized() of ' + engine);
+    v.validatorInitialized = true;
+    if (v.currentSchema) await v.replaceSchema(v.currentSchema);
+  });
+} // setValidatorEngine()
+
+/**
+ * Hands the RelaxNG schema to Schematron validation, which uses the rules embedded
+ * in it. They are read when validation needs them.
+ * @param {string} schema content of the schema file; empty if there is none
+ */
+export function setSchematronSchema(schema) {
+  stopSchematron();
+  schematronSchema = schema;
+  schematronRules = null;
+  setSchematronDefault();
+} // setSchematronSchema()
+
+/**
+ * Sets the 'Schematron validation' setting to its default, unless the user has chosen:
+ * on for the schemas whose rules come compiled, off for any other schema, where each
+ * validation has to compile the rules first (see schematron-worker.js)
+ */
+export function setSchematronDefault() {
+  const checkbox = document.getElementById('schematronValidate');
+  if (!checkbox || window.localStorage.getItem('cm-schematronValidate') !== null) return;
+  checkbox.checked = compiledSchematron(v.currentSchema) !== '';
+  meiToolbox.syncValidationOptions();
+} // setSchematronDefault()
+
+/**
+ * Ends a Schematron validation that waits or runs. The only way to end a run is to
+ * terminate its worker, which is created anew for the next run.
+ */
+export function stopSchematron() {
+  clearTimeout(schematronTimer);
+  schematronTimer = null;
+  if (schematronRun % 2 === 1) {
+    // odd while a run is in the worker
+    schematronRun++;
+    schematronWorker.terminate();
+    schematronWorker = null;
+    schematronProxy = null;
+    schematronRules = null;
+  }
+} // stopSchematron()
+
+/**
+ * The compiled Schematron rules of a schema, for the common MEI schemas
+ * @param {string} schemaUrl
+ * @returns {string} URL of the compiled stylesheet; empty if there is none
+ */
+function compiledSchematron(schemaUrl) {
+  const match = /^https?:\/\/(?:www\.)?music-encoding\.org\/schema\/([^/]+)\/([^/]+)\.rng$/.exec(schemaUrl || '');
+  if (!match || !schematronCompiledSchemas[match[1]]?.includes(match[2])) return '';
+  return `${root}schematron/compiled/${match[2]}-${match[1]}.sef.json`;
+} // compiledSchematron()
+
+/**
+ * Reports the result of schema validation and, if the setting asks for it, validates
+ * the encoding against the Schematron rules of the schema and reports what is found
+ * as well. Called when schema validation is through; a Schematron validation still
+ * waiting or running is ended.
+ * @param {string} meiXML
+ * @param {Object} schema result of schema validation: {state: 'done'|'off', messages,
+ * duration}
+ * @param {boolean} immediately without waiting for the editor to rest
+ */
+function validateSchematron(meiXML, schema, immediately = false) {
+  stopSchematron();
+  const off = !document.getElementById('schematronValidate')?.checked;
+  if (off || !schematronSchema || schematronRules === 0) {
+    v.highlightValidation(meiXML, schema, { state: off ? 'off' : 'noRules' });
+    return;
+  }
+  v.highlightValidation(meiXML, schema, { state: 'running' });
+  schematronTimer = setTimeout(
+    async () => {
+      schematronTimer = null;
+      const run = ++schematronRun; // odd: running
+      // a compiled stylesheet runs in a worker with the small SaxonJS, any other schema
+      // needs one with the full SaxonJS (see schematron-worker.js)
+      const compiled = compiledSchematron(v.currentSchema);
+      if (schematronWorker && !!compiled !== !!schematronWorkerCompiled) {
+        schematronWorker.terminate();
+        schematronWorker = null;
+        schematronRules = null;
+      }
+      if (!schematronWorker) {
+        schematronWorker = new Worker(`${root}lib/schematron-worker.js` + (compiled ? '?saxon=rt' : ''));
+        schematronProxy = new WorkerProxy(schematronWorker);
+        schematronWorkerCompiled = compiled;
+      }
+      const proxy = schematronProxy;
+      const start = performance.now(); // reading the rules is part of the work
+      let found = [];
+      if (schematronRules === null) {
+        const rules = await proxy.setSchema(schematronSchema, compiled);
+        if (run !== schematronRun) return; // ended in the meantime
+        schematronRules = rules;
+        console.log(
+          'Schematron: ' + (compiled ? 'compiled rules ' + compiled : rules + ' assertions and reports') + ' for ' + v.currentSchema
+        );
+      }
+      if (schematronRules > 0) {
+        const result = await proxy.validate(meiXML);
+        if (run !== schematronRun) return;
+        try {
+          found = JSON.parse(result);
+        } catch (err) {
+          console.error('Could not parse Schematron validation json:', err);
+        }
+      }
+      schematronRun++; // even: done
+      v.highlightValidation(
+        meiXML,
+        schema,
+        schematronRules > 0
+          ? { state: 'done', messages: found, duration: performance.now() - start }
+          : { state: 'noRules' }
+      );
+    },
+    immediately ? 0 : schematronDelay
+  );
+} // validateSchematron()
+
+/**
+ * Whether validating stops the interface from answering, as libxml2 does on Safari,
+ * where it cannot run in a worker (see validator-main.js)
+ * @returns {boolean}
+ */
+export function validatorBlocksInterface() {
+  return isSafari && validatorEngine !== 'salve';
+} // validatorBlocksInterface()
+
+/**
+ * Validates the encoding, automatically after a change or on demand: against its
+ * schema (validator.validateNG()) and against the Schematron rules embedded in the
+ * schema (validateSchematron()), each as its setting asks for it. The results go to
+ * v.highlightValidation().
  * @param {string} meiXML
  * @param {Function} updateLinting
- * @param {Object} options
+ * @param {Object} options {forceValidate: validate although 'Auto validation' is
+ * switched off}
  * @returns
  */
 export async function validate(meiXML, updateLinting, options) {
@@ -440,29 +632,39 @@ export async function validate(meiXML, updateLinting, options) {
     if (updateLinting && typeof updateLinting === 'function') {
       v.updateLinting = updateLinting;
     }
+    if (!v.validatorWithSchema) return;
 
-    if (v.validatorWithSchema && (document.getElementById('autoValidate').checked || options.forceValidate)) {
-      let vs = document.getElementById('validation-status');
-      vs.innerHTML = clock;
-      Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']); // darkorange
-      vs.querySelector('svg').classList.add('clockwise');
-      vs.setAttribute('title', translator.lang.validatingAgainst.text + ' ' + v.currentSchema);
-      const validationString = await validator.validateNG(meiXML);
-      let validation;
-      try {
-        validation = JSON.parse(validationString);
-      } catch (err) {
-        console.error('Could not parse validation json:', err);
-        return;
+    if (document.getElementById('autoValidate').checked || options.forceValidate) {
+      const schemaValidate = document.getElementById('schemaValidate')?.checked !== false;
+      let schema = { state: 'off' };
+      if (schemaValidate) {
+        let vs = document.getElementById('validation-status');
+        vs.innerHTML = clock;
+        Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']); // darkorange
+        vs.querySelector('svg').classList.add('clockwise');
+        vs.setAttribute('title', translator.lang.validatingAgainst.text + ' ' + v.currentSchema);
+        const start = performance.now();
+        const validationString = await validator.validateNG(meiXML);
+        const duration = performance.now() - start;
+        let validation;
+        try {
+          validation = JSON.parse(validationString);
+        } catch (err) {
+          console.error('Could not parse validation json:', err);
+          return;
+        }
+        console.log(
+          translator.lang.validationComplete.text + ': ',
+          validation.length === 0
+            ? translator.lang.noErrors.text + '.'
+            : validation.length + ' ' + translator.lang.errorsFound.text + '.'
+        );
+        schema = { state: 'done', messages: validation, duration };
       }
-      console.log(
-        translator.lang.validationComplete.text + ': ',
-        validation.length === 0
-          ? translator.lang.noErrors.text + '.'
-          : validation.length + ' ' + translator.lang.errorsFound.text + '.'
-      );
-      v.highlightValidation(meiXML, validation, options.forceValidate);
-    } else if (v.validatorWithSchema && !document.getElementById('autoValidate').checked) {
+      // reports the result, and that of Schematron validation when it is there
+      validateSchematron(meiXML, schema, !!options.forceValidate);
+    } else {
+      stopSchematron();
       v.setValidationStatusToManual();
     }
   }
@@ -635,20 +837,8 @@ async function completeInitialLoad() {
     ...defaultVerovioOptions,
   };
 
-  // Safari validates in the page: in a worker, reading the schema overflows the stack
-  // of JavaScriptCore (see validator-main.js)
-  validator = isSafari
-    ? new MainThreadValidator(validatorUrl)
-    : new WorkerProxy(new Worker(`${root}lib/validator-worker.js`));
   rngLoader = new RNGLoader();
-
-  validator.onRuntimeInitialized().then(async () => {
-    console.log('Validator: onRuntimeInitialized()');
-    v.validatorInitialized = true;
-    if (!v.validatorWithSchema && v.currentSchema) {
-      await v.replaceSchema(v.currentSchema);
-    }
-  });
+  setValidatorEngine(window.localStorage.getItem('cm-validatorEngine'));
 
   v.busy();
   const resetButton = document.getElementById('filterReset');
@@ -666,16 +856,12 @@ async function completeInitialLoad() {
   if (autoValidateParam !== null && av) {
     av.checked = autoValidateParam === 'true';
   }
-  if (isSafari && autoValidateParam === null) {
-    // validating blocks the interface on Safari (see validator-main.js), so it is not
-    // done after every change unless the user asks for it (in the settings panel, which
-    // warns about the pauses, or through the URL parameter)
-    av.checked = false;
-  }
-  // add event listener to validation status icon, if no autoValidation
+  // a click on the validation status icon validates or shows the report
+  document.getElementById('validation-status').addEventListener('click', () => v.validationStatusClicked());
   if (av && !av.checked) {
     v.setValidationStatusToManual();
   }
+  v.updateValidationOptions();
 
   // set up midi-player event listeners
   mp.addEventListener('note', (e) => highlightNotesAtMidiPlaybackTime(e));
@@ -2001,7 +2187,10 @@ export let cmd = {
     }
   },
   indentSelection: () => e.indentSelection(v, cm),
-  validate: () => v.manualValidate(),
+  validate: () => {
+    v.manualValidate();
+    meiToolbox.openToolbox('validate'); // where the report is
+  },
   notesZoomIn: () => v.zoom(+1, storage),
   notesZoomOut: () => v.zoom(-1, storage),
   notesZoom50: () => v.zoom(50, storage),
@@ -2163,7 +2352,6 @@ export let cmd = {
       cmd.pageModeOff();
     } else {
       v.hideAlerts();
-      v.toggleValidationReportVisibility('hidden');
       // hide midi playback control bar if it was open
       if (document.getElementById('showMidiPlaybackControlBar').checked) {
         cmd.toggleMidiPlaybackControlBar();

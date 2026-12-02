@@ -1,5 +1,13 @@
 # mei-friend-online CHANGELOG.md
 
+### 1.7.0 Improved schema validation and schematron support
+* Schema validation now uses [salve](https://github.com/salve-iterum/salve) by default: one message per error, naming the element and attribute concerned, and no pauses on Safari. The new `Schema validator` setting (editor settings) switches back to libxml2.
+* Support for schematron validation with a new `Schematron validation` setting (editor settings): validates also against the Schematron rules embedded in the schema, with SaxonJS and SchXslt2, and adds the messages to the validation report.
+* Validation moves into the MEI toolbox as a new **Validate** tab: the report, stating result, time and duration of schema and Schematron validation separately, and the validation options (auto validation, schema validation, schema validator, Schematron validation), mirrored from the editor settings. The validation status icon opens the tab; the floating report and its `Auto show validation report` setting are gone.
+* Schematron validation is on by default for the MEI 4.0.1, 5.0, and 5.1 schemata, whose rules come compiled.
+* The validation report stays shown or hidden as it was when the encoding is validated again or the schema validator is changed.
+* Language files consolidated: Missing language key entries added and superfluous removed
+
 ### 1.6.4 patch: Speed mode with mdiv support
 * Speed mode now supports `mdiv` elements, with the section selector showing the `@label`, `@n` or `@source` of each mdiv, section, ending, lem and rdg element instead of only the `xml:id`.
 * Several existing bugs (including scoreDef, keySig and meterSig) in speed mode fixed, and the speed mode codebase refactored to be more maintainable.

@@ -191,6 +191,7 @@ export const lang = {
   toggleDotsText: { text: 'Przełączanie kropkowania' },
   cleanAccidText: { text: 'Sprawdzić @accid.ges' },
   meterConformanceText: { text: 'Sprawdzić @metcon' },
+  checkLinkedElementsText: { text: 'Sprawdź powiązane elementy' },
   renumberMeasuresTestText: { text: 'Numeruj taktowania (test)' },
   renumberMeasuresExecText: { text: 'Numeruj taktowania (wykonaj)' },
   convertAttributesToElementsText: {
@@ -476,6 +477,13 @@ export const lang = {
   verovioLoaded: { text: 'wczytany' },
   convertedToPdf: { text: 'przekonwertowany na PDF' },
   statusBarCompute: { text: 'Oblicz' },
+  notationStaleXmlInvalid: { text: 'Renderowanie wstrzymane — oczekiwanie na poprawny XML' },
+  notationErrorBadgeLabel: { text: 'Błąd Verovio:' },
+  notationErrorBadgeLabelPlural: { text: 'Błędy Verovio:' },
+  notationWarningBadgeLabel: { text: 'Ostrzeżenie Verovio:' },
+  notationWarningBadgeLabelPlural: { text: 'Ostrzeżenia Verovio:' },
+  notationBadgeClickToExpand: { text: 'kliknij, aby rozwinąć' },
+  notationBadgeClickToContract: { text: 'kliknij, aby zwinąć' },
   middleFooterPage: { text: 'strona' },
   middleFooterOf: { text: 'z' },
   middleFooterLoaded: { text: 'wczytane' },
@@ -695,6 +703,34 @@ export const lang = {
   annotationToolsButton: { description: 'Narzędzia adnotacji' },
   annotationListButton: { description: 'Lista adnotacji' },
   writeAnnotStandoffText: { text: 'Adnotacja sieci Web' },
+  annotationToolDomainSelectorLegend: { text: 'Wybierz miejsce przechowywania adnotacji' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Rodzaj celu',
+    description: 'Wybierz rodzaj celu adnotacji',
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Adnotuj wybrane elementy MEI za pomocą @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Wyliczenie elementów',
+    description: 'Adnotuj wybrane elementy MEI za pomocą @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Adnotuj zakres wybranych elementów MEI za pomocą @startid i @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Zakres elementów',
+    description: 'Adnotuj zakres wybranych elementów MEI za pomocą @startid i @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description: 'Adnotuj przedział czasowy odpowiadający wybranym elementom MEI za pomocą @tstamp i @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Zakres metryczny',
+    description: 'Adnotuj przedział czasowy odpowiadający wybranym elementom MEI za pomocą @tstamp i @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Wstaw adnotację' },
+  insertStandoffAnnotationLegend: { text: 'Wstaw adnotację zewnętrzną (stand-off)' },
   annotationToolsIdentifyTitle: { text: 'Identyfikuj' },
   annotationToolsIdentifySpan: { text: 'Identyfikuj obiekt muzyczny' },
   annotationToolsHighlightTitle: { text: 'Podświetl' },
@@ -735,6 +771,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Przepraszamy, aktualnie nie można zapisywać adnotacji umieszczonych poza elementem &lt;score&gt;',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: 'Nie można zapisać adnotacji, ponieważ co najmniej jeden element zaznaczenia nie ma xml:id.',
+    text2: 'Przypisz identyfikatory przez „Manipuluj” -> „Dodaj ID do MEI” i spróbuj ponownie.',
   },
   annotationWithoutIdWarning: {
     text1: 'Nie można zapisać adnotacji, ponieważ punkt kotwiczenia MEI nie zawiera xml:id.',
@@ -833,6 +873,15 @@ export const lang = {
     text: '<del>',
     description:
       '(usunięcie) - Zawiera informacje usunięte, oznaczone jako usunięte lub w inny sposób wskazane jako zbędne lub fałszywe w tekście źródłowym przez autora, skrybę, adnotatora lub poprawiacza.',
+  },
+  missingParentIdWarning: {
+    text: 'Działanie jest możliwe tylko wtedy, gdy element nadrzędny ma xml:id. Najpierw dodaj xml:id do dokumentu.',
+  },
+  handleMissingParentIdAbort: {
+    text: 'Anuluj',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Dodaj ID do MEI',
   },
 
   // MIDI // MIDI
@@ -1254,6 +1303,18 @@ export const lang = {
     text: 'Automatycznie pokaż raport walidacji',
     description: 'Automatycznie pokaż raport walidacji po przeprowadzeniu walidacji',
   },
+  schematronValidate: {
+    text: 'Walidacja Schematron',
+    description:
+      'Po walidacji schematu waliduj również względem reguł Schematron osadzonych w schemacie. Domyślnie włączona dla schematów MEI 4.0.1, 5.0 i 5.1; dla innych schematów trwa kilka sekund dłużej.',
+  },
+  validatorEngine: {
+    text: 'Walidator schematu',
+    description:
+      'Biblioteka używana do walidacji kodowania względem jego schematu RelaxNG: ' +
+      'libxml2 (kompilacja WebAssembly dostarczana przez Verovio) lub ' +
+      'salve (JavaScript), która podaje jeden komunikat na błąd i wskazuje dany element oraz atrybut',
+  },
   autoCloseBrackets: {
     text: 'Automatyczne zamykanie nawiasów',
     description: 'Automatycznie zamykaj nawiasy po wprowadzeniu',
@@ -1293,14 +1354,16 @@ export const lang = {
     text: 'Domyślne',
     description: 'Przywróć Verovio do domyślnych ustawień mei-friend',
   },
+  safariAutoValidateWarning: {
+    text:
+      'W Safari mei-friend musi walidować w samym oknie przeglądarki, ' +
+      'ponieważ walidacja nie działa tam w workerze. Przy włączonej automatycznej ' +
+      'walidacji interfejs zatrzymuje się więc na chwilę po każdej zmianie, tym dłużej, ' +
+      'im większe jest kodowanie. Wyłącz ją, aby walidować na żądanie, ' +
+      'klikając ikonę stanu walidacji.',
+  },
 
   // main.js alert messages
-  isSafariWarning: {
-    text:
-      'Wygląda na to, że używasz przeglądarki Safari, która ' +
-      'niestety obecnie nie obsługuje pełnej walidacji schematu w mei-friend. ' +
-      'Proszę użyć innej przeglądarki, aby uzyskać pełne wsparcie dla walidacji.',
-  },
   githubLoggedOutWarning: {
     text: `Wylogowałeś się z integracji GitHub mei-friend, ale twoja przeglądarka wciąż jest zalogowana do GitHub!
       <a href="https://github.com/logout" target="_blank">Kliknij tutaj, aby się wylogować z GitHub</a>.`,
@@ -1325,6 +1388,11 @@ export const lang = {
   validatingAgainst: { text: 'Walidacja względem' },
   validatedAgainst: { text: 'Zwalidowano względem' },
   validationMessages: { text: 'wiadomości walidacji' },
+  schemaValidation: { text: 'Walidacja schematu' },
+  schematronValidation: { text: 'Walidacja Schematron' },
+  schematronValidationRunning: { text: 'w toku…' },
+  schematronValidationOff: { text: 'wyłączona (zobacz ustawienia edytora)' },
+  schematronValidationNoRules: { text: 'brak reguł Schematron w schemacie' },
   validationComplete: { text: 'Walidacja zakończona' },
   validationFailed: { text: 'Walidacja nie powiodła się' },
   noErrors: { text: 'brak błędów' },
@@ -1377,6 +1445,13 @@ export const lang = {
     text:
       "Zakończyć to zadanie? Twoja praca zostanie zapisana i przekazana do „Let's\u00a0Encode!”, a zadanie zostanie zamknięte.",
   },
+  letsEncodeValidating: { text: 'Trwa sprawdzanie Twojego kodowania…' },
+  letsEncodeInvalidPrompt: {
+    text: 'Twoje kodowanie nie jest jeszcze poprawnym MEI, a zadanie można ukończyć dopiero wtedy, gdy będzie. Raport walidacji wymienia problemy i miejsca ich występowania. W międzyczasie możesz nadal zapisywać swoją pracę.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'Twojego kodowania nie można teraz sprawdzić, a zadanie można ukończyć dopiero wtedy, gdy zostanie uznane za poprawne MEI. Zapisz swoją pracę i spróbuj później.',
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Porzucić to zadanie? Twoja praca nad nim przepadnie, łącznie z tym, co już zapisano, a „Let's\u00a0Encode!” otrzyma informację, że zadanie nie zostało ukończone.",
@@ -1407,6 +1482,17 @@ export const lang = {
   githubMessage: { text: 'Wiadomość' },
   none: { text: 'Brak' },
   commitFileNameText: { text: 'Nazwa pliku' },
+  cloneError: { text: 'Błąd podczas klonowania repozytorium. ' },
+  repoTooLargeError: { text: 'Repozytorium jest zbyt duże, aby je sklonować: ' },
+  repoSizeWarning: {
+    text: 'Aby otworzyć żądany plik z GitHuba, mei-friend musi sklonować to dość duże repozytorium. Czy na pewno chcesz kontynuować? Ilość danych do pobrania: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Anuluj',
+  },
+  repoSizeWarningProceed: {
+    text: 'Kontynuuj',
+  },
   forkRepository: { text: 'Rozgałęź repozytorium' },
   forkError: { text: 'Przepraszamy, nie można rozgałęzić repozytorium' },
   forkBranchMissingError: {
@@ -1434,20 +1520,30 @@ export const lang = {
   accidGesCodeCheckerTitle: {
     text: 'Sprawdź atrybuty @accid.ges (w stosunku do znaku klucza, akcydenckie na takt oraz wiązania).',
   },
+  metConCodeCheckerTitle: {
+    text: 'Sprawdzanie zgodności z metrum (co najmniej jedna warstwa na pięciolinii ma liczbę miar podaną w oznaczeniu metrum).',
+  },
   codeCheckerFix: { text: 'Popraw' },
   codeCheckerFixAll: { text: 'Popraw wszystko' },
   codeCheckerIgnore: { text: 'Ignoruj' },
   codeCheckerIgnoreAll: { text: 'Zignoruj wszystko' },
+  codeCheckerStop: { text: 'Zatrzymaj' },
+  codeCheckerStopped: { text: 'Sprawdzanie zatrzymane.' },
   codeCheckerCheckingCode: { text: 'Sprawdzanie kodu...' },
   codeCheckerNoAccidMessagesFound: { text: 'Wszystkie atrybuty accid.ges wydają się poprawne.' },
+  codeCheckerMeterConformanceMessage: { text: 'Wszystkie takty są zgodne ze swoim metrum.' },
   codeCheckerMeasure: { text: 'Takt' },
+  codeCheckerStaff: { text: 'Pięciolinia' },
   codeCheckerNote: { text: 'Nutę' },
   codeCheckerHasBoth: { text: 'ma oba' },
   codeCheckerAnd: { text: 'i' },
+  codeCheckerHasADurationOf: { text: 'ma czas trwania' },
+  codeCheckerInsteadOf: { text: 'zamiast' },
   codeCheckerRemove: { text: 'Usuń' },
   codeCheckerFixTo: { text: 'Popraw na' },
   codeCheckerAdd: { text: 'Dodaj' },
   codeCheckerWithContradictingContent: { text: 'z zawartością sprzeczną' },
+  codeCheckerWithAgreeingContent: { text: 'o zgodnej treści' },
   codeCheckerTiedNote: { text: 'Połączona nuta' },
   codeCheckerNotSamePitchAs: { text: 'nie tej samej wysokości co' },
   codeCheckerNotSameOctaveAs: { text: 'nie tej samej oktawy co' },
@@ -1456,6 +1552,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'ma dodatkowe' },
   codeCheckerLacksAn: { text: 'brakuje' },
   codeCheckerBecauseAlreadyDefined: { text: 'ponieważ zostało to już zdefiniowane wcześniej w takcie' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Sprawdzanie powiązanych elementów (odwołania przez startid, endid, plist i inne atrybuty powiązań).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Wszystkie odwołania do powiązanych elementów odnaleziono w kodowaniu.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— nie znaleziono celu w kodowaniu' },
+  codeCheckerLinkingAttrEmpty: { text: '— atrybut powiązania nie ma wartości' },
+  codeCheckerPlistMultipleBlanks: { text: '— zawiera wielokrotne lub zbędne spacje między pozycjami' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

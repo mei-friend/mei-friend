@@ -189,6 +189,7 @@ export const lang = {
   toggleDotsText: { text: 'Punktierung an/abschalten' },
   cleanAccidText: { text: '@accid.ges überprüfen' },
   meterConformanceText: { text: '@metcon überprüfen' },
+  checkLinkedElementsText: { text: 'Verknüpfte Elemente überprüfen' },
   renumberMeasuresTestText: { text: ' Takte neu nummerieren (test)' },
   renumberMeasuresExecText: { text: ' Takte neu nummerieren (exec)' },
   convertAttributesToElementsText: {
@@ -200,6 +201,20 @@ export const lang = {
   convertAttributesToElementsNone: { text: 'Keine Attribute gefunden, die in Elemente umgewandelt werden können.' },
   convertAttributesToElementsProblems: { text: '{count} Attribute konnten nicht umgewandelt werden.' },
   // CHECKER PANEL
+  meiToolboxTabValidate: {
+    text: 'Validieren',
+    description:
+      'Validiert die Kodierung in zwei Schritten: gegen ihr Schema (RelaxNG), das die erlaubten Elemente und Attribute festlegt, und gegen die im Schema eingebetteten Schematron-Regeln, die weitere Bedingungen stellen (etwa, dass ein Bogen ein Ende braucht). Meldungen werden im Editor markiert; ein Klick auf eine Meldung führt zu ihrer Zeile. Das Validierungssymbol in der Ecke des Editors zeigt das Ergebnis und öffnet diesen Reiter.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Validieren',
+    description:
+      'Validiert die Kodierung jetzt, wie unten eingestellt. Nicht nötig, solange die automatische Validierung eingeschaltet ist.',
+  },
+  meiToolboxValidateLine: { text: 'Zeile' },
+  meiToolboxValidateNothing: { text: 'Validierung ausgeschaltet' },
+  meiToolboxValidateAutomatic: { text: 'automatisch' },
+  meiToolboxValidateOnDemand: { text: 'auf Anforderung' },
   meiToolboxTabCheck: {
     text: 'Prüfen',
     description:
@@ -472,6 +487,13 @@ export const lang = {
   verovioLoaded: { text: 'geladen' },
   convertedToPdf: { text: 'Konvertiere PDF' },
   statusBarCompute: { text: 'Berechne' },
+  notationStaleXmlInvalid: { text: 'Darstellung angehalten – warte auf gültiges XML' },
+  notationErrorBadgeLabel: { text: 'Verovio-Fehler:' },
+  notationErrorBadgeLabelPlural: { text: 'Verovio-Fehler:' },
+  notationWarningBadgeLabel: { text: 'Verovio-Warnung:' },
+  notationWarningBadgeLabelPlural: { text: 'Verovio-Warnungen:' },
+  notationBadgeClickToExpand: { text: 'zum Ausklappen klicken' },
+  notationBadgeClickToContract: { text: 'zum Einklappen klicken' },
   middleFooterPage: { text: 'Seite' },
   middleFooterOf: { text: 'von' },
   middleFooterLoaded: { text: 'geladen' },
@@ -696,6 +718,30 @@ export const lang = {
   annotationListButton: { description: 'Annotationen auflisten' },
   writeAnnotStandoffText: { text: 'Web Annotationen' },
   annotationToolDomainSelectorLegend: { text: 'Ort für Annotationen auswählen' },
+  annotationToolTargetTypeSelectorLegend: { text: 'Art des Ziels', description: 'Art des Annotationsziels wählen' },
+  annotationToolTargetTypeElements: {
+    description: 'Ausgewählte MEI-Elemente mit @plist annotieren.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Aufzählung von Elementen',
+    description: 'Ausgewählte MEI-Elemente mit @plist annotieren.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Den Bereich der ausgewählten MEI-Elemente mit @startid und @endid annotieren',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Elementbereich',
+    description: 'Den Bereich der ausgewählten MEI-Elemente mit @startid und @endid annotieren',
+  },
+  annotationToolTargetTypeInterval: {
+    description:
+      'Das Zeitintervall, das den ausgewählten MEI-Elementen entspricht, mit @tstamp und @tstamp2 annotieren',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Metrischer Bereich',
+    description:
+      'Das Zeitintervall, das den ausgewählten MEI-Elementen entspricht, mit @tstamp und @tstamp2 annotieren',
+  },
   insertInlineAnnotationLegend: { text: 'Annotationen einfügen' },
   insertStandoffAnnotationLegend: { text: 'Web Annotation einfügen' },
   annotationToolsIdentifyTitle: { text: 'Identifizieren' },
@@ -739,6 +785,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Leider können derzeit keine Annotationen außerhalb von &lt;score&gt; geschrieben werden',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: 'Die Annotation kann nicht geschrieben werden, da mindestens einem Element der Auswahl eine xml:id fehlt.',
+    text2: 'Bitte vergeben Sie Bezeichner über „Bearbeiten“ -> „IDs zum MEI hinzufügen“ und versuchen Sie es erneut.',
   },
   annotationWithoutIdWarning: {
     text1: 'Annotation kann nicht geschrieben werden, da MEI-Ankerpunkt kein xml:id Attribut hat.',
@@ -834,6 +884,15 @@ export const lang = {
     text: '<del>',
     description:
       '(Löschung) – Enthält Informationen, die gelöscht wurden, als gelöscht markiert wurden oder anderweitig als überflüssig oder irreführend im Kopietext durch einen Autor, Schreiber, Annotator oder Korrektor angegeben wurden.',
+  },
+  missingParentIdWarning: {
+    text: 'Die Aktion ist nur möglich, wenn das übergeordnete Element eine xml:id besitzt. Bitte fügen Sie dem Dokument zuerst xml:ids hinzu.',
+  },
+  handleMissingParentIdAbort: {
+    text: 'Abbrechen',
+  },
+  handleMissingParentIdProceed: {
+    text: 'IDs zum MEI hinzufügen',
   },
 
   // MIDI
@@ -1251,11 +1310,25 @@ export const lang = {
   },
   autoValidate: {
     text: 'Automatische Validatierung',
-    description: 'Automatische Validierung der Kodierung nach jeder Eingabe',
+    description:
+      'Die Kodierung nach jeder Änderung automatisch validieren. Wenn ausgeschaltet, mit der Schaltfläche Validieren des MEI-Werkzeugkastens oder per Klick auf das Validierungssymbol validieren.',
   },
-  autoShowValidationReport: {
-    text: 'Validierungsbericht automatisch anzeigen',
-    description: 'Validierungsbericht automatisch anzeigen, nachdem eine Validierung durchgeführt wurde.',
+  schemaValidate: {
+    text: 'Schema-Validierung',
+    description:
+      'Die Kodierung gegen ihr RelaxNG-Schema validieren: Elemente, Attribute und Werte, wie sie das in der Kodierung genannte Schema (xml-model) oder ihre MEI-Version festlegt',
+  },
+  validatorEngine: {
+    text: 'Schema-Validator',
+    description:
+      'Bibliothek, mit der die Kodierung gegen ihr RelaxNG-Schema validiert wird: ' +
+      'libxml2 (von Verovio bereitgestellter WebAssembly-Build) oder ' +
+      'salve (JavaScript), das pro Fehler eine Meldung ausgibt und das betroffene Element und Attribut benennt',
+  },
+  schematronValidate: {
+    text: 'Schematron-Validierung',
+    description:
+      'Nach der Schema-Validierung auch gegen die im Schema eingebetteten Schematron-Regeln validieren. Beginnt, sobald der Editor zwei Sekunden geruht hat, und nach jeder Änderung von Neuem; langsam bei großen Kodierungen. Standardmäßig eingeschaltet für die Schemata von MEI 4.0.1, 5.0 und 5.1; bei anderen Schemata dauert es einige Sekunden länger.',
   },
   autoCloseBrackets: {
     text: 'Klammern schließen',
@@ -1296,14 +1369,16 @@ export const lang = {
     text: 'Zurücksetzen',
     description: 'Verovio auf mei-friend Standardwerte zurücksetzen',
   },
+  safariAutoValidateWarning: {
+    text:
+      'In Safari muss mei-friend im Browserfenster selbst validieren, ' +
+      'da die Validierung dort nicht in einem Worker läuft. Bei eingeschalteter automatischer ' +
+      'Validierung stockt die Oberfläche deshalb nach jeder Änderung kurz, und zwar umso länger, ' +
+      'je größer die Kodierung ist. Schalten Sie sie aus, um bei Bedarf zu validieren, ' +
+      'indem Sie auf das Validierungssymbol klicken.',
+  },
 
   // main.js alert messages
-  isSafariWarning: {
-    text:
-      'Es scheint, dass Sie Safari als Browser verwenden, auf dem derzeit leider ' +
-      'keine Schema-Validierung durch mei-friend unterstützt wird. Bitte verwenden ' +
-      'Sie einen anderen Browser, um den vollen Leistungsumfang zu erhalten.',
-  },
   githubLoggedOutWarning: {
     text: `Sie haben sich bei mei-friend von Github abgemeldet, aber Ihr Browser ist noch bei GitHub angemeldet!
       <a href="https://github.com/logout" target="_blank">Bitte hier klicken, um sich von GitHub abzumelden</a>.`,
@@ -1328,6 +1403,11 @@ export const lang = {
   validatingAgainst: { text: 'Validieren gegen' },
   validatedAgainst: { text: 'Validiert gegen' },
   validationMessages: { text: 'Validierungsmeldungen' },
+  schemaValidation: { text: 'Schema-Validierung' },
+  schematronValidation: { text: 'Schematron-Validierung' },
+  schematronValidationRunning: { text: 'läuft…' },
+  validationSwitchedOff: { text: 'ausgeschaltet' },
+  schematronValidationNoRules: { text: 'keine Schematron-Regeln im Schema' },
   validationComplete: { text: 'Validierung abgeschlossen' },
   validationFailed: { text: 'Validierung fehlgeschlagen' },
   noErrors: { text: 'keine Fehler' },
@@ -1377,6 +1457,13 @@ export const lang = {
   letsEncodeConfirmCompletePrompt: {
     text: 'Möchten Sie diese Aufgabe abschließen? Ihre Arbeit wird gespeichert und an „Let\'s\u00a0Encode!“ übermittelt; die Aufgabe ist damit beendet.',
   },
+  letsEncodeValidating: { text: 'Ihre Kodierung wird überprüft…' },
+  letsEncodeInvalidPrompt: {
+    text: 'Ihre Kodierung ist noch kein gültiges MEI, und eine Aufgabe kann erst abgeschlossen werden, wenn sie es ist. Der Validierungsbericht listet die Probleme und ihre Fundstellen auf. Sie können Ihre Arbeit inzwischen weiter speichern.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'Ihre Kodierung kann derzeit nicht überprüft werden, und eine Aufgabe kann erst abgeschlossen werden, wenn sie als gültiges MEI erkannt ist. Bitte speichern Sie Ihre Arbeit und versuchen Sie es später erneut.',
+  },
   letsEncodeAbandonPrompt: {
     text: 'Diese Aufgabe abbrechen? Ihre Arbeit daran geht verloren, auch was Sie bereits gespeichert haben, und „Let\'s\u00a0Encode!“ wird mitgeteilt, dass Sie die Aufgabe nicht abgeschlossen haben.',
   },
@@ -1403,6 +1490,17 @@ export const lang = {
   githubMessage: { text: 'Nachricht' },
   none: { text: 'Kein' },
   commitFileNameText: { text: 'Dateiname' },
+  cloneError: { text: 'Fehler beim Klonen des Repositories. ' },
+  repoTooLargeError: { text: 'Das Repository ist zu groß zum Klonen: ' },
+  repoSizeWarning: {
+    text: 'Um die gewünschte Datei von GitHub zu öffnen, muss mei-friend dieses recht große Repository klonen. Möchten Sie wirklich fortfahren? Umfang der herunterzuladenden Daten: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Abbrechen',
+  },
+  repoSizeWarningProceed: {
+    text: 'Fortfahren',
+  },
   forkRepository: { text: 'Repo forken' },
   forkError: { text: 'Konnte Repo leider nicht forken' },
   forkBranchMissingError: {
@@ -1453,6 +1551,7 @@ export const lang = {
   codeCheckerFixTo: { text: 'Korrigiere zu' },
   codeCheckerAdd: { text: 'Füge hinzu' },
   codeCheckerWithContradictingContent: { text: 'mit unterschiedlichem Inhalt' },
+  codeCheckerWithAgreeingContent: { text: 'mit übereinstimmendem Inhalt' },
   codeCheckerTiedNote: { text: 'Gebundene Note' },
   codeCheckerNotSamePitchAs: { text: 'nicht gleiche Tonhöhe wie' },
   codeCheckerNotSameOctaveAs: { text: 'nicht gleiche Oktave wie' },
@@ -1461,6 +1560,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'hat extra' }, // has superfluous
   codeCheckerLacksAn: { text: 'vermisst einen' },
   codeCheckerBecauseAlreadyDefined: { text: 'weil es im gleichen Takt bereits definiert wurde' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Überprüfung verknüpfter Elemente (Verweise über startid, endid, plist und andere Verknüpfungsattribute).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Alle Verweise auf verknüpfte Elemente wurden in der Kodierung gefunden.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— Ziel in der Kodierung nicht gefunden' },
+  codeCheckerLinkingAttrEmpty: { text: '— Verknüpfungsattribut ohne Wert' },
+  codeCheckerPlistMultipleBlanks: { text: '— enthält mehrfache oder umgebende Leerzeichen zwischen den Einträgen' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

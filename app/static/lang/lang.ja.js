@@ -178,6 +178,7 @@ export const lang = {
   toggleDotsText: { text: 'トグル・ドッティング' },
   cleanAccidText: { text: '@accid.gesを確認' },
   meterConformanceText: { text: '@metconを確認' },
+  checkLinkedElementsText: { text: 'リンクされた要素をチェック' },
   renumberMeasuresTestText: { text: '小節を再番号付け（テスト）' },
   renumberMeasuresExecText: { text: '小節を再番号付け（実行）' },
   convertAttributesToElementsText: {
@@ -407,9 +408,6 @@ export const lang = {
   addDiminuendoHairpinText: { text: 'ディミヌエンド' },
   addBeamText: { text: '連桁' },
   addBeamSpanText: { text: '小節をまたぐ連桁' },
-  addSuppliedText: { text: '供給' },
-  addSuppliedArticText: { text: '供給（アーティキュレーション）' },
-  addSuppliedAccidText: { text: '供給（アクシデント）' },
   addArpeggioText: { text: 'アルペジオ' },
   addFermataText: { text: 'フェルマータ' },
   addGlissandoText: { text: 'グリッサンド' },
@@ -466,6 +464,13 @@ export const lang = {
   verovioLoaded: { text: '読み込み完了' },
   convertedToPdf: { text: 'PDFに変換' },
   statusBarCompute: { text: '計算' },
+  notationStaleXmlInvalid: { text: '描画を一時停止中 — 有効なXMLを待っています' },
+  notationErrorBadgeLabel: { text: 'Verovioエラー:' },
+  notationErrorBadgeLabelPlural: { text: 'Verovioエラー:' },
+  notationWarningBadgeLabel: { text: 'Verovio警告:' },
+  notationWarningBadgeLabelPlural: { text: 'Verovio警告:' },
+  notationBadgeClickToExpand: { text: 'クリックで展開' },
+  notationBadgeClickToContract: { text: 'クリックで折りたたむ' },
   middleFooterPage: { text: 'ページ' },
   middleFooterOf: { text: '全' },
   middleFooterLoaded: { text: '読み込み完了' },
@@ -671,6 +676,34 @@ export const lang = {
   annotationToolsButton: { description: '注釈ツール' },
   annotationListButton: { description: '注釈リスト' },
   writeAnnotStandoffText: { text: 'Web注釈' },
+  annotationToolDomainSelectorLegend: { text: '注釈の保存先を選択' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: '対象の種類',
+    description: '注釈の対象の種類を選択',
+  },
+  annotationToolTargetTypeElements: {
+    description: '@plistを用いて選択したMEI要素に注釈を付けます。',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: '要素の列挙',
+    description: '@plistを用いて選択したMEI要素に注釈を付けます。',
+  },
+  annotationToolTargetTypeRange: {
+    description: '@startidと@endidを用いて選択したMEI要素の範囲に注釈を付けます',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: '要素の範囲',
+    description: '@startidと@endidを用いて選択したMEI要素の範囲に注釈を付けます',
+  },
+  annotationToolTargetTypeInterval: {
+    description: '@tstampと@tstamp2を用いて選択したMEI要素に対応する時間区間に注釈を付けます',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: '拍の範囲',
+    description: '@tstampと@tstamp2を用いて選択したMEI要素に対応する時間区間に注釈を付けます',
+  },
+  insertInlineAnnotationLegend: { text: '注釈を挿入' },
+  insertStandoffAnnotationLegend: { text: 'スタンドオフ注釈を挿入' },
   annotationToolsIdentifyTitle: { text: '識別' },
   annotationToolsIdentifySpan: { text: '音楽オブジェクトを識別' },
   annotationToolsHighlightTitle: { text: 'ハイライト' },
@@ -711,6 +744,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: '&lt;score&gt;の外に配置された注釈を書き込むことはできません。',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: '選択範囲の少なくとも1つの要素にxml:idがないため、注釈を書き込めません。',
+    text2: '「編集」->「MEIにIDを追加」で識別子を付与してから、もう一度お試しください。',
   },
   annotationWithoutIdWarning: {
     text1: 'MEIアンカーポイントにxml:idがないため、注釈を書き込むことができません。',
@@ -802,6 +839,15 @@ export const lang = {
     text: '<del>',
     description:
       '(削除) - 著者、書記、注釈者、または校正者によって削除された情報、削除されたもの、またはコピーテキストで不要または誤って指定されたものを含みます。',
+  },
+  missingParentIdWarning: {
+    text: 'この操作は親要素にxml:idがある場合にのみ実行できます。まず文書にxml:idを追加してください。',
+  },
+  handleMissingParentIdAbort: {
+    text: 'キャンセル',
+  },
+  handleMissingParentIdProceed: {
+    text: 'MEIにIDを追加',
   },
 
   // MIDI
@@ -1215,6 +1261,18 @@ export const lang = {
     text: '自動的に検証レポートを表示',
     description: '検証が実行された後、自動的に検証レポートを表示',
   },
+  schematronValidate: {
+    text: 'Schematron検証',
+    description:
+      'スキーマ検証の後、スキーマに埋め込まれたSchematronルールに対しても検証します。MEI 4.0.1、5.0および5.1のスキーマでは既定で有効です。その他のスキーマでは数秒長くかかります。',
+  },
+  validatorEngine: {
+    text: 'スキーマ検証エンジン',
+    description:
+      'RelaxNGスキーマに対して符号化を検証するためのライブラリ: ' +
+      'libxml2（Verovioが提供するWebAssemblyビルド）、または ' +
+      'salve（JavaScript）。salveはエラーごとに1件のメッセージを出し、該当する要素と属性を示します',
+  },
   autoCloseBrackets: {
     text: '自動的に括弧を閉じる',
     description: '入力時に自動的に括弧を閉じる',
@@ -1253,11 +1311,16 @@ export const lang = {
     text: 'デフォルト',
     description: 'mei-friendのデフォルトにVerovioをリセット',
   },
+  safariAutoValidateWarning: {
+    text:
+      'Safariではワーカー内で検証を実行できないため、' +
+      'mei-friendはブラウザーのウィンドウ自体で検証を行います。' +
+      '自動検証を有効にしていると、変更のたびに画面が短時間停止し、' +
+      '符号化が大きいほど長くなります。検証状態のアイコンをクリックして' +
+      '必要なときだけ検証するには、自動検証をオフにしてください。',
+  },
 
   // main.js alert messages
-  isSafariWarning: {
-    text: 'お使いのブラウザはSafariのようです。残念ながら、mei-friendは現在スキーマ検証をサポートしていないため、完全な検証サポートのために他のブラウザをご使用ください。',
-  },
   githubLoggedOutWarning: {
     text: `mei-friendのGitHub統合からログアウトしましたが、お使いのブラウザはまだGitHubにログインしています！
           <a href="https://github.com/logout" target="_blank">こちらをクリックしてGitHubからログアウト</a>してください。`,
@@ -1282,6 +1345,11 @@ export const lang = {
   validatingAgainst: { text: '検証中' },
   validatedAgainst: { text: '検証済み' },
   validationMessages: { text: '検証メッセージ' },
+  schemaValidation: { text: 'スキーマ検証' },
+  schematronValidation: { text: 'Schematron検証' },
+  schematronValidationRunning: { text: '実行中…' },
+  schematronValidationOff: { text: '無効（エディター設定を参照）' },
+  schematronValidationNoRules: { text: 'スキーマにSchematronルールがありません' },
   validationComplete: { text: '検証完了' },
   validationFailed: { text: '検証に失敗しました' },
   noErrors: { text: 'エラーなし' },
@@ -1327,6 +1395,13 @@ export const lang = {
   letsEncodeAbandonConfirm: { value: 'タスクを中止' },
   letsEncodeNoChangesPrompt: { text: 'このエンコードは変更されていません。それも貢献になります。タスクを完了すると、変更が不要だったことが記録されます。作業を続けることもできます。' },
   letsEncodeConfirmCompletePrompt: { text: "このタスクを完了しますか？作業内容は保存されて「Let's\u00a0Encode!」に渡され、タスクは終了します。" },
+  letsEncodeValidating: { text: '符号化をチェックしています…' },
+  letsEncodeInvalidPrompt: {
+    text: 'あなたの符号化はまだ有効なMEIではありません。タスクは有効になってはじめて完了できます。検証レポートに問題とその箇所が示されています。その間も作業の保存は続けられます。',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: '現在、符号化をチェックできません。タスクは有効なMEIと確認されてはじめて完了できます。作業を保存して、後ほどもう一度お試しください。',
+  },
   letsEncodeAbandonPrompt: { text: "このタスクを中止しますか？すでに保存した内容も含め、このタスクでの作業は失われます。また、タスクが完了しなかったことが「Let's\u00a0Encode!」に通知されます。" },
   letsEncodeLoading: { text: "「Let's\u00a0Encode!」からタスクを読み込んでいます…" },
   letsEncodeLogoLinkTitle: { text: "「Let's\u00a0Encode!」のキャンペーンを新しいタブで開く（タスクはここで開いたままです）" },
@@ -1349,6 +1424,17 @@ export const lang = {
   githubMessage: { text: 'メッセージ' },
   none: { text: 'なし' },
   commitFileNameText: { text: 'ファイル名' },
+  cloneError: { text: 'リポジトリのクローン中にエラーが発生しました。' },
+  repoTooLargeError: { text: 'リポジトリが大きすぎてクローンできません: ' },
+  repoSizeWarning: {
+    text: 'GitHubから要求されたファイルを開くには、mei-friendはこのかなり大きなリポジトリをクローンする必要があります。本当に続行しますか？ ダウンロードされるデータ量: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'キャンセル',
+  },
+  repoSizeWarningProceed: {
+    text: '続行',
+  },
   forkRepository: { text: 'リポジトリをフォーク' },
   forkError: { text: '申し訳ありません、リポジトリをフォークできませんでした' },
   forkBranchMissingError: {
@@ -1372,20 +1458,30 @@ export const lang = {
 
   // Code checker @accid.ges
   accidGesCodeCheckerTitle: { text: '@accid.ges属性をチェック（調号、小節ごとのaccids、タイ）' },
+  metConCodeCheckerTitle: {
+    text: '拍子との整合性をチェック（各譜表で少なくとも1つのレイヤーが拍子記号の示す拍数を持つこと）。',
+  },
   codeCheckerFix: { text: '修正' },
   codeCheckerFixAll: { text: 'すべて修正' },
   codeCheckerIgnore: { text: '無視' },
   codeCheckerIgnoreAll: { text: 'すべて無視' },
+  codeCheckerStop: { text: '停止' },
+  codeCheckerStopped: { text: 'チェックを停止しました。' },
   codeCheckerCheckingCode: { text: 'コードをチェック中...' },
   codeCheckerNoAccidMessagesFound: { text: 'すべてのaccid.ges属性が正しいようです' },
+  codeCheckerMeterConformanceMessage: { text: 'すべての小節が拍子記号に合致しています。' },
   codeCheckerMeasure: { text: '小節' },
+  codeCheckerStaff: { text: '譜表' },
   codeCheckerNote: { text: '音符' },
   codeCheckerHasBoth: { text: '両方を持つ' },
   codeCheckerAnd: { text: 'および' },
+  codeCheckerHasADurationOf: { text: 'の長さは' },
+  codeCheckerInsteadOf: { text: 'ではなく' },
   codeCheckerRemove: { text: '削除' },
   codeCheckerFixTo: { text: '次に修正' },
   codeCheckerAdd: { text: '追加' },
   codeCheckerWithContradictingContent: { text: '矛盾するコンテンツを持つ' },
+  codeCheckerWithAgreeingContent: { text: '内容は一致' },
   codeCheckerTiedNote: { text: 'タイした音符' },
   codeCheckerNotSamePitchAs: { text: '同じ音高ではありません' },
   codeCheckerNotSameOctaveAs: { text: '同じオクターブではありません' },
@@ -1394,6 +1490,15 @@ export const lang = {
   codeCheckerHasExtra: { text: '余分な' }, // 余分な
   codeCheckerLacksAn: { text: '持っていません' },
   codeCheckerBecauseAlreadyDefined: { text: '以前に同じ要素が定義されているため' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'リンクされた要素のチェック（startid、endid、plistおよびその他のリンク属性による参照）。',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'リンクされた要素への参照はすべて符号化内に見つかりました。',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— 参照先が符号化内に見つかりません' },
+  codeCheckerLinkingAttrEmpty: { text: '— リンク属性に値がありません' },
+  codeCheckerPlistMultipleBlanks: { text: '— 項目間に余分な空白または連続した空白があります' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

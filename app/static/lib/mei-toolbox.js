@@ -1,5 +1,7 @@
 /**
- * MEI toolbox panel beside the encoding, with seven tabs:
+ * MEI toolbox panel beside the encoding, with eight tabs:
+ *   Validate:  validation against the schema and its Schematron rules: the options
+ *              (mirrored from the settings panel) and the validation report
  *   Check:     accid.ges, metcon and linked-element checks (mei-checker.js)
  *   Convert:   attributes to elements (attribute-conversion.js)
  *   Renumber:  renumbering measures (utils.renumberMeasures())
@@ -30,7 +32,11 @@ import { meiToolboxVisible, setOrientation } from './resizer.js';
 import * as utils from './utils.js';
 import * as icon from '../css/icons.js';
 
-const tabs = ['check', 'convert', 'renumber', 'ids', 'facsimile', 'reformat', 'transpose'];
+const tabs = ['validate', 'check', 'convert', 'renumber', 'ids', 'facsimile', 'reformat', 'transpose'];
+
+// the validation options of the settings panel (ids of their controls there, which
+// are their language keys as well) that the Validate tab mirrors
+const validationOptions = ['autoValidate', 'schemaValidate', 'validatorEngine', 'schematronValidate'];
 
 // check types and the language keys of their labels
 const checkTypes = {
@@ -135,6 +141,8 @@ let activeTab = 'check';
 let runTab = null; // tab of the current (or last) run
 let running = false;
 let ownChangeTab = null; // tab whose fix is currently changing the encoding
+let validationReport = null; // last report of showValidation(), also from before the panel was built
+let validationTimer = null; // counts the seconds of a validation under way
 const panes = {}; // tab -> pane object, see buildPane()
 
 // ############################################################################
@@ -160,11 +168,97 @@ export function closeToolbox() {
 
 /**
  * Shows the MEI toolbox when it is hidden and vice versa
+ * @param {string} tab shows the toolbox with this tab; hides it only when it is
+ * showing that tab already
  */
-export function toggleToolbox() {
-  if (meiToolboxVisible()) closeToolbox();
-  else openToolbox();
+export function toggleToolbox(tab = '') {
+  if (typeof tab !== 'string' || !tabs.includes(tab)) tab = '';
+  if (meiToolboxVisible() && (!tab || tab === activeTab)) closeToolbox();
+  else openToolbox(tab || activeTab);
 } // toggleToolbox()
+
+/**
+ * Lists the results of validation in the Validate tab (without showing the toolbox):
+ * one line per validation stating its result, each followed by its messages. A
+ * click on a message moves the editor cursor to its line.
+ * @param {Object} report {title, sections: [{state: 'ok'|'error'|'running'|'off'|
+ * 'noRules', text, meta, messages: [{line, message, source, severity}]}]}; meta
+ * says when the validation came to its result and how long it took
+ */
+export function showValidation(report = validationReport) {
+  validationReport = report;
+  clearInterval(validationTimer);
+  if (!panel || !report) return; // shown once the panel is built
+  const p = panes.validate;
+  clearResults(p);
+  p.hasResults = true;
+  p.title.textContent = report.title;
+  p.title.parentElement.title = report.title;
+  p.summary.innerHTML = '';
+  p.pane.classList.remove('stale');
+  // make room for the report by folding the options away, unless they are being
+  // looked at (a narrow panel shows them above the report, with a line summing them up)
+  if (!meiToolboxVisible() || activeTab !== 'validate') p.options.classList.add('collapsed');
+  for (const section of report.sections) {
+    const div = el('div', 'validation-item mtInfo validation-section ' + section.state, section.text);
+    if (section.meta) div.append(' ', el('span', 'validation-meta', section.meta));
+    if (section.state === 'running') {
+      // the seconds it has been under way, to show that it is still at work
+      const elapsed = el('span', 'validation-meta');
+      const start = Date.now();
+      validationTimer = setInterval(() => {
+        elapsed.textContent = Math.round((Date.now() - start) / 1000) + ' s';
+      }, 1000);
+      div.append(' ', elapsed);
+    }
+    p.list.appendChild(div);
+    for (const m of section.messages) {
+      addEntry(
+        {
+          line: m.line,
+          html: esc(t('meiToolboxValidateLine', 'Line') + ' ' + m.line + ': ' + m.message),
+          className: m.severity === 'warning' ? 'warning' : m.source === 'schematron' ? 'schematron' : '',
+        },
+        'validate'
+      );
+    }
+  }
+  stripeValidation(p);
+  updateCounts(p);
+} // showValidation()
+
+/**
+ * Stripes the messages of the validation report anew below each of its headings,
+ * beginning with the darker stripe, as a heading is bright
+ */
+function stripeValidation(p) {
+  let n = 0;
+  for (const div of p.list.children) {
+    if (div.classList.contains('validation-section')) n = 0;
+    else if (div.classList.contains('mtEntry') && div.style.display !== 'none') div.classList.toggle('odd', n++ % 2 === 0);
+  }
+} // stripeValidation()
+
+/**
+ * Brings the validation options of the Validate tab in line with those of the
+ * settings panel, which they mirror, and shows the buttons that fit them
+ */
+export function syncValidationOptions() {
+  if (!panel) return;
+  const p = panes.validate;
+  for (const id of validationOptions) {
+    const setting = document.getElementById(id);
+    const mirror = p.content.querySelector('[data-setting="' + id + '"]');
+    if (!setting || !mirror) continue;
+    if (mirror.type === 'checkbox') mirror.checked = setting.checked;
+    else mirror.value = setting.value;
+    mirror.disabled = setting.disabled;
+    mirror.closest('.mtOption').classList.toggle('disabled', setting.disabled);
+  }
+  // validating on demand, where it does not happen by itself
+  p.validateButton.disabled = !!document.getElementById('autoValidate')?.checked;
+  updateOptionsSummary('validate');
+} // syncValidationOptions()
 
 /**
  * Shows or hides the panel. Like the facsimile panel, the settings checkbox is the
@@ -225,7 +319,8 @@ export function startRun(tab, title) {
 
 /**
  * Adds an entry to the result list of a tab (by default, of the current run)
- * @param {Object} data {xmlId, html, correct, className}
+ * @param {Object} data {xmlId, html, correct, className}; line (starting at 1) in
+ * place of xmlId for an entry that points to a line of the editor
  * @param {string} tab
  */
 export function addEntry(data, tab = runTab) {
@@ -242,6 +337,12 @@ export function addEntry(data, tab = runTab) {
   span.addEventListener('click', () => {
     if (data.xmlId) {
       utils.setCursorToId(cm, data.xmlId);
+      cm.focus();
+    } else if (data.line) {
+      // an entry that knows its line only (validation messages)
+      const line = Math.min(Math.max(data.line - 1, 0), cm.lineCount() - 1);
+      cm.setCursor(line, 0);
+      cm.scrollIntoView({ line, ch: 0 }, cm.getScrollInfo().clientHeight / 3);
       cm.focus();
     }
   });
@@ -724,6 +825,7 @@ function build() {
   header.appendChild(close);
   panel.appendChild(header);
 
+  buildPane('validate', buildValidateOptions);
   buildPane('check', buildCheckOptions);
   buildPane('convert', buildConvertOptions);
   buildPane('renumber', buildRenumberOptions);
@@ -734,6 +836,8 @@ function build() {
   applyAttributeOrder();
 
   applyTexts();
+  syncValidationOptions();
+  showValidation(); // what was validated before the panel was there
   addModifyerKeys(panel); // renders the keyboard shortcuts as in the menu bar
   document.addEventListener('mf-language-changed', applyTexts);
   cm.on('changes', onEditorChanges);
@@ -856,6 +960,65 @@ function buildPane(tab, buildOptions) {
 
   showPlaceholder(p);
 } // buildPane()
+
+/**
+ * The Validate tab: a button to validate on demand, and the options of validation.
+ * The options are settings of the settings panel (editor settings), mirrored here
+ * and kept in sync in both directions; the settings panel acts on them. What an
+ * option does is said by its title (the description of the setting).
+ */
+function buildValidateOptions(content, p) {
+  // first, as it is what the tab is for when validation is not automatic
+  const buttons = actions([{ lang: 'meiToolboxValidateButton', action: () => v.manualValidate() }]);
+  p.validateButton = buttons.querySelector('button');
+  content.appendChild(buttons);
+  p.lastAction = () => v.manualValidate();
+
+  const group = el('div', 'mtOptionGroup mtStriped');
+  const rows = {};
+  for (const id of validationOptions) {
+    const setting = document.getElementById(id);
+    if (!setting) continue;
+    const row = el('label', 'mtOption mtRow');
+    const name = el('span');
+    name.dataset.lang = id;
+    let mirror;
+    if (setting.tagName.toLowerCase() === 'select') {
+      mirror = el('select');
+      Array.from(setting.options).forEach((o) => {
+        const option = el('option', '', o.textContent);
+        option.value = o.value;
+        option.title = o.title;
+        mirror.appendChild(option);
+      });
+    } else {
+      mirror = el('input');
+      mirror.type = 'checkbox';
+    }
+    mirror.id = 'mt' + id[0].toUpperCase() + id.slice(1);
+    mirror.dataset.setting = id;
+    // the settings panel listens for 'input' and acts on it; its controls are made
+    // anew when the settings are reset, so they are looked up when needed
+    mirror.addEventListener('change', () => {
+      const control = document.getElementById(id);
+      if (!control) return;
+      if (mirror.type === 'checkbox') control.checked = mirror.checked;
+      else control.value = mirror.value;
+      control.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    row.append(name, mirror);
+    group.appendChild(row);
+    rows[id] = row;
+  }
+  content.appendChild(group);
+  // changes in the settings panel come here through Viewer.updateValidationOptions(),
+  // which calls syncValidationOptions()
+
+  // the description of a setting as title of its whole row
+  p.updateTitles = () => {
+    for (const [id, row] of Object.entries(rows)) row.title = translator?.lang?.[id]?.description || '';
+  };
+} // buildValidateOptions()
 
 function buildCheckOptions(content, p) {
   const stored = load(storageKey.checkType, 'accidGes');
@@ -1498,6 +1661,7 @@ function applyFilter(p) {
     div.classList.toggle('odd', match && p.shown % 2 === 1);
     if (match) p.shown++;
   });
+  if (p.tab === 'validate') stripeValidation(p);
   updateCounts(p);
 } // applyFilter()
 
@@ -1582,6 +1746,18 @@ function updateOptionsSummary(tab) {
   const p = panes[tab];
   let text = '';
   switch (tab) {
+    case 'validate': {
+      const on = (id) => document.getElementById(id)?.checked;
+      const parts = [];
+      if (on('schemaValidate')) {
+        parts.push(t('schemaValidation', 'Schema validation') + ' (' + document.getElementById('validatorEngine')?.value + ')');
+      }
+      if (on('schematronValidate')) parts.push(t('schematronValidation', 'Schematron validation'));
+      if (parts.length === 0) parts.push(t('meiToolboxValidateNothing', 'Validation switched off'));
+      parts.push(t(on('autoValidate') ? 'meiToolboxValidateAutomatic' : 'meiToolboxValidateOnDemand'));
+      text = parts.join(' \u00b7 ');
+      break;
+    }
     case 'check': {
       const type = p.content.querySelector('input[name="mtCheckType"]:checked')?.value;
       text = type ? t(checkTypes[type]) : '';
@@ -1847,6 +2023,7 @@ function applyTexts() {
     updateOptionsSummary(tab);
     updateCounts(panes[tab]);
   });
+  panes.validate?.updateTitles?.();
   panes.convert?.updateScope?.();
   panes.ids?.updateScope?.();
   panes.reformat?.updatePreview?.();

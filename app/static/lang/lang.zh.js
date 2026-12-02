@@ -179,6 +179,7 @@ export const lang = {
   toggleDotsText: { text: '切换附点' },
   cleanAccidText: { text: '检查 @accid.ges' },
   meterConformanceText: { text: '检查 @metcon' },
+  checkLinkedElementsText: { text: '检查关联元素' },
   renumberMeasuresTestText: { text: '重编号小节（测试）' },
   renumberMeasuresExecText: { text: '重编号小节（执行）' },
   convertAttributesToElementsText: {
@@ -396,9 +397,6 @@ export const lang = {
   addDiminuendoHairpinText: { text: '渐弱' },
   addBeamText: { text: '符尾连线' },
   addBeamSpanText: { text: '符尾连线范围' },
-  addSuppliedText: { text: '补充' },
-  addSuppliedArticText: { text: '补充（Artic）' },
-  addSuppliedAccidText: { text: '补充（Accid）' },
   addArpeggioText: { text: '琶音' },
   addFermataText: { text: '延长' },
   addGlissandoText: { text: '滑音' },
@@ -455,6 +453,13 @@ export const lang = {
   verovioLoaded: { text: '已加载' },
   convertedToPdf: { text: '转换为 PDF' },
   statusBarCompute: { text: '计算' },
+  notationStaleXmlInvalid: { text: '渲染已暂停 — 等待有效的 XML' },
+  notationErrorBadgeLabel: { text: 'Verovio 错误：' },
+  notationErrorBadgeLabelPlural: { text: 'Verovio 错误：' },
+  notationWarningBadgeLabel: { text: 'Verovio 警告：' },
+  notationWarningBadgeLabelPlural: { text: 'Verovio 警告：' },
+  notationBadgeClickToExpand: { text: '点击展开' },
+  notationBadgeClickToContract: { text: '点击收起' },
   middleFooterPage: { text: '第' },
   middleFooterOf: { text: '页，共' },
   middleFooterLoaded: { text: '页已加载' },
@@ -485,6 +490,9 @@ export const lang = {
   breaksSelectLine: { text: '系统' },
   breaksSelectEncoded: { text: '系统和页面' },
   breaksSelectSmart: { text: '智能' },
+  choiceSelect: { description: '选择 choice 元素显示哪一种内容' },
+  choiceDefault: { text: '（默认选择）' },
+  noChoice: { text: '（无可用选择）' },
   updateControlsLabel: { text: '更新', description: '在编码变化后控制乐谱更新行为' },
   liveUpdateCheckbox: { description: '在编码变化后自动更新乐谱' },
   codeManualUpdateButton: { description: '手动更新乐谱' },
@@ -644,9 +652,38 @@ export const lang = {
   annotationCloseButtonText: { text: '关闭注释面板' },
   hideAnnotationPanelButton: { description: '关闭注释面板' },
   closeAnnotationPanelButton: { description: '关闭注释面板' },
-  annotationToolsButton: { text: '工具', description: '注释工具' },
-  annotationListButton: { text: '列表', description: '列出注释' },
+  markupToolsButton: { description: '标记工具' },
+  annotationToolsButton: { description: '注释工具' },
+  annotationListButton: { description: '列出注释' },
   writeAnnotStandoffText: { text: '网络注释' },
+  annotationToolDomainSelectorLegend: { text: '选择注释的存储位置' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: '目标类型',
+    description: '选择注释的目标类型',
+  },
+  annotationToolTargetTypeElements: {
+    description: '使用 @plist 注释所选的 MEI 元素。',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: '元素枚举',
+    description: '使用 @plist 注释所选的 MEI 元素。',
+  },
+  annotationToolTargetTypeRange: {
+    description: '使用 @startid 和 @endid 注释所选 MEI 元素的范围',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: '元素范围',
+    description: '使用 @startid 和 @endid 注释所选 MEI 元素的范围',
+  },
+  annotationToolTargetTypeInterval: {
+    description: '使用 @tstamp 和 @tstamp2 注释与所选 MEI 元素对应的时间区间',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: '节拍范围',
+    description: '使用 @tstamp 和 @tstamp2 注释与所选 MEI 元素对应的时间区间',
+  },
+  insertInlineAnnotationLegend: { text: '插入注释' },
+  insertStandoffAnnotationLegend: { text: '插入独立（stand-off）注释' },
   annotationToolsIdentifyTitle: { text: '识别' },
   annotationToolsIdentifySpan: { text: '识别音乐对象' },
   annotationToolsHighlightTitle: { text: '高亮' },
@@ -662,6 +699,9 @@ export const lang = {
   loadWebAnnotationMessage2: { text: '请再试一次' },
   noAnnotationsToDisplay: { text: '无注释显示' },
   flipPageToAnnotationText: { description: '翻页到此注释' },
+  describeMarkup: { description: '描述此标记' },
+  deleteMarkup: { description: '删除此标记' },
+  deleteMarkupConfirmation: { text: '确定要删除此标记吗？' },
   deleteAnnotation: { description: '删除此注释' },
   deleteAnnotationConfirmation: { text: '确定要删除此注释吗？' },
   makeStandOffAnnotation: {
@@ -684,6 +724,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: '抱歉，当前无法在 &lt;score&gt; 之外的地方写注释',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: '无法写入注释，因为所选内容中至少有一个元素没有 xml:id。',
+    text2: '请通过“编辑”->“为 MEI 添加 ID”分配标识符后重试。',
   },
   annotationWithoutIdWarning: {
     text1: '由于 MEI 锚点缺少 xml:id，无法写注释。',
@@ -986,17 +1030,140 @@ export const lang = {
     text: '处理编辑内容',
     description: '控制 <supplied> 元素的处理',
   },
-  showSupplied: {
-    text: '显示 <supplied> 元素',
-    description: '突出显示所有包含在 <supplied> 元素中的元素',
+  showMarkup: {
+    text: '显示编辑标记元素',
+    description: '高亮显示编辑标记元素所包含的全部元素',
+  },
+  markupToPDF: {
+    text: '在 PDF 中显示标记',
+    description: '在导出的 PDF 中显示编辑标记',
+  },
+  alternativeVersionContent: {
+    text: '替代编码的内容',
+    description: '选择替代编码的默认内容：新建的替代编码为空，或为原读法的副本',
+    labels: ['空', '副本'],
   },
   suppliedColor: {
     text: '选择 <supplied> 高亮颜色',
     description: '选择 <supplied> 高亮颜色',
   },
+  unclearColor: {
+    text: '选择 <unclear> 高亮颜色',
+    description: '选择 <unclear> 高亮颜色',
+  },
+  sicColor: {
+    text: '选择 <sic> 高亮颜色',
+    description: '选择 <sic> 高亮颜色',
+  },
+  corrColor: {
+    text: '选择 <corr> 高亮颜色',
+    description: '选择 <corr> 高亮颜色',
+  },
+  origColor: {
+    text: '选择 <orig> 高亮颜色',
+    description: '选择 <orig> 高亮颜色',
+  },
+  regColor: {
+    text: '选择 <reg> 高亮颜色',
+    description: '选择 <reg> 高亮颜色',
+  },
+  addColor: {
+    text: '选择 <add> 高亮颜色',
+    description: '选择 <add> 高亮颜色',
+  },
+  delColor: {
+    text: '选择 <del> 高亮颜色',
+    description: '选择 <del> 高亮颜色',
+  },
   respSelect: {
     text: '选择 <supplied> 责任',
     description: '选择责任 id',
+  },
+  selectionSelect: {
+    text: '标记的默认选择范围',
+    description: '选择新建的标记应包含所选元素、发音记号还是临时记号',
+    labels: ['所选元素', '发音记号', '临时记号'],
+    valuesDescriptions: ['为所选元素添加标记。', '为所选范围内的发音记号添加标记。', '为所选范围内的临时记号添加标记。'],
+  },
+  alternativeEncodingsGrp: {
+    text: '添加替代编码',
+    description: '插入包含多个版本的标记元素。',
+  },
+  addChoiceText: {
+    text: '<choice>',
+    description: '将文本中同一位置的若干替代编码归为一组。',
+  },
+  choiceSicCorr: {
+    description: '把所选内容放入 <sic> 并添加 <corr>。',
+  },
+  choiceCorrSic: {
+    description: '把所选内容放入 <corr> 并添加 <sic>。',
+  },
+  choiceOrigReg: {
+    description: '把所选内容放入 <orig> 并添加 <reg>。',
+  },
+  choiceRegOrig: {
+    description: '把所选内容放入 <reg> 并添加 <orig>。',
+  },
+  choiceContentTarget: {
+    description: '请先将鼠标悬停在 <choice> 上，为该元素选择内容。',
+  },
+  addSubstText: {
+    text: '<subst>',
+    description: '（替换）— 当若干转录元素的组合应视为对文本的一次改动时，将它们归为一组。',
+  },
+  substAddDel: {
+    description: '把所选内容放入 <add> 并添加 <del>。',
+  },
+  substDelAdd: {
+    description: '把所选内容放入 <del> 并添加 <add>。',
+  },
+  substContentTarget: {
+    description: '请先将鼠标悬停在 <subst> 上，为该元素选择内容。',
+  },
+  editInterventionsGrp: {
+    text: '添加编辑改动',
+    description: '插入用于编码编辑改动的标记元素。',
+  },
+  addSuppliedText: {
+    text: '<supplied>',
+    description: '包含转录者或编者出于任何原因补充的内容。',
+  },
+  addUnclearText: {
+    text: '<unclear>',
+    description: '包含因在原始资料中难以辨认或听不清而无法确定转录的内容。',
+  },
+  addSicText: { text: '<sic>', description: '包含明显有误或不准确的内容。' },
+  addCorrText: {
+    text: '<corr>',
+    description: '（更正）— 包含明显有误段落的正确形式。',
+  },
+  addOrigText: {
+    text: '<orig>',
+    description: '（原文）— 包含标记为遵循原件、而非经过规范化或更正的内容。',
+  },
+  addRegText: {
+    text: '<reg>',
+    description: '（规范化）— 包含在某种意义上已规范化或标准化的内容。',
+  },
+  descMarkupGrp: {
+    text: '添加描述性标记',
+    description: '用于编码原始资料中改动的标记元素。',
+  },
+  addAddText: { text: '<add>', description: '（增补）— 标示对文本的增补。' },
+  addDelText: {
+    text: '<del>',
+    description:
+      '（删除）— 包含作者、抄写者、注释者或校订者在底本中删去、标为删除，或以其他方式标示为多余或讹误的内容。',
+  },
+  missingParentIdWarning: {
+    text: '只有当父元素具有 xml:id 时才能执行此操作。请先为文档添加 xml:id。',
+  },
+  handleMissingParentIdAbort: {
+    text: '取消',
+  },
+  handleMissingParentIdProceed: {
+    text: '为 MEI 添加 ID',
   },
 
   //  EDITOR SETTINGS / CODEMIRROR SETTINGS
@@ -1055,6 +1222,18 @@ export const lang = {
     text: '自动显示验证报告',
     description: '验证后自动显示验证报告',
   },
+  schematronValidate: {
+    text: 'Schematron 验证',
+    description:
+      '在模式验证之后，还根据嵌入模式中的 Schematron 规则进行验证。对于 MEI 4.0.1、5.0 和 5.1 的模式默认开启；对于其他模式需要多花几秒钟。',
+  },
+  validatorEngine: {
+    text: '模式验证器',
+    description:
+      '用于依据 RelaxNG 模式验证编码的库：' +
+      'libxml2（Verovio 提供的 WebAssembly 版本），或 ' +
+      'salve（JavaScript），后者为每个错误给出一条消息，并指明相关的元素和属性',
+  },
   autoCloseBrackets: {
     text: '自动闭合括号',
     description: '在输入时自动闭合括号',
@@ -1094,14 +1273,15 @@ export const lang = {
     text: '默认',
     description: '恢复 Verovio 为 mei-friend 默认设置',
   },
+  safariAutoValidateWarning: {
+    text:
+      '在 Safari 中，mei-friend 必须在浏览器窗口本身中进行验证，' +
+      '因为那里的验证无法在 worker 中运行。开启自动验证后，' +
+      '界面会在每次修改后短暂停顿，编码越大停顿越久。' +
+      '可将其关闭，改为点击验证状态图标按需验证。',
+  },
 
   // main.js alert messages
-  isSafariWarning: {
-    text:
-      '看起来您正在使用 Safari 浏览器，' +
-      'mei-friend 在 Safari 上不支持模式验证。' +
-      '请使用其他浏览器以获得完整的验证支持。',
-  },
   githubLoggedOutWarning: {
     text: `您已注销 mei-friend 的 GitHub 集成，但您的浏览器仍然登录 GitHub！
       <a href="https://github.com/logout" target="_blank">点击此处退出 GitHub</a>。`,
@@ -1126,6 +1306,11 @@ export const lang = {
   validatingAgainst: { text: '验证中，针对' },
   validatedAgainst: { text: '验证通过，针对' },
   validationMessages: { text: '验证消息' },
+  schemaValidation: { text: '模式验证' },
+  schematronValidation: { text: 'Schematron 验证' },
+  schematronValidationRunning: { text: '进行中…' },
+  schematronValidationOff: { text: '已关闭（参见编辑器设置）' },
+  schematronValidationNoRules: { text: '模式中没有 Schematron 规则' },
   validationComplete: { text: '验证完成' },
   validationFailed: { text: '验证失败' },
   noErrors: { text: '没有错误' },
@@ -1170,6 +1355,13 @@ export const lang = {
   letsEncodeAbandonConfirm: { value: '放弃任务' },
   letsEncodeNoChangesPrompt: { text: '您尚未修改此编码。这同样有意义：完成任务会记录下它无需修改。您也可以继续工作。' },
   letsEncodeConfirmCompletePrompt: { text: "确定要完成此任务吗？您的工作将被保存并提交给 “Let's\u00a0Encode!”，任务随即结束。" },
+  letsEncodeValidating: { text: '正在检查您的编码…' },
+  letsEncodeInvalidPrompt: {
+    text: '您的编码还不是有效的 MEI，任务只有在编码有效后才能完成。验证报告列出了问题及其位置。在此期间您仍可继续保存工作。',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: '目前无法检查您的编码，任务只有在编码被确认为有效的 MEI 后才能完成。请保存工作，稍后再试。',
+  },
   letsEncodeAbandonPrompt: { text: "确定要放弃此任务吗？您在此任务上的工作将会丢失，包括已保存的内容，并且 “Let's\u00a0Encode!” 将被告知您未完成该任务。" },
   letsEncodeLoading: { text: "正在从 “Let's\u00a0Encode!” 获取您的任务…" },
   letsEncodeLogoLinkTitle: { text: "在新标签页中打开您的 “Let's\u00a0Encode!” 活动（您的任务仍在此处保持打开）" },
@@ -1190,6 +1382,17 @@ export const lang = {
   githubMessage: { text: '消息' },
   none: { text: '无' },
   commitFileNameText: { text: '文件名' },
+  cloneError: { text: '克隆仓库时出错。' },
+  repoTooLargeError: { text: '仓库过大，无法克隆：' },
+  repoSizeWarning: {
+    text: '要从 GitHub 打开所请求的文件，mei-friend 需要克隆这个相当大的仓库。确定要继续吗？将要下载的数据量：',
+  },
+  repoSizeWarningCancel: {
+    text: '取消',
+  },
+  repoSizeWarningProceed: {
+    text: '继续',
+  },
   forkRepository: { text: 'Fork 仓库' },
   forkError: { text: '抱歉，无法 fork 仓库' },
   forkBranchMissingError: {
@@ -1213,20 +1416,30 @@ export const lang = {
 
   // Code checker @accid.ges
   accidGesCodeCheckerTitle: { text: '检查 @accid.ges 属性（针对调号、小节内音调和连音）。' },
+  metConCodeCheckerTitle: {
+    text: '检查拍号一致性（每个谱表至少有一个声部的时值总和符合拍号所给的拍数）。',
+  },
   codeCheckerFix: { text: '修复' },
   codeCheckerFixAll: { text: '修复所有' },
   codeCheckerIgnore: { text: '忽略' },
   codeCheckerIgnoreAll: { text: '全部忽略' },
+  codeCheckerStop: { text: '停止' },
+  codeCheckerStopped: { text: '检查已停止。' },
   codeCheckerCheckingCode: { text: '检查代码...' },
   codeCheckerNoAccidMessagesFound: { text: '所有 accid.ges 属性看起来都是正确的。' },
+  codeCheckerMeterConformanceMessage: { text: '所有小节都符合其拍号。' },
   codeCheckerMeasure: { text: '小节' },
+  codeCheckerStaff: { text: '谱表' },
   codeCheckerNote: { text: '音符' },
   codeCheckerHasBoth: { text: '都有' },
   codeCheckerAnd: { text: '和' },
+  codeCheckerHasADurationOf: { text: '的时值为' },
+  codeCheckerInsteadOf: { text: '而非' },
   codeCheckerRemove: { text: '移除' },
   codeCheckerFixTo: { text: '修复为' },
   codeCheckerAdd: { text: '添加' },
   codeCheckerWithContradictingContent: { text: '内容矛盾' },
+  codeCheckerWithAgreeingContent: { text: '内容一致' },
   codeCheckerTiedNote: { text: '连音符' },
   codeCheckerNotSamePitchAs: { text: '音高不同于' },
   codeCheckerNotSameOctaveAs: { text: '八度不同于' },
@@ -1235,6 +1448,15 @@ export const lang = {
   codeCheckerHasExtra: { text: '有多余的' }, // has superfluous
   codeCheckerLacksAn: { text: '缺少' },
   codeCheckerBecauseAlreadyDefined: { text: '因为它在小节中已经定义' },
+  linkedElementsCodeCheckerTitle: {
+    text: '检查关联元素（通过 startid、endid、plist 及其他关联属性建立的引用）。',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: '所有关联元素的引用都已在编码中找到。',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— 在编码中找不到目标' },
+  codeCheckerLinkingAttrEmpty: { text: '— 关联属性没有值' },
+  codeCheckerPlistMultipleBlanks: { text: '— 各项之间含有多余或重复的空格' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

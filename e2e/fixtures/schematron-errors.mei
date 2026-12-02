@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-CMN.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<!-- Valid against the RelaxNG schema of MEI 5.1 CMN, but not against the Schematron
+     rules embedded in it:
+     - the slur in measure 1 has a startid, but neither endid nor tstamp2 or dur
+     - the tie in measure 2 likewise -->
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead><fileDesc><titleStmt><title>schematron errors</title></titleStmt><pubStmt/></fileDesc></meiHead>
+  <music><body><mdiv><score>
+    <scoreDef meter.count="4" meter.unit="4">
+      <staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp>
+    </scoreDef>
+    <section>
+      <measure n="1" xml:id="m1">
+        <staff n="1" xml:id="m1s1"><layer n="1">
+          <note xml:id="n1" pname="g" oct="4" dur="1"/>
+        </layer></staff>
+        <slur xml:id="s1" startid="#n1"/>
+      </measure>
+      <measure n="2" xml:id="m2">
+        <staff n="1" xml:id="m2s1"><layer n="1">
+          <note xml:id="n2" pname="g" oct="4" dur="1"/>
+        </layer></staff>
+        <tie xml:id="t1" startid="#n2"/>
+      </measure>
+    </section>
+  </score></mdiv></body></music>
+</mei>
