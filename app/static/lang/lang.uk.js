@@ -182,6 +182,7 @@ export const lang = {
   toggleDotsText: { text: 'перемикання пунктиру' },
   cleanAccidText: { text: 'Перевірити @accid.ges' },
   meterConformanceText: { text: 'Перевірити @metcon' },
+  checkLinkedElementsText: { text: "Перевірити пов'язані елементи" },
   renumberMeasuresTestText: { text: 'Перенумерувати такти (тест)' },
   renumberMeasuresExecText: { text: 'Перенумерувати такти (виконати)' },
   convertAttributesToElementsText: {
@@ -465,6 +466,13 @@ export const lang = {
   verovioLoaded: { text: 'завантажено' },
   convertedToPdf: { text: 'конвертовано в PDF' },
   statusBarCompute: { text: 'Обчислення' },
+  notationStaleXmlInvalid: { text: 'Відображення призупинено — очікування коректного XML' },
+  notationErrorBadgeLabel: { text: 'Помилка Verovio:' },
+  notationErrorBadgeLabelPlural: { text: 'Помилки Verovio:' },
+  notationWarningBadgeLabel: { text: 'Попередження Verovio:' },
+  notationWarningBadgeLabelPlural: { text: 'Попередження Verovio:' },
+  notationBadgeClickToExpand: { text: 'натисніть, щоб розгорнути' },
+  notationBadgeClickToContract: { text: 'натисніть, щоб згорнути' },
   middleFooterPage: { text: 'сторінка' },
   middleFooterOf: { text: 'з' },
   middleFooterLoaded: { text: 'завантажено' },
@@ -674,9 +682,38 @@ export const lang = {
   annotationCloseButtonText: { text: 'Закрити панель анотацій' },
   hideAnnotationPanelButton: { description: 'Закрити панель анотацій' },
   closeAnnotationPanelButton: { description: 'Закрити панель анотацій' },
+  markupToolsButton: { description: 'Інструменти розмітки' },
   annotationToolsButton: { description: 'Інструменти анотацій' },
   annotationListButton: { description: 'Список анотацій' },
   writeAnnotStandoffText: { text: 'Web анотація' },
+  annotationToolDomainSelectorLegend: { text: 'Виберіть сховище анотацій' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Тип цілі',
+    description: 'Виберіть тип цілі анотації',
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Анотувати вибрані елементи MEI за допомогою @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Перелік елементів',
+    description: 'Анотувати вибрані елементи MEI за допомогою @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Анотувати діапазон вибраних елементів MEI за допомогою @startid та @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Діапазон елементів',
+    description: 'Анотувати діапазон вибраних елементів MEI за допомогою @startid та @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description: 'Анотувати часовий інтервал, що відповідає вибраним елементам MEI, за допомогою @tstamp та @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Метричний діапазон',
+    description: 'Анотувати часовий інтервал, що відповідає вибраним елементам MEI, за допомогою @tstamp та @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Вставити анотацію' },
+  insertStandoffAnnotationLegend: { text: 'Вставити окрему (stand-off) анотацію' },
   annotationToolsIdentifyTitle: { text: 'Визначити' },
   annotationToolsIdentifySpan: { text: "Визначити музичний об'єкт" },
   annotationToolsHighlightTitle: { text: 'Виділити' },
@@ -717,6 +754,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'На жаль, зараз неможливо створювати анотації, розміщені поза &lt;score&gt;',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: 'Анотацію не можна записати, бо принаймні один елемент у виділенні не має xml:id.',
+    text2: 'Призначте ідентифікатори через «Маніпуляції» -> «Додати ID до MEI» і спробуйте ще раз.',
   },
   annotationWithoutIdWarning: {
     text1: "Неможливо створити анотацію, оскільки як xml:id для точки прив'язки MEI відсутній.",
@@ -811,6 +852,15 @@ export const lang = {
     text: '<del>',
     description:
       '(видалення) - Містить інформацію, видалену, позначену як видалену або інакше вказану як зайву або фальшиву в копіювальному тексті автором, копістом, анотатором або виправником.',
+  },
+  missingParentIdWarning: {
+    text: 'Дія можлива лише тоді, коли батьківський елемент має xml:id. Спочатку додайте xml:id до документа.',
+  },
+  handleMissingParentIdAbort: {
+    text: 'Скасувати',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Додати ID до MEI',
   },
 
   // MIDI
@@ -1232,6 +1282,13 @@ export const lang = {
     text: 'Автоматично показувати звіт про перевірку',
     description: 'Автоматично показувати звіт про перевірку після виконання перевірки',
   },
+  validatorEngine: {
+    text: 'Валідатор схеми',
+    description:
+      'Бібліотека, якою кодування перевіряється за його схемою RelaxNG: ' +
+      'libxml2 (збірка WebAssembly, надана Verovio) або ' +
+      'salve (JavaScript), що видає одне повідомлення на кожну помилку й називає відповідні елемент і атрибут',
+  },
   autoCloseBrackets: {
     text: 'Автоматично закривати дужки',
     description: 'Автоматично закривати дужки при введенні',
@@ -1270,6 +1327,14 @@ export const lang = {
   vrvReset: {
     text: 'За замовчуванням',
     description: 'Скинути налаштування Verovio до налаштувань за замовчуванням mei-friend',
+  },
+  safariAutoValidateWarning: {
+    text:
+      'У Safari mei-friend мусить перевіряти в самому вікні браузера, ' +
+      'бо там перевірка не виконується у воркері. За увімкненої автоматичної ' +
+      'перевірки інтерфейс тому ненадовго зупиняється після кожної зміни, і тим довше, ' +
+      'чим більше кодування. Вимкніть її, щоб перевіряти за потреби, ' +
+      'натискаючи піктограму стану перевірки.',
   },
 
   // main.js alert messages
@@ -1347,6 +1412,13 @@ export const lang = {
   letsEncodeConfirmCompletePrompt: {
     text: "Завершити це завдання? Вашу роботу буде збережено й передано до «Let's\u00a0Encode!», а завдання буде закрито.",
   },
+  letsEncodeValidating: { text: 'Перевіряємо ваше кодування…' },
+  letsEncodeInvalidPrompt: {
+    text: 'Ваше кодування ще не є коректним MEI, а завдання можна завершити лише тоді, коли воно таким стане. Звіт перевірки перелічує проблеми та місця, де їх шукати. Тим часом ви можете й далі зберігати свою роботу.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'Ваше кодування наразі неможливо перевірити, а завдання можна завершити лише тоді, коли воно буде визнане коректним MEI. Збережіть свою роботу та спробуйте пізніше.',
+  },
   letsEncodeAbandonPrompt: {
     text:
       "Відмовитися від цього завдання? Вашу роботу над ним буде втрачено, зокрема й те, що ви вже зберегли, а «Let's\u00a0Encode!» отримає повідомлення, що ви не завершили завдання.",
@@ -1377,6 +1449,17 @@ export const lang = {
   githubMessage: { text: 'Повідомлення' },
   none: { text: 'Немає' },
   commitFileNameText: { text: 'Назва файлу' },
+  cloneError: { text: 'Помилка клонування репозиторію. ' },
+  repoTooLargeError: { text: 'Репозиторій завеликий для клонування: ' },
+  repoSizeWarning: {
+    text: 'Щоб відкрити запитаний файл із GitHub, mei-friend має клонувати цей доволі великий репозиторій. Ви справді хочете продовжити? Обсяг даних для завантаження: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Скасувати',
+  },
+  repoSizeWarningProceed: {
+    text: 'Продовжити',
+  },
   forkRepository: { text: 'Розгалужити сховище' },
   forkError: { text: 'На жаль, не вдалося розгалужити сховище' },
   forkBranchMissingError: {
@@ -1402,20 +1485,30 @@ export const lang = {
   accidGesCodeCheckerTitle: {
     text: "Перевірка атрибутів @accid.ges (відповідно до ключового підпису, атрибутів @accid в тактах та зв'язків).",
   },
+  metConCodeCheckerTitle: {
+    text: 'Перевірка відповідності тактовому розміру (принаймні один шар на нотному стані має кількість долей, задану тактовим розміром).',
+  },
   codeCheckerFix: { text: 'Виправити' },
   codeCheckerFixAll: { text: 'Виправити все' },
   codeCheckerIgnore: { text: 'Ігнорувати' },
   codeCheckerIgnoreAll: { text: 'Ігнорувати все' },
+  codeCheckerStop: { text: 'Зупинити' },
+  codeCheckerStopped: { text: 'Перевірку зупинено.' },
   codeCheckerCheckingCode: { text: 'Перевірка коду...' },
   codeCheckerNoAccidMessagesFound: { text: 'Всі атрибути @accid.ges виглядають правильно.' },
+  codeCheckerMeterConformanceMessage: { text: 'Усі такти відповідають своїм тактовим розмірам.' },
   codeCheckerMeasure: { text: 'Такт' },
+  codeCheckerStaff: { text: 'Нотний стан' },
   codeCheckerNote: { text: 'Нота' },
   codeCheckerHasBoth: { text: 'має обидва' },
   codeCheckerAnd: { text: 'та' },
+  codeCheckerHasADurationOf: { text: 'має тривалість' },
+  codeCheckerInsteadOf: { text: 'замість' },
   codeCheckerRemove: { text: 'Видалити' },
   codeCheckerFixTo: { text: 'Виправити на' },
   codeCheckerAdd: { text: 'Додати' },
   codeCheckerWithContradictingContent: { text: 'з суперечливим змістом' },
+  codeCheckerWithAgreeingContent: { text: 'зі збіжним вмістом' },
   codeCheckerTiedNote: { text: "Зв'язана нота" },
   codeCheckerNotSamePitchAs: { text: 'не той же звук, що й' },
   codeCheckerNotSameOctaveAs: { text: 'не та ж октава, що й' },
@@ -1424,6 +1517,15 @@ export const lang = {
   codeCheckerHasExtra: { text: 'має зайвий' }, // має надмірний
   codeCheckerLacksAn: { text: 'не має' },
   codeCheckerBecauseAlreadyDefined: { text: 'оскільки він вже визначений раніше в такту' },
+  linkedElementsCodeCheckerTitle: {
+    text: "Перевірка пов'язаних елементів (посилання через startid, endid, plist та інші атрибути зв'язування).",
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: "Усі посилання на пов'язані елементи знайдено в кодуванні.",
+  },
+  codeCheckerLinkedElementNotFound: { text: '— ціль не знайдено в кодуванні' },
+  codeCheckerLinkingAttrEmpty: { text: "— атрибут зв'язування не має значення" },
+  codeCheckerPlistMultipleBlanks: { text: '— містить зайві або повторювані пробіли між елементами' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {
