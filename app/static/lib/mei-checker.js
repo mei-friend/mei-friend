@@ -417,9 +417,13 @@ export function checkAccidGes(v, cm) {
         ' accid.ges="' +
         accidGesEncoded +
         '"';
-      if (soundingAccid(accidGesEncoded) !== soundingAccid(accid)) {
-        data.html += ' ' + translator.lang.codeCheckerWithContradictingContent.text;
-      }
+      // say which of the two it is: the pair may also agree while being spelled
+      // differently (accid="nf" sounds the accid.ges="f" beside it)
+      data.html +=
+        ' ' +
+        (soundingAccid(accidGesEncoded) !== soundingAccid(accid)
+          ? translator.lang.codeCheckerWithContradictingContent.text
+          : translator.lang.codeCheckerWithAgreeingContent.text);
       data.html += '. ' + translator.lang.codeCheckerRemove.text + ' accid.ges';
       // remove @accid.ges in all cases
       data.correct = () => {

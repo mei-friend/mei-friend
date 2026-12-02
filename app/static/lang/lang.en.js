@@ -1530,6 +1530,7 @@ export const lang = {
   codeCheckerFixTo: { text: 'Fix to' },
   codeCheckerAdd: { text: 'Add' },
   codeCheckerWithContradictingContent: { text: 'with contradicting content' },
+  codeCheckerWithAgreeingContent: { text: 'with agreeing content' },
   codeCheckerTiedNote: { text: 'Tied note' },
   codeCheckerNotSamePitchAs: { text: 'not same pitch as' },
   codeCheckerNotSameOctaveAs: { text: 'not same octave as' },

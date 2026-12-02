@@ -4,7 +4,8 @@
      element, and the fix has to remove the gestural one wherever it is encoded,
      without losing the notated accidental.
 
-     c1 .. c4 must be reported, c5 (a notated accidental alone) must not. -->
+     c1 .. c4 and c6 must be reported, c5 (a notated accidental alone) must not.
+     The report says whether the two agree: c2 and c6 agree, the others do not. -->
 <mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">
   <meiHead><fileDesc><titleStmt><title>contradicting accidentals</title></titleStmt><pubStmt/></fileDesc></meiHead>
   <music><body><mdiv><score>
@@ -41,6 +42,13 @@
         <note xml:id="c5" pname="e" oct="5" dur="4"><accid xml:id="a5" accid="f"/></note>
         <note xml:id="x9" pname="g" oct="4" dur="4"/>
         <note xml:id="x10" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- c6: both at the note, agreeing although spelled differently: the
+           natural-flat sounds the flat beside it -->
+      <measure n="6" xml:id="mc6"><staff n="1" xml:id="mc6s1"><layer n="1">
+        <note xml:id="c6" pname="e" oct="5" dur="4" accid="nf" accid.ges="f"/>
+        <note xml:id="x11" pname="g" oct="4" dur="4"/>
+        <note xml:id="x12" pname="a" oct="4" dur="2"/>
       </layer></staff></measure>
     </section>
   </score></mdiv></body></music>
