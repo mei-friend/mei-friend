@@ -1,5 +1,8 @@
 # mei-friend-online CHANGELOG.md
 
+### 1.6.5 develop
+
+
 ### 1.6.4 patch: Speed mode with mdiv support
 * Speed mode now supports `mdiv` elements, with the section selector showing the `@label`, `@n` or `@source` of each mdiv, section, ending, lem and rdg element instead of only the `xml:id`.
 * Several existing bugs (including scoreDef, keySig and meterSig) in speed mode fixed, and the speed mode codebase refactored to be more maintainable.
