@@ -172,14 +172,14 @@ export const lang = {
   showSettingsMenuText: { text: 'Indstillingspanel' },
   showAnnotationMenuText: { text: 'Annotationspanel' },
   showFacsimileMenuText: {
-    text: 'Facsim ile panel',
+    text: 'Faksimilepanel',
   },
   showPlaybackControlsText: { text: 'Afspilningskontrol' },
   showMeiToolboxMenuText: { text: 'MEI-værktøjskasse' },
-  facsimileTop: { text: 'Facsimile top' },
-  facsimileBottom: { text: 'Facsimile bund' },
-  facsimileLeft: { text: 'Facsimile venstre' },
-  facsimileRight: { text: 'Facsimile højre' },
+  facsimileTop: { text: 'Faksimile top' },
+  facsimileBottom: { text: 'Faksimile bund' },
+  facsimileLeft: { text: 'Faksimile venstre' },
+  facsimileRight: { text: 'Faksimile højre' },
   meiToolboxTop: { text: 'MEI-værktøjskasse øverst' },
   meiToolboxBottom: { text: 'MEI-værktøjskasse nederst' },
   meiToolboxLeft: { text: 'MEI-værktøjskasse til venstre' },
@@ -197,16 +197,16 @@ export const lang = {
   pitchDownDiatText: { text: 'Diatonisk tone ned' },
   pitchOctaveUpText: { text: 'Tone 1 oktav op' },
   pitchOctaveDownText: { text: 'Tone 1 oktav ned' },
-  staffUpText: { text: 'Element 1 linje op' },
-  staffDownText: { text: 'Element 1 linje ned' },
+  staffUpText: { text: 'Element 1 nodesystem op' },
+  staffDownText: { text: 'Element 1 nodesystem ned' },
   increaseDurText: { text: 'Forøg varighed' },
   decreaseDurText: { text: 'Formindsk varighed' },
   toggleDotsText: { text: 'Skift punktering' },
   cleanAccidText: { text: 'Kontroller @accid.ges' },
   meterConformanceText: { text: 'Kontroller @metcon' },
   checkLinkedElementsText: { text: 'Kontroller forbundne elementer' },
-  renumberMeasuresTestText: { text: 'Omdøbn mål (test)' },
-  renumberMeasuresExecText: { text: 'Omdøbn mål (exec)' },
+  renumberMeasuresTestText: { text: 'Omnummerér takter (test)' },
+  renumberMeasuresExecText: { text: 'Omnummerér takter (exec)' },
   convertAttributesToElementsText: {
     text: 'Konverter attributter til elementer',
     description:
@@ -407,13 +407,13 @@ export const lang = {
   changeIdsCancel: { text: 'Annuller' },
   reRenderMeiVerovio: { text: 'Genrender via Verovio' },
   addFacsimile: { text: 'Tilføj facsimile element' },
-  ingestFacsimileText: { text: 'Indtag facsimile' },
-  ingestFacsimileTitle: { text: 'Indlæser facsimile' },
+  ingestFacsimileText: { text: 'Indtag faksimile' },
+  ingestFacsimileTitle: { text: 'Indlæser faksimile' },
   ingestFacsimileProgress: { text: '{file}: {done} af {total} zoner behandlet.' },
-  ingestFacsimileDoneTitle: { text: 'Facsimile indlæst' },
-  ingestFacsimileStoppedTitle: { text: 'Indlæsning af facsimile stoppet' },
+  ingestFacsimileDoneTitle: { text: 'Faksimile indlæst' },
+  ingestFacsimileStoppedTitle: { text: 'Indlæsning af faksimile stoppet' },
   ingestFacsimileSummary: {
-    text: 'Facsimile fra {file} med {surfaces} sider (surface) og {zones} zoner indsat før body; @facs-attributter tilføjet til {added} elementer.',
+    text: 'Faksimile fra {file} med {surfaces} sider (surface) og {zones} zoner indsat før body; @facs-attributter tilføjet til {added} elementer.',
   },
   ingestFacsimileStopped: {
     text: 'Stoppet efter {done} af {total} zoner. De hidtidige ændringer kan fortrydes i ét trin.',
@@ -423,8 +423,8 @@ export const lang = {
   ingestFacsimileNotUnique: { text: '{type} med n="{n}" ikke entydig.' },
   ingestFacsimileNoId: { text: '{type} med n="{n}" har ingen xml:id, @facs ikke tilføjet.' },
   ingestFacsimileNotInEditor: { text: '{type} med n="{n}" ikke fundet i editoren, @facs ikke tilføjet.' },
-  ingestFacsimileNoFacsimile: { text: 'Indlæsning af facsimile mislykkedes: intet facsimile-element fundet i {file}.' },
-  ingestFacsimileNoBody: { text: 'Indlæsning af facsimile mislykkedes: intet body-element fundet i kodningen.' },
+  ingestFacsimileNoFacsimile: { text: 'Indlæsning af faksimile mislykkedes: intet facsimile-element fundet i {file}.' },
+  ingestFacsimileNoBody: { text: 'Indlæsning af faksimile mislykkedes: intet body-element fundet i kodningen.' },
   ingestFacsimileNoBodyInEditor: {
     text: 'Intet body-element fundet i editoren, facsimile-elementet blev ikke indsat.',
   },
@@ -442,20 +442,20 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Direktiv' },
   addDynamicsText: { text: 'Dynamik' },
-  addSlurText: { text: 'Bindebue' },
-  addTieText: { text: 'Sløjfe' },
-  addCrescendoHairpinText: { text: 'Crescendo hårnål' },
-  addDiminuendoHairpinText: { text: 'Diminuendo hårnål' },
+  addSlurText: { text: 'Legatobue' },
+  addTieText: { text: 'Bindebue' },
+  addCrescendoHairpinText: { text: 'Crescendotegn' },
+  addDiminuendoHairpinText: { text: 'Diminuendotegn' },
   addBeamText: { text: 'Bjælke' },
   addBeamSpanText: { text: 'Bjælke span' },
   addArpeggioText: { text: 'Arpeggio' },
-  addFermataText: { text: 'Fermata' },
+  addFermataText: { text: 'Fermat' },
   addGlissandoText: { text: 'Glissando' },
   addPedalDownText: { text: 'Pedal ned' },
   addPedalUpText: { text: 'Pedal op' },
   addTrillText: { text: 'Trille' },
-  addTurnText: { text: 'Drejning' },
-  addTurnLowerText: { text: 'Drejning lavere' },
+  addTurnText: { text: 'Dobbeltslag' },
+  addTurnLowerText: { text: 'Omvendt dobbeltslag' },
   addMordentText: { text: 'Mordent' },
   addMordentUpperText: { text: 'Øvre mordent' },
   addOctave8AboveText: { text: 'Oktav (8va over)' },
@@ -487,7 +487,7 @@ export const lang = {
 
   // panel icons
   showMidiPlaybackControlBarButton: { description: 'Skift MIDI afspilnings kontrolbar' },
-  showFacsimileButton: { description: 'Skift facsimile panel' },
+  showFacsimileButton: { description: 'Skift faksimile panel' },
   showAnnotationsButton: { description: 'Skift annotations panel' },
   showSettingsButton: { description: 'Vis indstillingspanel' },
 
@@ -537,7 +537,7 @@ export const lang = {
   breaksSelect: { description: 'Definer system/sideskift opførsel af notation' },
   breaksSelectNone: { text: 'Ingen' },
   breaksSelectAuto: { text: 'Automatisk' },
-  breaksSelectMeasure: { text: 'Mål' },
+  breaksSelectMeasure: { text: 'Takt' },
   breaksSelectLine: { text: 'System' },
   breaksSelectEncoded: { text: 'System og side' },
   breaksSelectSmart: { text: 'Smart' },
@@ -578,22 +578,22 @@ export const lang = {
   pdfPreviewNormalModeTitle: { text: 'Vælg side rækkevidde der skal gemmes i PDF.' },
 
   // Facsimile panel
-  facsimileIcon: { description: 'Facsimile panel' },
+  facsimileIcon: { description: 'Faksimile panel' },
   facsimileDecreaseZoomButton: { description: 'Formindsk notation billede' },
   facsimileZoom: { description: 'Juster størrelse på notation billede' },
   facsimileIncreaseZoomButton: { description: 'Forøg notation billede' },
-  facsimileFullPageLabel: { text: 'Fuld side', description: 'Vis fuld side af facsimile billede' },
-  facsimileFullPageCheckbox: { description: 'Vis fuld side af facsimile billede' },
-  facsimileShowZonesLabel: { text: 'Vis zone bokse', description: 'Vis zone bokse af facsimile' },
-  facsimileShowZonesCheckbox: { description: 'Vis zone bokse af facsimile' },
-  facsimileEditZonesCheckbox: { description: 'Rediger zoner af facsimile' },
-  facsimileEditZonesLabel: { text: 'Rediger zoner', description: 'Rediger zoner af facsimile' },
-  facsimileCloseButton: { description: 'Luk facsimile panel' },
-  facsimileDefaultWarning: { text: 'Ingen facsimile indhold at vise.' },
+  facsimileFullPageLabel: { text: 'Fuld side', description: 'Vis fuld side af faksimile billede' },
+  facsimileFullPageCheckbox: { description: 'Vis fuld side af faksimile billede' },
+  facsimileShowZonesLabel: { text: 'Vis zone bokse', description: 'Vis zone bokse af faksimile' },
+  facsimileShowZonesCheckbox: { description: 'Vis zone bokse af faksimile' },
+  facsimileEditZonesCheckbox: { description: 'Rediger zoner af faksimile' },
+  facsimileEditZonesLabel: { text: 'Rediger zoner', description: 'Rediger zoner af faksimile' },
+  facsimileCloseButton: { description: 'Luk faksimile panel' },
+  facsimileDefaultWarning: { text: 'Ingen faksimile indhold at vise.' },
   facsimileNoSurfaceWarning: {
     text: 'Ingen overfladeelement fundet for denne side.\n(Et initial pb element kan mangle.)',
   },
-  facsimileNoZonesFullPageWarning: { text: 'Facsimile uden zoner kun synlig i fuld side mode.' },
+  facsimileNoZonesFullPageWarning: { text: 'Faksimile uden zoner kun synlig i fuld side mode.' },
   facsimileImgeNotLoadedWarning: { text: 'Kunne ikke indlæse billede' },
 
   // Drag'n'drop
@@ -885,19 +885,19 @@ export const lang = {
   },
   dragSelectRests: {
     text: 'Vælg pauser',
-    description: 'Vælg pauser og gentagelser (pause, mPause, beatRpt, halfmRpt, mRpt)',
+    description: 'Vælg pauser og gentagelser (rest, mRest, beatRpt, halfmRpt, mRpt)',
   },
   dragSelectControlElements: {
     text: 'Vælg placerings elementer ',
     description: 'Vælg placerings elementer (dvs. med en @placement attribut: ' + att.attPlacement.join(', ') + ')',
   },
   dragSelectSlurs: {
-    text: 'Vælg bindebuer ',
-    description: 'Vælg bindebuer (dvs. elementer med @curvature attribut: ' + att.attCurvature.join(', ') + ')',
+    text: 'Vælg buer ',
+    description: 'Vælg buer (dvs. elementer med @curvature attribut: ' + att.attCurvature.join(', ') + ')',
   },
   dragSelectMeasures: {
-    text: 'Vælg mål ',
-    description: 'Vælg mål',
+    text: 'Vælg takter ',
+    description: 'Vælg takter',
   },
 
   // Control menu
@@ -1033,17 +1033,17 @@ export const lang = {
 
   // Renumber measures
   renumberMeasureContinueAcrossIncompleteMeasures: {
-    text: 'Fortsæt på tværs af ufuldstændige mål',
-    description: 'Fortsæt målnumre på tværs af ufuldstændige mål (@metcon="false")',
+    text: 'Fortsæt på tværs af ufuldstændige takter',
+    description: 'Fortsæt taktnumre på tværs af ufuldstændige takter (@metcon="false")',
   },
   renumberMeasuresUseSuffixAtMeasures: {
-    text: 'Suffiks ved ufuldstændige mål',
-    description: 'Brug numresuffiks ved ufuldstændige mål (f.eks., 23-cont)',
+    text: 'Suffiks ved ufuldstændige takter',
+    description: 'Brug numresuffiks ved ufuldstændige takter (f.eks., 23-cont)',
     labels: ['ingen', '-cont'],
   },
   renumberMeasuresContinueAcrossEndings: {
     text: 'Fortsæt på tværs af afslutninger',
-    description: 'Fortsæt målnumre på tværs af afslutninger',
+    description: 'Fortsæt taktnumre på tværs af afslutninger',
   },
   renumberMeasuresUseSuffixAtEndings: {
     text: 'Suffiks ved afslutninger',
@@ -1070,37 +1070,37 @@ export const lang = {
 
   // Facsimile
   titleFacsimilePanel: {
-    text: 'Facsimile panel',
-    description: 'Vis facsimile billeder af kildeudgaven, hvis tilgængelig',
+    text: 'Faksimile panel',
+    description: 'Vis faksimile billeder af kildeudgaven, hvis tilgængelig',
   },
   showFacsimilePanel: {
-    text: 'Vis facsimile panel',
+    text: 'Vis faksimile panel',
     description: 'Vis noderne billeder af kildeudgaven leveret i facsimile elementet',
   },
   selectFacsimilePanelOrientation: {
-    text: 'Facsimile panel position',
-    description: 'Vælg facsimile panel position i forhold til notation',
+    text: 'Faksimile panel position',
+    description: 'Vælg faksimile panel position i forhold til notation',
     labels: ['venstre', 'højre', 'top', 'bund'],
   },
   facsimileZoomInput: {
-    text: 'Facsimile billede zoom (%)',
-    description: 'Zoomniveau for facsimile billede (i procent)',
+    text: 'Faksimile billede zoom (%)',
+    description: 'Zoomniveau for faksimile billede (i procent)',
   },
   showFacsimileFullPage: {
     text: 'Vis fuld side',
-    description: 'Vis facsimile billede på fuld side',
+    description: 'Vis faksimile billede på fuld side',
   },
   showFacsimileZones: {
-    text: 'Vis facsimile zone bokse',
-    description: 'Vis facsimile zone afgrænsningsbokse',
+    text: 'Vis faksimile zone bokse',
+    description: 'Vis faksimile zone afgrænsningsbokse',
   },
   editFacsimileZones: {
-    text: 'Rediger facsimile zoner',
-    description: 'Rediger facsimile zoner (vil linke afgrænsningsbokse til facsimile zoner)',
+    text: 'Rediger faksimile zoner',
+    description: 'Rediger faksimile zoner (vil linke afgrænsningsbokse til faksimile zoner)',
   },
   showFacsimileTitles: {
-    text: 'Vis facsimile titler',
-    description: 'Vis facsimile titler over kildebilleder',
+    text: 'Vis faksimile titler',
+    description: 'Vis faksimile titler over kildebilleder',
   },
   titleMeiToolbox: {
     text: 'MEI-værktøjskasse',
@@ -1524,10 +1524,10 @@ export const lang = {
   allComposers: { text: 'Alle komponister' }, // fork-repository.js
 
   // Utils renumber measures
-  renumberMeasuresModalText: { text: 'Omdøb mål' },
+  renumberMeasuresModalText: { text: 'Omnummerér takter' },
 
   // Code checker @accid.ges
-  accidGesCodeCheckerTitle: { text: 'Kontroller @accid.ges attributter (mod toneart, mål accids og bindinger).' },
+  accidGesCodeCheckerTitle: { text: 'Kontroller @accid.ges attributter (mod toneart, fortegn i takten og bindinger).' },
   metConCodeCheckerTitle: {
     text: 'Kontrol af taktartsoverensstemmelse (mindst ét lag pr. nodesystem har det antal slag, taktangivelsen angiver).',
   },
@@ -1540,7 +1540,7 @@ export const lang = {
   codeCheckerCheckingCode: { text: 'Kontrollerer kode...' },
   codeCheckerNoAccidMessagesFound: { text: 'Alle accid.ges attributter synes korrekte.' },
   codeCheckerMeterConformanceMessage: { text: 'Alle takter svarer til deres taktangivelse.' },
-  codeCheckerMeasure: { text: 'Mål' },
+  codeCheckerMeasure: { text: 'Takt' },
   codeCheckerStaff: { text: 'Nodesystem' },
   codeCheckerNote: { text: 'Note' },
   codeCheckerHasBoth: { text: 'har både' },
@@ -1559,7 +1559,7 @@ export const lang = {
   codeCheckerExtra: { text: 'ekstra' }, // overflødig
   codeCheckerHasExtra: { text: 'har ekstra' }, // har overflødig
   codeCheckerLacksAn: { text: 'mangler en' },
-  codeCheckerBecauseAlreadyDefined: { text: 'fordi det er defineret tidligere i målet' },
+  codeCheckerBecauseAlreadyDefined: { text: 'fordi det er defineret tidligere i takten' },
   linkedElementsCodeCheckerTitle: {
     text: 'Kontrol af forbundne elementer (henvisninger via startid, endid, plist og andre forbindelsesattributter).',
   },
