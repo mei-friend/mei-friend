@@ -124,6 +124,23 @@ export const lang = {
   findNextText: { text: '次を検索' },
   findPreviousText: { text: '前を検索' },
   replaceMenuText: { text: '置換' },
+
+  // search panel of the editor
+  searchPanelFind: { text: '検索' },
+  searchPanelReplace: { text: '置換' },
+  searchPanelMatchCase: { text: '大文字と小文字を区別' },
+  searchPanelWholeWord: { text: '単語単位で検索' },
+  searchPanelRegex: { text: '正規表現を使用' },
+  searchPanelPrevious: { text: '前の結果 (Shift+Enter)' },
+  searchPanelNext: { text: '次の結果 (Enter)' },
+  searchPanelClose: { text: '閉じる (Escape)' },
+  searchPanelToggleReplace: { text: '置換の表示／非表示' },
+  searchPanelReplaceOne: { text: '置換' },
+  searchPanelReplaceAll: { text: 'すべて置換' },
+  searchPanelNoResults: { text: '結果なし' },
+  searchPanelOf: { text: '/' },
+  searchPanelInvalidRegex: { text: '無効な式' },
+
   indentSelectionText: { text: '選択範囲をインデント' },
   reformatEncodingText: {
     text: 'XML パーサーで再フォーマット',
@@ -221,6 +238,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: '小節の長さ (@metcon)' },
   meiToolboxCheckLinked: { text: 'リンクされた要素 (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'MEI ツールボックスを閉じる' },
+  meiToolboxTabValidate: {
+    text: '検証',
+    description:
+      'エンコーディングを2段階で検証します。まず、許可される要素と属性を定めるスキーマ (RelaxNG) に対して、次に、スキーマに埋め込まれ、さらなる条件 (例えば、スラーには終わりが必要であること) を定める Schematron ルールに対して検証します。メッセージはエディター内に表示され、メッセージをクリックするとその行に移動します。エディターの隅にある検証ステータスアイコンは結果を示し、このタブを開きます。',
+  },
+  meiToolboxValidateButton: {
+    text: '検証',
+    description:
+      '下のオプションに従って、エンコーディングを今すぐ検証します。自動検証が有効な間は不要です。',
+  },
+  meiToolboxValidateLine: { text: '行' },
+  meiToolboxValidateNothing: { text: '検証は無効' },
+  meiToolboxValidateAutomatic: { text: '自動' },
+  meiToolboxValidateOnDemand: { text: '手動' },
   meiToolboxTabIds: {
     text: 'ID',
     description:
@@ -1254,16 +1285,18 @@ export const lang = {
   },
   autoValidate: {
     text: '自動検証',
-    description: '各編集後にスキーマに対して自動的にエンコーディングを検証',
+    description:
+      '各編集後にエンコーディングを自動的に検証します。無効の場合は、MEI ツールボックスの「検証」ボタンを使うか、検証ステータスアイコンをクリックして検証します。',
   },
-  autoShowValidationReport: {
-    text: '自動的に検証レポートを表示',
-    description: '検証が実行された後、自動的に検証レポートを表示',
+  schemaValidate: {
+    text: 'スキーマ検証',
+    description:
+      'エンコーディングをその RelaxNG スキーマに対して検証します。対象は、エンコーディングで指定されたスキーマ (xml-model) またはその MEI バージョンが定める要素、属性、値です',
   },
   schematronValidate: {
     text: 'Schematron検証',
     description:
-      'スキーマ検証の後、スキーマに埋め込まれたSchematronルールに対しても検証します。MEI 4.0.1、5.0および5.1のスキーマでは既定で有効です。その他のスキーマでは数秒長くかかります。',
+      'スキーマ検証の後、スキーマに埋め込まれたSchematronルールに対しても検証します。エディターが2秒間操作されないと開始し、変更のたびに最初からやり直します。大きなエンコーディングでは時間がかかります。MEI 4.0.1、5.0および5.1のスキーマでは既定で有効です。その他のスキーマでは数秒長くかかります。',
   },
   validatorEngine: {
     text: 'スキーマ検証エンジン',
@@ -1343,7 +1376,7 @@ export const lang = {
   schemaValidation: { text: 'スキーマ検証' },
   schematronValidation: { text: 'Schematron検証' },
   schematronValidationRunning: { text: '実行中…' },
-  schematronValidationOff: { text: '無効（エディター設定を参照）' },
+  validationSwitchedOff: { text: '無効' },
   schematronValidationNoRules: { text: 'スキーマにSchematronルールがありません' },
   validationComplete: { text: '検証完了' },
   validationFailed: { text: '検証に失敗しました' },

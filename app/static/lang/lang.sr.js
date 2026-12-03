@@ -128,6 +128,23 @@ export const lang = {
   findNextText: { text: 'Пронађи следеће' },
   findPreviousText: { text: 'Пронађи претходно' },
   replaceMenuText: { text: 'Замени' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Пронађи' },
+  searchPanelReplace: { text: 'Замени' },
+  searchPanelMatchCase: { text: 'Разликуј велика и мала слова' },
+  searchPanelWholeWord: { text: 'Само целе речи' },
+  searchPanelRegex: { text: 'Користи регуларни израз' },
+  searchPanelPrevious: { text: 'Претходни резултат (Shift+Enter)' },
+  searchPanelNext: { text: 'Следећи резултат (Enter)' },
+  searchPanelClose: { text: 'Затвори (Escape)' },
+  searchPanelToggleReplace: { text: 'Прикажи или сакриј замену' },
+  searchPanelReplaceOne: { text: 'Замени' },
+  searchPanelReplaceAll: { text: 'Замени све' },
+  searchPanelNoResults: { text: 'Нема резултата' },
+  searchPanelOf: { text: 'од' },
+  searchPanelInvalidRegex: { text: 'Неважећи израз' },
+
   indentSelectionText: { text: 'Увуци избор' },
   reformatEncodingText: {
     text: 'Преформатирај путем XML парсера',
@@ -225,6 +242,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Трајања тактова (@metcon)' },
   meiToolboxCheckLinked: { text: 'Повезани елементи (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Затвори MEI алатницу' },
+  meiToolboxTabValidate: {
+    text: 'Валидирај',
+    description:
+      'Валидира кодирање у два корака: према његовој шеми (RelaxNG), која одређује дозвољене елементе и атрибуте, и према Schematron правилима уграђеним у шему, која постављају додатне услове (на пример, да легато лук мора имати крај). Поруке се означавају у уређивачу; кликните на поруку да бисте отишли на њен ред. Икона статуса валидације у углу уређивача приказује резултат и отвара ову картицу.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Валидирај',
+    description:
+      'Валидира кодирање сада, према опцијама испод. Није потребно док је аутоматска валидација укључена.',
+  },
+  meiToolboxValidateLine: { text: 'Ред' },
+  meiToolboxValidateNothing: { text: 'Валидација искључена' },
+  meiToolboxValidateAutomatic: { text: 'аутоматски' },
+  meiToolboxValidateOnDemand: { text: 'на захтев' },
   meiToolboxTabIds: {
     text: 'Ид-ови',
     description:
@@ -1271,16 +1302,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Аутоматска валидација',
-    description: 'Аутоматски валидирај код према шеми након сваке измене',
+    description:
+      'Аутоматски валидирај кодирање након сваке измене. Када је искључено, валидирај дугметом Валидирај у MEI алатници или кликом на икону статуса валидације.',
   },
-  autoShowValidationReport: {
-    text: 'Аутоматски прикажи извештај о валидацији',
-    description: 'Аутоматски прикажи извештај о валидацији након што је валидација извршена',
+  schemaValidate: {
+    text: 'Валидација шеме',
+    description:
+      'Валидирај кодирање према његовој RelaxNG шеми: елементи, атрибути и вредности, како их одређује шема наведена у кодирању (xml-model) или његова верзија MEI-ја',
   },
   schematronValidate: {
     text: 'Schematron валидација',
     description:
-      'Након валидације шеме валидирај и према Schematron правилима уграђеним у шему. Подразумевано укључено за шеме MEI 4.0.1, 5.0 и 5.1; за друге шеме траје неколико секунди дуже.',
+      'Након валидације шеме валидирај и према Schematron правилима уграђеним у шему. Почиње када уређивач мирује две секунде и почиње изнова након сваке измене; споро за велика кодирања. Подразумевано укључено за шеме MEI 4.0.1, 5.0 и 5.1; за друге шеме траје неколико секунди дуже.',
   },
   validatorEngine: {
     text: 'Валидатор шеме',
@@ -1360,7 +1393,7 @@ export const lang = {
   schemaValidation: { text: 'Валидација шеме' },
   schematronValidation: { text: 'Schematron валидација' },
   schematronValidationRunning: { text: 'у току…' },
-  schematronValidationOff: { text: 'искључено (види подешавања уређивача)' },
+  validationSwitchedOff: { text: 'искључено' },
   schematronValidationNoRules: { text: 'нема Schematron правила у шеми' },
   validationComplete: { text: 'Валидација завршена' },
   validationFailed: { text: 'Валидација није успела' },

@@ -130,6 +130,23 @@ export const lang = {
   findNextText: { text: 'Volgende zoeken' },
   findPreviousText: { text: 'Vorige zoeken' },
   replaceMenuText: { text: 'Vervangen' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Zoeken' },
+  searchPanelReplace: { text: 'Vervangen' },
+  searchPanelMatchCase: { text: 'Hoofdlettergevoelig' },
+  searchPanelWholeWord: { text: 'Alleen hele woorden' },
+  searchPanelRegex: { text: 'Reguliere expressie gebruiken' },
+  searchPanelPrevious: { text: 'Vorig resultaat (Shift+Enter)' },
+  searchPanelNext: { text: 'Volgend resultaat (Enter)' },
+  searchPanelClose: { text: 'Sluiten (Escape)' },
+  searchPanelToggleReplace: { text: 'Vervangen tonen of verbergen' },
+  searchPanelReplaceOne: { text: 'Vervangen' },
+  searchPanelReplaceAll: { text: 'Alles vervangen' },
+  searchPanelNoResults: { text: 'Geen resultaten' },
+  searchPanelOf: { text: 'van' },
+  searchPanelInvalidRegex: { text: 'Ongeldige expressie' },
+
   indentSelectionText: { text: 'Selectie inspringen' },
   reformatEncodingText: {
     text: 'Herformatteren via XML-parser',
@@ -227,6 +244,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Maatduren (@metcon)' },
   meiToolboxCheckLinked: { text: 'Gekoppelde elementen (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'MEI-gereedschapskist sluiten' },
+  meiToolboxTabValidate: {
+    text: 'Valideren',
+    description:
+      'Valideert de codering in twee stappen: tegen haar schema (RelaxNG), dat de toegestane elementen en attributen vastlegt, en tegen de Schematron-regels die in het schema zijn ingebed en verdere voorwaarden stellen (bijvoorbeeld dat een legatoboog een einde nodig heeft). Meldingen worden in de editor gemarkeerd; klik op een melding om naar haar regel te gaan. Het validatiestatuspictogram in de hoek van de editor toont het resultaat en opent dit tabblad.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Valideren',
+    description:
+      'Valideert de codering nu, zoals de opties hieronder aangeven. Niet nodig zolang automatische validatie is ingeschakeld.',
+  },
+  meiToolboxValidateLine: { text: 'Regel' },
+  meiToolboxValidateNothing: { text: 'Validatie uitgeschakeld' },
+  meiToolboxValidateAutomatic: { text: 'automatisch' },
+  meiToolboxValidateOnDemand: { text: 'op verzoek' },
   meiToolboxTabIds: {
     text: 'Id\'s',
     description:
@@ -1289,16 +1320,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Automatische validatie',
-    description: 'Valideer codering automatisch na elke bewerking tegen schema',
+    description:
+      'Valideer de codering automatisch na elke bewerking. Indien uitgeschakeld: valideer met de knop Valideren van de MEI-gereedschapskist of door op het validatiestatuspictogram te klikken.',
   },
-  autoShowValidationReport: {
-    text: 'Automatisch validatierapport weergeven',
-    description: 'Automatisch validatierapport weergeven na validatie',
+  schemaValidate: {
+    text: 'Schemavalidatie',
+    description:
+      'Valideer de codering tegen haar RelaxNG-schema: elementen, attributen en waarden, zoals het in de codering genoemde schema (xml-model) of haar MEI-versie ze vastlegt',
   },
   schematronValidate: {
     text: 'Schematron-validatie',
     description:
-      'Valideer na de schemavalidatie ook tegen de Schematron-regels die in het schema zijn ingebed. Standaard ingeschakeld voor de schema’s van MEI 4.0.1, 5.0 en 5.1; bij andere schema’s duurt het enkele seconden langer.',
+      'Valideer na de schemavalidatie ook tegen de Schematron-regels die in het schema zijn ingebed. Start zodra de editor twee seconden in rust is en begint na elke wijziging opnieuw; traag bij grote coderingen. Standaard ingeschakeld voor de schema’s van MEI 4.0.1, 5.0 en 5.1; bij andere schema’s duurt het enkele seconden langer.',
   },
   validatorEngine: {
     text: 'Schemavalidator',
@@ -1378,7 +1411,7 @@ export const lang = {
   schemaValidation: { text: 'Schemavalidatie' },
   schematronValidation: { text: 'Schematron-validatie' },
   schematronValidationRunning: { text: 'bezig…' },
-  schematronValidationOff: { text: 'uitgeschakeld (zie editorinstellingen)' },
+  validationSwitchedOff: { text: 'uitgeschakeld' },
   schematronValidationNoRules: { text: 'geen Schematron-regels in het schema' },
   validationComplete: { text: 'Validatie voltooid' },
   validationFailed: { text: 'Validatie mislukt' },

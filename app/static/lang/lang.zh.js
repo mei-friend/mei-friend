@@ -125,6 +125,23 @@ export const lang = {
   findNextText: { text: '查找下一个' },
   findPreviousText: { text: '查找上一个' },
   replaceMenuText: { text: '替换' },
+
+  // search panel of the editor
+  searchPanelFind: { text: '查找' },
+  searchPanelReplace: { text: '替换' },
+  searchPanelMatchCase: { text: '区分大小写' },
+  searchPanelWholeWord: { text: '全字匹配' },
+  searchPanelRegex: { text: '使用正则表达式' },
+  searchPanelPrevious: { text: '上一个结果 (Shift+Enter)' },
+  searchPanelNext: { text: '下一个结果 (Enter)' },
+  searchPanelClose: { text: '关闭 (Escape)' },
+  searchPanelToggleReplace: { text: '显示或隐藏替换' },
+  searchPanelReplaceOne: { text: '替换' },
+  searchPanelReplaceAll: { text: '全部替换' },
+  searchPanelNoResults: { text: '无结果' },
+  searchPanelOf: { text: '/' },
+  searchPanelInvalidRegex: { text: '无效的表达式' },
+
   indentSelectionText: { text: '缩进选择' },
   reformatEncodingText: {
     text: '通过 XML 解析器重新格式化',
@@ -222,6 +239,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: '小节时值 (@metcon)' },
   meiToolboxCheckLinked: { text: '链接元素 (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: '关闭 MEI 工具箱' },
+  meiToolboxTabValidate: {
+    text: '验证',
+    description:
+      '分两步验证编码：先依据其模式 (RelaxNG)，它规定允许的元素和属性；再依据嵌入模式中的 Schematron 规则，它们提出进一步的条件（例如，圆滑线必须有结尾）。消息会在编辑器中标出；点击消息可跳转到相应行。编辑器角落的验证状态图标显示结果，并打开此选项卡。',
+  },
+  meiToolboxValidateButton: {
+    text: '验证',
+    description:
+      '按下方选项立即验证编码。开启自动验证时无需使用。',
+  },
+  meiToolboxValidateLine: { text: '行' },
+  meiToolboxValidateNothing: { text: '验证已关闭' },
+  meiToolboxValidateAutomatic: { text: '自动' },
+  meiToolboxValidateOnDemand: { text: '按需' },
   meiToolboxTabIds: {
     text: 'ID',
     description:
@@ -1215,16 +1246,18 @@ export const lang = {
   },
   autoValidate: {
     text: '自动验证',
-    description: '每次编辑后自动验证编码与模式',
+    description:
+      '每次编辑后自动验证编码。关闭时，可使用 MEI 工具箱中的“验证”按钮或点击验证状态图标进行验证。',
   },
-  autoShowValidationReport: {
-    text: '自动显示验证报告',
-    description: '验证后自动显示验证报告',
+  schemaValidate: {
+    text: '模式验证',
+    description:
+      '依据其 RelaxNG 模式验证编码：检查元素、属性和值是否符合编码中指定的模式 (xml-model) 或其 MEI 版本的定义',
   },
   schematronValidate: {
     text: 'Schematron 验证',
     description:
-      '在模式验证之后，还根据嵌入模式中的 Schematron 规则进行验证。对于 MEI 4.0.1、5.0 和 5.1 的模式默认开启；对于其他模式需要多花几秒钟。',
+      '在模式验证之后，还根据嵌入模式中的 Schematron 规则进行验证。编辑器静止两秒后开始，每次更改后重新开始；对大型编码较慢。对于 MEI 4.0.1、5.0 和 5.1 的模式默认开启；对于其他模式需要多花几秒钟。',
   },
   validatorEngine: {
     text: '模式验证器',
@@ -1303,7 +1336,7 @@ export const lang = {
   schemaValidation: { text: '模式验证' },
   schematronValidation: { text: 'Schematron 验证' },
   schematronValidationRunning: { text: '进行中…' },
-  schematronValidationOff: { text: '已关闭（参见编辑器设置）' },
+  validationSwitchedOff: { text: '已关闭' },
   schematronValidationNoRules: { text: '模式中没有 Schematron 规则' },
   validationComplete: { text: '验证完成' },
   validationFailed: { text: '验证失败' },

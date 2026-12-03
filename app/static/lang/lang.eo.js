@@ -132,6 +132,23 @@ export const lang = {
   findNextText: { text: 'Trovi venontan' },
   findPreviousText: { text: 'Trovi antaŭan' },
   replaceMenuText: { text: 'Anstataŭi' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Serĉi' },
+  searchPanelReplace: { text: 'Anstataŭigi' },
+  searchPanelMatchCase: { text: 'Distingi usklecon' },
+  searchPanelWholeWord: { text: 'Nur tutaj vortoj' },
+  searchPanelRegex: { text: 'Uzi regulan esprimon' },
+  searchPanelPrevious: { text: 'Antaŭa rezulto (Shift+Enter)' },
+  searchPanelNext: { text: 'Sekva rezulto (Enter)' },
+  searchPanelClose: { text: 'Fermi (Escape)' },
+  searchPanelToggleReplace: { text: 'Montri aŭ kaŝi anstataŭigon' },
+  searchPanelReplaceOne: { text: 'Anstataŭigi' },
+  searchPanelReplaceAll: { text: 'Anstataŭigi ĉiujn' },
+  searchPanelNoResults: { text: 'Neniuj rezultoj' },
+  searchPanelOf: { text: 'el' },
+  searchPanelInvalidRegex: { text: 'Nevalida esprimo' },
+
   indentSelectionText: { text: 'Indentigi elekton' },
   reformatEncodingText: {
     text: 'Reformati per XML-analizilo',
@@ -229,6 +246,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Taktodaŭroj (@metcon)' },
   meiToolboxCheckLinked: { text: 'Ligitaj elementoj (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Fermi la MEI-ilarkeston' },
+  meiToolboxTabValidate: {
+    text: 'Validigi',
+    description:
+      'Validigas la kodadon en du paŝoj: laŭ ĝia skemo (RelaxNG), kiu difinas la permesatajn elementojn kaj atributojn, kaj laŭ la Schematron-reguloj enmetitaj en la skemo, kiuj starigas pliajn kondiĉojn (ekzemple, ke ligarko bezonas finon). Mesaĝoj estas markitaj en la redaktilo; alklaku mesaĝon por iri al ĝia linio. La validiga stato-piktogramo en la angulo de la redaktilo montras la rezulton kaj malfermas ĉi tiun langeton.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Validigi',
+    description:
+      'Validigas la kodadon nun, laŭ la subaj elektoj. Ne necesas dum aŭtomata validigo estas ŝaltita.',
+  },
+  meiToolboxValidateLine: { text: 'Linio' },
+  meiToolboxValidateNothing: { text: 'Validigo malŝaltita' },
+  meiToolboxValidateAutomatic: { text: 'aŭtomate' },
+  meiToolboxValidateOnDemand: { text: 'laŭpete' },
   meiToolboxTabIds: {
     text: 'Id-oj',
     description:
@@ -1282,16 +1313,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Aŭtomata validigo',
-    description: 'Aŭtomate validigi kodon kontraŭ ŝablono post ĉiu redakto',
+    description:
+      'Aŭtomate validigi la kodadon post ĉiu redakto. Se malŝaltita, validigu per la butono Validigi de la MEI-ilarkesto aŭ alklakante la validigan stato-piktogramon.',
   },
-  autoShowValidationReport: {
-    text: 'Aŭtomate montri raporton pri validigo',
-    description: 'Aŭtomate montri raporton pri validigo post validigo',
+  schemaValidate: {
+    text: 'Skemo-validigo',
+    description:
+      'Validigi la kodadon laŭ ĝia RelaxNG-skemo: elementoj, atributoj kaj valoroj, kiel ilin difinas la skemo nomita en la kodado (xml-model) aŭ ĝia MEI-versio',
   },
   schematronValidate: {
     text: 'Schematron-validigo',
     description:
-      'Post la skemo-validigo validigi ankaŭ laŭ la Schematron-reguloj enmetitaj en la skemo. Defaŭlte ŝaltita por la skemoj de MEI 4.0.1, 5.0 kaj 5.1; por aliaj skemoj ĝi daŭras kelkajn sekundojn pli longe.',
+      'Post la skemo-validigo validigi ankaŭ laŭ la Schematron-reguloj enmetitaj en la skemo. Komenciĝas tuj kiam la redaktilo ripozis du sekundojn kaj rekomenciĝas post ĉiu ŝanĝo; malrapida por grandaj kodadoj. Defaŭlte ŝaltita por la skemoj de MEI 4.0.1, 5.0 kaj 5.1; por aliaj skemoj ĝi daŭras kelkajn sekundojn pli longe.',
   },
   validatorEngine: {
     text: 'Validigilo de skemo',
@@ -1371,7 +1404,7 @@ export const lang = {
   schemaValidation: { text: 'Skemo-validigo' },
   schematronValidation: { text: 'Schematron-validigo' },
   schematronValidationRunning: { text: 'okazas…' },
-  schematronValidationOff: { text: 'malŝaltita (vidu la agordojn de la redaktilo)' },
+  validationSwitchedOff: { text: 'malŝaltita' },
   schematronValidationNoRules: { text: 'neniuj Schematron-reguloj en la skemo' },
   validationComplete: { text: 'Validigo kompletigita' },
   validationFailed: { text: 'Validigo malsukcesis' },

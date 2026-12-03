@@ -136,7 +136,24 @@ export const lang = {
   startSearchText: { text: 'Szukaj' },
   findNextText: { text: 'Znajdź następny' },
   findPreviousText: { text: 'Znajdź poprzedni' },
-  replaceMenuText: { text: 'Zastąp' },
+  replaceMenuText: { text: 'Zamień' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Znajdź' },
+  searchPanelReplace: { text: 'Zamień' },
+  searchPanelMatchCase: { text: 'Uwzględnij wielkość liter' },
+  searchPanelWholeWord: { text: 'Tylko całe wyrazy' },
+  searchPanelRegex: { text: 'Użyj wyrażenia regularnego' },
+  searchPanelPrevious: { text: 'Poprzedni wynik (Shift+Enter)' },
+  searchPanelNext: { text: 'Następny wynik (Enter)' },
+  searchPanelClose: { text: 'Zamknij (Esc)' },
+  searchPanelToggleReplace: { text: 'Pokaż lub ukryj zamianę' },
+  searchPanelReplaceOne: { text: 'Zamień' },
+  searchPanelReplaceAll: { text: 'Zamień wszystko' },
+  searchPanelNoResults: { text: 'Brak wyników' },
+  searchPanelOf: { text: 'z' },
+  searchPanelInvalidRegex: { text: 'Nieprawidłowe wyrażenie' },
+
   indentSelectionText: { text: 'Wcięcie zaznaczenia' },
   reformatEncodingText: {
     text: 'Przeformatuj za pomocą parsera XML',
@@ -234,6 +251,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Długości taktów (@metcon)' },
   meiToolboxCheckLinked: { text: 'Powiązane elementy (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Zamknij przybornik MEI' },
+  meiToolboxTabValidate: {
+    text: 'Waliduj',
+    description:
+      'Waliduje kodowanie w dwóch krokach: względem jego schematu (RelaxNG), który określa dozwolone elementy i atrybuty, oraz względem reguł Schematron osadzonych w schemacie, które stawiają dalsze warunki (na przykład, że łuk legato musi mieć koniec). Komunikaty są zaznaczane w edytorze; kliknij komunikat, aby przejść do jego wiersza. Ikona stanu walidacji w rogu edytora pokazuje wynik i otwiera tę kartę.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Waliduj',
+    description:
+      'Waliduje kodowanie teraz, zgodnie z opcjami poniżej. Niepotrzebne, gdy automatyczna walidacja jest włączona.',
+  },
+  meiToolboxValidateLine: { text: 'Wiersz' },
+  meiToolboxValidateNothing: { text: 'Walidacja wyłączona' },
+  meiToolboxValidateAutomatic: { text: 'automatycznie' },
+  meiToolboxValidateOnDemand: { text: 'na żądanie' },
   meiToolboxTabIds: {
     text: 'Id',
     description:
@@ -1296,16 +1327,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Automatyczna walidacja',
-    description: 'Automatycznie waliduj kod przeciwko schematowi po każdej edycji',
+    description:
+      'Automatycznie waliduj kodowanie po każdej edycji. Gdy wyłączone, waliduj przyciskiem Waliduj w przyborniku MEI lub klikając ikonę stanu walidacji.',
   },
-  autoShowValidationReport: {
-    text: 'Automatycznie pokaż raport walidacji',
-    description: 'Automatycznie pokaż raport walidacji po przeprowadzeniu walidacji',
+  schemaValidate: {
+    text: 'Walidacja schematu',
+    description:
+      'Waliduj kodowanie względem jego schematu RelaxNG: elementy, atrybuty i wartości, tak jak określa je schemat wskazany w kodowaniu (xml-model) lub jego wersja MEI',
   },
   schematronValidate: {
     text: 'Walidacja Schematron',
     description:
-      'Po walidacji schematu waliduj również względem reguł Schematron osadzonych w schemacie. Domyślnie włączona dla schematów MEI 4.0.1, 5.0 i 5.1; dla innych schematów trwa kilka sekund dłużej.',
+      'Po walidacji schematu waliduj również względem reguł Schematron osadzonych w schemacie. Rozpoczyna się, gdy edytor pozostaje bezczynny przez dwie sekundy, i zaczyna od nowa po każdej zmianie; wolna przy dużych kodowaniach. Domyślnie włączona dla schematów MEI 4.0.1, 5.0 i 5.1; dla innych schematów trwa kilka sekund dłużej.',
   },
   validatorEngine: {
     text: 'Walidator schematu',
@@ -1385,7 +1418,7 @@ export const lang = {
   schemaValidation: { text: 'Walidacja schematu' },
   schematronValidation: { text: 'Walidacja Schematron' },
   schematronValidationRunning: { text: 'w toku…' },
-  schematronValidationOff: { text: 'wyłączona (zobacz ustawienia edytora)' },
+  validationSwitchedOff: { text: 'wyłączona' },
   schematronValidationNoRules: { text: 'brak reguł Schematron w schemacie' },
   validationComplete: { text: 'Walidacja zakończona' },
   validationFailed: { text: 'Walidacja nie powiodła się' },

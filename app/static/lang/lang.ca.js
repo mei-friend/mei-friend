@@ -136,6 +136,23 @@ export const lang = {
   findNextText: { text: 'Cerca següent' },
   findPreviousText: { text: 'Cerca anterior' },
   replaceMenuText: { text: 'Reemplaça' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Cerca' },
+  searchPanelReplace: { text: 'Reemplaça' },
+  searchPanelMatchCase: { text: 'Distingeix majúscules i minúscules' },
+  searchPanelWholeWord: { text: 'Només paraules senceres' },
+  searchPanelRegex: { text: 'Utilitza una expressió regular' },
+  searchPanelPrevious: { text: 'Resultat anterior (Maj+Retorn)' },
+  searchPanelNext: { text: 'Resultat següent (Retorn)' },
+  searchPanelClose: { text: 'Tanca (Esc)' },
+  searchPanelToggleReplace: { text: 'Mostra o amaga el reemplaçament' },
+  searchPanelReplaceOne: { text: 'Reemplaça' },
+  searchPanelReplaceAll: { text: 'Reemplaça-ho tot' },
+  searchPanelNoResults: { text: 'Cap resultat' },
+  searchPanelOf: { text: 'de' },
+  searchPanelInvalidRegex: { text: 'Expressió no vàlida' },
+
   indentSelectionText: { text: 'Indentar selecció' },
   reformatEncodingText: {
     text: 'Reformata amb l\'analitzador XML',
@@ -233,6 +250,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Durades dels compassos (@metcon)' },
   meiToolboxCheckLinked: { text: 'Elements enllaçats (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Tanca la caixa d’eines MEI' },
+  meiToolboxTabValidate: {
+    text: 'Valida',
+    description:
+      "Valida la codificació en dos passos: amb el seu esquema (RelaxNG), que defineix els elements i atributs permesos, i amb les regles Schematron incloses a l'esquema, que estableixen condicions addicionals (per exemple, que una lligadura d'expressió necessita un final). Els missatges es marquen a l'editor; feu clic en un missatge per anar a la seva línia. La icona d'estat de validació a la cantonada de l'editor mostra el resultat i obre aquesta pestanya.",
+  },
+  meiToolboxValidateButton: {
+    text: 'Valida',
+    description:
+      'Valida la codificació ara, segons les opcions de sota. No cal mentre la validació automàtica està activada.',
+  },
+  meiToolboxValidateLine: { text: 'Línia' },
+  meiToolboxValidateNothing: { text: 'Validació desactivada' },
+  meiToolboxValidateAutomatic: { text: 'automàtica' },
+  meiToolboxValidateOnDemand: { text: 'a petició' },
   meiToolboxTabIds: {
     text: 'Ids',
     description:
@@ -1304,16 +1335,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Validació automàtica',
-    description: 'Valida la codificació automàticament després de cada edició',
+    description:
+      "Valida la codificació automàticament després de cada edició. Si està desactivada, valideu amb el botó Valida de la caixa d’eines MEI o fent clic a la icona d'estat de validació.",
   },
-  autoShowValidationReport: {
-    text: 'Mostra el informe de validació automàticament',
-    description: "Mostra l'informe de validació automàticament després que s'hagi realitzat la validació",
+  schemaValidate: {
+    text: "Validació de l'esquema",
+    description:
+      "Valida la codificació amb el seu esquema RelaxNG: elements, atributs i valors, tal com els defineix l'esquema indicat a la codificació (xml-model) o la seva versió de MEI",
   },
   schematronValidate: {
     text: 'Validació Schematron',
     description:
-      "Valida també amb les regles Schematron incloses a l'esquema, després de la validació de l'esquema. Activada per defecte per als esquemes de MEI 4.0.1, 5.0 i 5.1; amb altres esquemes triga uns segons més.",
+      "Valida també amb les regles Schematron incloses a l'esquema, després de la validació de l'esquema. Comença quan l'editor ha estat inactiu dos segons i torna a començar després de cada canvi; lenta en codificacions grans. Activada per defecte per als esquemes de MEI 4.0.1, 5.0 i 5.1; amb altres esquemes triga uns segons més.",
   },
   validatorEngine: {
     text: "Validador d'esquema",
@@ -1394,7 +1427,7 @@ export const lang = {
   schemaValidation: { text: "Validació de l'esquema" },
   schematronValidation: { text: 'Validació Schematron' },
   schematronValidationRunning: { text: 'en curs…' },
-  schematronValidationOff: { text: "desactivada (vegeu la configuració de l'editor)" },
+  validationSwitchedOff: { text: 'desactivada' },
   schematronValidationNoRules: { text: "l'esquema no conté regles Schematron" },
   validationComplete: { text: 'Validació completa' },
   validationFailed: { text: 'Validació fallida' },

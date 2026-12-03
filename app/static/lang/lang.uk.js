@@ -128,6 +128,23 @@ export const lang = {
   findNextText: { text: 'Знайти наступне' },
   findPreviousText: { text: 'Знайти попереднє' },
   replaceMenuText: { text: 'Замінити' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Знайти' },
+  searchPanelReplace: { text: 'Замінити' },
+  searchPanelMatchCase: { text: 'Враховувати регістр' },
+  searchPanelWholeWord: { text: 'Лише ціле слово' },
+  searchPanelRegex: { text: 'Використовувати регулярний вираз' },
+  searchPanelPrevious: { text: 'Попередній результат (Shift+Enter)' },
+  searchPanelNext: { text: 'Наступний результат (Enter)' },
+  searchPanelClose: { text: 'Закрити (Esc)' },
+  searchPanelToggleReplace: { text: 'Показати або сховати заміну' },
+  searchPanelReplaceOne: { text: 'Замінити' },
+  searchPanelReplaceAll: { text: 'Замінити все' },
+  searchPanelNoResults: { text: 'Немає результатів' },
+  searchPanelOf: { text: 'з' },
+  searchPanelInvalidRegex: { text: 'Недійсний вираз' },
+
   indentSelectionText: { text: 'Вставити відступ в виділене' },
   reformatEncodingText: {
     text: 'Переформатувати через XML-парсер',
@@ -225,6 +242,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Тривалості тактів (@metcon)' },
   meiToolboxCheckLinked: { text: 'Пов\'язані елементи (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Закрити набір інструментів MEI' },
+  meiToolboxTabValidate: {
+    text: 'Валідувати',
+    description:
+      'Валідує кодування у два кроки: за його схемою (RelaxNG), яка визначає дозволені елементи й атрибути, та за правилами Schematron, вбудованими у схему, які ставлять додаткові умови (наприклад, що ліга повинна мати кінець). Повідомлення позначаються в редакторі; клацніть повідомлення, щоб перейти до його рядка. Значок стану валідації в куті редактора показує результат і відкриває цю вкладку.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Валідувати',
+    description:
+      'Валідує кодування зараз відповідно до параметрів нижче. Не потрібно, поки автоматичну валідацію увімкнено.',
+  },
+  meiToolboxValidateLine: { text: 'Рядок' },
+  meiToolboxValidateNothing: { text: 'Валідацію вимкнено' },
+  meiToolboxValidateAutomatic: { text: 'автоматично' },
+  meiToolboxValidateOnDemand: { text: 'на вимогу' },
   meiToolboxTabIds: {
     text: 'Ід',
     description:
@@ -1275,16 +1306,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Автоматична перевірка',
-    description: 'Автоматично перевіряти код на відповідність схемі після кожного редагування',
+    description:
+      'Автоматично валідувати кодування після кожного редагування. Якщо вимкнено, валідуйте кнопкою «Валідувати» в наборі інструментів MEI або клацнувши значок стану валідації.',
   },
-  autoShowValidationReport: {
-    text: 'Автоматично показувати звіт про перевірку',
-    description: 'Автоматично показувати звіт про перевірку після виконання перевірки',
+  schemaValidate: {
+    text: 'Валідація за схемою',
+    description:
+      'Валідувати кодування за його схемою RelaxNG: елементи, атрибути й значення, як їх визначає схема, вказана в кодуванні (xml-model), або його версія MEI',
   },
   schematronValidate: {
     text: 'Валідація Schematron',
     description:
-      'Після валідації за схемою перевіряти також за правилами Schematron, вбудованими у схему. Типово увімкнено для схем MEI 4.0.1, 5.0 і 5.1; для інших схем це триває на кілька секунд довше.',
+      'Після валідації за схемою перевіряти також за правилами Schematron, вбудованими у схему. Починається, коли редактор дві секунди перебуває в спокої, і починається знову після кожної зміни; повільно для великих кодувань. Типово увімкнено для схем MEI 4.0.1, 5.0 і 5.1; для інших схем це триває на кілька секунд довше.',
   },
   validatorEngine: {
     text: 'Валідатор схеми',
@@ -1363,7 +1396,7 @@ export const lang = {
   schemaValidation: { text: 'Валідація за схемою' },
   schematronValidation: { text: 'Валідація Schematron' },
   schematronValidationRunning: { text: 'триває…' },
-  schematronValidationOff: { text: 'вимкнено (див. налаштування редактора)' },
+  validationSwitchedOff: { text: 'вимкнено' },
   schematronValidationNoRules: { text: 'у схемі немає правил Schematron' },
   validationComplete: { text: 'Перевірка завершена' },
   validationFailed: { text: 'Перевірка не пройшла' },

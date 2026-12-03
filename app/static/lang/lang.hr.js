@@ -129,6 +129,23 @@ export const lang = {
   findNextText: { text: 'Pronađi sledeće' },
   findPreviousText: { text: 'Pronađi prethodno' },
   replaceMenuText: { text: 'Zameni' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Pronađi' },
+  searchPanelReplace: { text: 'Zamijeni' },
+  searchPanelMatchCase: { text: 'Razlikuj velika i mala slova' },
+  searchPanelWholeWord: { text: 'Samo cijele riječi' },
+  searchPanelRegex: { text: 'Koristi regularni izraz' },
+  searchPanelPrevious: { text: 'Prethodni rezultat (Shift+Enter)' },
+  searchPanelNext: { text: 'Sljedeći rezultat (Enter)' },
+  searchPanelClose: { text: 'Zatvori (Escape)' },
+  searchPanelToggleReplace: { text: 'Prikaži ili sakrij zamjenu' },
+  searchPanelReplaceOne: { text: 'Zamijeni' },
+  searchPanelReplaceAll: { text: 'Zamijeni sve' },
+  searchPanelNoResults: { text: 'Nema rezultata' },
+  searchPanelOf: { text: 'od' },
+  searchPanelInvalidRegex: { text: 'Nevaljan izraz' },
+
   indentSelectionText: { text: 'Uvuci izbor' },
   reformatEncodingText: {
     text: 'Preformatiraj putem XML parsera',
@@ -226,6 +243,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Trajanja taktova (@metcon)' },
   meiToolboxCheckLinked: { text: 'Povezani elementi (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Zatvori MEI alatnicu' },
+  meiToolboxTabValidate: {
+    text: 'Validiraj',
+    description:
+      'Validira kodiranje u dva koraka: prema njegovoj shemi (RelaxNG), koja određuje dopuštene elemente i atribute, i prema Schematron pravilima ugrađenima u shemu, koja postavljaju dodatne uvjete (na primjer, da legato luk mora imati kraj). Poruke se označavaju u uređivaču; kliknite poruku da biste otišli na njezin redak. Ikona stanja validacije u kutu uređivača prikazuje rezultat i otvara ovu karticu.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Validiraj',
+    description:
+      'Validira kodiranje sada, prema opcijama u nastavku. Nije potrebno dok je automatska validacija uključena.',
+  },
+  meiToolboxValidateLine: { text: 'Redak' },
+  meiToolboxValidateNothing: { text: 'Validacija isključena' },
+  meiToolboxValidateAutomatic: { text: 'automatski' },
+  meiToolboxValidateOnDemand: { text: 'na zahtjev' },
   meiToolboxTabIds: {
     text: 'Id-ovi',
     description:
@@ -1273,16 +1304,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Automatska validacija',
-    description: 'Automatski validiraj kod prema šemi nakon svake izmene',
+    description:
+      'Automatski validiraj kodiranje nakon svake izmjene. Kada je isključeno, validiraj gumbom Validiraj u MEI alatnici ili klikom na ikonu stanja validacije.',
   },
-  autoShowValidationReport: {
-    text: 'Automatski prikaži izveštaj o validaciji',
-    description: 'Automatski prikaži izveštaj o validaciji nakon što je validacija izvršena',
+  schemaValidate: {
+    text: 'Validacija sheme',
+    description:
+      'Validiraj kodiranje prema njegovoj RelaxNG shemi: elementi, atributi i vrijednosti, kako ih određuje shema navedena u kodiranju (xml-model) ili njegova inačica MEI-ja',
   },
   schematronValidate: {
     text: 'Schematron validacija',
     description:
-      'Nakon validacije sheme validiraj i prema Schematron pravilima ugrađenima u shemu. Zadano uključeno za sheme MEI 4.0.1, 5.0 i 5.1; za druge sheme traje nekoliko sekundi dulje.',
+      'Nakon validacije sheme validiraj i prema Schematron pravilima ugrađenima u shemu. Počinje kada uređivač miruje dvije sekunde i počinje ispočetka nakon svake izmjene; sporo za velika kodiranja. Zadano uključeno za sheme MEI 4.0.1, 5.0 i 5.1; za druge sheme traje nekoliko sekundi dulje.',
   },
   validatorEngine: {
     text: 'Validator sheme',
@@ -1362,7 +1395,7 @@ export const lang = {
   schemaValidation: { text: 'Validacija sheme' },
   schematronValidation: { text: 'Schematron validacija' },
   schematronValidationRunning: { text: 'u tijeku…' },
-  schematronValidationOff: { text: 'isključeno (vidi postavke uređivača)' },
+  validationSwitchedOff: { text: 'isključeno' },
   schematronValidationNoRules: { text: 'nema Schematron pravila u shemi' },
   validationComplete: { text: 'Validacija završena' },
   validationFailed: { text: 'Validacija nije uspela' },
