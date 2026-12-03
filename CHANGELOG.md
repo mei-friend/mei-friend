@@ -4,6 +4,7 @@
 * New search and replace panel with options for case sensitivity, whole word matching, and regex search; supports replacing in the entire encoding or only in the editor selection
 * All validation messages updated upon language change
 * Validation tab now default tab when opening the MEI toolbox
+* Common MEI schemas are now recognized by their exact, case-sensitive file name (`mei-CMN.rng`, but not `mei-cmn.rng`)
 
 ### 1.7.0 Improved schema validation and schematron support
 * Schema validation now uses [salve](https://github.com/salve-iterum/salve) by default: one message per error, naming the element and attribute concerned, and no pauses on Safari. The new `Schema validator` setting (editor settings) switches back to libxml2.

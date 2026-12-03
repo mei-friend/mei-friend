@@ -3359,6 +3359,22 @@ export default class Viewer {
   } // checkSchema()
 
   /**
+   * The MEI profile of a schema, taken from its file name, which has to be that of
+   * a common MEI schema exactly (file names are case sensitive: mei-CMN.rng is a
+   * common schema, mei-cmn.rng is not)
+   * @param {string} schemaUrl
+   * @returns {string} key of commonSchemas (see defaults.js); empty if not a common schema
+   */
+  static commonSchemaProfile(schemaUrl) {
+    const fileName = (schemaUrl || '').split('/').pop();
+    return (
+      Object.keys(commonSchemas).find((profile) =>
+        Object.values(commonSchemas[profile]).some((url) => url.split('/').pop() === fileName)
+      ) || ''
+    );
+  } // commonSchemaProfile()
+
+  /**
    * Loads and replaces XML schema; throws errors if not found/CORS error,
    * update validation-status icon
    * @param {string*} schemaFileName
@@ -3370,13 +3386,10 @@ export default class Viewer {
     }
 
     // determine current schema profile (e.g., all, CMN, basic, mensural, neumes, anystart)
-    let schemaTail = schemaFileName.split('/').pop();
-    Object.keys(commonSchemas).forEach((profile) => {
-      if (schemaTail.toLowerCase().includes(profile.toLowerCase())) {
-        this.currentMeiProfile = profile;
-        console.log('Viewer.replaceSchema(): Current MEI profile: ' + this.currentMeiProfile);
-      }
-    });
+    this.currentMeiProfile = Viewer.commonSchemaProfile(schemaFileName);
+    if (this.currentMeiProfile) {
+      console.log('Viewer.replaceSchema(): Current MEI profile: ' + this.currentMeiProfile);
+    }
 
     let vs = document.getElementById('validation-status');
     vs.innerHTML = icons.download;
@@ -3484,19 +3497,13 @@ export default class Viewer {
         case 'ok':
           Viewer.changeStatus(el, 'ok', ['error', 'manual', 'wait']);
           // pretty-printing for known schemas from music-encoding.org
-          if (schemaName.includes('music-encoding.org')) {
-            let pathElements = schemaName.split('/');
-            let type = pathElements.pop();
-            if (type.toLowerCase().includes('anystart')) type = 'any';
+          const profile = Viewer.commonSchemaProfile(schemaName);
+          if (profile && schemaName.includes('music-encoding.org')) {
             let noChars = 3;
-            if (type.toLowerCase().includes('neumes') || type.toLowerCase().includes('mensural')) {
-              noChars = 4;
-            }
-            if (type.toLowerCase().includes('basic')) {
-              noChars = 5;
-            }
-            let schemaVersion = pathElements.pop();
-            el.innerHTML = type.split('mei-').pop().slice(0, noChars).toUpperCase() + ' ' + schemaVersion;
+            if (profile === 'Neumes' || profile === 'Mensural') noChars = 4;
+            if (profile === 'Basic') noChars = 5;
+            let schemaVersion = schemaName.split('/').at(-2);
+            el.innerHTML = profile.slice(0, noChars).toUpperCase() + ' ' + schemaVersion;
           } else {
             el.innerHTML = schemaName.split('/').pop().split('.').at(0);
           }
