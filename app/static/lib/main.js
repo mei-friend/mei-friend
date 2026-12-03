@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.7.0';
-export const versionDate = '2 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.7.1'; // version number
+export const versionDate = '3 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -106,6 +106,7 @@ import { setCursorToId, getChangelogUrl, toolkitVersionToDecimal } from './utils
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
+import * as searchPanel from './search-panel.js';
 import {
   highlightNotesAtMidiPlaybackTime,
   mp,
@@ -2162,30 +2163,11 @@ export let cmd = {
   downloadMei: () => downloadMei(),
   downloadMeiBasic: () => downloadMeiBasic(),
   downloadSpeedMei: () => downloadSpeedMei(),
-  doFind: () => {
-    // to avoid multiple search dialogs, remove all existing ones for a new search
-    document.querySelectorAll('.CodeMirror-dialog-top').forEach((e) => e.remove());
-    if (document.getElementById('persistentSearch').checked) {
-      CodeMirror.commands.findPersistent(cm);
-    } else {
-      CodeMirror.commands.find(cm);
-    }
-    document.querySelector('.CodeMirror-search-field')?.focus();
-  },
-  doFindNext: () => {
-    if (document.getElementById('persistentSearch').checked) {
-      CodeMirror.commands.findPersistentNext(cm);
-    } else {
-      CodeMirror.commands.findNext(cm);
-    }
-  },
-  doFindPrev: () => {
-    if (document.getElementById('persistentSearch').checked) {
-      CodeMirror.commands.findPersistentPrev(cm);
-    } else {
-      CodeMirror.commands.findPrev(cm);
-    }
-  },
+  // the search panel of the editor (search-panel.js)
+  doFind: () => searchPanel.openSearchPanel(),
+  doFindNext: () => searchPanel.findNext(1),
+  doFindPrev: () => searchPanel.findNext(-1),
+  doReplace: () => searchPanel.openSearchPanel(true),
   indentSelection: () => e.indentSelection(v, cm),
   validate: () => {
     v.manualValidate();
@@ -2326,6 +2308,7 @@ export let cmd = {
   escapeKeyPressed: () => {
     // hide any control bar overflow content menus
     hideAllOverflowContents();
+    searchPanel.closeSearchPanel();
     // hide overlays
     // TODO refactor logic for all overlays below. For now only splash overlay...
     document.getElementById('splashOverlay').style.display = 'none';
@@ -2497,11 +2480,10 @@ function addEventListeners(v, cm) {
   // edit dialogs
   document.getElementById('undoMenu').addEventListener('click', cmd.undo);
   document.getElementById('redoMenu').addEventListener('click', cmd.redo);
-  document.getElementById('startSearch').addEventListener('click', () => CodeMirror.commands.findPersistent(cm));
-  document.getElementById('findNext').addEventListener('click', () => CodeMirror.commands.findPersistentNext(cm));
-  document.getElementById('findPrevious').addEventListener('click', () => CodeMirror.commands.findPersistentPrev(cm));
-  document.getElementById('replaceMenu').addEventListener('click', () => CodeMirror.commands.replace(cm));
-  document.getElementById('replaceAllMenu').addEventListener('click', () => CodeMirror.commands.replaceAll(cm));
+  document.getElementById('startSearch').addEventListener('click', cmd.doFind);
+  document.getElementById('findNext').addEventListener('click', cmd.doFindNext);
+  document.getElementById('findPrevious').addEventListener('click', cmd.doFindPrev);
+  document.getElementById('replaceMenu').addEventListener('click', cmd.doReplace);
   document.getElementById('indentSelection').addEventListener('click', indentSelection);
   document.getElementById('reformatEncoding').addEventListener('click', cmd.reformatEncoding);
   document.getElementById('surroundWithTags').addEventListener('click', cmd.encloseSelectionWithTag);
@@ -2877,6 +2859,7 @@ function addEventListeners(v, cm) {
   // id-based auto-translate) whenever the active language changes.
   document.addEventListener('mf-language-changed', () => {
     v.applySpeedModeUi();
+    v.reportValidation(true); // title of the status icon and report in the MEI toolbox
     // Re-label the first ("No expansion") option of both MIDI expansion
     // dropdowns. The dynamic Options carry no id, so the translator's
     // id-based auto-translate can't reach them. Updating the option text

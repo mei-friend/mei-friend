@@ -128,7 +128,6 @@ export const lang = {
   findNextText: { text: 'Знайти наступне' },
   findPreviousText: { text: 'Знайти попереднє' },
   replaceMenuText: { text: 'Замінити' },
-  replaceAllMenuText: { text: 'Замінити все' },
   indentSelectionText: { text: 'Вставити відступ в виділене' },
   reformatEncodingText: {
     text: 'Переформатувати через XML-парсер',
@@ -1318,11 +1317,6 @@ export const lang = {
   keyMap: {
     text: 'Карта клавіш',
     description: 'Вибрати карту клавіш',
-  },
-  persistentSearch: {
-    text: 'Постійний пошуковий блок',
-    description:
-      'Використовуйте поведінку постійного пошукового блоку (пошуковий блок залишається відкритим до явного закриття)',
   },
 
   // Verovio settings

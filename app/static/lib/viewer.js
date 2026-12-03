@@ -3606,7 +3606,6 @@ export default class Viewer {
     }
 
     // update overall status of validation
-    const lang = translator.lang;
     const running = schematron.state === 'running';
     const anyDone = schema.state === 'done' || schematron.state === 'done';
     let vs = document.getElementById('validation-status');
@@ -3635,6 +3634,23 @@ export default class Viewer {
       vs.querySelector('.schematronBusy svg').classList.add('clockwise');
     }
 
+    this.validationResult = { schema, schematron, schemaMessages, schematronMessages, since: Date.now() };
+    this.reportValidation();
+  } // highlightValidation()
+
+  /**
+   * States the result of the last validation in the title attribute of the status
+   * icon and in the Validate tab of the MEI toolbox, in the current language
+   * @param {boolean} sameResult true to state a result anew that is reported
+   * already (after a change of language) rather than a new one
+   */
+  reportValidation(sameResult = false) {
+    if (!this.validationResult) return;
+    const { schema, schematron, schemaMessages, schematronMessages, since } = this.validationResult;
+    const lang = translator.lang;
+    const vs = document.getElementById('validation-status');
+    // not when the status icon states something else by now (not validated, no schema, ...)
+    if (sameResult && vs.getAttribute('title') !== this.validationTitle) return;
     // the result of each validation in one line: what the report says above its
     // messages, and the title attribute of the status icon. When it came to that
     // result and how long it took are kept apart, as the report sets them smaller.
@@ -3653,6 +3669,7 @@ export default class Viewer {
         state: validation.state === 'done' ? (messages.length === 0 ? 'ok' : 'error') : validation.state,
         text: text,
         meta: meta,
+        since: since, // when a validation under way was reported as such
         messages: messages,
       };
     };
@@ -3663,17 +3680,15 @@ export default class Viewer {
       );
     }
     const title = lang.validatedAgainst.text + ' ' + this.currentSchema;
-    vs.setAttribute(
-      'title',
-      [title].concat(sections.map((s) => s.text + (s.meta ? ' (' + s.meta + ')' : ''))).join('\n')
-    );
-    meiToolbox.showValidation({ title, sections });
-  } // highlightValidation()
+    this.validationTitle = [title].concat(sections.map((s) => s.text + (s.meta ? ' (' + s.meta + ')' : ''))).join('\n');
+    vs.setAttribute('title', this.validationTitle);
+    meiToolbox.showValidation({ title, sections }, sameResult);
+  } // reportValidation()
 
   /**
    * Starts a new run of a check in the Check tab of the MEI toolbox (see
    * mei-toolbox.js), which lists entries added through addCodeCheckerEntry(data).
-   * @param {string} title
+   * @param {string|Function} title, or a function that returns it in the current language
    */
   initCodeCheckerPanel(title = 'Code Checker') {
     meiToolbox.startRun('check', title);

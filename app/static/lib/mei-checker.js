@@ -215,7 +215,7 @@ function setAccidGes(note, value) {
  */
 export function checkAccidGes(v, cm) {
   v.allowCursorActivity = false;
-  v.initCodeCheckerPanel(translator.lang.accidGesCodeCheckerTitle.text);
+  v.initCodeCheckerPanel(() => translator.lang.accidGesCodeCheckerTitle.text);
 
   let d = false; // send debug info to console (slow with devtools open)
   let warnedKeyAccid = false; // warn only once about unsupported keyAccid children
@@ -651,7 +651,7 @@ export function checkMeterConformance(v, cm) {
   const IGNORE_SELECTOR = 'mRest,multiRest,mSpace';
 
   v.allowCursorActivity = false;
-  v.initCodeCheckerPanel(translator.lang.metConCodeCheckerTitle.text);
+  v.initCodeCheckerPanel(() => translator.lang.metConCodeCheckerTitle.text);
 
   // meter definitions and measures in document order
   const list = v.xmlDoc.querySelectorAll(METER_SELECTOR + ',measure');
@@ -777,7 +777,7 @@ export function checkMeterConformance(v, cm) {
  */
 export function checkLinkedElements(v, cm) {
   v.allowCursorActivity = false;
-  v.initCodeCheckerPanel(translator.lang.linkedElementsCodeCheckerTitle.text);
+  v.initCodeCheckerPanel(() => translator.lang.linkedElementsCodeCheckerTitle.text);
 
   try {
     v.loadXml(cm.getValue(), true);

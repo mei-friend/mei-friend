@@ -150,7 +150,23 @@ export const lang = {
   findNextText: { text: 'Find next' },
   findPreviousText: { text: 'Find previous' },
   replaceMenuText: { text: 'Replace' },
-  replaceAllMenuText: { text: 'Replace all' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Find' },
+  searchPanelReplace: { text: 'Replace' },
+  searchPanelMatchCase: { text: 'Match case' },
+  searchPanelWholeWord: { text: 'Match whole word' },
+  searchPanelRegex: { text: 'Use regular expression' },
+  searchPanelPrevious: { text: 'Previous result (Shift+Enter)' },
+  searchPanelNext: { text: 'Next result (Enter)' },
+  searchPanelClose: { text: 'Close (Escape)' },
+  searchPanelToggleReplace: { text: 'Show or hide replace' },
+  searchPanelReplaceOne: { text: 'Replace' },
+  searchPanelReplaceAll: { text: 'Replace all' },
+  searchPanelNoResults: { text: 'No results' },
+  searchPanelOf: { text: 'of' },
+  searchPanelInvalidRegex: { text: 'Invalid expression' },
+
   indentSelectionText: { text: 'Indent selection' },
   reformatEncodingText: {
     text: 'Reformat via XML parser',
@@ -1369,10 +1385,6 @@ export const lang = {
   keyMap: {
     text: 'Key map',
     description: 'Select key map',
-  },
-  persistentSearch: {
-    text: 'Persistent search box',
-    description: 'Use persistent search box behavior (search box remains open until explicitly closed)',
   },
 
   // Verovio settings

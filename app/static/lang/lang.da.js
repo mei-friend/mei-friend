@@ -132,7 +132,6 @@ export const lang = {
   findNextText: { text: 'Find næste' },
   findPreviousText: { text: 'Find forrige' },
   replaceMenuText: { text: 'Erstat' },
-  replaceAllMenuText: { text: 'Erstat alle' },
   indentSelectionText: { text: 'Indryk markering' },
   reformatEncodingText: {
     text: 'Omformater via XML-parser',
@@ -1327,10 +1326,6 @@ export const lang = {
   keyMap: {
     text: 'Tastaturgenveje',
     description: 'Vælg tastaturgenveje',
-  },
-  persistentSearch: {
-    text: 'Vedvarende søgefelt',
-    description: 'Brug vedvarende søgefeltadfærd (søgefeltet forbliver åbent, indtil det eksplicit lukkes)',
   },
 
   // Verovio settings

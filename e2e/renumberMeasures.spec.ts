@@ -52,6 +52,16 @@ test.describe('Renumber measures', () => {
     await expect(page.locator('#m1a')).toBeVisible({ timeout: 30000 });
   });
 
+  test('the title of a run follows a change of language', async ({ page }) => {
+    await renumber(page, 5, true);
+    const title = pane(page).locator('.mtRunTitle');
+    await expect(title).toHaveText('Renumber measures');
+    await page.locator('#showLanguageSelectionButton').click();
+    await page.locator('#row_de').click();
+    await expect(title).toHaveText('Takte neu nummerieren');
+    await expect(pane(page).locator('.mtList .mtEntry')).toHaveCount(5); // the results stay
+  });
+
   test('restart at each mdiv numbers every mdiv from the start number', async ({ page }) => {
     expect(await measureNs(page)).toEqual(['1', '2', '1', '2', '1']);
     await renumber(page, 5, true);

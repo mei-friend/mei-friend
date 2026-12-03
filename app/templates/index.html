@@ -99,7 +99,6 @@
     <script src="{{ url_for('static', filename='CodeMirror/addon/fold/xml-fold.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/fold/foldcode.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/fold/foldgutter.js') }}"></script>
-    <script src="{{ url_for('static', filename='CodeMirror/addon/search/search.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/search/searchcursor.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/search/jump-to-line.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/dialog/dialog.js') }}"></script>
@@ -277,11 +276,6 @@
               <span id="replaceMenuText">Replace</span>
               <span class="keyShortCut mac altKey cmdKey">F</span>
               <span class="keyShortCut nonmac shiftKey ctrlKey">F</span>
-            </a>
-            <a id="replaceAllMenu" href="#">
-              <span id="replaceAllMenuText">Replace all</span>
-              <span class="keyShortCut mac altKey shiftKey cmdKey">F</span>
-              <span class="keyShortCut nonmac shiftKey ctrlKey">R</span>
             </a>
             <hr class="dropdownLine" />
             <a id="indentSelection" href="#">

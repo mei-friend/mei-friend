@@ -1023,7 +1023,8 @@ function adjustCoordinates(x, y, width, height) {
  *   warn({html, xmlId}) per problem, aborted() polled for a Stop request,
  *   failed(message) when there is nothing to ingest, and
  *   finished(title, summary, warningCount). The MEI toolbox passes a reporter
- *   that writes into its Facsimile tab.
+ *   that writes into its Facsimile tab. A title is a function that returns it in
+ *   the current language.
  */
 export function ingestFacsimile(reporter) {
   let input = document.createElement('input');
@@ -1120,7 +1121,7 @@ function handleFacsimileIngestion(reply, reporter) {
   const undoState = beginSingleUndoStep(cm);
 
   // Stop finishes with what has been done so far (undoable in one step)
-  reporter.started(fill('ingestFacsimileTitle'), reply.fileName);
+  reporter.started(() => fill('ingestFacsimileTitle'), reply.fileName);
   setProgressBar(0);
   showProgress();
   setTimeout(insertFacsimile, 0); // let the prompt paint first
@@ -1253,7 +1254,8 @@ function handleFacsimileIngestion(reply, reporter) {
         (Date.now() - startTime) / 1000 +
         ' s)'
     );
-    reporter.finished(fill(abort ? 'ingestFacsimileStoppedTitle' : 'ingestFacsimileDoneTitle'), summary, warningCount);
+    const doneTitle = abort ? 'ingestFacsimileStoppedTitle' : 'ingestFacsimileDoneTitle';
+    reporter.finished(() => fill(doneTitle), summary, warningCount);
 
     // uncheck edit zones after ingest
     document.getElementById('editFacsimileZones').checked = false;

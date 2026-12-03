@@ -137,7 +137,6 @@ export const lang = {
   findNextText: { text: 'Znajdź następny' },
   findPreviousText: { text: 'Znajdź poprzedni' },
   replaceMenuText: { text: 'Zastąp' },
-  replaceAllMenuText: { text: 'Zastąp wszystko' },
   indentSelectionText: { text: 'Wcięcie zaznaczenia' },
   reformatEncodingText: {
     text: 'Przeformatuj za pomocą parsera XML',
@@ -1339,11 +1338,6 @@ export const lang = {
   keyMap: {
     text: 'Mapa klawiszy',
     description: 'Wybierz mapę klawiszy',
-  },
-  persistentSearch: {
-    text: 'Trwałe pole wyszukiwania',
-    description:
-      'Użyj zachowania trwałego pola wyszukiwania (pole wyszukiwania pozostaje otwarte do momentu wyraźnego zamknięcia)',
   },
 
   // Verovio settings

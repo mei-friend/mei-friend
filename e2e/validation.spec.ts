@@ -142,6 +142,20 @@ test.describe('Validation status icon and report', () => {
     await expect(page.locator('#meiToolbox')).toBeHidden();
   });
 
+  test('the report follows a change of language', async ({ page }) => {
+    await store(page, { schematronValidate: 'false' });
+    await load(page, schName, schFixture);
+    await expect(sections(page).nth(0)).toHaveText(new RegExp('^Schema validation: no errors ' + time));
+    const title = await pane(page).locator('.mtRunTitle').textContent();
+    await page.locator('#showLanguageSelectionButton').click();
+    await page.locator('#row_de').click();
+    await expect(sections(page).nth(0)).toHaveText(new RegExp('^Schema-Validierung: keine Fehler ' + time));
+    await expect(sections(page).nth(1)).toHaveText(/^Schematron-Validierung: /);
+    await expect(pane(page).locator('.mtRunTitle')).not.toHaveText(title!);
+    await expect(pane(page).locator('.mtRunTitle')).toContainText('5.1/mei-CMN.rng');
+    expect(await status(page).getAttribute('title')).toContain('Schema-Validierung: keine Fehler');
+  });
+
   test('the options are mirrored between settings panel and toolbox', async ({ page }) => {
     test.setTimeout(180000);
     await load(page, schName, schFixture);

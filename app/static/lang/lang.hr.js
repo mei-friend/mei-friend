@@ -129,7 +129,6 @@ export const lang = {
   findNextText: { text: 'Pronađi sledeće' },
   findPreviousText: { text: 'Pronađi prethodno' },
   replaceMenuText: { text: 'Zameni' },
-  replaceAllMenuText: { text: 'Zameni sve' },
   indentSelectionText: { text: 'Uvuci izbor' },
   reformatEncodingText: {
     text: 'Preformatiraj putem XML parsera',
@@ -1316,11 +1315,6 @@ export const lang = {
   keyMap: {
     text: 'Mapa tastera',
     description: 'Izaberi mapu tastera',
-  },
-  persistentSearch: {
-    text: 'Tražilica koja ostaje otvorena',
-    description:
-      'Koristi ponašanje tražilice koja ostaje otvorena (tražilica ostaje otvorena sve dok se eksplicitno ne zatvori)',
   },
 
   // Postavke Verovia

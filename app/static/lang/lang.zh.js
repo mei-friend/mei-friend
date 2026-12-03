@@ -125,7 +125,6 @@ export const lang = {
   findNextText: { text: '查找下一个' },
   findPreviousText: { text: '查找上一个' },
   replaceMenuText: { text: '替换' },
-  replaceAllMenuText: { text: '全部替换' },
   indentSelectionText: { text: '缩进选择' },
   reformatEncodingText: {
     text: '通过 XML 解析器重新格式化',
@@ -1258,11 +1257,6 @@ export const lang = {
   keyMap: {
     text: '键映射',
     description: '选择键映射',
-  },
-  // translate the values of the following persistentSearch object
-  persistentSearch: {
-    text: '持久搜索框',
-    description: '使用持久搜索框行为（搜索框保持打开直到显式关闭）',
   },
 
   // Verovio settings

@@ -1,5 +1,10 @@
 # mei-friend-online CHANGELOG.md
 
+### 1.7.1 patch: Search and replace panel, bug fixes and improvements
+* New search and replace panel with options for case sensitivity, whole word matching, and regex search; supports replacing in the entire encoding or only in the editor selection
+* All validation messages updated upon language change
+* Validation tab now default tab when opening the MEI toolbox
+
 ### 1.7.0 Improved schema validation and schematron support
 * Schema validation now uses [salve](https://github.com/salve-iterum/salve) by default: one message per error, naming the element and attribute concerned, and no pauses on Safari. The new `Schema validator` setting (editor settings) switches back to libxml2.
 * Support for schematron validation with a new `Schematron validation` setting (editor settings): validates also against the Schematron rules embedded in the schema, with SaxonJS and SchXslt2, and adds the messages to the validation report.

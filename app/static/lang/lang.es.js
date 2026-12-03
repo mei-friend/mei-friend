@@ -133,7 +133,6 @@ export const lang = {
   findNextText: { text: 'Buscar siguiente' },
   findPreviousText: { text: 'Buscar anterior' },
   replaceMenuText: { text: 'Reemplazar' },
-  replaceAllMenuText: { text: 'Reemplazar todo' },
   indentSelectionText: { text: 'Indentar selección' },
   reformatEncodingText: {
     text: 'Reformatear mediante el analizador XML',
@@ -1348,11 +1347,6 @@ export const lang = {
     description: 'Seleccione el mapa de teclas',
   },
   // Persistent Search / Búsqueda persistente
-  persistentSearch: {
-    text: 'Caja de búsqueda persistente',
-    description:
-      'Utilizar el comportamiento de la caja de búsqueda persistente (la caja de búsqueda permanece abierta hasta que se cierre explícitamente)',
-  },
 
   // Verovio settings / Configuraciones de Verovio
   verovioSettingsHeader: {
