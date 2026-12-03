@@ -132,6 +132,23 @@ export const lang = {
   findNextText: { text: 'Find næste' },
   findPreviousText: { text: 'Find forrige' },
   replaceMenuText: { text: 'Erstat' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Søg' },
+  searchPanelReplace: { text: 'Erstat' },
+  searchPanelMatchCase: { text: 'Forskel på store og små bogstaver' },
+  searchPanelWholeWord: { text: 'Kun hele ord' },
+  searchPanelRegex: { text: 'Brug regulært udtryk' },
+  searchPanelPrevious: { text: 'Forrige resultat (Skift+Enter)' },
+  searchPanelNext: { text: 'Næste resultat (Enter)' },
+  searchPanelClose: { text: 'Luk (Escape)' },
+  searchPanelToggleReplace: { text: 'Vis eller skjul erstat' },
+  searchPanelReplaceOne: { text: 'Erstat' },
+  searchPanelReplaceAll: { text: 'Erstat alle' },
+  searchPanelNoResults: { text: 'Ingen resultater' },
+  searchPanelOf: { text: 'af' },
+  searchPanelInvalidRegex: { text: 'Ugyldigt udtryk' },
+
   indentSelectionText: { text: 'Indryk markering' },
   reformatEncodingText: {
     text: 'Omformater via XML-parser',
@@ -231,6 +248,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Taktvarigheder (@metcon)' },
   meiToolboxCheckLinked: { text: 'Forbundne elementer (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Luk MEI-værktøjskassen' },
+  meiToolboxTabValidate: {
+    text: 'Validér',
+    description:
+      'Validerer kodningen i to trin: mod dens skema (RelaxNG), som fastlægger de tilladte elementer og attributter, og mod de Schematron-regler, der er indlejret i skemaet og stiller yderligere betingelser (for eksempel at en legatobue skal have en slutning). Meddelelser markeres i editoren; klik på en meddelelse for at gå til dens linje. Ikonet for valideringsstatus i hjørnet af editoren viser resultatet og åbner denne fane.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Validér',
+    description:
+      'Validerer kodningen nu, som indstillingerne nedenfor angiver. Ikke nødvendigt, så længe automatisk validering er slået til.',
+  },
+  meiToolboxValidateLine: { text: 'Linje' },
+  meiToolboxValidateNothing: { text: 'Validering slået fra' },
+  meiToolboxValidateAutomatic: { text: 'automatisk' },
+  meiToolboxValidateOnDemand: { text: 'efter behov' },
   meiToolboxTabIds: {
     text: 'Id’er',
     description:
@@ -1284,16 +1315,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Automatisk validering',
-    description: 'Valider kodning mod schema automatisk efter hver redigering',
+    description:
+      'Validér kodningen automatisk efter hver redigering. Når den er slået fra, valideres med knappen Validér i MEI-værktøjskassen eller ved at klikke på ikonet for valideringsstatus.',
   },
-  autoShowValidationReport: {
-    text: 'Automatisk vis valideringsrapport',
-    description: 'Vis valideringsrapport automatisk efter validering er udført',
+  schemaValidate: {
+    text: 'Skemavalidering',
+    description:
+      'Validér kodningen mod dens RelaxNG-skema: elementer, attributter og værdier, som det skema, der er angivet i kodningen (xml-model), eller dens MEI-version fastlægger dem',
   },
   schematronValidate: {
     text: 'Schematron-validering',
     description:
-      'Validér også mod de Schematron-regler, der er indlejret i skemaet, efter skemavalideringen. Slået til som standard for skemaerne til MEI 4.0.1, 5.0 og 5.1; for andre skemaer tager det nogle sekunder længere.',
+      'Validér også mod de Schematron-regler, der er indlejret i skemaet, efter skemavalideringen. Starter, når editoren har været i ro i to sekunder, og begynder forfra efter hver ændring; langsom ved store kodninger. Slået til som standard for skemaerne til MEI 4.0.1, 5.0 og 5.1; for andre skemaer tager det nogle sekunder længere.',
   },
   validatorEngine: {
     text: 'Skemavalidator',
@@ -1373,7 +1406,7 @@ export const lang = {
   schemaValidation: { text: 'Skemavalidering' },
   schematronValidation: { text: 'Schematron-validering' },
   schematronValidationRunning: { text: 'kører…' },
-  schematronValidationOff: { text: 'slået fra (se editorindstillinger)' },
+  validationSwitchedOff: { text: 'slået fra' },
   schematronValidationNoRules: { text: 'ingen Schematron-regler i skemaet' },
   validationComplete: { text: 'Validering fuldført' },
   validationFailed: { text: 'Validering mislykkedes' },

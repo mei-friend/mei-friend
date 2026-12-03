@@ -136,6 +136,23 @@ export const lang = {
   findNextText: { text: 'Trouver le suivant' },
   findPreviousText: { text: 'Trouver le précédent' },
   replaceMenuText: { text: 'Remplacer' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Rechercher' },
+  searchPanelReplace: { text: 'Remplacer' },
+  searchPanelMatchCase: { text: 'Respecter la casse' },
+  searchPanelWholeWord: { text: 'Mot entier' },
+  searchPanelRegex: { text: 'Utiliser une expression régulière' },
+  searchPanelPrevious: { text: 'Résultat précédent (Maj+Entrée)' },
+  searchPanelNext: { text: 'Résultat suivant (Entrée)' },
+  searchPanelClose: { text: 'Fermer (Échap)' },
+  searchPanelToggleReplace: { text: 'Afficher ou masquer le remplacement' },
+  searchPanelReplaceOne: { text: 'Remplacer' },
+  searchPanelReplaceAll: { text: 'Tout remplacer' },
+  searchPanelNoResults: { text: 'Aucun résultat' },
+  searchPanelOf: { text: 'sur' },
+  searchPanelInvalidRegex: { text: 'Expression non valide' },
+
   indentSelectionText: { text: "Sélection d'indentation" },
   reformatEncodingText: {
     text: 'Reformater via l\'analyseur XML',
@@ -233,6 +250,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Durées des mesures (@metcon)' },
   meiToolboxCheckLinked: { text: 'Éléments liés (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Fermer la boîte à outils MEI' },
+  meiToolboxTabValidate: {
+    text: 'Valider',
+    description:
+      'Valide l’encodage en deux étapes : par rapport à son schéma (RelaxNG), qui définit les éléments et attributs autorisés, et par rapport aux règles Schematron intégrées au schéma, qui posent des conditions supplémentaires (par exemple, qu’une liaison doit avoir une fin). Les messages sont signalés dans l’éditeur ; cliquez sur un message pour aller à sa ligne. L’icône d’état de validation dans le coin de l’éditeur affiche le résultat et ouvre cet onglet.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Valider',
+    description:
+      'Valide l’encodage maintenant, selon les options ci-dessous. Inutile tant que la validation automatique est activée.',
+  },
+  meiToolboxValidateLine: { text: 'Ligne' },
+  meiToolboxValidateNothing: { text: 'Validation désactivée' },
+  meiToolboxValidateAutomatic: { text: 'automatique' },
+  meiToolboxValidateOnDemand: { text: 'sur demande' },
   meiToolboxTabIds: {
     text: 'Ids',
     description:
@@ -1307,16 +1338,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Validation automatique',
-    description: "Valide automatiquement l'encodage par rapport au schéma après chaque édition",
+    description:
+      'Valider l’encodage automatiquement après chaque modification. Lorsqu’elle est désactivée, valider avec le bouton Valider de la boîte à outils MEI ou en cliquant sur l’icône d’état de validation.',
   },
-  autoShowValidationReport: {
-    text: 'Afficher le rapport de validation automatiquement',
-    description: 'Afficher automatiquement le rapport de validation après que la validation a été effectuée',
+  schemaValidate: {
+    text: 'Validation du schéma',
+    description:
+      'Valider l’encodage par rapport à son schéma RelaxNG : éléments, attributs et valeurs, tels que les définit le schéma indiqué dans l’encodage (xml-model) ou sa version de MEI',
   },
   schematronValidate: {
     text: 'Validation Schematron',
     description:
-      'Valider aussi par rapport aux règles Schematron intégrées au schéma, après la validation du schéma. Activée par défaut pour les schémas de MEI 4.0.1, 5.0 et 5.1 ; pour les autres schémas, elle prend quelques secondes de plus.',
+      'Valider aussi par rapport aux règles Schematron intégrées au schéma, après la validation du schéma. Démarre dès que l’éditeur est resté inactif deux secondes et recommence après chaque modification ; lente pour les encodages volumineux. Activée par défaut pour les schémas de MEI 4.0.1, 5.0 et 5.1 ; pour les autres schémas, elle prend quelques secondes de plus.',
   },
   validatorEngine: {
     text: 'Validateur de schéma',
@@ -1397,7 +1430,7 @@ export const lang = {
   schemaValidation: { text: 'Validation du schéma' },
   schematronValidation: { text: 'Validation Schematron' },
   schematronValidationRunning: { text: 'en cours…' },
-  schematronValidationOff: { text: "désactivée (voir les paramètres de l'éditeur)" },
+  validationSwitchedOff: { text: 'désactivée' },
   schematronValidationNoRules: { text: 'aucune règle Schematron dans le schéma' },
   validationComplete: { text: 'Validation terminée' },
   validationFailed: { text: 'Validation échouée' },

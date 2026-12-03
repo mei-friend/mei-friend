@@ -133,6 +133,23 @@ export const lang = {
   findNextText: { text: 'Buscar siguiente' },
   findPreviousText: { text: 'Buscar anterior' },
   replaceMenuText: { text: 'Reemplazar' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Buscar' },
+  searchPanelReplace: { text: 'Reemplazar' },
+  searchPanelMatchCase: { text: 'Coincidir mayúsculas y minúsculas' },
+  searchPanelWholeWord: { text: 'Solo palabras completas' },
+  searchPanelRegex: { text: 'Usar expresión regular' },
+  searchPanelPrevious: { text: 'Resultado anterior (Mayús+Intro)' },
+  searchPanelNext: { text: 'Resultado siguiente (Intro)' },
+  searchPanelClose: { text: 'Cerrar (Esc)' },
+  searchPanelToggleReplace: { text: 'Mostrar u ocultar reemplazar' },
+  searchPanelReplaceOne: { text: 'Reemplazar' },
+  searchPanelReplaceAll: { text: 'Reemplazar todo' },
+  searchPanelNoResults: { text: 'No hay resultados' },
+  searchPanelOf: { text: 'de' },
+  searchPanelInvalidRegex: { text: 'Expresión no válida' },
+
   indentSelectionText: { text: 'Indentar selección' },
   reformatEncodingText: {
     text: 'Reformatear mediante el analizador XML',
@@ -230,6 +247,20 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Duraciones de compases (@metcon)' },
   meiToolboxCheckLinked: { text: 'Elementos enlazados (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Cerrar la caja de herramientas MEI' },
+  meiToolboxTabValidate: {
+    text: 'Validar',
+    description:
+      'Valida la codificación en dos pasos: con su esquema (RelaxNG), que define los elementos y atributos permitidos, y con las reglas Schematron incluidas en el esquema, que establecen condiciones adicionales (por ejemplo, que una ligadura de expresión necesita un final). Los mensajes se marcan en el editor; haga clic en un mensaje para ir a su línea. El icono de estado de validación en la esquina del editor muestra el resultado y abre esta pestaña.',
+  },
+  meiToolboxValidateButton: {
+    text: 'Validar',
+    description:
+      'Valida la codificación ahora, según las opciones de abajo. No es necesario mientras la validación automática esté activada.',
+  },
+  meiToolboxValidateLine: { text: 'Línea' },
+  meiToolboxValidateNothing: { text: 'Validación desactivada' },
+  meiToolboxValidateAutomatic: { text: 'automática' },
+  meiToolboxValidateOnDemand: { text: 'a petición' },
   meiToolboxTabIds: {
     text: 'Ids',
     description:
@@ -1303,16 +1334,18 @@ export const lang = {
   },
   autoValidate: {
     text: 'Validación automática',
-    description: 'Validar la codificación automáticamente después de cada edición',
+    description:
+      'Validar la codificación automáticamente después de cada edición. Si está desactivada, valide con el botón Validar de la caja de herramientas MEI o haciendo clic en el icono de estado de validación.',
   },
-  autoShowValidationReport: {
-    text: 'Mostrar informe de validación automáticamente',
-    description: 'Mostrar el informe de validación automáticamente después de que se haya realizado la validación',
+  schemaValidate: {
+    text: 'Validación del esquema',
+    description:
+      'Validar la codificación con su esquema RelaxNG: elementos, atributos y valores, tal como los define el esquema indicado en la codificación (xml-model) o su versión de MEI',
   },
   schematronValidate: {
     text: 'Validación Schematron',
     description:
-      'Validar también con las reglas Schematron incluidas en el esquema, después de la validación del esquema. Activada por defecto para los esquemas de MEI 4.0.1, 5.0 y 5.1; con otros esquemas tarda unos segundos más.',
+      'Validar también con las reglas Schematron incluidas en el esquema, después de la validación del esquema. Empieza cuando el editor ha estado inactivo dos segundos y vuelve a empezar tras cada cambio; lenta en codificaciones grandes. Activada por defecto para los esquemas de MEI 4.0.1, 5.0 y 5.1; con otros esquemas tarda unos segundos más.',
   },
   validatorEngine: {
     text: 'Validador de esquema',
@@ -1392,7 +1425,7 @@ export const lang = {
   schemaValidation: { text: 'Validación del esquema' },
   schematronValidation: { text: 'Validación Schematron' },
   schematronValidationRunning: { text: 'en curso…' },
-  schematronValidationOff: { text: 'desactivada (véanse los ajustes del editor)' },
+  validationSwitchedOff: { text: 'desactivada' },
   schematronValidationNoRules: { text: 'el esquema no contiene reglas Schematron' },
   validationComplete: { text: 'Validación completa' },
   validationFailed: { text: 'Validación fallida' },
