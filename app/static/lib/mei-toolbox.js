@@ -137,7 +137,7 @@ const storageKey = {
 const BUDGET_MS = 30; // work per time slice before yielding to the GUI
 
 let panel = null; // #meiToolbox element, once built
-let activeTab = 'check';
+let activeTab = 'validate';
 let runTab = null; // tab of the current (or last) run
 let running = false;
 let ownChangeTab = null; // tab whose fix is currently changing the encoding
