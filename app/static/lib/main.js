@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.7.0';
-export const versionDate = '2 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.7.1'; // version number
+export const versionDate = '3 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -2877,6 +2877,7 @@ function addEventListeners(v, cm) {
   // id-based auto-translate) whenever the active language changes.
   document.addEventListener('mf-language-changed', () => {
     v.applySpeedModeUi();
+    v.reportValidation(true); // title of the status icon and report in the MEI toolbox
     // Re-label the first ("No expansion") option of both MIDI expansion
     // dropdowns. The dynamic Options carry no id, so the translator's
     // id-based auto-translate can't reach them. Updating the option text

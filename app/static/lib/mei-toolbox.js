@@ -183,32 +183,38 @@ export function toggleToolbox(tab = '') {
  * click on a message moves the editor cursor to its line.
  * @param {Object} report {title, sections: [{state: 'ok'|'error'|'running'|'off'|
  * 'noRules', text, meta, messages: [{line, message, source, severity}]}]}; meta
- * says when the validation came to its result and how long it took
+ * says when the validation came to its result and how long it took, since (ms)
+ * from when one is under way
+ * @param {boolean} sameReport true when the report is the one shown already, in
+ * another language: the pane stays as it is, outdated or with its options unfolded
  */
-export function showValidation(report = validationReport) {
+export function showValidation(report = validationReport, sameReport = false) {
   validationReport = report;
   clearInterval(validationTimer);
   if (!panel || !report) return; // shown once the panel is built
   const p = panes.validate;
+  if (sameReport && !p.hasResults) return; // dropped in the meantime
   clearResults(p);
   p.hasResults = true;
-  p.title.textContent = report.title;
+  setTitle(p, esc(report.title)); // stated anew by the viewer when the language changes
   p.title.parentElement.title = report.title;
   p.summary.innerHTML = '';
-  p.pane.classList.remove('stale');
-  // make room for the report by folding the options away, unless they are being
-  // looked at (a narrow panel shows them above the report, with a line summing them up)
-  if (!meiToolboxVisible() || activeTab !== 'validate') p.options.classList.add('collapsed');
+  if (!sameReport) {
+    p.pane.classList.remove('stale');
+    // make room for the report by folding the options away, unless they are being
+    // looked at (a narrow panel shows them above the report, with a line summing them up)
+    if (!meiToolboxVisible() || activeTab !== 'validate') p.options.classList.add('collapsed');
+  }
   for (const section of report.sections) {
     const div = el('div', 'validation-item mtInfo validation-section ' + section.state, section.text);
     if (section.meta) div.append(' ', el('span', 'validation-meta', section.meta));
     if (section.state === 'running') {
       // the seconds it has been under way, to show that it is still at work
       const elapsed = el('span', 'validation-meta');
-      const start = Date.now();
-      validationTimer = setInterval(() => {
-        elapsed.textContent = Math.round((Date.now() - start) / 1000) + ' s';
-      }, 1000);
+      const start = section.since || Date.now();
+      const count = () => (elapsed.textContent = Math.round((Date.now() - start) / 1000) + ' s');
+      if (Date.now() - start >= 1000) count();
+      validationTimer = setInterval(count, 1000);
       div.append(' ', elapsed);
     }
     p.list.appendChild(div);
@@ -285,7 +291,7 @@ export function resetToolbox() {
     const p = panes[tab];
     clearResults(p);
     p.hasResults = false;
-    p.title.innerHTML = '';
+    setTitle(p, '');
     p.summary.innerHTML = '';
     p.pane.classList.remove('stale', 'running');
     p.options.classList.remove('collapsed');
@@ -297,7 +303,8 @@ export function resetToolbox() {
  * Starts a new run in a tab: shows the panel at that tab, clears the result
  * list, shows the title and the Stop button, and folds the options away.
  * @param {string} tab
- * @param {string} title (html)
+ * @param {string|Function} title (html), or a function that returns it: such a
+ * title follows a change of language
  */
 export function startRun(tab, title) {
   openToolbox(tab);
@@ -307,7 +314,7 @@ export function startRun(tab, title) {
   v.toolboxAbort = false;
   clearResults(p);
   p.hasResults = true;
-  p.title.innerHTML = title;
+  setTitle(p, title);
   p.summary.innerHTML = '';
   p.pane.classList.remove('stale');
   p.pane.classList.add('running');
@@ -465,13 +472,16 @@ export function runConvert(test = false, reverse = false, confirmed = false) {
   }
   p.lastAction = () => runConvert(test, reverse);
   const key = reverse ? 'convertElementsToAttributes' : 'convertAttributesToElements';
-  const title = reverse
-    ? t('meiToolboxElToAttrButton', 'Elements → attributes')
-    : t('meiToolboxAttrToElButton', 'Attributes → elements');
-  const suffix = [];
-  if (test) suffix.push(t('meiToolboxTestButton', 'Test'));
-  if (cm.somethingSelected()) suffix.push(t('convertSelectionSuffix', 'selection'));
-  startRun('convert', title + (suffix.length > 0 ? ' (' + suffix.join(', ') + ')' : ''));
+  const selection = cm.somethingSelected();
+  startRun('convert', () => {
+    const title = reverse
+      ? t('meiToolboxElToAttrButton', 'Elements → attributes')
+      : t('meiToolboxAttrToElButton', 'Attributes → elements');
+    const suffix = [];
+    if (test) suffix.push(t('meiToolboxTestButton', 'Test'));
+    if (selection) suffix.push(t('convertSelectionSuffix', 'selection'));
+    return title + (suffix.length > 0 ? ' (' + suffix.join(', ') + ')' : '');
+  });
   setTimeout(() => {
     const result = e.convertAttributesToElements(v, cm, { groups, test, reverse, selection: true });
     const total = Object.values(result.counts).reduce((sum, n) => sum + n, 0);
@@ -499,7 +509,7 @@ export function runRenumber(change = false) {
   openToolbox('renumber');
   const options = renumberOptions();
   panes.renumber.lastAction = () => runRenumber(change);
-  startRun('renumber', t('renumberMeasuresModalText', 'Renumber measures') + (change ? '' : testSuffix()));
+  startRun('renumber', () => t('renumberMeasuresModalText', 'Renumber measures') + (change ? '' : testSuffix()));
   setTimeout(() => {
     const result = e.renumberMeasures(v, cm, change, options);
     let changed = 0;
@@ -541,8 +551,8 @@ export function runIds(mode = '') {
     mode = Array.from(radios).find((r) => r.checked)?.value || 'add';
   }
   panes.ids.lastAction = () => runIds(mode);
-  const suffix = cm.somethingSelected() ? ' (' + t('convertSelectionSuffix', 'selection') + ')' : '';
-  startRun('ids', t(idModes[mode]) + suffix);
+  const selection = cm.somethingSelected();
+  startRun('ids', () => t(idModes[mode]) + (selection ? ' (' + t('convertSelectionSuffix', 'selection') + ')' : ''));
   setTimeout(() => {
     // showReport false: the result is reported in the panel, not as an alert
     e.manipulateXmlIds(v, cm, mode, [], false, (report) => {
@@ -580,7 +590,7 @@ export function runIds(mode = '') {
 export function runFacsimile(action = 'empty') {
   openToolbox('facsimile');
   panes.facsimile.lastAction = () => runFacsimile(action);
-  const title = action === 'ingest' ? t('meiToolboxFacsimileIngest') : t('meiToolboxFacsimileAddMissing');
+  const title = () => (action === 'ingest' ? t('meiToolboxFacsimileIngest') : t('meiToolboxFacsimileAddMissing'));
   if (action === 'ingest') {
     // The ingestion reports here instead of into modal prompts: progress in the
     // summary line, each problem as an entry, the result through finishRun(). It
@@ -588,7 +598,7 @@ export function runFacsimile(action = 'empty') {
     // leaves the tab as it was.
     ingestFacsimile({
       started: (runTitle, fileName) =>
-        startRun('facsimile', esc(runTitle) + ' &middot; <code>' + esc(fileName) + '</code>'),
+        startRun('facsimile', () => esc(runTitle()) + ' &middot; <code>' + esc(fileName) + '</code>'),
       progress: (text) => (panes.facsimile.summary.textContent = text),
       warn: (entry) => addEntry({ ...entry, className: 'mtWarning' }, 'facsimile'),
       aborted: () => v.toolboxAbort,
@@ -597,7 +607,7 @@ export function runFacsimile(action = 'empty') {
         finishRun(esc(message), '');
       },
       finished: (runTitle, summary, warningCount) => {
-        panes.facsimile.title.textContent = runTitle;
+        setTitle(panes.facsimile, () => esc(runTitle()));
         // without problems to look at, show what the encoding now has instead
         if (warningCount === 0) listFacsimile(summary);
         else finishRun('', summary);
@@ -630,7 +640,7 @@ export function runReformat(mode = 'xml') {
   openToolbox('reformat');
   panes.reformat.lastAction = () => runReformat(mode);
   applyAttributeOrder();
-  startRun('reformat', t(mode === 'verovio' ? 'meiToolboxReformatVerovio' : 'meiToolboxReformatXml'));
+  startRun('reformat', () => t(mode === 'verovio' ? 'meiToolboxReformatVerovio' : 'meiToolboxReformatXml'));
   if (mode === 'verovio') {
     // Verovio re-renders in its worker and writes the result back asynchronously
     onceEncodingChanged(
@@ -660,7 +670,7 @@ export function runReformat(mode = 'xml') {
 export function runTranspose(reset = false) {
   openToolbox('transpose');
   panes.transpose.lastAction = () => runTranspose(reset);
-  startRun('transpose', t(reset ? 'meiToolboxTransposeReset' : 'transposeButton'));
+  startRun('transpose', () => t(reset ? 'meiToolboxTransposeReset' : 'transposeButton'));
   v.loadXml(cm.getValue(), true); // the directive is read from and written into the encoding
   const option = reset ? '' : transposeOption();
   const wasTransposed = !!v.vrvOptions.transpose;
@@ -948,7 +958,7 @@ function buildPane(tab, buildOptions) {
     if (!p.hasResults || (running && runTab === tab)) return;
     clearResults(p);
     p.hasResults = false;
-    p.title.innerHTML = '';
+    setTitle(p, '');
     p.summary.innerHTML = '';
     p.title.parentElement.title = '';
     p.pane.classList.remove('stale');
@@ -1549,6 +1559,17 @@ function shortcutHtml(commandName) {
 // internal helpers
 // ############################################################################
 
+/**
+ * Sets the title of the run of a pane
+ * @param {Object} p pane
+ * @param {string|Function} title (html), or a function that returns it, which is
+ * called again when the language changes
+ */
+function setTitle(p, title) {
+  p.titleText = typeof title === 'function' ? title : null;
+  p.title.innerHTML = p.titleText ? p.titleText() : title;
+} // setTitle()
+
 function selectTab(tab) {
   if (!panes[tab]) return;
   activeTab = tab;
@@ -2020,8 +2041,14 @@ function applyTexts() {
     if (labels) select.querySelectorAll('option').forEach((o, i) => i < labels.length && (o.textContent = labels[i]));
   });
   tabs.forEach((tab) => {
+    const p = panes[tab];
+    if (p.titleText) {
+      // the title of a run, in the new language
+      p.title.innerHTML = p.titleText();
+      if (p.title.parentElement.title) p.title.parentElement.title = p.title.textContent + ' ' + p.summary.textContent;
+    }
     updateOptionsSummary(tab);
-    updateCounts(panes[tab]);
+    updateCounts(p);
   });
   panes.validate?.updateTitles?.();
   panes.convert?.updateScope?.();
