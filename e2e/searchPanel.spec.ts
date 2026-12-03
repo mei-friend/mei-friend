@@ -107,9 +107,15 @@ test.describe('Search panel', () => {
     await page.locator('.searchPanelReplaceAll').click();
     await expect(counter(page)).toHaveText('No results');
     expect(((await text(page)).match(/<measure type="x" xml/g) || []).length).toBe(total);
-    // all of them are undone in one step
-    await page.evaluate(() => (document.querySelector('.CodeMirror') as any).CodeMirror.undo());
-    expect(((await text(page)).match(/<measure type="x" xml/g) || []).length).toBe(1);
+    // all of them are undone in one step, also with the focus still in the panel
+    // (where undo would otherwise take back what was typed into the field)
+    await page.keyboard.press(mod + '+z');
+    await expect.poll(async () => ((await text(page)).match(/<measure type="x" xml/g) || []).length).toBe(1);
+    await expect(replace(page)).toHaveValue('<measure type="x" xml');
+    await page.keyboard.press(mod + '+Shift+z');
+    await expect.poll(async () => ((await text(page)).match(/<measure type="x" xml/g) || []).length).toBe(total);
+    await page.keyboard.press(mod + '+z');
+    await expect.poll(async () => ((await text(page)).match(/<measure type="x" xml/g) || []).length).toBe(1);
     // folding the row away again
     await page.locator('.searchPanelToggle').click();
     await expect(page.locator('.searchPanelReplaceRow')).toBeHidden();

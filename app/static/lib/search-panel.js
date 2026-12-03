@@ -46,6 +46,7 @@ let overlay = null; // highlights all results in the editor
 let invalid = false; // the search text is not a valid regular expression
 let searchTimer = null;
 let ownChange = false; // the encoding is being changed by a replacement of the panel
+let undoInEditor = false; // undo and redo within the panel are meant for the encoding: its last action was a replacement
 
 const t = (name) => translator?.lang?.[texts[name][0]]?.text ?? texts[name][1];
 
@@ -334,6 +335,7 @@ function replaceCurrent() {
   ownChange = true;
   cm.replaceRange(text, cm.posFromIndex(r.from), cm.posFromIndex(r.to), '+replace');
   ownChange = false;
+  undoInEditor = true;
   cm.setCursor(cm.posFromIndex(r.from + text.length)); // go on behind what has been inserted
   search(true);
 } // replaceCurrent()
@@ -374,6 +376,7 @@ function replaceAll() {
     cm.scrollTo(scroll.left, scroll.top);
   });
   ownChange = false;
+  undoInEditor = true;
   search(false);
 } // replaceAll()
 
@@ -426,6 +429,8 @@ function build() {
   ui.find.spellcheck = false;
   ui.find.autocomplete = 'off';
   ui.find.addEventListener('input', () => searchLater(true));
+  // typing into a field: undo is for what has been typed again
+  panel.addEventListener('input', () => (undoInEditor = false));
 
   ui.matchCase = option('searchPanelMatchCase', 'Aa', 'matchCase');
   ui.wholeWord = option('searchPanelWholeWord', '<u>ab</u>', 'wholeWord');
@@ -450,8 +455,14 @@ function build() {
   const replaceField = document.createElement('span');
   replaceField.className = 'searchPanelField';
   replaceField.append(ui.replace);
-  ui.replaceOne = button('searchPanelReplaceOne searchPanelTextButton', '', 'replaceOne', replaceCurrent);
-  ui.replaceAll = button('searchPanelReplaceAll searchPanelTextButton', '', 'replaceAll', replaceAll);
+  // The focus goes back to the field: a button that has nothing left to replace is
+  // disabled, and a disabled button with the focus swallows the keys (Escape, undo).
+  const thenToField = (action) => () => {
+    action();
+    ui.replace.focus();
+  };
+  ui.replaceOne = button('searchPanelReplaceOne searchPanelTextButton', '', 'replaceOne', thenToField(replaceCurrent));
+  ui.replaceAll = button('searchPanelReplaceAll searchPanelTextButton', '', 'replaceAll', thenToField(replaceAll));
 
   const findRow = document.createElement('div');
   findRow.className = 'searchPanelRow';
@@ -477,6 +488,17 @@ function build() {
       if (ev.target === ui.replace && (ev.metaKey || ev.ctrlKey)) replaceAll();
       else if (ev.target === ui.replace) replaceCurrent();
       else findNext(ev.shiftKey ? -1 : 1);
+    } else if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && ['z', 'y'].includes(ev.key.toLowerCase())) {
+      // Undo and redo: after a replacement (or from a button) they are for the
+      // encoding. Otherwise the browser would undo what has been typed into the
+      // field, and the replacement only after that.
+      const inField = ev.target === ui.find || ev.target === ui.replace;
+      if (undoInEditor || !inField) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.key.toLowerCase() === 'y' || ev.shiftKey) cm.redo();
+        else cm.undo();
+      }
     } else if (!ev.metaKey && !ev.ctrlKey && !ev.altKey) {
       ev.stopPropagation(); // typing is no keyboard shortcut of the application
     }
