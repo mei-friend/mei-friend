@@ -130,7 +130,6 @@ export const lang = {
   findNextText: { text: 'Volgende zoeken' },
   findPreviousText: { text: 'Vorige zoeken' },
   replaceMenuText: { text: 'Vervangen' },
-  replaceAllMenuText: { text: 'Alles vervangen' },
   indentSelectionText: { text: 'Selectie inspringen' },
   reformatEncodingText: {
     text: 'Herformatteren via XML-parser',
@@ -1332,11 +1331,6 @@ export const lang = {
   keyMap: {
     text: 'Toetsenbordindeling',
     description: 'Selecteer toetsenbordindeling',
-  },
-  persistentSearch: {
-    text: 'Persistente zoekbalk',
-    description:
-      'Gebruik het gedrag van de persistente zoekbalk (zoekbalk blijft open totdat deze expliciet wordt gesloten)',
   },
 
   // Verovio settings

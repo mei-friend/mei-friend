@@ -135,7 +135,23 @@ export const lang = {
   findNextText: { text: 'Weitersuchen' },
   findPreviousText: { text: 'Vorheriges suchen' },
   replaceMenuText: { text: 'Ersetzen' },
-  replaceAllMenuText: { text: 'Alles ersetzen' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Suchen' },
+  searchPanelReplace: { text: 'Ersetzen' },
+  searchPanelMatchCase: { text: 'Groß-/Kleinschreibung beachten' },
+  searchPanelWholeWord: { text: 'Nur ganzes Wort' },
+  searchPanelRegex: { text: 'Regulären Ausdruck verwenden' },
+  searchPanelPrevious: { text: 'Vorheriges Ergebnis (Umschalt+Eingabe)' },
+  searchPanelNext: { text: 'Nächstes Ergebnis (Eingabe)' },
+  searchPanelClose: { text: 'Schließen (Escape)' },
+  searchPanelToggleReplace: { text: 'Ersetzen ein- oder ausblenden' },
+  searchPanelReplaceOne: { text: 'Ersetzen' },
+  searchPanelReplaceAll: { text: 'Alle ersetzen' },
+  searchPanelNoResults: { text: 'Keine Ergebnisse' },
+  searchPanelOf: { text: 'von' },
+  searchPanelInvalidRegex: { text: 'Ungültiger Ausdruck' },
+
   indentSelectionText: { text: 'Auswahl einrücken' },
   reformatEncodingText: {
     text: 'Über XML-Parser neu formatieren',
@@ -1354,11 +1370,6 @@ export const lang = {
   keyMap: {
     text: 'Tastenbelegung',
     description: 'Tastaturbelegung auswählen',
-  },
-  persistentSearch: {
-    text: 'Persistente Suchleiste',
-    description:
-      'Verwenden Sie das Verhalten der persistenten Suchleiste (die Suchleiste bleibt geöffnet, bis sie explizit geschlossen wird)',
   },
 
   // Verovio settings

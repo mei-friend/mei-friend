@@ -137,7 +137,6 @@ export const lang = {
   findNextText: { text: 'Trova successivo' },
   findPreviousText: { text: 'Trova precedente' },
   replaceMenuText: { text: 'Sostituisci' },
-  replaceAllMenuText: { text: 'Sostituisci tutto' },
   indentSelectionText: { text: 'Indenta selezione' },
   reformatEncodingText: {
     text: 'Riformatta tramite parser XML',
@@ -1352,11 +1351,6 @@ export const lang = {
   keyMap: {
     text: 'Mappa tasti',
     description: 'Seleziona la mappa tasti',
-  },
-  persistentSearch: {
-    text: 'Ricerca persistente',
-    description:
-      'Utilizza il comportamento della casella di ricerca persistente (la casella di ricerca rimane aperta fino alla chiusura esplicita)',
   },
 
   // Verovio settings / Impostazioni di Verovio

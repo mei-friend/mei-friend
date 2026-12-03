@@ -132,7 +132,6 @@ export const lang = {
   findNextText: { text: 'Trovi venontan' },
   findPreviousText: { text: 'Trovi antaŭan' },
   replaceMenuText: { text: 'Anstataŭi' },
-  replaceAllMenuText: { text: 'Anstataŭi ĉion' },
   indentSelectionText: { text: 'Indentigi elekton' },
   reformatEncodingText: {
     text: 'Reformati per XML-analizilo',
@@ -1325,10 +1324,6 @@ export const lang = {
   keyMap: {
     text: 'Klavara mapo',
     description: 'Elekti klavaran mapon',
-  },
-  persistentSearch: {
-    text: 'Persistanta serĉujo',
-    description: 'Uzu persistantan konduton de serĉujo (serĉujo restas malfermita ĝis eksplcite fermata)',
   },
 
   // Verovio-agordoj

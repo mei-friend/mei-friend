@@ -124,7 +124,6 @@ export const lang = {
   findNextText: { text: '次を検索' },
   findPreviousText: { text: '前を検索' },
   replaceMenuText: { text: '置換' },
-  replaceAllMenuText: { text: 'すべて置換' },
   indentSelectionText: { text: '選択範囲をインデント' },
   reformatEncodingText: {
     text: 'XML パーサーで再フォーマット',
@@ -1297,10 +1296,6 @@ export const lang = {
   keyMap: {
     text: 'キーマップ',
     description: 'キーマップを選択',
-  },
-  persistentSearch: {
-    text: '永続的な検索ボックス',
-    description: '永続的な検索ボックスの動作を使用します（検索ボックスは明示的に閉じるまで開いたままになります）',
   },
 
   // Verovio settings

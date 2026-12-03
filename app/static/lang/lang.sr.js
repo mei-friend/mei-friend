@@ -128,7 +128,6 @@ export const lang = {
   findNextText: { text: 'Пронађи следеће' },
   findPreviousText: { text: 'Пронађи претходно' },
   replaceMenuText: { text: 'Замени' },
-  replaceAllMenuText: { text: 'Замени све' },
   indentSelectionText: { text: 'Увуци избор' },
   reformatEncodingText: {
     text: 'Преформатирај путем XML парсера',
@@ -1314,10 +1313,6 @@ export const lang = {
   keyMap: {
     text: 'Мапа тастера',
     description: 'Изабери мапу тастера',
-  },
-  persistentSearch: {
-    text: 'Trajni pretraživač',
-    description: 'Koristi ponašanje trajnog pretraživača (pretraživač ostaje otvoren dok se eksplicitno ne zatvori)',
   },
 
   // Поставке Веровиа

@@ -3677,3 +3677,193 @@ midi-player::part(play-button) {
     border-color: var(--dropdownHeadingColor);
   }
 }
+
+/* Search panel of the editor (search-panel.js): at the top right of the encoding,
+   skipping the MEI toolbox (--editorOffset* set in resizer.sizeEncodingPanel())
+   and leaving room for the scrollbar and the jump-to-linked-element button */
+#searchPanel {
+  display: flex;
+  visibility: hidden;
+  position: absolute;
+  z-index: 8;
+  top: var(--editorOffsetTop, 0px);
+  right: calc(48px + var(--editorOffsetRight, 0px));
+  max-width: calc(100% - 60px - var(--editorOffsetLeft, 0px) - var(--editorOffsetRight, 0px));
+  box-sizing: border-box;
+  padding: 4px 4px 4px 2px;
+  gap: 2px;
+  align-items: stretch;
+  color: var(--textColor);
+  background-color: var(--settingsBackgroundAlternativeColor);
+  border: 1px solid var(--dropdownBorderColor);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+}
+
+/* The panel moves in from the top, and out again. What is above its place is cut
+   off (but for its shadow), so that it does not move across the MEI toolbox. */
+#searchPanel {
+  transform: translateY(-100%);
+  clip-path: inset(100% -12px -12px -12px);
+  transition:
+    transform 0.18s ease-out,
+    clip-path 0.18s ease-out,
+    visibility 0s linear 0.18s;
+}
+
+#searchPanel.visible {
+  visibility: visible;
+  transform: translateY(0);
+  clip-path: inset(0 -12px -12px -12px);
+  transition:
+    transform 0.18s ease-out,
+    clip-path 0.18s ease-out,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #searchPanel,
+  #searchPanel.visible {
+    transition: none;
+  }
+}
+
+.searchPanelRows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.searchPanelRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.searchPanelReplaceRow {
+  display: none;
+}
+
+#searchPanel.withReplace .searchPanelReplaceRow {
+  display: flex;
+}
+
+/* the field with the options of the search inside it */
+.searchPanelField {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  width: 240px;
+  min-width: 80px;
+  height: 24px;
+  box-sizing: border-box;
+  padding-right: 2px;
+  border: 1px solid var(--dropdownBorderColor);
+  border-radius: 4px;
+  background-color: var(--backgroundColor);
+}
+
+.searchPanelField:focus-within {
+  border-color: var(--highlightColor);
+}
+
+.searchPanelField input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--textColor);
+  font: inherit;
+}
+
+.searchPanelButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--textColor);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.searchPanelButton svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.searchPanelButton:hover:not(:disabled) {
+  background-color: rgba(128, 128, 128, 0.25);
+}
+
+.searchPanelButton:focus-visible {
+  outline: 1px solid var(--highlightColor);
+}
+
+.searchPanelButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.searchPanelOption {
+  min-width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+
+.searchPanelOption.active {
+  border-color: var(--highlightColor);
+  background-color: rgba(128, 128, 128, 0.3);
+}
+
+.searchPanelTextButton {
+  padding: 0 8px;
+  border-color: var(--dropdownBorderColor);
+  background-color: var(--backgroundColor);
+  white-space: nowrap;
+}
+
+/* the arrow that unfolds the replace row: over both rows, turning downwards */
+.searchPanelToggle {
+  height: auto;
+  min-width: 18px;
+  padding: 0 1px;
+}
+
+.searchPanelToggle svg {
+  transition: transform 0.1s;
+}
+
+#searchPanel.withReplace .searchPanelToggle svg {
+  transform: rotate(90deg);
+}
+
+#searchPanelCount {
+  flex: 0 0 auto;
+  min-width: 7em;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+#searchPanelCount.none {
+  color: #d33;
+}
+
+/* the result the search is at, among all results (.cm-searching) */
+.CodeMirror .searchCurrent {
+  background-color: rgba(255, 150, 50, 0.6);
+  outline: 1px solid rgba(255, 150, 50, 1);
+}
