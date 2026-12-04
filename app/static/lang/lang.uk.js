@@ -242,6 +242,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Тривалості тактів (@metcon)' },
   meiToolboxCheckLinked: { text: 'Пов\'язані елементи (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Закрити набір інструментів MEI' },
+  meiToolboxMoreTabs: { text: 'Більше вкладок' },
   meiToolboxTabValidate: {
     text: 'Валідувати',
     description:

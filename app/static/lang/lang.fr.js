@@ -250,6 +250,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Durées des mesures (@metcon)' },
   meiToolboxCheckLinked: { text: 'Éléments liés (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Fermer la boîte à outils MEI' },
+  meiToolboxMoreTabs: { text: 'Plus d’onglets' },
   meiToolboxTabValidate: {
     text: 'Valider',
     description:

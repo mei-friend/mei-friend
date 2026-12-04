@@ -246,6 +246,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Taktodaŭroj (@metcon)' },
   meiToolboxCheckLinked: { text: 'Ligitaj elementoj (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Fermi la MEI-ilarkeston' },
+  meiToolboxMoreTabs: { text: 'Pliaj langetoj' },
   meiToolboxTabValidate: {
     text: 'Validigi',
     description:

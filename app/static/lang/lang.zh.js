@@ -239,6 +239,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: '小节时值 (@metcon)' },
   meiToolboxCheckLinked: { text: '链接元素 (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: '关闭 MEI 工具箱' },
+  meiToolboxMoreTabs: { text: '更多标签页' },
   meiToolboxTabValidate: {
     text: '验证',
     description:

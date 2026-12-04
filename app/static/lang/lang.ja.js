@@ -238,6 +238,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: '小節の長さ (@metcon)' },
   meiToolboxCheckLinked: { text: 'リンクされた要素 (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'MEI ツールボックスを閉じる' },
+  meiToolboxMoreTabs: { text: 'その他のタブ' },
   meiToolboxTabValidate: {
     text: '検証',
     description:

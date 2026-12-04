@@ -244,6 +244,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Maatduren (@metcon)' },
   meiToolboxCheckLinked: { text: 'Gekoppelde elementen (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'MEI-gereedschapskist sluiten' },
+  meiToolboxMoreTabs: { text: 'Meer tabbladen' },
   meiToolboxTabValidate: {
     text: 'Valideren',
     description:

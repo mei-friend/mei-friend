@@ -248,6 +248,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Taktvarigheder (@metcon)' },
   meiToolboxCheckLinked: { text: 'Forbundne elementer (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Luk MEI-værktøjskassen' },
+  meiToolboxMoreTabs: { text: 'Flere faner' },
   meiToolboxTabValidate: {
     text: 'Validér',
     description:

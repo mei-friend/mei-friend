@@ -263,6 +263,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Taktdauern (@metcon)' },
   meiToolboxCheckLinked: { text: 'Verknüpfte Elemente (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'MEI-Werkzeugkasten schließen' },
+  meiToolboxMoreTabs: { text: 'Weitere Reiter' },
   meiToolboxTabIds: {
     text: 'Ids',
     description:

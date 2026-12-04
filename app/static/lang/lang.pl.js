@@ -251,6 +251,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Długości taktów (@metcon)' },
   meiToolboxCheckLinked: { text: 'Powiązane elementy (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Zamknij przybornik MEI' },
+  meiToolboxMoreTabs: { text: 'Więcej kart' },
   meiToolboxTabValidate: {
     text: 'Waliduj',
     description:

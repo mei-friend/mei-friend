@@ -1406,14 +1406,21 @@ input.urlResolves {
   background-color: var(--dropdownBorderColor);
 }
 
-/* The tab row wraps into further rows when the toolbox is narrow (docked left or
-   right), so that all tab labels stay readable instead of being cut off. */
-.mtHeader {
-  display: flex;
-  flex-wrap: wrap;
+/* The tab row is a control menu (see control-menu.js): the tabs that do not fit into
+   the width of the toolbox move into its overflow menu instead of wrapping; the
+   active tab always stays in the row (see adjustTabOverflow() in mei-toolbox.js). */
+#meiToolbox .mtHeader {
   align-items: stretch;
   flex: 0 0 auto;
+  padding: 0;
+  font-size: inherit;
   background-color: var(--navbarBackgroundColor);
+}
+
+.mtTabs {
+  align-items: stretch;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .mtTab {
@@ -1425,7 +1432,7 @@ input.urlResolves {
   cursor: pointer;
   font-size: 0.9em;
   white-space: nowrap;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 
 .mtTab:hover {
@@ -1438,8 +1445,34 @@ input.urlResolves {
   font-weight: bold;
 }
 
-.mtSpacer {
-  flex: 1 0 0;
+/* the overflow menu of the tab row drops down below its icon, within the toolbox */
+#meiToolboxTabsOverflow {
+  position: relative;
+}
+
+#meiToolboxTabsOverflowIcon {
+  height: 100%;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: 0 6px;
+}
+
+#meiToolbox #meiToolboxTabsOverflowContent {
+  position: absolute;
+  top: 100%;
+  left: auto;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+#meiToolboxTabsOverflowContent .mtTab {
+  text-align: left;
+  border-bottom: none;
+  border-left: 2px solid transparent;
 }
 
 .mtClose {

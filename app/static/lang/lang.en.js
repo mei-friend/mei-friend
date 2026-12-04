@@ -233,6 +233,7 @@ export const lang = {
   convertAttributesToElementsProblems: { text: '{count} attributes could not be converted.' },
   // MEI TOOLBOX
   meiToolboxClose: { text: 'Close MEI toolbox' },
+  meiToolboxMoreTabs: { text: 'More tabs' },
   meiToolboxTabValidate: {
     text: 'Validate',
     description:

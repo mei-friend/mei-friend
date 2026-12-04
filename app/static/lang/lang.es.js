@@ -247,6 +247,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Duraciones de compases (@metcon)' },
   meiToolboxCheckLinked: { text: 'Elementos enlazados (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Cerrar la caja de herramientas MEI' },
+  meiToolboxMoreTabs: { text: 'Más pestañas' },
   meiToolboxTabValidate: {
     text: 'Validar',
     description:

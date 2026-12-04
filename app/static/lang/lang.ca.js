@@ -250,6 +250,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Durades dels compassos (@metcon)' },
   meiToolboxCheckLinked: { text: 'Elements enllaçats (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Tanca la caixa d’eines MEI' },
+  meiToolboxMoreTabs: { text: 'Més pestanyes' },
   meiToolboxTabValidate: {
     text: 'Valida',
     description:

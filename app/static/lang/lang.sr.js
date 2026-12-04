@@ -242,6 +242,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Трајања тактова (@metcon)' },
   meiToolboxCheckLinked: { text: 'Повезани елементи (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Затвори MEI алатницу' },
+  meiToolboxMoreTabs: { text: 'Још картица' },
   meiToolboxTabValidate: {
     text: 'Валидирај',
     description:

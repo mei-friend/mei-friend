@@ -4,6 +4,7 @@
 * New search and replace panel with options for case sensitivity, whole word matching, and regex search; supports replacing in the entire encoding or only in the editor selection
 * All validation messages updated upon language change
 * Validation tab now default tab when opening the MEI toolbox
+* MEI toolbox tabs that do not fit into the width of the toolbox now move into an overflow menu instead of wrapping into further rows; the active tab always stays visible
 * Common MEI schemas are now recognized by their exact, case-sensitive file name (`mei-CMN.rng`, but not `mei-cmn.rng`)
 * Musical terminology updated in several language packs by cross-checking with Wikipedia.org 
 
