@@ -1,10 +1,15 @@
 # mei-friend-online CHANGELOG.md
 
+### 1.7.2 patch: diff view
+* New diff view for encodings opened from GitHub: shows the differences to the last commit side by side, with the current encoding editable and single changes revertible (CODE menu, `*` in the file status display, or `Show changes` in the GitHub menu)
+
 ### 1.7.1 patch: Search and replace panel, bug fixes and improvements
 * New search and replace panel with options for case sensitivity, whole word matching, and regex search; supports replacing in the entire encoding or only in the editor selection
 * All validation messages updated upon language change
 * Validation tab now default tab when opening the MEI toolbox
+* MEI toolbox tabs that do not fit into the width of the toolbox now move into an overflow menu instead of wrapping into further rows; the active tab always stays visible
 * Common MEI schemas are now recognized by their exact, case-sensitive file name (`mei-CMN.rng`, but not `mei-cmn.rng`)
+* Musical terminology updated in several language packs by cross-checking with Wikipedia.org 
 
 ### 1.7.0 Improved schema validation and schematron support
 * Schema validation now uses [salve](https://github.com/salve-iterum/salve) by default: one message per error, naming the element and attribute concerned, and no pauses on Safari. The new `Schema validator` setting (editor settings) switches back to libxml2.

@@ -167,6 +167,24 @@ export const lang = {
   searchPanelOf: { text: 'of' },
   searchPanelInvalidRegex: { text: 'Invalid expression' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Compare with last commit' },
+  githubCompareButton: { value: 'Show changes' },
+  compareViewLastCommit: { text: 'Last commit' },
+  compareViewCurrent: { text: 'Current encoding' },
+  compareViewChanges: { text: 'Changes' },
+  compareViewNoChanges: { text: 'No changes' },
+  compareViewPrevious: { text: 'Previous change' },
+  compareViewNext: { text: 'Next change' },
+  compareViewMaximize: { text: 'Maximise or restore the compare view' },
+  compareViewClose: { text: 'Close (Escape)' },
+  compareViewRevert: { text: 'Revert this change to the last commit' },
+  compareViewCollapsed: { text: 'Identical text collapsed. Click to expand.' },
+  compareViewNotAvailable: { text: 'This file has no version in the last commit to compare with.' },
+  compareViewShowChanges: { text: 'Show changes since the last commit' },
+  compareViewUnchanged: { text: 'Not available: the encoding has no changes since the last commit.' },
+  compareViewNotFromGithub: { text: 'Not available: only for encodings opened from GitHub.' },
+
   indentSelectionText: { text: 'Indent selection' },
   reformatEncodingText: {
     text: 'Reformat via XML parser',
@@ -233,6 +251,7 @@ export const lang = {
   convertAttributesToElementsProblems: { text: '{count} attributes could not be converted.' },
   // MEI TOOLBOX
   meiToolboxClose: { text: 'Close MEI toolbox' },
+  meiToolboxMoreTabs: { text: 'More tabs' },
   meiToolboxTabValidate: {
     text: 'Validate',
     description:

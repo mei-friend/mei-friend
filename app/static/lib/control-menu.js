@@ -297,7 +297,7 @@ export function createNotationDiv(parentElement, scale) {
  * @param {HTMLElement[]} fixedElementsRight - Array of button(s) to add to the right corner of the control menu (e.g., closing button, PDF saving button, ...). These will not be part of the overflow menu.
  * @return {HTMLElement} The wrapper div containing the control menu, overflow menu, and any fixed elements
  */
-function wrapControlMenu(controlMenu, fixedElementsLeft, fixedElementsRight) {
+export function wrapControlMenu(controlMenu, fixedElementsLeft, fixedElementsRight) {
   // create wrapper div for control menu and overflow menu
   let wrapper = document.createElement('div');
   wrapper.classList.add('control-menu-wrapper');

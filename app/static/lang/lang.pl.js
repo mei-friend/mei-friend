@@ -154,6 +154,24 @@ export const lang = {
   searchPanelOf: { text: 'z' },
   searchPanelInvalidRegex: { text: 'Nieprawidłowe wyrażenie' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Porównaj z ostatnim commitem' },
+  githubCompareButton: { value: 'Pokaż zmiany' },
+  compareViewLastCommit: { text: 'Ostatni commit' },
+  compareViewCurrent: { text: 'Bieżące kodowanie' },
+  compareViewChanges: { text: 'Zmiany' },
+  compareViewNoChanges: { text: 'Brak zmian' },
+  compareViewPrevious: { text: 'Poprzednia zmiana' },
+  compareViewNext: { text: 'Następna zmiana' },
+  compareViewMaximize: { text: 'Maksymalizuj lub przywróć widok porównania' },
+  compareViewClose: { text: 'Zamknij (Escape)' },
+  compareViewRevert: { text: 'Cofnij tę zmianę do stanu z ostatniego commita' },
+  compareViewCollapsed: { text: 'Identyczny tekst zwinięty. Kliknij, aby rozwinąć.' },
+  compareViewNotAvailable: { text: 'Ten plik nie ma wersji w ostatnim commicie, z którą można go porównać.' },
+  compareViewShowChanges: { text: 'Pokaż zmiany od ostatniego commita' },
+  compareViewUnchanged: { text: 'Niedostępne: kodowanie nie ma zmian od ostatniego commita.' },
+  compareViewNotFromGithub: { text: 'Niedostępne: tylko dla kodowań otwartych z GitHuba.' },
+
   indentSelectionText: { text: 'Wcięcie zaznaczenia' },
   reformatEncodingText: {
     text: 'Przeformatuj za pomocą parsera XML',
@@ -194,10 +212,10 @@ export const lang = {
   betweenPlacementText: { text: 'Pomiędzy umiejscowienie' },
   addVerticalGroupText: { text: 'Dodaj pionową grupę' },
   deleteText: { text: 'Usuń element' },
-  pitchChromUpText: { text: 'Wyższa wysokość chromatyczna' },
-  pitchChromDownText: { text: 'Niższa wysokość chromatyczna' },
-  pitchUpDiatText: { text: 'Wyższa wysokość diatonicznie' },
-  pitchDownDiatText: { text: 'Niższa wysokość diatonicznie' },
+  pitchChromUpText: { text: 'Podnieś chromatycznie' },
+  pitchChromDownText: { text: 'Obniż chromatycznie' },
+  pitchUpDiatText: { text: 'Podnieś diatonicznie' },
+  pitchDownDiatText: { text: 'Obniż diatonicznie' },
   pitchOctaveUpText: { text: 'Podnieś dźwięk o oktawę' },
   pitchOctaveDownText: { text: 'Obniż dźwięk o oktawę' },
   staffUpText: { text: 'Element 1 pięciolinii w górę' },
@@ -251,6 +269,7 @@ export const lang = {
   meiToolboxCheckMetcon: { text: 'Długości taktów (@metcon)' },
   meiToolboxCheckLinked: { text: 'Powiązane elementy (@startid, @endid, @plist, …)' },
   meiToolboxClose: { text: 'Zamknij przybornik MEI' },
+  meiToolboxMoreTabs: { text: 'Więcej kart' },
   meiToolboxTabValidate: {
     text: 'Waliduj',
     description:
@@ -271,7 +290,7 @@ export const lang = {
       'Dodaje xml:id elementom, które go nie mają, nadaje każdemu elementowi nowy lub je usuwa, z wyjątkiem tych, do których istnieją odwołania. Odwołania w kodowaniu są aktualizowane.',
   },
   meiToolboxTabFacsimile: {
-    text: 'Facsimile',
+    text: 'Faksymile',
     description:
       'Łączy kodowanie z obrazami stron: importuje faksymile z innego pliku lub dodaje brakujące surfaces, po jednym na każdy podział strony.',
   },
@@ -288,7 +307,7 @@ export const lang = {
   meiToolboxIdsAdd: { text: 'Dodaj xml:id (do elementów bez niego)' },
   meiToolboxIdsChange: {
     text: 'Zmień xml:id (nowy dla każdego elementu)',
-    description: 'Przypisuje nowy xml:id każdemu elementowi. Odwołania wewnątrz tego kodowania są aktualizowane, ale odnośniki z innych plików, adnotacji, narzędzi facsimile lub adresów URL wskazujące na stare xml:id przestaną działać.',
+    description: 'Przypisuje nowy xml:id każdemu elementowi. Odwołania wewnątrz tego kodowania są aktualizowane, ale odnośniki z innych plików, adnotacji, narzędzi faksymile lub adresów URL wskazujące na stare xml:id przestaną działać.',
   },
   meiToolboxIdsRemove: { text: 'Usuń xml:id (poza tymi, do których są odwołania)' },
   meiToolboxIdsButton: { text: 'Zastosuj' },
@@ -301,20 +320,20 @@ export const lang = {
   meiToolboxIdsNothing: { text: 'Nie ma nic do zrobienia: nie dodano, nie zmieniono ani nie usunięto żadnego xml:id.' },
   meiToolboxIdsCancelled: { text: 'Anulowano, kodowanie pozostało bez zmian.' },
   meiToolboxFacsimileInfo: {
-    text: 'Powiąż kodowanie z obrazami stron: zaimportuj facsimile z innego pliku albo dodaj brakujące jeszcze powierzchnie, po jednej na każdy podział strony.',
+    text: 'Powiąż kodowanie z obrazami stron: zaimportuj faksymile z innego pliku albo dodaj brakujące jeszcze powierzchnie, po jednej na każdy podział strony.',
   },
-  meiToolboxFacsimileIngest: { text: 'Zaimportuj facsimile…' },
+  meiToolboxFacsimileIngest: { text: 'Zaimportuj faksymile…' },
   meiToolboxFacsimileAddMissing: {
     text: 'Dodaj brakujące powierzchnie',
-    description: 'Dodaje to, czego brakuje: facsimile, jeśli go nie ma, powierzchnię z zastępczym elementem graphic dla każdej strony, która jeszcze jej nie ma, oraz pb@facs wskazujący na nią. Strony są dopasowywane do już istniejących powierzchni, które pozostają bez zmian.',
+    description: 'Dodaje to, czego brakuje: faksymile, jeśli go nie ma, powierzchnię z zastępczym elementem graphic dla każdej strony, która jeszcze jej nie ma, oraz pb@facs wskazujący na nią. Strony są dopasowywane do już istniejących powierzchni, które pozostają bez zmian.',
   },
   meiToolboxFacsimileAdded: { text: 'Dodane powierzchnie: {n}' },
   meiToolboxFacsimileLinked: { text: 'Strony powiązane z istniejącą już powierzchnią: {n}' },
-  meiToolboxFacsimileCreated: { text: 'Dodano facsimile.' },
+  meiToolboxFacsimileCreated: { text: 'Dodano faksymile.' },
   meiToolboxFacsimileUpToDate: { text: 'Każda strona ma już swoją powierzchnię; nic nie dodano.' },
   meiToolboxFacsimileZones: { text: 'stref: {n}' },
   meiToolboxFacsimileSummary: { text: 'powierzchni: {surfaces}, stref: {zones}' },
-  meiToolboxFacsimileNone: { text: 'To kodowanie nie zawiera facsimile.' },
+  meiToolboxFacsimileNone: { text: 'To kodowanie nie zawiera faksymile.' },
   meiToolboxReformatVerovio: {
     text: 'Przez Verovio',
     description: 'Pozwala programowi Verovio zapisać kodowanie na nowo z własnej reprezentacji.',
@@ -445,8 +464,8 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Dyrektywa' },
   addDynamicsText: { text: 'Dynamika' },
-  addSlurText: { text: 'Legato' },
-  addTieText: { text: 'Łącznik' },
+  addSlurText: { text: 'Łuk legato' },
+  addTieText: { text: 'Łuk przedłużający' },
   addCrescendoHairpinText: { text: 'Crescendo' },
   addDiminuendoHairpinText: { text: 'Diminuendo' },
   addBeamText: { text: 'Belka' },
@@ -457,8 +476,8 @@ export const lang = {
   addPedalDownText: { text: 'Pedal w dół' },
   addPedalUpText: { text: 'Pedal w górę' },
   addTrillText: { text: 'Tryl' },
-  addTurnText: { text: 'Turn' },
-  addTurnLowerText: { text: 'Turn dolny' },
+  addTurnText: { text: 'Obiegnik' },
+  addTurnLowerText: { text: 'Obiegnik dolny' },
   addMordentText: { text: 'Mordent' },
   addMordentUpperText: { text: 'Mordent górny' },
   addOctave8AboveText: { text: 'Oktawa (8va) w górę' },
@@ -1183,33 +1202,33 @@ export const lang = {
 
   // Facsimile
   titleFacsimilePanel: {
-    text: 'Panel z facsimile',
-    description: 'Pokaż obrazy facsimile edycji źródłowej, jeśli dostępne',
+    text: 'Panel z faksymile',
+    description: 'Pokaż obrazy faksymile edycji źródłowej, jeśli dostępne',
   },
   showFacsimilePanel: {
-    text: 'Pokaż panel z facsimile',
-    description: 'Pokaż obrazy partytury edycji źródłowej dostarczone w elemencie facsimile',
+    text: 'Pokaż panel z faksymile',
+    description: 'Pokaż obrazy partytury edycji źródłowej dostarczone w elemencie faksymile',
   },
   selectFacsimilePanelOrientation: {
-    text: 'Pozycja panelu z facsimile',
-    description: 'Wybierz pozycję panelu z facsimile w stosunku do nutacji',
+    text: 'Pozycja panelu z faksymile',
+    description: 'Wybierz pozycję panelu z faksymile w stosunku do nutacji',
     labels: ['lewo', 'prawo', 'góra', 'dół'],
   },
   facsimileZoomInput: {
-    text: 'Zoom obrazu facsimile (%)',
-    description: 'Poziom przybliżenia obrazu facsimile (w procentach)',
+    text: 'Zoom obrazu faksymile (%)',
+    description: 'Poziom przybliżenia obrazu faksymile (w procentach)',
   },
   showFacsimileFullPage: {
     text: 'Pokaż całą stronę',
-    description: 'Pokaż obraz facsimile na całej stronie',
+    description: 'Pokaż obraz faksymile na całej stronie',
   },
   showFacsimileZones: {
-    text: 'Pokaż obszary facsimile',
-    description: 'Pokaż ramki ograniczające obszary facsimile',
+    text: 'Pokaż obszary faksymile',
+    description: 'Pokaż ramki ograniczające obszary faksymile',
   },
   editFacsimileZones: {
-    text: 'Edytuj obszary facsimile',
-    description: 'Edytuj obszary facsimile (połączy ramki ograniczające z obszarami facsimile)',
+    text: 'Edytuj obszary faksymile',
+    description: 'Edytuj obszary faksymile (połączy ramki ograniczające z obszarami faksymile)',
   },
   showFacsimileTitles: {
     text: 'Pokaż tytuły faksymile',
@@ -1218,7 +1237,7 @@ export const lang = {
   titleMeiToolbox: { text: 'Przybornik MEI', description: 'Sprawdzenia i modyfikacje kodowania w panelu obok edytora' },
   showMeiToolbox: {
     text: 'Pokaż przybornik MEI',
-    description: 'Pokaż przybornik MEI z kartami Sprawdź, Konwertuj, Przenumeruj, Id, Facsimile i Przebuduj',
+    description: 'Pokaż przybornik MEI z kartami Sprawdź, Konwertuj, Przenumeruj, Id, Faksymile i Przebuduj',
   },
   selectMeiToolboxOrientation: {
     text: 'Położenie przybornika MEI',

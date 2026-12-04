@@ -1406,14 +1406,21 @@ input.urlResolves {
   background-color: var(--dropdownBorderColor);
 }
 
-/* The tab row wraps into further rows when the toolbox is narrow (docked left or
-   right), so that all tab labels stay readable instead of being cut off. */
-.mtHeader {
-  display: flex;
-  flex-wrap: wrap;
+/* The tab row is a control menu (see control-menu.js): the tabs that do not fit into
+   the width of the toolbox move into its overflow menu instead of wrapping; the
+   active tab always stays in the row (see adjustTabOverflow() in mei-toolbox.js). */
+#meiToolbox .mtHeader {
   align-items: stretch;
   flex: 0 0 auto;
+  padding: 0;
+  font-size: inherit;
   background-color: var(--navbarBackgroundColor);
+}
+
+.mtTabs {
+  align-items: stretch;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .mtTab {
@@ -1425,7 +1432,7 @@ input.urlResolves {
   cursor: pointer;
   font-size: 0.9em;
   white-space: nowrap;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 
 .mtTab:hover {
@@ -1438,8 +1445,34 @@ input.urlResolves {
   font-weight: bold;
 }
 
-.mtSpacer {
-  flex: 1 0 0;
+/* the overflow menu of the tab row drops down below its icon, within the toolbox */
+#meiToolboxTabsOverflow {
+  position: relative;
+}
+
+#meiToolboxTabsOverflowIcon {
+  height: 100%;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: 0 6px;
+}
+
+#meiToolbox #meiToolboxTabsOverflowContent {
+  position: absolute;
+  top: 100%;
+  left: auto;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+#meiToolboxTabsOverflowContent .mtTab {
+  text-align: left;
+  border-bottom: none;
+  border-left: 2px solid transparent;
 }
 
 .mtClose {
@@ -3866,4 +3899,257 @@ midi-player::part(play-button) {
 .CodeMirror .searchCurrent {
   background-color: rgba(255, 150, 50, 0.6);
   outline: 1px solid rgba(255, 150, 50, 1);
+}
+
+/* Compare view of the editor (compare-view.js): takes the place of the editor within
+   the encoding panel, skipping the MEI toolbox (--editorOffset* set in
+   resizer.sizeEncodingPanel()). The editor stays where it is, invisible. Below the
+   search panel, above the buttons floating over the editor. */
+#encoding.comparing > .CodeMirror,
+#encoding.comparing > #linkedNavUp,
+#encoding.comparing > #linkedNavDown {
+  visibility: hidden;
+}
+
+#compareView {
+  --compareViewGap: 22px; /* between the two editors: the buttons to revert a change */
+  position: absolute;
+  z-index: 7;
+  top: var(--editorOffsetTop, 0px);
+  right: var(--editorOffsetRight, 0px);
+  bottom: var(--editorOffsetBottom, 0px);
+  left: var(--editorOffsetLeft, 0px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--textColor);
+  background-color: var(--backgroundColor);
+}
+
+/* over notation and encoding; placed by compare-view.js. Below the menu bar. */
+#compareView.maximized {
+  position: fixed;
+  z-index: 14;
+  right: auto;
+  bottom: auto;
+  border: 3px solid var(--dropdownHeadingColor);
+}
+
+.compareViewHeader {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 13px;
+  background-color: var(--settingsBackgroundAlternativeColor);
+  border-bottom: 1px solid var(--dropdownBorderColor);
+}
+
+/* as wide as the left editor with the gap beside it */
+.compareViewHeaderLeft {
+  flex: 0 0 calc(50% + var(--compareViewGap) / 2);
+}
+
+.compareViewHeaderRight {
+  flex: 1 1 0;
+  justify-content: space-between;
+}
+
+.compareViewHeaderLeft,
+.compareViewHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.compareViewSide {
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compareViewSha {
+  font-family: monospace;
+  padding: 0 4px;
+  border: 1px solid var(--dropdownBorderColor);
+  border-radius: 4px;
+}
+
+.compareViewMessage {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compareViewControls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.compareViewCount {
+  margin-right: 6px;
+}
+
+.compareViewButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--textColor);
+  cursor: pointer;
+}
+
+.compareViewButton svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.compareViewButton:hover:not(:disabled) {
+  background-color: rgba(128, 128, 128, 0.25);
+}
+
+.compareViewButton:focus-visible {
+  outline: 1px solid var(--highlightColor);
+}
+
+.compareViewButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.compareViewBody {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+}
+
+/* the merge addon of CodeMirror (addon/merge/merge.css), fitted into the compare view */
+#compareView .CodeMirror-merge {
+  border: none;
+}
+
+#compareView .CodeMirror-merge,
+#compareView .CodeMirror-merge-pane,
+#compareView .CodeMirror-merge .CodeMirror {
+  height: 100%;
+}
+
+#compareView .CodeMirror-merge-2pane .CodeMirror-merge-pane {
+  width: calc(50% - var(--compareViewGap) / 2);
+}
+
+#compareView .CodeMirror-merge-2pane .CodeMirror-merge-gap {
+  width: var(--compareViewGap);
+}
+
+/* the validation status icon, moved into the right editor by compare-view.js: at its
+   top left corner, as in the editor */
+#compareView #validation-status {
+  left: 3px;
+  top: 3px;
+}
+
+#compareView .CodeMirror-merge-gap {
+  background-color: var(--settingsBackgroundAlternativeColor);
+  border-color: var(--dropdownBorderColor);
+}
+
+#compareView .CodeMirror-merge-copy,
+#compareView .CodeMirror-merge-scrolllock {
+  color: var(--textColor);
+}
+
+#compareView .CodeMirror-merge-copy:hover {
+  color: var(--highlightColor);
+}
+
+#compareView .CodeMirror-merge-collapsed-widget:before {
+  content: '\22EF';
+}
+
+#compareView .CodeMirror-merge-collapsed-widget {
+  color: var(--textColor);
+  background-color: var(--settingsBackgroundAlternativeColor);
+  border-color: var(--dropdownBorderColor);
+}
+
+/* what leads to the compare view: the change indicator (*) of the file status display,
+   the item of the Code menu, the button of the GitHub menu */
+#fileStatus #fileChanged.clickable {
+  cursor: pointer;
+}
+
+#fileStatus #fileChanged.clickable:hover {
+  text-decoration: underline;
+}
+
+/* greyed out without changes since the last commit. The menu item still takes the
+   pointer (unlike other disabled items), so that its title tells why; without
+   effect, cf. compareView.openCompareView(). */
+#compareWithLastCommit.disabled {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+#compareWithLastCommit.disabled > span {
+  opacity: 0.4;
+}
+
+#compareWithLastCommit.disabled:hover {
+  background-color: transparent;
+}
+
+#githubCommitButton[disabled],
+#githubCompareButton[disabled],
+#commitMessageInput[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* changes: translucent red (last commit) and green (current encoding), so that they
+   work with bright and dark editor themes alike */
+#compareView .CodeMirror-merge-left .CodeMirror-merge-l-chunk {
+  background: rgba(248, 81, 73, 0.13);
+}
+
+#compareView .CodeMirror-merge-editor .CodeMirror-merge-l-chunk {
+  background: rgba(46, 160, 67, 0.13);
+}
+
+#compareView .CodeMirror-merge-left .CodeMirror-merge-l-chunk-start,
+#compareView .CodeMirror-merge-left .CodeMirror-merge-l-chunk-end {
+  border-color: rgba(248, 81, 73, 0.45);
+}
+
+#compareView .CodeMirror-merge-editor .CodeMirror-merge-l-chunk-start,
+#compareView .CodeMirror-merge-editor .CodeMirror-merge-l-chunk-end {
+  border-color: rgba(46, 160, 67, 0.45);
+}
+
+#compareView .CodeMirror-merge-l-deleted {
+  background-image: none;
+  background-color: rgba(248, 81, 73, 0.35);
+}
+
+#compareView .CodeMirror-merge-l-inserted {
+  background-image: none;
+  background-color: rgba(46, 160, 67, 0.35);
+}
+
+#compareView .CodeMirror-merge-l-connect {
+  fill: rgba(128, 128, 128, 0.2);
+  stroke: rgba(128, 128, 128, 0.5);
 }

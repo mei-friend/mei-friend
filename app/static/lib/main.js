@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.7.1'; // version number
-export const versionDate = '3 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.7.2'; // version number
+export const versionDate = '4 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -107,6 +107,7 @@ import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
 import * as searchPanel from './search-panel.js';
+import * as compareView from './compare-view.js';
 import {
   highlightNotesAtMidiPlaybackTime,
   mp,
@@ -209,6 +210,7 @@ const defaultCodeMirrorOptions = {
     caller: cm,
     getAnnotations: validate,
     async: true,
+    onUpdateLinting: () => compareView.updateValidationMarks(), // the compare view shows them as well
   },
   hintOptions: {
     schemaInfo: null,
@@ -247,6 +249,7 @@ export async function setFileChangedState(fileChangedState) {
     fileStatusElement.classList.remove('changed');
     fileChangedIndicatorElement.innerText = '';
   }
+  compareView.updateCompareViewControls();
   if (isLoggedIn && gm && gm.filepath) {
     let actionsWorkflows = document.querySelectorAll('.workflow');
     if (commitUI) setCommitUIEnabledStatus();
@@ -320,6 +323,7 @@ export function setMeiFileInfo(fName, fLocation, fLocationPrintable) {
 
 export function setFileLocationType(t) {
   fileLocationType = t; // wrap in function to facilitate external setting
+  compareView.updateCompareViewControls();
   if (gm) {
     if (t === 'github') {
       // poll for remote updates when working from github
@@ -380,6 +384,7 @@ export function loadDataInEditor(meiXML, setFreshlyLoaded = true, newDocument = 
     cmd.toggleMidiPlaybackControlBar();
   }
   freshlyLoaded = setFreshlyLoaded;
+  compareView.closeCompareView(); // it compares with the last commit of the previous encoding
   if (newDocument) v.resetCodeCheckerPanel();
   v.loadXml(meiXML, true);
   cm.blockChanges = true;
@@ -2168,6 +2173,8 @@ export let cmd = {
   doFindNext: () => searchPanel.findNext(1),
   doFindPrev: () => searchPanel.findNext(-1),
   doReplace: () => searchPanel.openSearchPanel(true),
+  // the compare view of the editor (compare-view.js)
+  compareWithLastCommit: () => compareView.toggleCompareView(),
   indentSelection: () => e.indentSelection(v, cm),
   validate: () => {
     v.manualValidate();
@@ -2484,6 +2491,10 @@ function addEventListeners(v, cm) {
   document.getElementById('findNext').addEventListener('click', cmd.doFindNext);
   document.getElementById('findPrevious').addEventListener('click', cmd.doFindPrev);
   document.getElementById('replaceMenu').addEventListener('click', cmd.doReplace);
+  document.getElementById('compareWithLastCommit').addEventListener('click', cmd.compareWithLastCommit);
+  document.getElementById('fileChanged').addEventListener('click', (ev) => {
+    if (ev.currentTarget.classList.contains('clickable')) compareView.openCompareView();
+  });
   document.getElementById('indentSelection').addEventListener('click', indentSelection);
   document.getElementById('reformatEncoding').addEventListener('click', cmd.reformatEncoding);
   document.getElementById('surroundWithTags').addEventListener('click', cmd.encloseSelectionWithTag);

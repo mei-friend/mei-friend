@@ -23,6 +23,7 @@ import {
   v,
 } from './main.js';
 import * as icon from './../css/icons.js';
+import { closeCompareView, openCompareView } from './compare-view.js';
 
 const GHAStartMarker = '---START_USER_MESSAGE---';
 const GHAEndMarker = '---END_USER_MESSAGE---';
@@ -711,6 +712,15 @@ export async function fillInBranchContents(e) {
         commitUI.appendChild(commitFileNameEdit);
         commitUI.appendChild(commitMessageInput);
         commitUI.appendChild(commitButton);
+        // shows the changes since the last commit (compare-view.js); labelled and
+        // enabled by updateCompareViewControls(), via setFileChangedState() below
+        const compareButton = document.createElement('input');
+        compareButton.setAttribute('id', 'githubCompareButton');
+        compareButton.setAttribute('type', 'button');
+        compareButton.setAttribute('disabled', '');
+        compareButton.classList.add('closeOnClick');
+        compareButton.addEventListener('click', openCompareView);
+        commitUI.appendChild(compareButton);
         githubMenu.appendChild(commitUI);
         setFileNameAfterLoad();
         setFileChangedState(await gm.fileChanged());
@@ -1527,6 +1537,7 @@ async function handleCommitButtonClicked(e) {
   console.log('Got message: ', message);
   if (message) {
     const githubLoadingIndicator = document.getElementById('GithubLogo');
+    closeCompareView(); // the last commit it compares with is about to change
     // lock editor while we are busy commiting
     cm.readOnly = 'nocursor'; // don't allow editor focus
     // try commiting to Github

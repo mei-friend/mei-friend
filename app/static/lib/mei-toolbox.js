@@ -25,7 +25,7 @@ import { conversionGroups } from './attribute-conversion.js';
 import * as dutils from './dom-utils.js';
 import * as e from './editor.js';
 import { ingestFacsimile } from './facsimile.js';
-import { addModifyerKeys } from './control-menu.js';
+import { addModifyerKeys, adjustCtrlMenuOverflow, hideAllOverflowContents, wrapControlMenu } from './control-menu.js';
 import { cm, cmd, handleEditorChanges, shortcutForCommand, translator, v } from './main.js';
 import * as checker from './mei-checker.js';
 import { meiToolboxVisible, setOrientation } from './resizer.js';
@@ -137,6 +137,7 @@ const storageKey = {
 const BUDGET_MS = 30; // work per time slice before yielding to the GUI
 
 let panel = null; // #meiToolbox element, once built
+let tabBar = null; // #meiToolboxTabs, the tab buttons that fit into the header
 let activeTab = 'validate';
 let runTab = null; // tab of the current (or last) run
 let running = false;
@@ -819,21 +820,25 @@ function build() {
   panel = document.getElementById('meiToolbox');
   panel.innerHTML = '';
 
-  const header = el('div', 'mtHeader');
+  // the tabs sit in a control menu, so that those that do not fit into the width
+  // of the toolbox move into its overflow menu instead of wrapping
+  tabBar = el('div', 'control-menu mtTabs');
+  tabBar.id = 'meiToolboxTabs';
   for (const tab of tabs) {
     const button = el('button', 'mtTab');
     button.dataset.tab = tab;
     button.dataset.lang = 'meiToolboxTab' + tab[0].toUpperCase() + tab.slice(1);
     button.addEventListener('click', () => selectTab(tab));
-    header.appendChild(button);
+    tabBar.appendChild(button);
   }
-  header.appendChild(el('span', 'mtSpacer'));
   const close = el('span', 'mtClose rightButton');
   close.innerHTML = '&times;';
   close.dataset.langTitle = 'meiToolboxClose';
   close.addEventListener('click', closeToolbox);
-  header.appendChild(close);
-  panel.appendChild(header);
+  panel.appendChild(tabBar);
+  const header = wrapControlMenu(tabBar, null, [close]);
+  header.classList.add('mtHeader');
+  document.getElementById('meiToolboxTabsOverflowIcon').dataset.langTitle = 'meiToolboxMoreTabs';
 
   buildPane('validate', buildValidateOptions);
   buildPane('check', buildCheckOptions);
@@ -849,9 +854,44 @@ function build() {
   syncValidationOptions();
   showValidation(); // what was validated before the panel was there
   addModifyerKeys(panel); // renders the keyboard shortcuts as in the menu bar
-  document.addEventListener('mf-language-changed', applyTexts);
+  document.addEventListener('mf-language-changed', () => {
+    applyTexts();
+    adjustTabOverflow(); // the tab labels have changed their widths
+  });
   cm.on('changes', onEditorChanges);
+  // whenever the toolbox is shown, resized or moved to another side
+  new ResizeObserver(adjustTabOverflow).observe(panel);
 } // build()
+
+/**
+ * Moves the tabs that do not fit into the width of the toolbox into the overflow
+ * menu of the tab row. The active tab always stays in the row: where it would be
+ * one of the hidden ones, it becomes the last tab of the row instead, and the tabs
+ * before it give way.
+ */
+function adjustTabOverflow() {
+  if (!tabBar || !meiToolboxVisible() || !panel.clientWidth) return;
+  const content = document.getElementById('meiToolboxTabsOverflowContent');
+  const buttons = [...tabBar.children, ...content.children];
+  // start from all tabs in the row, in their order, so that the result depends
+  // on the width and the active tab alone
+  document.getElementById('meiToolboxTabsOverflow').style.display = 'none';
+  buttons.sort((a, b) => tabs.indexOf(a.dataset.tab) - tabs.indexOf(b.dataset.tab));
+  buttons.forEach((button) => tabBar.appendChild(button));
+  adjustCtrlMenuOverflow(tabBar);
+
+  const active = content.querySelector('.mtTab.active');
+  if (active) {
+    tabBar.appendChild(active);
+    const right = tabBar.getBoundingClientRect().right;
+    while (active.previousElementSibling && active.getBoundingClientRect().right > right - 1) {
+      content.insertBefore(active.previousElementSibling, content.firstChild);
+    }
+  }
+  // the toolbox clips the overflow menu, so it scrolls where the toolbox is low
+  const header = tabBar.parentElement;
+  content.style.maxHeight = Math.max(0, panel.clientHeight - header.offsetHeight - 4) + 'px';
+} // adjustTabOverflow()
 
 /**
  * Builds the pane of a tab: options (with a one-line summary shown when folded)
@@ -1575,6 +1615,8 @@ function selectTab(tab) {
   activeTab = tab;
   panel.querySelectorAll('.mtTab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   tabs.forEach((tb) => panes[tb].pane.classList.toggle('active', tb === tab));
+  hideAllOverflowContents(); // the tab may have been chosen from the overflow menu
+  adjustTabOverflow(); // the active tab stays in the row, and is bold, thereby wider
 } // selectTab()
 
 function clearResults(p) {

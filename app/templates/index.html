@@ -108,6 +108,10 @@
     <link href="{{ url_for('static', filename='CodeMirror/addon/hint/show-hint.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='CodeMirror/addon/lint/lint.css') }}" rel="stylesheet" />
     <script src="{{ url_for('static', filename='CodeMirror/addon/lint/lint.js') }}"></script>
+    <!-- compare view (compare-view.js): CodeMirror merge addon and diff-match-patch, which it depends on -->
+    <script src="{{ url_for('static', filename='deps/diff_match_patch.js') }}"></script>
+    <script src="{{ url_for('static', filename='CodeMirror/addon/merge/merge.js') }}"></script>
+    <link href="{{ url_for('static', filename='CodeMirror/addon/merge/merge.css') }}" rel="stylesheet" />
     <!-- <script src="{{ url_for('static', filename='CodeMirror/keymap/emacs.js') }}"></script>
   <script src="{{ url_for('static', filename='CodeMirror/keymap/vim.js') }}"></script> -->
 
@@ -276,6 +280,11 @@
               <span id="replaceMenuText">Replace</span>
               <span class="keyShortCut mac altKey cmdKey">F</span>
               <span class="keyShortCut nonmac shiftKey ctrlKey">F</span>
+            </a>
+            <hr class="dropdownLine" />
+            <a id="compareWithLastCommit" href="#" class="disabled">
+              <span id="compareWithLastCommitText">Compare with last commit</span>
+              <span class="keyShortCut shiftKey cmdKey">D</span>
             </a>
             <hr class="dropdownLine" />
             <a id="indentSelection" href="#">
