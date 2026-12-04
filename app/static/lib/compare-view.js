@@ -92,6 +92,13 @@ export function isCompareViewOpen() {
 } // isCompareViewOpen()
 
 /**
+ * Gives the keyboard focus to the editor of the compare view, if it is shown
+ */
+export function focusCompareView() {
+  if (view) view.mv.editor().focus();
+} // focusCompareView()
+
+/**
  * Opens the compare view, or closes it if it is open
  */
 export function toggleCompareView() {

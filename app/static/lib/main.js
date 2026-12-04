@@ -2100,7 +2100,12 @@ export let cmd = {
   toggleSettingsPanel: (ev) => v.toggleSettingsPanel(ev),
   togglePdfMode: () => togglePdfMode(),
   pageModeOn: () => v.pageModeOn(),
-  pageModeOff: () => v.pageModeOff(),
+  pageModeOff: () => {
+    v.pageModeOff();
+    // page mode hides the encoding and thus takes the focus from the compare view;
+    // give it back, so that Escape closes the compare view again
+    compareView.focusCompareView();
+  },
   saveAsPdf: () => v.saveAsPdf(),
   generateUrl: () => generateUrlUI(),
   switchFocus: () => v.switchFocusBetweenNotationAndEncoding(cm),
