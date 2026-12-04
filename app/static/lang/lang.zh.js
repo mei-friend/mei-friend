@@ -151,6 +151,7 @@ export const lang = {
   compareViewNoChanges: { text: '无更改' },
   compareViewPrevious: { text: '上一处更改' },
   compareViewNext: { text: '下一处更改' },
+  compareViewIgnoreWhitespace: { text: '忽略空格和制表符的更改（例如缩进）' },
   compareViewMaximize: { text: '最大化或还原比较视图' },
   compareViewClose: { text: '关闭 (Escape)' },
   compareViewRevert: { text: '将此更改还原为上次提交的状态' },

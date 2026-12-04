@@ -4025,6 +4025,11 @@ midi-player::part(play-button) {
   outline: 1px solid var(--highlightColor);
 }
 
+.compareViewButton.active {
+  border-color: var(--highlightColor);
+  background-color: rgba(128, 128, 128, 0.3);
+}
+
 .compareViewButton:disabled {
   opacity: 0.4;
   cursor: default;
@@ -4146,6 +4151,23 @@ midi-player::part(play-button) {
 
 #compareView .CodeMirror-merge-l-inserted {
   background-image: none;
+  background-color: rgba(46, 160, 67, 0.35);
+}
+
+/* if whitespace is ignored, the changed characters are marked by compare-view.js
+   (.compareViewDeleted, .compareViewInserted) instead of the addon, which marks
+   whole lines then */
+#compareView.ignoreWhitespace .CodeMirror-merge-l-deleted,
+#compareView.ignoreWhitespace .CodeMirror-merge-l-inserted {
+  background-color: transparent;
+}
+
+/* (as specific as the rule above: the two kinds of marks are on the same text) */
+#compareView.ignoreWhitespace .compareViewDeleted {
+  background-color: rgba(248, 81, 73, 0.35);
+}
+
+#compareView.ignoreWhitespace .compareViewInserted {
   background-color: rgba(46, 160, 67, 0.35);
 }
 

@@ -176,6 +176,7 @@ export const lang = {
   compareViewNoChanges: { text: 'No changes' },
   compareViewPrevious: { text: 'Previous change' },
   compareViewNext: { text: 'Next change' },
+  compareViewIgnoreWhitespace: { text: 'Ignore changes of spaces and tabs (such as indentation)' },
   compareViewMaximize: { text: 'Maximise or restore the compare view' },
   compareViewClose: { text: 'Close (Escape)' },
   compareViewRevert: { text: 'Revert this change to the last commit' },

@@ -162,6 +162,7 @@ export const lang = {
   compareViewNoChanges: { text: 'Cap canvi' },
   compareViewPrevious: { text: 'Canvi anterior' },
   compareViewNext: { text: 'Canvi següent' },
+  compareViewIgnoreWhitespace: { text: 'Ignora els canvis d’espais i tabulacions (p. ex., el sagnat)' },
   compareViewMaximize: { text: 'Maximitza o restaura la vista de comparació' },
   compareViewClose: { text: 'Tanca (Escape)' },
   compareViewRevert: { text: 'Reverteix aquest canvi a l’últim commit' },
