@@ -149,6 +149,22 @@ export const lang = {
   searchPanelOf: { text: 'el' },
   searchPanelInvalidRegex: { text: 'Nevalida esprimo' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Kompari kun la lasta enmeto' },
+  githubCompareButton: { value: 'Montri ŝanĝojn' },
+  compareViewLastCommit: { text: 'Lasta enmeto' },
+  compareViewCurrent: { text: 'Nuna kodigo' },
+  compareViewChanges: { text: 'Ŝanĝoj' },
+  compareViewNoChanges: { text: 'Neniuj ŝanĝoj' },
+  compareViewPrevious: { text: 'Antaŭa ŝanĝo' },
+  compareViewNext: { text: 'Sekva ŝanĝo' },
+  compareViewMaximize: { text: 'Maksimumigi aŭ restarigi la komparan vidon' },
+  compareViewClose: { text: 'Fermi (Escape)' },
+  compareViewRevert: { text: 'Malfari ĉi tiun ŝanĝon al la lasta enmeto' },
+  compareViewCollapsed: { text: 'Identa teksto faldita. Klaku por malfaldi.' },
+  compareViewNotAvailable: { text: 'Ĉi tiu dosiero ne havas version en la lasta enmeto por kompari.' },
+  compareViewShowChanges: { text: 'Montri ŝanĝojn ekde la lasta enmeto' },
+
   indentSelectionText: { text: 'Indentigi elekton' },
   reformatEncodingText: {
     text: 'Reformati per XML-analizilo',

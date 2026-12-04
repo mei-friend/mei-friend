@@ -142,6 +142,22 @@ export const lang = {
   searchPanelOf: { text: '/' },
   searchPanelInvalidRegex: { text: '无效的表达式' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: '与上次提交比较' },
+  githubCompareButton: { value: '显示更改' },
+  compareViewLastCommit: { text: '上次提交' },
+  compareViewCurrent: { text: '当前编码' },
+  compareViewChanges: { text: '更改' },
+  compareViewNoChanges: { text: '无更改' },
+  compareViewPrevious: { text: '上一处更改' },
+  compareViewNext: { text: '下一处更改' },
+  compareViewMaximize: { text: '最大化或还原比较视图' },
+  compareViewClose: { text: '关闭 (Escape)' },
+  compareViewRevert: { text: '将此更改还原为上次提交的状态' },
+  compareViewCollapsed: { text: '相同的文本已折叠。点击展开。' },
+  compareViewNotAvailable: { text: '此文件在上次提交中没有可供比较的版本。' },
+  compareViewShowChanges: { text: '显示自上次提交以来的更改' },
+
   indentSelectionText: { text: '缩进选择' },
   reformatEncodingText: {
     text: '通过 XML 解析器重新格式化',

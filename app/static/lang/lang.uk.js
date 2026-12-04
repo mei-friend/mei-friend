@@ -145,6 +145,22 @@ export const lang = {
   searchPanelOf: { text: 'з' },
   searchPanelInvalidRegex: { text: 'Недійсний вираз' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Порівняти з останнім комітом' },
+  githubCompareButton: { value: 'Показати зміни' },
+  compareViewLastCommit: { text: 'Останній коміт' },
+  compareViewCurrent: { text: 'Поточне кодування' },
+  compareViewChanges: { text: 'Зміни' },
+  compareViewNoChanges: { text: 'Немає змін' },
+  compareViewPrevious: { text: 'Попередня зміна' },
+  compareViewNext: { text: 'Наступна зміна' },
+  compareViewMaximize: { text: 'Розгорнути або відновити вікно порівняння' },
+  compareViewClose: { text: 'Закрити (Escape)' },
+  compareViewRevert: { text: 'Повернути цю зміну до стану останнього коміту' },
+  compareViewCollapsed: { text: 'Ідентичний текст згорнуто. Натисніть, щоб розгорнути.' },
+  compareViewNotAvailable: { text: 'Цей файл не має версії в останньому коміті для порівняння.' },
+  compareViewShowChanges: { text: 'Показати зміни з часу останнього коміту' },
+
   indentSelectionText: { text: 'Вставити відступ в виділене' },
   reformatEncodingText: {
     text: 'Переформатувати через XML-парсер',

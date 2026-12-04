@@ -154,6 +154,22 @@ export const lang = {
   searchPanelOf: { text: 'di' },
   searchPanelInvalidRegex: { text: 'Espressione non valida' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Confronta con l’ultimo commit' },
+  githubCompareButton: { value: 'Mostra modifiche' },
+  compareViewLastCommit: { text: 'Ultimo commit' },
+  compareViewCurrent: { text: 'Codifica attuale' },
+  compareViewChanges: { text: 'Modifiche' },
+  compareViewNoChanges: { text: 'Nessuna modifica' },
+  compareViewPrevious: { text: 'Modifica precedente' },
+  compareViewNext: { text: 'Modifica successiva' },
+  compareViewMaximize: { text: 'Ingrandisci o ripristina la vista di confronto' },
+  compareViewClose: { text: 'Chiudi (Esc)' },
+  compareViewRevert: { text: 'Ripristina questa modifica all’ultimo commit' },
+  compareViewCollapsed: { text: 'Testo identico compresso. Clicca per espandere.' },
+  compareViewNotAvailable: { text: 'Questo file non ha una versione nell’ultimo commit con cui confrontarlo.' },
+  compareViewShowChanges: { text: 'Mostra le modifiche dall’ultimo commit' },
+
   indentSelectionText: { text: 'Indenta selezione' },
   reformatEncodingText: {
     text: 'Riformatta tramite parser XML',

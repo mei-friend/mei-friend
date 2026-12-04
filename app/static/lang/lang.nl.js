@@ -147,6 +147,22 @@ export const lang = {
   searchPanelOf: { text: 'van' },
   searchPanelInvalidRegex: { text: 'Ongeldige expressie' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Vergelijken met laatste commit' },
+  githubCompareButton: { value: 'Wijzigingen tonen' },
+  compareViewLastCommit: { text: 'Laatste commit' },
+  compareViewCurrent: { text: 'Huidige codering' },
+  compareViewChanges: { text: 'Wijzigingen' },
+  compareViewNoChanges: { text: 'Geen wijzigingen' },
+  compareViewPrevious: { text: 'Vorige wijziging' },
+  compareViewNext: { text: 'Volgende wijziging' },
+  compareViewMaximize: { text: 'Vergelijkingsweergave maximaliseren of herstellen' },
+  compareViewClose: { text: 'Sluiten (Escape)' },
+  compareViewRevert: { text: 'Deze wijziging terugzetten naar de laatste commit' },
+  compareViewCollapsed: { text: 'Identieke tekst ingeklapt. Klik om uit te klappen.' },
+  compareViewNotAvailable: { text: 'Dit bestand heeft geen versie in de laatste commit om mee te vergelijken.' },
+  compareViewShowChanges: { text: 'Wijzigingen sinds de laatste commit tonen' },
+
   indentSelectionText: { text: 'Selectie inspringen' },
   reformatEncodingText: {
     text: 'Herformatteren via XML-parser',

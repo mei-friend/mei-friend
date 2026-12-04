@@ -153,6 +153,22 @@ export const lang = {
   searchPanelOf: { text: 'de' },
   searchPanelInvalidRegex: { text: 'Expressió no vàlida' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Compara amb l’últim commit' },
+  githubCompareButton: { value: 'Mostra els canvis' },
+  compareViewLastCommit: { text: 'Últim commit' },
+  compareViewCurrent: { text: 'Codificació actual' },
+  compareViewChanges: { text: 'Canvis' },
+  compareViewNoChanges: { text: 'Cap canvi' },
+  compareViewPrevious: { text: 'Canvi anterior' },
+  compareViewNext: { text: 'Canvi següent' },
+  compareViewMaximize: { text: 'Maximitza o restaura la vista de comparació' },
+  compareViewClose: { text: 'Tanca (Escape)' },
+  compareViewRevert: { text: 'Reverteix aquest canvi a l’últim commit' },
+  compareViewCollapsed: { text: 'Text idèntic plegat. Feu clic per desplegar-lo.' },
+  compareViewNotAvailable: { text: 'Aquest fitxer no té cap versió a l’últim commit amb què comparar.' },
+  compareViewShowChanges: { text: 'Mostra els canvis des de l’últim commit' },
+
   indentSelectionText: { text: 'Indentar selecció' },
   reformatEncodingText: {
     text: 'Reformata amb l\'analitzador XML',

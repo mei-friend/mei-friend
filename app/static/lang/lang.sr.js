@@ -145,6 +145,22 @@ export const lang = {
   searchPanelOf: { text: 'од' },
   searchPanelInvalidRegex: { text: 'Неважећи израз' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Uporedi sa poslednjim commitom' },
+  githubCompareButton: { value: 'Prikaži izmene' },
+  compareViewLastCommit: { text: 'Poslednji commit' },
+  compareViewCurrent: { text: 'Trenutno kodiranje' },
+  compareViewChanges: { text: 'Izmene' },
+  compareViewNoChanges: { text: 'Nema izmena' },
+  compareViewPrevious: { text: 'Prethodna izmena' },
+  compareViewNext: { text: 'Sledeća izmena' },
+  compareViewMaximize: { text: 'Maksimiziraj ili vrati prikaz poređenja' },
+  compareViewClose: { text: 'Zatvori (Escape)' },
+  compareViewRevert: { text: 'Vrati ovu izmenu na stanje poslednjeg commita' },
+  compareViewCollapsed: { text: 'Identičan tekst je sažet. Kliknite za proširenje.' },
+  compareViewNotAvailable: { text: 'Ova datoteka nema verziju u poslednjem commitu za poređenje.' },
+  compareViewShowChanges: { text: 'Prikaži izmene od poslednjeg commita' },
+
   indentSelectionText: { text: 'Увуци избор' },
   reformatEncodingText: {
     text: 'Преформатирај путем XML парсера',

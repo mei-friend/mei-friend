@@ -149,6 +149,22 @@ export const lang = {
   searchPanelOf: { text: 'af' },
   searchPanelInvalidRegex: { text: 'Ugyldigt udtryk' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Sammenlign med seneste commit' },
+  githubCompareButton: { value: 'Vis ændringer' },
+  compareViewLastCommit: { text: 'Seneste commit' },
+  compareViewCurrent: { text: 'Aktuel kodning' },
+  compareViewChanges: { text: 'Ændringer' },
+  compareViewNoChanges: { text: 'Ingen ændringer' },
+  compareViewPrevious: { text: 'Forrige ændring' },
+  compareViewNext: { text: 'Næste ændring' },
+  compareViewMaximize: { text: 'Maksimer eller gendan sammenligningsvisningen' },
+  compareViewClose: { text: 'Luk (Escape)' },
+  compareViewRevert: { text: 'Fortryd denne ændring til seneste commit' },
+  compareViewCollapsed: { text: 'Identisk tekst er foldet sammen. Klik for at folde ud.' },
+  compareViewNotAvailable: { text: 'Denne fil har ingen version i seneste commit at sammenligne med.' },
+  compareViewShowChanges: { text: 'Vis ændringer siden seneste commit' },
+
   indentSelectionText: { text: 'Indryk markering' },
   reformatEncodingText: {
     text: 'Omformater via XML-parser',

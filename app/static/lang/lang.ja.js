@@ -141,6 +141,22 @@ export const lang = {
   searchPanelOf: { text: '/' },
   searchPanelInvalidRegex: { text: '無効な式' },
 
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: '最後のコミットと比較' },
+  githubCompareButton: { value: '変更を表示' },
+  compareViewLastCommit: { text: '最後のコミット' },
+  compareViewCurrent: { text: '現在のエンコーディング' },
+  compareViewChanges: { text: '変更' },
+  compareViewNoChanges: { text: '変更なし' },
+  compareViewPrevious: { text: '前の変更' },
+  compareViewNext: { text: '次の変更' },
+  compareViewMaximize: { text: '比較ビューを最大化または元に戻す' },
+  compareViewClose: { text: '閉じる (Escape)' },
+  compareViewRevert: { text: 'この変更を最後のコミットの状態に戻す' },
+  compareViewCollapsed: { text: '同一のテキストを折りたたんでいます。クリックして展開します。' },
+  compareViewNotAvailable: { text: 'このファイルには、比較できる最後のコミットのバージョンがありません。' },
+  compareViewShowChanges: { text: '最後のコミット以降の変更を表示' },
+
   indentSelectionText: { text: '選択範囲をインデント' },
   reformatEncodingText: {
     text: 'XML パーサーで再フォーマット',

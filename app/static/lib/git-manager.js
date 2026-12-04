@@ -560,6 +560,29 @@ export default class GitManager {
     }
   }
 
+  /**
+   * Reads a file as it is in the last commit of the local clone (HEAD), together
+   * with some information on that commit (for the compare view, compare-view.js)
+   * @param {string} path
+   * @returns {Promise<{content: string, oid: string, message: string, timestamp: number}>}
+   * rejects if the file is not part of that commit (e.g., a file not yet committed)
+   */
+  async readFileAtHead(path = this.filepath) {
+    await this.awaitClone();
+    if (path.startsWith('/')) {
+      path = path.substring(1);
+    }
+    const oid = await git.resolveRef({ fs, dir: this.directory, ref: 'HEAD' });
+    const { blob } = await git.readBlob({ fs, dir: this.directory, oid, filepath: path });
+    const { commit } = await git.readCommit({ fs, dir: this.directory, oid });
+    return {
+      content: new TextDecoder('utf-8').decode(blob),
+      oid,
+      message: commit.message,
+      timestamp: commit.author.timestamp, // seconds since epoch
+    };
+  } // readFileAtHead()
+
   async readDir(path = this.filepath.substring(0, this.filepath.lastIndexOf('/'))) {
     // defaults to reading containing dir of current filepath if no path is provided
     // ensure path has a leading slash
