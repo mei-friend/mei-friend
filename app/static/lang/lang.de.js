@@ -167,6 +167,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Identischer Text eingeklappt. Zum Ausklappen klicken.' },
   compareViewNotAvailable: { text: 'Für diese Datei gibt es im letzten Commit keine Version zum Vergleichen.' },
   compareViewShowChanges: { text: 'Änderungen seit dem letzten Commit anzeigen' },
+  compareViewUnchanged: { text: 'Nicht verfügbar: Die Kodierung hat seit dem letzten Commit keine Änderungen.' },
+  compareViewNotFromGithub: { text: 'Nicht verfügbar: nur für Kodierungen, die von GitHub geöffnet wurden.' },
 
   indentSelectionText: { text: 'Auswahl einrücken' },
   reformatEncodingText: {

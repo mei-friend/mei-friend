@@ -157,6 +157,8 @@ export const lang = {
   compareViewCollapsed: { text: '相同的文本已折叠。点击展开。' },
   compareViewNotAvailable: { text: '此文件在上次提交中没有可供比较的版本。' },
   compareViewShowChanges: { text: '显示自上次提交以来的更改' },
+  compareViewUnchanged: { text: '不可用：自上次提交以来编码没有更改。' },
+  compareViewNotFromGithub: { text: '不可用：仅适用于从 GitHub 打开的编码。' },
 
   indentSelectionText: { text: '缩进选择' },
   reformatEncodingText: {

@@ -160,6 +160,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Ідентичний текст згорнуто. Натисніть, щоб розгорнути.' },
   compareViewNotAvailable: { text: 'Цей файл не має версії в останньому коміті для порівняння.' },
   compareViewShowChanges: { text: 'Показати зміни з часу останнього коміту' },
+  compareViewUnchanged: { text: 'Недоступно: кодування не має змін з часу останнього коміту.' },
+  compareViewNotFromGithub: { text: 'Недоступно: лише для кодувань, відкритих із GitHub.' },
 
   indentSelectionText: { text: 'Вставити відступ в виділене' },
   reformatEncodingText: {

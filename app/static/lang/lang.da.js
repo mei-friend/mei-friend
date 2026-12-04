@@ -164,6 +164,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Identisk tekst er foldet sammen. Klik for at folde ud.' },
   compareViewNotAvailable: { text: 'Denne fil har ingen version i seneste commit at sammenligne med.' },
   compareViewShowChanges: { text: 'Vis ændringer siden seneste commit' },
+  compareViewUnchanged: { text: 'Ikke tilgængelig: kodningen har ingen ændringer siden seneste commit.' },
+  compareViewNotFromGithub: { text: 'Ikke tilgængelig: kun for kodninger, der er åbnet fra GitHub.' },
 
   indentSelectionText: { text: 'Indryk markering' },
   reformatEncodingText: {

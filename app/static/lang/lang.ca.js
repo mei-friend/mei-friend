@@ -168,6 +168,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Text idèntic plegat. Feu clic per desplegar-lo.' },
   compareViewNotAvailable: { text: 'Aquest fitxer no té cap versió a l’últim commit amb què comparar.' },
   compareViewShowChanges: { text: 'Mostra els canvis des de l’últim commit' },
+  compareViewUnchanged: { text: 'No disponible: la codificació no té canvis des de l’últim commit.' },
+  compareViewNotFromGithub: { text: 'No disponible: només per a codificacions obertes des de GitHub.' },
 
   indentSelectionText: { text: 'Indentar selecció' },
   reformatEncodingText: {

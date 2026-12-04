@@ -169,6 +169,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Identyczny tekst zwinięty. Kliknij, aby rozwinąć.' },
   compareViewNotAvailable: { text: 'Ten plik nie ma wersji w ostatnim commicie, z którą można go porównać.' },
   compareViewShowChanges: { text: 'Pokaż zmiany od ostatniego commita' },
+  compareViewUnchanged: { text: 'Niedostępne: kodowanie nie ma zmian od ostatniego commita.' },
+  compareViewNotFromGithub: { text: 'Niedostępne: tylko dla kodowań otwartych z GitHuba.' },
 
   indentSelectionText: { text: 'Wcięcie zaznaczenia' },
   reformatEncodingText: {

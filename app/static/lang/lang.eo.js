@@ -164,6 +164,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Identa teksto faldita. Klaku por malfaldi.' },
   compareViewNotAvailable: { text: 'Ĉi tiu dosiero ne havas version en la lasta enmeto por kompari.' },
   compareViewShowChanges: { text: 'Montri ŝanĝojn ekde la lasta enmeto' },
+  compareViewUnchanged: { text: 'Ne disponebla: la kodigo ne havas ŝanĝojn ekde la lasta enmeto.' },
+  compareViewNotFromGithub: { text: 'Ne disponebla: nur por kodigoj malfermitaj el GitHub.' },
 
   indentSelectionText: { text: 'Indentigi elekton' },
   reformatEncodingText: {

@@ -161,6 +161,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Istovjetan tekst je sažet. Kliknite za proširenje.' },
   compareViewNotAvailable: { text: 'Ova datoteka nema verziju u posljednjem commitu za usporedbu.' },
   compareViewShowChanges: { text: 'Prikaži promjene od posljednjeg commita' },
+  compareViewUnchanged: { text: 'Nije dostupno: kodiranje nema promjena od posljednjeg commita.' },
+  compareViewNotFromGithub: { text: 'Nije dostupno: samo za kodiranja otvorena s GitHuba.' },
 
   indentSelectionText: { text: 'Uvuci izbor' },
   reformatEncodingText: {

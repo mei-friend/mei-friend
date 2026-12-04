@@ -3906,13 +3906,13 @@ midi-player::part(play-button) {
    resizer.sizeEncodingPanel()). The editor stays where it is, invisible. Below the
    search panel, above the buttons floating over the editor. */
 #encoding.comparing > .CodeMirror,
-#encoding.comparing > #validation-status,
 #encoding.comparing > #linkedNavUp,
 #encoding.comparing > #linkedNavDown {
   visibility: hidden;
 }
 
 #compareView {
+  --compareViewGap: 22px; /* between the two editors: the buttons to revert a change */
   position: absolute;
   z-index: 7;
   top: var(--editorOffsetTop, 0px);
@@ -3945,9 +3945,9 @@ midi-player::part(play-button) {
   border-bottom: 1px solid var(--dropdownBorderColor);
 }
 
-/* as wide as the left editor with the gap beside it (cf. merge.css: 47% + 6%) */
+/* as wide as the left editor with the gap beside it */
 .compareViewHeaderLeft {
-  flex: 0 0 53%;
+  flex: 0 0 calc(50% + var(--compareViewGap) / 2);
 }
 
 .compareViewHeaderRight {
@@ -4047,6 +4047,21 @@ midi-player::part(play-button) {
   height: 100%;
 }
 
+#compareView .CodeMirror-merge-2pane .CodeMirror-merge-pane {
+  width: calc(50% - var(--compareViewGap) / 2);
+}
+
+#compareView .CodeMirror-merge-2pane .CodeMirror-merge-gap {
+  width: var(--compareViewGap);
+}
+
+/* the validation status icon, moved into the right editor by compare-view.js: at its
+   top left corner, as in the editor */
+#compareView #validation-status {
+  left: 3px;
+  top: 3px;
+}
+
 #compareView .CodeMirror-merge-gap {
   background-color: var(--settingsBackgroundAlternativeColor);
   border-color: var(--dropdownBorderColor);
@@ -4081,8 +4096,27 @@ midi-player::part(play-button) {
   text-decoration: underline;
 }
 
+/* greyed out without changes since the last commit. The menu item still takes the
+   pointer (unlike other disabled items), so that its title tells why; without
+   effect, cf. compareView.openCompareView(). */
 #compareWithLastCommit.disabled {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+#compareWithLastCommit.disabled > span {
   opacity: 0.4;
+}
+
+#compareWithLastCommit.disabled:hover {
+  background-color: transparent;
+}
+
+#githubCommitButton[disabled],
+#githubCompareButton[disabled],
+#commitMessageInput[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* changes: translucent red (last commit) and green (current encoding), so that they

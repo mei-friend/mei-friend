@@ -210,6 +210,7 @@ const defaultCodeMirrorOptions = {
     caller: cm,
     getAnnotations: validate,
     async: true,
+    onUpdateLinting: () => compareView.updateValidationMarks(), // the compare view shows them as well
   },
   hintOptions: {
     schemaInfo: null,

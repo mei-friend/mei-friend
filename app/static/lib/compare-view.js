@@ -43,6 +43,8 @@ const texts = {
   collapsed: ['compareViewCollapsed', 'Identical text collapsed. Click to expand.'],
   notAvailable: ['compareViewNotAvailable', 'This file has no version in the last commit to compare with.'],
   showChanges: ['compareViewShowChanges', 'Show changes since the last commit'],
+  unchanged: ['compareViewUnchanged', 'Not available: the encoding has no changes since the last commit.'],
+  notFromGithub: ['compareViewNotFromGithub', 'Not available: only for encodings opened from GitHub.'],
 };
 
 const t = (name) => translator?.lang?.[texts[name][0]]?.text ?? texts[name][1];
@@ -60,6 +62,11 @@ const editorOptions = [
   'autoCloseTags',
   'autoCloseBrackets',
 ];
+
+// the validation messages of the editor, for the lint addon of CodeMirror in the right
+// editor of the compare view (lintEditor)
+let validationAnnotations = [];
+let lintEditor = null;
 
 let view = null; // the open compare view: {panel, ui, mv, linkedDoc, collapseMarks, ...}, or null
 let opening = false; // the last commit is being read
@@ -96,7 +103,7 @@ export function toggleCompareView() {
  * Shows the differences between the current encoding and the last commit
  */
 export async function openCompareView() {
-  if (view || opening || !compareViewAvailable()) return;
+  if (view || opening || !compareViewAvailable() || !fileChanged) return;
   opening = true;
   let base;
   try {
@@ -110,6 +117,7 @@ export async function openCompareView() {
   }
   if (!compareViewAvailable()) return; // another file has been opened in the meantime
   build(base);
+  updateCompareViewControls();
 } // openCompareView()
 
 /**
@@ -125,13 +133,37 @@ export function closeCompareView() {
   window.removeEventListener('resize', placeMaximized);
   cm.off('cursorActivity', onEditorCursor);
   const hadFocus = closing.panel.contains(document.activeElement);
+  lintEditor = null;
+  validationAnnotations = [];
+  // the validation status icon returns to the editor
+  const status = document.getElementById('validation-status');
+  const encodingPanel = document.getElementById('encoding');
+  if (status && encodingPanel) encodingPanel.insertBefore(status, closing.statusNextSibling);
   cm.getDoc().unlinkDoc(closing.linkedDoc);
   closing.panel.remove();
   document.getElementById('encoding')?.classList.remove('comparing');
   cm.refresh();
   cm.scrollIntoView(cm.getCursor(), cm.getScrollInfo().clientHeight / 3);
   if (hadFocus) cm.focus();
+  updateCompareViewControls();
 } // closeCompareView()
+
+/**
+ * Shows the validation messages of the editor in the right editor of the compare
+ * view as well (wavy lines and gutter markers). To be called whenever the editor has
+ * received them (onUpdateLinting of its lint option).
+ */
+export function updateValidationMarks() {
+  if (!view || !lintEditor) return;
+  // taken from the marks of the editor, which have moved with whatever has been
+  // edited since the validation
+  validationAnnotations = [];
+  (cm.state.lint?.marked || []).forEach((mark) => {
+    const range = mark.find();
+    if (range && mark.__annotation) validationAnnotations.push({ ...mark.__annotation, from: range.from, to: range.to });
+  });
+  lintEditor.performLint();
+} // updateValidationMarks()
 
 /**
  * Enables, or disables, what leads to the compare view: the change indicator (*) of
@@ -156,13 +188,22 @@ export function updateCompareViewControls() {
     if (clickable) indicator.title = t('showChanges');
     else indicator.removeAttribute('title');
   }
-  // the menu item remains available without changes: to close the compare view,
-  // or to see that there are none
-  document.getElementById('compareWithLastCommit')?.classList.toggle('disabled', !available);
+  // why there is nothing to compare
+  const reason = !available ? t('notFromGithub') : !changed ? t('unchanged') : '';
+  // the menu item is greyed out without changes, unless it is needed to close the
+  // compare view (after the last change has been reverted there)
+  const item = document.getElementById('compareWithLastCommit');
+  if (item) {
+    const enabled = changed || !!view;
+    item.classList.toggle('disabled', !enabled);
+    item.setAttribute('aria-disabled', String(!enabled));
+    if (enabled) item.removeAttribute('title');
+    else item.title = reason;
+  }
   const button = document.getElementById('githubCompareButton');
   if (button) {
     button.value = translator?.lang?.githubCompareButton?.value ?? 'Show changes';
-    button.title = t('showChanges');
+    button.title = changed ? t('showChanges') : reason;
     button.toggleAttribute('disabled', !changed);
   }
 } // updateCompareViewControls()
@@ -233,6 +274,13 @@ function build(base) {
   // the two editors of the merge addon
   const options = {};
   editorOptions.forEach((option) => (options[option] = cm.getOption(option)));
+  // the validation messages of the editor, in the right editor only (the left one
+  // keeps an empty gutter for them, so that the two look alike)
+  options.gutters = cm.getOption('gutters').filter((gutter) => gutter !== 'CodeMirror-foldgutter');
+  options.lint = {
+    lintOnChange: false, // the editor validates, cf. updateValidationMarks()
+    getAnnotations: (text, linterOptions, editor) => (editor === lintEditor ? validationAnnotations : []),
+  };
   const linkedDoc = cm.getDoc().linkedDoc({ sharedHist: true });
   const collapseMarks = [];
   const extraKeys = { Esc: closeCompareView };
@@ -262,7 +310,18 @@ function build(base) {
     refreshFrame: 0,
     resizeObserver: null,
     syncing: false,
+    statusNextSibling: null,
   };
+
+  // the validation status icon moves from the editor to the right editor, and the
+  // validation messages are shown there
+  const status = document.getElementById('validation-status');
+  if (status) {
+    view.statusNextSibling = status.nextSibling;
+    edit.getWrapperElement().parentElement.appendChild(status);
+  }
+  lintEditor = edit;
+  updateValidationMarks();
 
   // Escape closes the compare view from its header as well
   panel.addEventListener('keydown', (ev) => {

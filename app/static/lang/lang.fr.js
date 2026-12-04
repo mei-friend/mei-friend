@@ -168,6 +168,8 @@ export const lang = {
   compareViewCollapsed: { text: 'Texte identique replié. Cliquer pour déplier.' },
   compareViewNotAvailable: { text: 'Ce fichier n’a pas de version dans le dernier commit à comparer.' },
   compareViewShowChanges: { text: 'Afficher les modifications depuis le dernier commit' },
+  compareViewUnchanged: { text: 'Indisponible : l’encodage n’a pas été modifié depuis le dernier commit.' },
+  compareViewNotFromGithub: { text: 'Indisponible : uniquement pour les encodages ouverts depuis GitHub.' },
 
   indentSelectionText: { text: "Sélection d'indentation" },
   reformatEncodingText: {

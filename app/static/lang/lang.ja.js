@@ -156,6 +156,8 @@ export const lang = {
   compareViewCollapsed: { text: '同一のテキストを折りたたんでいます。クリックして展開します。' },
   compareViewNotAvailable: { text: 'このファイルには、比較できる最後のコミットのバージョンがありません。' },
   compareViewShowChanges: { text: '最後のコミット以降の変更を表示' },
+  compareViewUnchanged: { text: '利用できません: 最後のコミット以降、エンコーディングに変更はありません。' },
+  compareViewNotFromGithub: { text: '利用できません: GitHub から開いたエンコーディングでのみ使用できます。' },
 
   indentSelectionText: { text: '選択範囲をインデント' },
   reformatEncodingText: {
