@@ -19,6 +19,20 @@
  * - Nothing is rewritten unless text or connector of a syllable change, so that
  *   moving through existing lyrics never alters an encoding.
  *
+ * Push and pull (shiftSyllables())
+ * - A push moves the syllable of a host, and the unbroken run of syllables after
+ *   it, one note on; the first note without a syllable takes the last of them.
+ *   A pull moves the syllable and its run one note back, into a note without a
+ *   syllable directly before it. A host without a syllable has nothing to move.
+ * - A rest ends a phrase: no syllable is moved across one, nor off the line.
+ * - Whatever a host carries in the verse is moved as it is (the verse element,
+ *   or a syl inside the host, or its @syl), so that markup, elisions and
+ *   xml:ids survive, and other verses of the host stay where they are.
+ * - The order of the syllables stays, and with it @wordpos. An extender that a
+ *   move leaves directly before a syllable is dropped; none is ever added.
+ * - Several steps are that many pushes or pulls, one after the other, as one
+ *   edit; shiftPath() tells beforehand where each would lead.
+ *
  * Not editable here (reported with a reason, to be edited in the encoding):
  * syllables with markup inside (rend, editorial elements) and verses with
  * several syllables (elisions).
@@ -79,9 +93,16 @@ function isTiedTo(host, tieEnds) {
   return notes.length > 0 && notes.every(tied);
 } // isTiedTo()
 
-function structuralHostsOf(layer) {
-  return Array.from(layer.querySelectorAll('note, chord')).filter(isStructuralHost);
-} // structuralHostsOf()
+function isRest(element) {
+  return ['rest', 'mRest', 'multiRest'].includes(element.localName);
+} // isRest()
+
+// the notes, chords and rests of a layer
+function lineItemsOf(layer) {
+  return Array.from(layer.querySelectorAll('note, chord, rest, mRest, multiRest')).filter(
+    (element) => isRest(element) || isStructuralHost(element)
+  );
+} // lineItemsOf()
 
 // the next/previous layer with the same staff and layer number, within the mdiv
 function adjacentLayer(layer, dir) {
@@ -100,24 +121,29 @@ function adjacentLayer(layer, dir) {
   return dir === 'backwards' ? walker.previousNode() : walker.nextNode();
 } // adjacentLayer()
 
-// all notes and chords of the lyric line after (or before) the host, nearest first
-function* structuralHosts(host, dir = 'forwards') {
+// all notes, chords and rests of the lyric line after (or before) the host, nearest first
+function* lineItems(host, dir = 'forwards') {
   let layer = host.closest('layer');
   if (!layer) return;
   const step = dir === 'backwards' ? -1 : 1;
-  let hosts = structuralHostsOf(layer);
-  let i = hosts.indexOf(host);
+  let items = lineItemsOf(layer);
+  let i = items.indexOf(host);
   while (true) {
     i += step;
-    if (i < 0 || i >= hosts.length) {
+    if (i < 0 || i >= items.length) {
       layer = adjacentLayer(layer, dir);
       if (!layer) return;
-      hosts = structuralHostsOf(layer);
-      i = dir === 'backwards' ? hosts.length : -1;
+      items = lineItemsOf(layer);
+      i = dir === 'backwards' ? items.length : -1;
       continue;
     }
-    yield hosts[i];
+    yield items[i];
   }
+} // lineItems()
+
+// all notes and chords of the lyric line after (or before) the host, nearest first
+function* structuralHosts(host, dir = 'forwards') {
+  for (const item of lineItems(host, dir)) if (!isRest(item)) yield item;
 } // structuralHosts()
 
 /**
@@ -335,16 +361,17 @@ function writeConnector(syl, connector, hyphenBefore) {
   }
 } // writeConnector()
 
-function createElement(v, name) {
+// a new element with an xml:id: the one given, or a new one
+function createElement(v, name, id = '') {
   const element = v.xmlDoc.createElementNS(dutils.meiNameSpace, name);
-  element.setAttributeNS(dutils.xmlNameSpace, 'xml:id', utils.generateXmlId(name, v.xmlIdStyle));
+  element.setAttributeNS(dutils.xmlNameSpace, 'xml:id', id || utils.generateXmlId(name, v.xmlIdStyle));
   return element;
 } // createElement()
 
 // inserts a new verse among the verses of the host, in the order of @n
 function insertVerse(host, verse) {
   const verses = directChildren(host, 'verse');
-  const n = Number(verse.getAttribute('n'));
+  const n = Number(verse.getAttribute('n') || '1');
   const following = verses.find((other) => Number(other.getAttribute('n') || '1') > n);
   if (following) host.insertBefore(verse, following);
   else if (verses.length > 0) host.insertBefore(verse, verses[verses.length - 1].nextSibling);
@@ -371,9 +398,10 @@ function adjustFollowingSyllable(cm, host, n, hyphenBefore, searchFrom) {
  * xmlDoc and editor; to be called within runEdit().
  * @returns {{ok: boolean, changed: boolean, reason: string, start: Object|null}}
  * reason, if not ok: 'noId' | 'markup' | 'severalSyllables' | 'notInEditor';
- * start is the editor position of the change
+ * start is the editor position of the change. ids may give the xml:ids for a
+ * verse and a syl that are created ({verse, syl}).
  */
-function applySyllable(v, cm, host, n, text, connector, searchFrom = null) {
+function applySyllable(v, cm, host, n, text, connector, searchFrom = null, ids = {}) {
   const result = { ok: false, changed: false, reason: '', start: null };
   if (!host.getAttribute('xml:id')) {
     result.reason = 'noId';
@@ -410,10 +438,10 @@ function applySyllable(v, cm, host, n, text, connector, searchFrom = null) {
       target = addressable(syl, current.verse, host);
     } else {
       // no syllable yet, or one in @syl that becomes an element
-      syl = createElement(v, 'syl');
+      syl = createElement(v, 'syl', ids.syl);
       let verse = current.verse; // may exist without a syllable
       if (!verse) {
-        verse = createElement(v, 'verse');
+        verse = createElement(v, 'verse', ids.verse);
         verse.setAttribute('n', n);
         insertVerse(host, verse);
       }
@@ -468,17 +496,103 @@ function runEdit(v, cm, editFn) {
  * @param {string} n verse number
  * @param {string} text
  * @param {string} connector 'none' | 'hyphen' | 'extender'
+ * @param {Object} ids the xml:ids for a verse and a syl that are created
+ * ({verse, syl}); by default new ones
  * @returns {{ok: boolean, changed: boolean, reason: string}} reason, if not ok:
  * 'noHost' | 'noId' | 'markup' | 'severalSyllables' | 'notInEditor'
  */
-export function setSyllable(v, cm, hostId, n = '1', text = '', connector = 'none') {
+export function setSyllable(v, cm, hostId, n = '1', text = '', connector = 'none', ids = {}) {
   return runEdit(v, cm, () => {
     const host = findHost(v.xmlDoc, hostId);
     if (!host) return { ok: false, changed: false, reason: 'noHost' };
-    const { ok, changed, reason } = applySyllable(v, cm, host, String(n), text, connector);
+    const { ok, changed, reason } = applySyllable(v, cm, host, String(n), text, connector, null, ids);
     return { ok, changed, reason };
   });
 } // setSyllable()
+
+/**
+ * A syllable written while it is still being typed
+ * --------------------------------------------------
+ * showSyllable() writes a syllable to xmlDoc and editor as setSyllable() would,
+ * for the encoding to show what is typed, and holds everything else back: no
+ * undo step is left, nothing is stored, validated or rendered. Each call first
+ * takes back what the call before has written, so that the encoding is always
+ * the one from before the first call with this one syllable set. In the end,
+ * hideSyllable() takes it back for good, and the caller writes what is to stay
+ * with setSyllable() (passing the same ids, so that elements keep them).
+ *
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @returns {Object} what the calls below share: the undo history as it is now
+ */
+export function beginShownSyllable(v, cm) {
+  v.loadXml(cm.getValue());
+  return { history: cm.getHistory(), undo: cm.historySize().undo, restore: null, start: null };
+} // beginShownSyllable()
+
+// runs fn as an edit of the editor that the app does not react to
+function unnoticed(v, cm, fn) {
+  v.allowCursorActivity = false;
+  cm.blockChanges = true;
+  try {
+    cm.operation(fn);
+  } finally {
+    cm.blockChanges = false;
+    v.allowCursorActivity = true;
+  }
+} // unnoticed()
+
+/**
+ * Takes back what showSyllable() has written: editor, undo history and xmlDoc
+ * are as they were at beginShownSyllable().
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @param {Object} shown as returned by beginShownSyllable()
+ */
+export function hideSyllable(v, cm, shown) {
+  if (!shown.restore) return;
+  unnoticed(v, cm, () => {
+    for (let i = 0; i < 50 && cm.historySize().undo > shown.undo; i++) cm.undo();
+    cm.setHistory(shown.history); // and nothing to redo that was not there before
+  });
+  shown.restore();
+  shown.restore = null;
+} // hideSyllable()
+
+/**
+ * Writes a syllable for the time being; see beginShownSyllable().
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @param {Object} shown as returned by beginShownSyllable()
+ * @param {string} hostId
+ * @param {string} n verse number
+ * @param {string} text
+ * @param {string} connector 'none' | 'hyphen' | 'extender'
+ * @param {Object} ids as for setSyllable()
+ * @returns {{ok: boolean, changed: boolean, reason: string}} as setSyllable()
+ */
+export function showSyllable(v, cm, shown, hostId, n = '1', text = '', connector = 'none', ids = {}) {
+  hideSyllable(v, cm, shown);
+  const host = findHost(v.xmlDoc, hostId);
+  if (!host) return { ok: false, changed: false, reason: 'noHost' };
+  // what the edit may touch: the host, and @wordpos of the syllable after it
+  const before = host.cloneNode(true);
+  const next = adjacentSyllable(host, String(n), 'forwards')?.syl;
+  const wordpos = next ? next.getAttribute('wordpos') : null;
+  let result;
+  unnoticed(v, cm, () => (result = applySyllable(v, cm, host, String(n), text, connector, shown.start, ids)));
+  if (result.start) shown.start = result.start;
+  shown.restore = () => {
+    if (host.ownerDocument !== v.xmlDoc || !host.isConnected) {
+      v.xmlDocOutdated = true; // the encoding has been read anew meanwhile, with the syllable in it
+      return;
+    }
+    host.replaceWith(before);
+    if (next) setOrRemoveAttribute(next, 'wordpos', wordpos);
+    v.xmlDocOutdated = false; // the editor is back where xmlDoc is
+  };
+  return { ok: result.ok, changed: result.changed, reason: result.reason };
+} // showSyllable()
 
 /**
  * Removes the syllable of a note or chord in a verse, in one undo step.
@@ -542,3 +656,248 @@ export function setSyllables(v, cm, hostId, n = '1', tokens = [], options = {}) 
     return result;
   });
 } // setSyllables()
+
+// ############################################################################
+// # Push and pull                                                            #
+// ############################################################################
+
+// what a host carries in a verse, to be moved as it is: the verse element, syl
+// elements directly inside the host, or its @syl; null if it carries nothing
+function carried(host, n) {
+  const verse = findVerse(host, n);
+  if (verse) return verse.children.length > 0 ? { verse: verse } : null;
+  if (n !== '1') return null;
+  const syls = directChildren(host, 'syl');
+  if (syls.length > 0) return { syls: syls };
+  if (host.hasAttribute('syl')) return { attribute: host.getAttribute('syl') };
+  return null;
+} // carried()
+
+// moves what a host carries in a verse to a host that carries nothing in it
+function moveCarried(from, to, n) {
+  const what = carried(from, n);
+  findVerse(to, n)?.remove(); // a verse without content gives way
+  if (what.verse) {
+    insertVerse(to, what.verse);
+  } else if (what.syls) {
+    what.syls.forEach((syl) => to.appendChild(syl));
+  } else {
+    to.setAttribute('syl', what.attribute);
+    from.removeAttribute('syl');
+  }
+} // moveCarried()
+
+// the next (or previous) host that takes a syllable, as nextHost() finds it,
+// or the reason why there is none: 'rest' | 'endOfLine'
+function nextSlot(host, n, dir, tieEnds) {
+  for (const item of lineItems(host, dir)) {
+    if (isRest(item)) return { host: null, reason: 'rest' };
+    if (carried(item, n) || !(isGrace(item) || isTiedTo(item, tieEnds))) return { host: item, reason: '' };
+  }
+  return { host: null, reason: 'endOfLine' };
+} // nextSlot()
+
+// the nearest note or chord before (or after) the host, grace notes and rests aside
+function neighbour(host, dir) {
+  for (const candidate of structuralHosts(host, dir)) if (!isGrace(candidate)) return candidate;
+  return null;
+} // neighbour()
+
+/**
+ * Works out a push or pull (see shiftSyllables()), changing nothing.
+ * @returns {{ok: boolean, reason: string, moves: Array<{from: Element, to: Element}>,
+ * extender: Element|null}} moves are in the order in which each finds its
+ * target without a syllable; extender is a syl whose extender is to be dropped.
+ * With assumeSyllable, the host counts as carrying a syllable; such a plan
+ * tells what will be possible, and is not to be carried out.
+ */
+function planShift(host, n, dir, assumeSyllable = false) {
+  const plan = { ok: false, reason: '', moves: [], extender: null };
+  const refuse = (reason) => ({ ...plan, moves: [], reason: reason });
+  const tieEnds = tieEndIds(host.ownerDocument);
+  const taken = (candidate) => (assumeSyllable && candidate === host) || !!carried(candidate, n);
+  if (!taken(host)) return refuse('noSyllable');
+
+  if (dir === 'backwards') {
+    const before = nextSlot(host, n, 'backwards', tieEnds);
+    if (!before.host) return refuse(before.reason);
+    if (taken(before.host)) return refuse('occupied');
+    let from = host; // the host whose syllable moves
+    let to = before.host; // the note without a syllable that takes it
+    // each syllable of the run moves to the note that the one before it has left
+    while (true) {
+      plan.moves.push({ from: from, to: to });
+      const next = nextSlot(from, n, 'forwards', tieEnds);
+      if (!next.host || !taken(next.host)) break;
+      to = from;
+      from = next.host;
+    }
+    const neighbourBefore = neighbour(before.host, 'backwards');
+    const syllable = neighbourBefore ? readSyllable(neighbourBefore, n) : null;
+    if (syllable?.syl && syllable.connector === 'extender') plan.extender = syllable.syl;
+  } else {
+    const run = [host];
+    let free;
+    while (true) {
+      const next = nextSlot(run[run.length - 1], n, 'forwards', tieEnds);
+      if (!next.host) return refuse(next.reason);
+      free = next.host;
+      if (!taken(free)) break;
+      run.push(free);
+    }
+    // from the far end, so that each syllable moves to a note already left
+    for (let i = run.length - 1; i >= 0; i--) {
+      plan.moves.push({ from: run[i], to: i === run.length - 1 ? free : run[i + 1] });
+    }
+    const last = readSyllable(run[run.length - 1], n);
+    const after = neighbour(free, 'forwards');
+    if (last.syl && last.connector === 'extender' && after && taken(after)) plan.extender = last.syl;
+  }
+  if (plan.moves.some((move) => !move.from.getAttribute('xml:id') || !move.to.getAttribute('xml:id'))) {
+    return refuse('noId');
+  }
+  plan.ok = true;
+  return plan;
+} // planShift()
+
+/**
+ * Tells whether the syllable of a host can be pushed or pulled; see shiftSyllables().
+ * @param {Element} host
+ * @param {string} n verse number
+ * @param {string} dir 'forwards' (push) | 'backwards' (pull)
+ * @param {Object} options
+ * @param {boolean} options.assumeSyllable take the host to carry a syllable,
+ * as it will once a text typed for it is written (default false)
+ * @returns {{ok: boolean, reason: string}} reason, if not ok: as for shiftSyllables()
+ */
+export function canShiftSyllables(host, n = '1', dir = 'forwards', options = {}) {
+  const { ok, reason } = planShift(host, String(n), dir, !!options.assumeSyllable);
+  return { ok, reason };
+} // canShiftSyllables()
+
+/**
+ * Follows the syllable of a host through one push (or pull) after the other,
+ * as far as they are possible, changing nothing; see shiftSyllables().
+ * @param {Document} xmlDoc
+ * @param {string} hostId xml:id of the note or chord (or of anything inside it)
+ * @param {string} n verse number
+ * @param {string} dir 'forwards' (push) | 'backwards' (pull)
+ * @param {Object} options
+ * @param {boolean} options.assumeSyllable take the host to carry a syllable,
+ * as it will once a text typed for it is written (default false)
+ * @returns {Array<{hostId: string, moved: Object<string, {to: string, verseId: string}>}>}
+ * one entry per step, the first for one step: the host that carries the
+ * syllable then, and for every host that has given its syllable away by then
+ * (by its xml:id as it is now) the host that has it, with the xml:id of the
+ * verse element that moved (empty where it has none)
+ */
+export function shiftPath(xmlDoc, hostId, n = '1', dir = 'forwards', options = {}) {
+  n = String(n);
+  const path = [];
+  const doc = xmlDoc.cloneNode(true); // the pushes are carried out on a copy
+  let host = findHost(doc, hostId);
+  if (!host) return path;
+  if (options.assumeSyllable && !carried(host, n)) {
+    findVerse(host, n)?.remove();
+    const verse = doc.createElementNS(dutils.meiNameSpace, 'verse');
+    verse.setAttribute('n', n);
+    verse.appendChild(doc.createElementNS(dutils.meiNameSpace, 'syl')).textContent = '?';
+    insertVerse(host, verse);
+  }
+  const moved = new Map(); // by the host a syllable is on now: where it is on the copy
+  while (true) {
+    const plan = planShift(host, n, dir);
+    if (!plan.ok) break;
+    const steps = plan.moves.map((move) => {
+      const from = move.from.getAttribute('xml:id');
+      const origin = Array.from(moved.keys()).find((id) => moved.get(id).to === from) || from;
+      const verseId = carried(move.from, n).verse?.getAttribute('xml:id') || '';
+      return { origin: origin, to: move.to.getAttribute('xml:id'), verseId: verseId };
+    });
+    plan.moves.forEach((move) => moveCarried(move.from, move.to, n));
+    steps.forEach((step) => moved.set(step.origin, { to: step.to, verseId: step.verseId }));
+    host = plan.moves.find((move) => move.from === host).to;
+    path.push({ hostId: host.getAttribute('xml:id'), moved: Object.fromEntries(moved) });
+  }
+  return path;
+} // shiftPath()
+
+/**
+ * Pushes or pulls the syllables of a verse by one note, or by several, in one
+ * undo step.
+ *
+ * Forwards (push): the syllable of the host moves to the next note of the
+ * lyric line, and so does every syllable of the unbroken run after it; the
+ * first note without a syllable takes the last one, and what follows that note
+ * stays. Refused if a rest or the end of the line comes before such a note.
+ *
+ * Backwards (pull): the syllable of the host and the run after it move one
+ * note back. Refused unless the note before the host is without a syllable and
+ * no rest lies between.
+ *
+ * A host without a syllable has nothing to move, in either direction.
+ * The next note is the one nextHost() finds: grace notes and notes that
+ * continue a tie are passed over, unless they carry a syllable of the verse.
+ * Only this verse moves; nothing is changed where a move is refused.
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @param {string} hostId xml:id of the note or chord (or of anything inside it)
+ * @param {string} n verse number
+ * @param {string} dir 'forwards' (push) | 'backwards' (pull)
+ * @param {number} steps how many notes to push or pull by (default 1); where
+ * fewer are possible, those are done
+ * @returns {{ok: boolean, changed: boolean, reason: string, hostId: string,
+ * moved: number}} hostId is the host that now carries the syllable the given
+ * host carried (the given host itself where nothing moved); moved counts the
+ * syllables moved; reason, if not ok: 'noHost' |
+ * 'noId' | 'noSyllable' (nothing to move) | 'occupied' (pull: the note before
+ * has a syllable) | 'rest' | 'endOfLine' | 'notInEditor'
+ */
+export function shiftSyllables(v, cm, hostId, n = '1', dir = 'forwards', steps = 1) {
+  n = String(n);
+  return runEdit(v, cm, () => {
+    const result = { ok: false, changed: false, reason: '', hostId: '', moved: 0 };
+    let host = findHost(v.xmlDoc, hostId);
+    if (!host) return { ...result, reason: 'noHost' };
+    result.hostId = host.getAttribute('xml:id') || '';
+    const touched = new Set(); // the hosts that gave or took a syllable
+    const shortened = []; // the syllables that lost their extender
+    for (let step = 0; step < Math.max(steps, 1); step++) {
+      const plan = planShift(host, n, dir);
+      if (!plan.ok) {
+        if (step === 0) return { ...result, reason: plan.reason };
+        break;
+      }
+      plan.moves.forEach((move) => moveCarried(move.from, move.to, n));
+      plan.moves.forEach((move) => touched.add(move.from).add(move.to));
+      if (plan.extender) {
+        const extenderHost = plan.extender.closest('chord') || plan.extender.closest('note');
+        if (addressable(plan.extender, plan.extender.closest('verse'), extenderHost)) {
+          plan.extender.removeAttribute('con');
+          shortened.push(plan.extender);
+        }
+      }
+      host = plan.moves.find((move) => move.from === host).to;
+      result.moved = Math.max(result.moved, plan.moves.length);
+    }
+    // a syllable that lost its extender on a host that neither gave nor took one is written by itself
+    shortened.forEach((syl) => {
+      const extenderHost = syl.closest('chord') || syl.closest('note');
+      if (!touched.has(extenderHost)) touched.add(addressable(syl, syl.closest('verse'), extenderHost));
+    });
+    // the editor follows, host by host in the order of the encoding
+    const inOrder = Array.from(touched).sort((a, b) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+    );
+    let searchFrom = null;
+    for (const element of inOrder) {
+      const range = replaceInEditor(cm, element, false, [], false, searchFrom);
+      if (!range.start || range.start === -1) {
+        v.xmlDocOutdated = true; // xmlDoc has run ahead of the editor
+        return { ...result, moved: 0, changed: !!searchFrom, reason: 'notInEditor' };
+      }
+      searchFrom = range.start;
+    }
+    return { ...result, ok: true, changed: true, hostId: host.getAttribute('xml:id') };
+  });
+} // shiftSyllables()

@@ -2225,6 +2225,7 @@ export let cmd = {
   addDynamics: () => e.addControlElement(v, cm, 'dynam', '', 'mf'),
   addDynamicsBelow: () => e.addControlElement(v, cm, 'dynam', 'below', 'mf'),
   addLyrics: () => lyricsEntry.startLyricsEntry(),
+  editLyrics: () => lyricsEntry.editSelectedLyrics(),
   addTempo: () => e.addControlElement(v, cm, 'tempo', '', 'Allegro'),
   addArpeggio: () => e.addControlElement(v, cm, 'arpeg', 'up'),
   addArpeggioDown: () => e.addControlElement(v, cm, 'arpeg', 'down'),

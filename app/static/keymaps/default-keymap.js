@@ -75,6 +75,7 @@ export const keymap = {
     'shift-f': 'addFClefChangeBefore',
 
     escape: 'escapeKeyPressed',
+    enter: 'editLyrics',
 
     'shift-alt-f': 'indentSelection',
   },

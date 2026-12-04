@@ -1623,6 +1623,13 @@ export const lang = {
   lyricsEntryEndOfLine: { text: 'The last note has been reached; {n} pasted syllables are left over.' },
   lyricsEntryNotWritten: { text: 'The syllable could not be written to the encoding.' },
   lyricsEntryNotShown: { text: 'Lyrics entry ended, because its note could not be shown in the notation.' },
+  lyricsEntryPull: { text: 'Pull: click or drag to move this syllable and those after it to an earlier note' },
+  lyricsEntryPush: { text: 'Push: click or drag to move this syllable and those after it to a later note' },
+  lyricsEntryNoPull: { text: 'Lyrics can only be pulled to a note without a syllable directly before them.' },
+  lyricsEntryNoPush: {
+    text: 'Lyrics can only be pushed where a note without a syllable follows before the next rest.',
+  },
+  lyricsEntryNothingToMove: { text: 'There is no syllable here to push or pull.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {
