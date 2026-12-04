@@ -154,6 +154,7 @@ export const lang = {
   compareViewNoChanges: { text: 'Nema izmena' },
   compareViewPrevious: { text: 'Prethodna izmena' },
   compareViewNext: { text: 'Sledeća izmena' },
+  compareViewIgnoreWhitespace: { text: 'Zanemari izmene razmaka i tabulatora (npr. uvlačenje)' },
   compareViewMaximize: { text: 'Maksimiziraj ili vrati prikaz poređenja' },
   compareViewClose: { text: 'Zatvori (Escape)' },
   compareViewRevert: { text: 'Vrati ovu izmenu na stanje poslednjeg commita' },

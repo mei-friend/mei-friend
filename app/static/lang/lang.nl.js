@@ -156,6 +156,7 @@ export const lang = {
   compareViewNoChanges: { text: 'Geen wijzigingen' },
   compareViewPrevious: { text: 'Vorige wijziging' },
   compareViewNext: { text: 'Volgende wijziging' },
+  compareViewIgnoreWhitespace: { text: 'Wijzigingen in spaties en tabs negeren (bijv. inspringing)' },
   compareViewMaximize: { text: 'Vergelijkingsweergave maximaliseren of herstellen' },
   compareViewClose: { text: 'Sluiten (Escape)' },
   compareViewRevert: { text: 'Deze wijziging terugzetten naar de laatste commit' },
