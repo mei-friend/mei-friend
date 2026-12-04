@@ -165,7 +165,6 @@ test.describe('2 File menu shortcuts', () => {
       'Mod+Shift+b',
       'Mod+Shift+s',
       'Mod+p',
-      'Mod+l',
     ]) {
       expect(await pressShortcut(page, keys), keys + ' reached the browser').toBe(true);
     }

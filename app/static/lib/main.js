@@ -106,6 +106,7 @@ import { setCursorToId, getChangelogUrl, toolkitVersionToDecimal } from './utils
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
+import * as lyricsEntry from './lyrics-entry.js';
 import * as searchPanel from './search-panel.js';
 import * as compareView from './compare-view.js';
 import {
@@ -2223,6 +2224,7 @@ export let cmd = {
   addDirectiveBelow: () => e.addControlElement(v, cm, 'dir', 'below', 'dolce'),
   addDynamics: () => e.addControlElement(v, cm, 'dynam', '', 'mf'),
   addDynamicsBelow: () => e.addControlElement(v, cm, 'dynam', 'below', 'mf'),
+  addLyrics: () => lyricsEntry.startLyricsEntry(),
   addTempo: () => e.addControlElement(v, cm, 'tempo', '', 'Allegro'),
   addArpeggio: () => e.addControlElement(v, cm, 'arpeg', 'up'),
   addArpeggioDown: () => e.addControlElement(v, cm, 'arpeg', 'down'),
@@ -2677,6 +2679,8 @@ function addEventListeners(v, cm) {
   document.getElementById('addTempo').addEventListener('click', cmd.addTempo);
   document.getElementById('addDirective').addEventListener('click', cmd.addDirective);
   document.getElementById('addDynamics').addEventListener('click', cmd.addDynamics);
+  document.getElementById('addLyrics').addEventListener('click', cmd.addLyrics);
+  lyricsEntry.addLyricsEntryListeners();
   document.getElementById('addSlur').addEventListener('click', cmd.addSlur);
   document.getElementById('addTie').addEventListener('click', cmd.addTie);
   document.getElementById('addCresHairpin').addEventListener('click', cmd.addCresHairpin);

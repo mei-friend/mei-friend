@@ -485,6 +485,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Directive' },
   addDynamicsText: { text: 'Dynamics' },
+  addLyricsText: { text: 'Lyrics' },
   addSlurText: { text: 'Slur' },
   addTieText: { text: 'Tie' },
   addCrescendoHairpinText: { text: 'Crescendo hairpin' },
@@ -1612,6 +1613,16 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— target not found in encoding' },
   codeCheckerLinkingAttrEmpty: { text: '— linking attribute has no value' },
   codeCheckerPlistMultipleBlanks: { text: '— contains multiple or surrounding spaces between items' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Select a note, a chord, or a syllable to enter lyrics.' },
+  lyricsEntryMarkup: { text: 'This syllable contains markup; please edit it in the encoding.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'This note carries several syllables in one verse; please edit them in the encoding.',
+  },
+  lyricsEntryEndOfLine: { text: 'The last note has been reached; {n} pasted syllables are left over.' },
+  lyricsEntryNotWritten: { text: 'The syllable could not be written to the encoding.' },
+  lyricsEntryNotShown: { text: 'Lyrics entry ended, because its note could not be shown in the notation.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

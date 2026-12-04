@@ -4153,3 +4153,29 @@ midi-player::part(play-button) {
   fill: rgba(128, 128, 128, 0.2);
   stroke: rgba(128, 128, 128, 0.5);
 }
+
+/* Lyrics entry in the notation: the box that stands in for the syllable being edited */
+#lyricsEntry {
+  position: fixed;
+  z-index: 5;
+  box-sizing: content-box;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  outline: 1px solid var(--highlightColor);
+  /* transparent, so that the syllables next to it stay readable where lyrics are dense */
+  background-color: transparent;
+  color: var(--highlightColor);
+  line-height: normal;
+  text-align: center;
+}
+
+#lyricsEntry:read-only {
+  outline-style: dashed;
+  cursor: not-allowed;
+}
+
+#verovio-panel g.lyricsEntryEdited text {
+  visibility: hidden;
+}

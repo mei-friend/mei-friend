@@ -4,10 +4,11 @@ import { join } from 'path';
 import { setupPage, openLocalMei } from './setup';
 
 /**
- * Tests for the lyrics core (app/static/lib/lyrics.js), which has no user
- * interface of its own yet: the module served by the app is called in the
- * browser, on a parsed fixture where nothing is written (1), and on the
- * encoding loaded in the app where it is (2).
+ * Tests for the lyrics core (app/static/lib/lyrics.js) and for lyrics entry in
+ * the notation (app/static/lib/lyrics-entry.js). The core has no user interface
+ * of its own: the module served by the app is called in the browser, on a
+ * parsed fixture where nothing is written (1), and on the encoding loaded in
+ * the app where it is (2). Lyrics entry is driven by keyboard and mouse (3).
  * Fixture: lyrics.mei, see its annot for what the lyric line holds.
  */
 
@@ -296,5 +297,237 @@ test.describe('2 Writing lyrics', () => {
       lastHostId: 'n8',
       nextHostId: 'n10',
     });
+  });
+});
+
+// ############################################################################
+// Lyrics entry in the notation
+// ############################################################################
+
+const box = (page: Page) => page.locator('#lyricsEntry');
+
+// The modifier of the app's shortcuts and the one that types a connector
+// character itself. Both follow the browser's user agent (Windows, for
+// Playwright's Desktop Chrome), not the host, as defaults.js derives it.
+async function modifiers(page: Page): Promise<{ shortcut: string; literal: string }> {
+  return page.evaluate(() => {
+    const platform = ((navigator as any).userAgentData?.platform || navigator.platform || '').toLowerCase();
+    const isMac = platform.startsWith('mac');
+    return { shortcut: isMac ? 'Meta' : 'Control', literal: isMac ? 'Alt' : 'Control' };
+  });
+}
+
+// selects a note or chord and starts lyrics entry there with the keyboard shortcut
+async function enterLyricsAt(page: Page, id: string) {
+  await page.locator('g#' + id + ' .notehead').first().click();
+  await page.keyboard.press((await modifiers(page)).shortcut + '+l');
+  await expect(box(page)).toBeFocused();
+}
+
+// starts lyrics entry on a syllable by double-clicking its text
+async function enterLyricsOn(page: Page, sylId: string, text: string) {
+  await page.locator('g#' + sylId + ' text').dblclick();
+  await expect(box(page)).toBeFocused();
+  await expect(box(page)).toHaveValue(text);
+}
+
+async function centre(page: Page, selector: string) {
+  const rect = (await page.locator(selector).boundingBox())!;
+  return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+}
+
+// pastes text into the box; returns whether the box took the paste for itself
+async function paste(page: Page, text: string): Promise<boolean> {
+  return page.evaluate((text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    const event = new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true });
+    return !document.getElementById('lyricsEntry')!.dispatchEvent(event);
+  }, text);
+}
+
+test.describe('3 Entering lyrics in the notation', () => {
+  test.beforeEach(async ({ page }) => {
+    await openLocalMei(page, 'lyrics.mei', lyricsMei);
+    await expect(page.locator('g#sy1')).toBeVisible();
+  });
+
+  test('3.1 Typed syllables are written note by note, and no key acts on the notation', async ({ page }) => {
+    const steps = await undoSteps(page);
+    await enterLyricsAt(page, 'n4');
+    await expect(box(page)).toHaveValue('');
+    await page.keyboard.type('lei-');
+    await expect(box(page)).toHaveValue(''); // on the next note
+    expect(await versesOf(page, 'n4')).toEqual([syl('lei', 'i', 'd')]);
+    await page.keyboard.type('son ');
+    expect(await versesOf(page, 'n5')).toEqual([syl('son', 't')]);
+    // n6 continues the tie, so the box is on the chord
+    await page.keyboard.type('x');
+    await page.keyboard.press('Escape');
+    await expect(box(page)).toBeHidden();
+    expect(await versesOf(page, 'c1')).toEqual([syl('x')]);
+    await expect(page.locator('g#n4 g.syl')).toHaveText('lei');
+    await expect(page.locator('g#n5 g.syl')).toHaveText('son');
+    // the keyboard is back with the notation
+    expect(await page.evaluate(() => document.getElementById('notation')!.contains(document.activeElement))).toBe(true);
+    expect(await undoSteps(page)).toBe(steps + 3);
+    // l, e, i, s, o, n and x are all shortcuts of the notation
+    const encoding = await editorValue(page);
+    for (const name of ['trill', 'slur', 'dir', 'octave', 'supplied']) expect(encoding).not.toContain('<' + name + ' ');
+    expect((encoding.match(/<note /g) || []).length).toBe((lyricsMei.match(/<note /g) || []).length);
+  });
+
+  test('3.2 The box stands on its syllable, and moving through lyrics writes nothing', async ({ page }) => {
+    const before = await editorValue(page);
+    const steps = await undoSteps(page);
+    await enterLyricsOn(page, 'sy1', 'Ky');
+    const rendered = await centre(page, 'g#sy1 text');
+    const placed = await centre(page, '#lyricsEntry');
+    expect(Math.abs(placed.x - rendered.x)).toBeLessThan(2);
+    expect(Math.abs(placed.y - rendered.y)).toBeLessThan(2);
+    await expect(page.locator('g#sy1 text')).toBeHidden(); // the box stands in for it
+
+    for (const [key, text] of [
+      ['ArrowRight', 'ri'],
+      ['ArrowRight', 'e'],
+      ['ArrowLeft', 'ri'],
+      ['Shift+Space', 'Ky'],
+      ['Tab', 'ri'],
+      ['Shift+Tab', 'Ky'],
+      ['ArrowLeft', 'Ky'], // the first note of the line
+    ]) {
+      await page.keyboard.press(key);
+      await expect(box(page), 'after ' + key).toHaveValue(text);
+    }
+    // with the cursor inside the text, the arrow keys move it there first
+    for (const key of ['End', 'ArrowLeft', 'ArrowRight']) await page.keyboard.press(key);
+    await expect(box(page)).toHaveValue('Ky');
+    await page.keyboard.press('ArrowRight');
+    await expect(box(page)).toHaveValue('ri');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('g#sy1 text')).toBeVisible();
+    expect(await editorValue(page)).toBe(before);
+    expect(await undoSteps(page)).toBe(steps);
+  });
+
+  test('3.3 Space ends a word, an underscore draws an extender, an empty box moves on', async ({ page }) => {
+    await enterLyricsOn(page, 'sy2', 'ri');
+    await page.keyboard.press('Space');
+    await expect(box(page)).toHaveValue('e');
+    expect(await versesOf(page, 'n2')).toEqual([syl('ri', 't')]);
+    expect(await versesOf(page, 'n3')).toEqual([syl('e')]);
+    await page.keyboard.type('_');
+    await expect(box(page)).toHaveValue('');
+    expect(await versesOf(page, 'n3')).toEqual([syl('e', null, 'u')]);
+    // n4 stays without a syllable, below the extender
+    await page.keyboard.type('_');
+    expect(await versesOf(page, 'n4')).toEqual([]);
+    await page.keyboard.type('a');
+    await page.keyboard.press('Backspace'); // empties the box
+    await page.keyboard.press('Backspace'); // leaves it
+    await page.keyboard.press('Backspace');
+    await expect(box(page)).toHaveValue('e');
+    expect(await versesOf(page, 'n5')).toEqual([]);
+    // Space keeps the extender, which ends a word as well
+    await page.keyboard.press('Space');
+    expect(await versesOf(page, 'n3')).toEqual([syl('e', null, 'u')]);
+  });
+
+  test('3.4 Return adds a verse, the arrow keys move between the verses of a note', async ({ page }) => {
+    await enterLyricsOn(page, 'sy1', 'Ky');
+    await page.keyboard.press('Enter');
+    await expect(box(page)).toHaveValue('');
+    await page.keyboard.type('Chri-ste');
+    await page.keyboard.press('ArrowUp');
+    await expect(box(page)).toHaveValue('ri');
+    expect(await versesOf(page, 'n1')).toEqual([syl('Ky', 'i', 'd'), syl('Chri', 'i', 'd', '2')]);
+    expect(await versesOf(page, 'n2')).toEqual([syl('ri', 'm', 'd'), syl('ste', 't', null, '2')]);
+    await page.keyboard.press('ArrowUp'); // there is no verse above the first
+    await expect(box(page)).toHaveValue('ri');
+    await page.keyboard.press('ArrowDown');
+    await expect(box(page)).toHaveValue('ste');
+    await page.keyboard.press('ArrowDown'); // nor one below the last
+    await expect(box(page)).toHaveValue('ste');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('g#n1 g.syl')).toHaveText(['Ky', 'Chri']);
+  });
+
+  test('3.5 With its modifier, a hyphen, an underscore or a space is typed as itself', async ({ page }) => {
+    const { literal } = await modifiers(page);
+    await enterLyricsAt(page, 'n4');
+    await page.keyboard.type('a');
+    await page.keyboard.press(literal + '+Minus');
+    await page.keyboard.press(literal + '+Space');
+    await page.keyboard.type('b');
+    await page.keyboard.press(literal + '+Shift+Minus');
+    await expect(box(page)).toHaveValue('a- b_');
+    await page.keyboard.press('Escape');
+    expect(await versesOf(page, 'n4')).toEqual([syl('a- b_')]);
+  });
+
+  test('3.6 Pasted lyrics are spread over the notes, a pasted word goes into the box', async ({ page }) => {
+    const steps = await undoSteps(page);
+    await enterLyricsAt(page, 'n4');
+    expect(await paste(page, 'word')).toBe(false);
+    expect(await paste(page, 'glo- _ ri-a')).toBe(true);
+    expect(await versesOf(page, 'n4')).toEqual([syl('glo', 'i', 'd')]);
+    expect(await versesOf(page, 'n5')).toEqual([]);
+    expect(await versesOf(page, 'c1')).toEqual([syl('ri', 'm', 'd')]);
+    expect(await versesOf(page, 'n7')).toEqual([syl('a', 't')]);
+    expect(await undoSteps(page)).toBe(steps + 1);
+    // the box waits on the note after the last syllable
+    await expect(box(page)).toHaveValue('');
+    await page.keyboard.type('z');
+    await page.keyboard.press('Escape');
+    expect(await versesOf(page, 'n8')).toEqual([syl('z')]);
+    // more syllables than notes are reported
+    await enterLyricsAt(page, 'n13');
+    await paste(page, 'a-men a-men');
+    await expect(page.locator('#alertMessage')).toContainText('2 pasted syllables');
+    expect(await versesOf(page, 'n14')).toEqual([syl('men', 't')]);
+  });
+
+  test('3.7 A syllable with markup is shown but not changed; clicks move the box or end the entry', async ({
+    page,
+  }) => {
+    const before = await editorValue(page);
+    await enterLyricsOn(page, 'sy10', 'Ah');
+    await expect(box(page)).toHaveAttribute('readonly', '');
+    await page.keyboard.type('x');
+    await expect(box(page)).toHaveValue('Ah');
+    await expect(page.locator('#alertMessage')).toContainText('markup');
+    await page.keyboard.type('-'); // moves on all the same
+    await expect(box(page)).toHaveValue('la');
+    expect(await editorValue(page)).toBe(before);
+
+    // a click on a syllable or a note takes the box there, keeping what was typed
+    await page.locator('g#sy3 text').click();
+    await expect(box(page)).toHaveValue('e');
+    await expect(box(page)).toBeFocused();
+    await page.keyboard.type('o');
+    await page.locator('g#n4 .notehead').click();
+    await expect(box(page)).toHaveValue('');
+    await expect(box(page)).toBeFocused();
+    expect(await versesOf(page, 'n3')).toEqual([syl('o', 't')]);
+    // a click anywhere else ends the entry
+    await page.keyboard.type('u');
+    await page.locator('.CodeMirror').click();
+    await expect(box(page)).toBeHidden();
+    expect(await versesOf(page, 'n4')).toEqual([syl('u')]);
+  });
+
+  test('3.8 Lyrics entry is in the Insert menu with its shortcut, and asks for a note', async ({ page }) => {
+    await expect(page.locator('#addLyrics .keyShortCut')).toHaveText(/L$/);
+    await expect(page.locator('#generateUrlMenu .keyShortCut')).toHaveCount(0);
+    await page.locator('g#n4 .notehead').click();
+    await page.locator('#insertMenuTitle').click();
+    await page.locator('#addLyrics').click();
+    await expect(box(page)).toBeFocused();
+    await page.keyboard.press('Escape');
+    // a rest takes no lyrics (its glyph leaves its middle empty, so the click is dispatched)
+    await page.locator('g#r1').dispatchEvent('click');
+    await page.keyboard.press((await modifiers(page)).shortcut + '+l');
+    await expect(page.locator('#alertMessage')).toContainText('Select a note');
+    await expect(box(page)).toBeHidden();
   });
 });
