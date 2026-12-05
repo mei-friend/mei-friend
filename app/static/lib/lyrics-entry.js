@@ -60,6 +60,7 @@ const previewed = new Map(); // the rendered elements shifted for a preview, eac
 const sungStaves = new WeakMap(); // by rendering: the staves known to carry lyrics, or not, by their @n
 let mirror = null; // while what is typed shows in the encoding: what takes it back, and the xml:ids it was given
 let typedMark = null; // the mark of the editor on the text of the syllable that is typed
+let ruler = null; // a canvas context to measure text with, created on first use
 
 const pageTimeout = 8000; // ms
 const dragThreshold = 4; // px that the pointer moves before a press becomes a drag
@@ -536,6 +537,14 @@ function lyricsFont(panel, staff) {
   return font;
 } // lyricsFont()
 
+// the width in px of a text set in the lyrics font; counting characters would be wrong for
+// every word that is not made of average letters
+function textWidth(text, font) {
+  ruler = ruler || document.createElement('canvas').getContext('2d');
+  ruler.font = font.size + 'px ' + font.family;
+  return ruler.measureText(text).width;
+} // textWidth()
+
 // the vertical middle of a verse line that has no syllable at this host yet
 function verseMiddle(panel, hostInNotation, verse, fontSize) {
   const staff = hostInNotation.closest('g.staff');
@@ -578,7 +587,9 @@ function place() {
   const font = lyricsFont(panel, hostInNotation.closest('g.staff'));
   input.style.fontSize = font.size + 'px';
   input.style.fontFamily = font.family;
-  input.style.width = Math.max(input.value.length, 1) + 0.6 + 'ch';
+  // as wide as its text is in that font, with some air; an empty box has room for a digit
+  const digit = textWidth('0', font);
+  input.style.width = Math.max(textWidth(input.value, font), digit) + 0.6 * digit + 'px';
 
   let at;
   const text = renderedText(panel, active.sylId);

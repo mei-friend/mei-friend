@@ -1343,4 +1343,32 @@ test.describe('3 Entering lyrics in the notation', () => {
     await expect(box(page)).toBeHidden();
     expect(await editorValue(page)).toBe(before);
   });
+
+  test('3.18 The box is as wide as its text, whatever its letters, and stays on its syllable', async ({ page }) => {
+    await enterLyricsOn(page, 'sy1', 'Ky');
+    const rendered = await centre(page, 'g#sy1 text');
+    // narrow letters, wide ones, and an empty box
+    for (const word of ['i', 'fili', 'glimmer', 'Schwamm', 'mmmm', 'WAW', '']) {
+      await box(page).fill(word);
+      const measured = await box(page).evaluate((el: HTMLInputElement) => {
+        const style = getComputedStyle(el);
+        const ruler = document.createElement('canvas').getContext('2d')!;
+        ruler.font = style.fontSize + ' ' + style.fontFamily;
+        return {
+          box: el.clientWidth,
+          needed: el.scrollWidth,
+          text: ruler.measureText(el.value).width,
+          digit: ruler.measureText('0').width,
+        };
+      });
+      const name = '"' + word + '"';
+      expect(measured.needed, name + ' is not cut off').toBeLessThanOrEqual(measured.box);
+      // the same air around every word: a narrow one does not cover its neighbours
+      const air = measured.box - Math.max(measured.text, measured.digit);
+      expect(air, name + ' has air').toBeGreaterThan(0.6 * measured.digit - 1.5);
+      expect(air, name + ' has no more air than that').toBeLessThan(0.6 * measured.digit + 1.5);
+      const placed = await centre(page, '#lyricsEntry');
+      expect(Math.abs(placed.x - rendered.x), name + ' is centred').toBeLessThan(2);
+    }
+  });
 });
