@@ -430,6 +430,24 @@ export const lang = {
     text: 'Recargar desde la codificación',
     description: 'Descarta los cambios del campo de texto y muestra la letra tal como está en la codificación.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Separar en sílabas',
+    description:
+      'Pone guiones entre las sílabas de las palabras, según las reglas de división de palabras del idioma elegido: en el texto seleccionado o en todo el texto. Las palabras que ya tienen un guion se quedan como están, de modo que una segunda pasada conserva sus correcciones. Solo cambia el texto; «Aplicar» lo escribe en las notas. Revise el resultado: las reglas están hechas para texto impreso y de vez en cuando se les escapa una sílaba.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Idioma…', 'Inglés', 'Alemán', 'Italiano', 'Latín'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'El idioma cuyas reglas de división separan las palabras. Se toma de xml:lang cuando la codificación lo indica en la letra; si no, es el último idioma elegido.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} palabras separadas' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 palabra separada' },
+  meiToolboxLyricsHyphenatedNone: { text: 'ninguna palabra separada' },
+  meiToolboxLyricsHyphenatedKept: { text: 'ya separadas: {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'No se han podido cargar las reglas de división de palabras del idioma «{language}».',
+  },
   meiToolboxLyricsApplied: { text: 'aplicada' },
   meiToolboxLyricsUnderneath: {
     text: 'La letra de la codificación ha cambiado desde que se editó el campo de texto; «Aplicar» la sobrescribiría como se indica en la lista.',

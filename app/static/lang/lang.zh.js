@@ -412,6 +412,22 @@ export const lang = {
     text: '从编码重新加载',
     description: '放弃文本框中的更改，按编码中的内容显示歌词。',
   },
+  meiToolboxLyricsHyphenate: {
+    text: '划分音节',
+    description:
+      '按所选语言的断字规则，在词的音节之间加上连字符：有选中的文本时只处理选中部分，否则处理全部文本。已有连字符的词保持原样，因此再次运行不会改动已做的修正。只有文本发生变化；“应用”才会把它写入音符。请务必检查结果：这些规则是为印刷文本制定的，偶尔会漏掉音节。',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['语言…', '英语', '德语', '意大利语', '拉丁语'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: '用其断字规则来划分词的语言。如果编码在歌词上标有 xml:lang，就按它设置；否则沿用上次选择的语言。',
+  },
+  meiToolboxLyricsHyphenated: { text: '已划分 {n} 个词' },
+  meiToolboxLyricsHyphenatedOne: { text: '已划分 1 个词' },
+  meiToolboxLyricsHyphenatedNone: { text: '没有划分任何词' },
+  meiToolboxLyricsHyphenatedKept: { text: '已有连字符：{n} 个' },
+  meiToolboxLyricsHyphenateFailed: { text: '无法加载{language}的断字规则。' },
   meiToolboxLyricsApplied: { text: '已应用' },
   meiToolboxLyricsUnderneath: {
     text: '文本框编辑之后，编码中的歌词已发生变化；“应用”将按所列内容覆盖它们。',

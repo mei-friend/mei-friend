@@ -429,6 +429,24 @@ export const lang = {
     text: 'Reŝargi el la kodigo',
     description: 'Forĵetas la ŝanĝojn en la tekstkampo kaj montras la kantotekston tia, kia la kodigo havas ĝin.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Dividi en silabojn',
+    description:
+      'Metas dividstrekojn inter la silabojn de la vortoj, laŭ la vortdividaj reguloj de la elektita lingvo: en la elektita teksto, aŭ en la tuta teksto. Vortoj, kiuj jam havas dividstrekon, restas kiaj ili estas, tiel ke dua trairo konservas viajn korektojn. Nur la teksto ŝanĝiĝas; „Apliki“ skribas ĝin al la notoj. Kontrolu la rezulton: la reguloj estas faritaj por presita teksto kaj de tempo al tempo maltrafas silabon.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Lingvo…', 'Angla', 'Germana', 'Itala', 'Latina'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'La lingvo, kies vortdividaj reguloj dividas la vortojn. Ĝi estas prenita el xml:lang, kie la kodigo indikas ĝin ĉe la kantoteksto; alie ĝi estas la laste elektita lingvo.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} vortoj dividitaj' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 vorto dividita' },
+  meiToolboxLyricsHyphenatedNone: { text: 'neniu vorto dividita' },
+  meiToolboxLyricsHyphenatedKept: { text: 'jam dividitaj: {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'La vortdividaj reguloj por la lingvo „{language}“ ne povis esti ŝargitaj.',
+  },
   meiToolboxLyricsApplied: { text: 'aplikita' },
   meiToolboxLyricsUnderneath: {
     text: 'La kantoteksto en la kodigo ŝanĝiĝis, post kiam la tekstkampo estis redaktita; „Apliki“ superskribus ĝin kiel listigite.',

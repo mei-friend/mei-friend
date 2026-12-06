@@ -432,6 +432,24 @@ export const lang = {
     text: 'Ricarica dalla codifica',
     description: 'Scarta le modifiche nel campo di testo e mostra il testo cantato così com’è nella codifica.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Dividi in sillabe',
+    description:
+      'Inserisce trattini tra le sillabe delle parole, secondo le regole di sillabazione della lingua scelta: nel testo selezionato, oppure in tutto il testo. Le parole che hanno già un trattino restano come sono, così un secondo passaggio conserva le tue correzioni. Cambia solo il testo; «Applica» lo scrive sulle note. Controlla il risultato: le regole sono fatte per il testo stampato e ogni tanto non colgono una sillaba.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Lingua…', 'Inglese', 'Tedesco', 'Italiano', 'Latino'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'La lingua le cui regole di sillabazione dividono le parole. È impostata da xml:lang dove la codifica lo indica sul testo cantato, altrimenti è l’ultima lingua scelta.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} parole divise' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 parola divisa' },
+  meiToolboxLyricsHyphenatedNone: { text: 'nessuna parola divisa' },
+  meiToolboxLyricsHyphenatedKept: { text: 'già divise: {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'Non è stato possibile caricare le regole di sillabazione per la lingua «{language}».',
+  },
   meiToolboxLyricsApplied: { text: 'applicato' },
   meiToolboxLyricsUnderneath: {
     text: 'Il testo cantato nella codifica è cambiato da quando il campo di testo è stato modificato; «Applica» lo sovrascriverebbe come indicato nell’elenco.',

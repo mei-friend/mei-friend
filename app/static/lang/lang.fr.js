@@ -436,6 +436,24 @@ export const lang = {
     description:
       'Abandonne les modifications du champ de texte et affiche les paroles telles qu’elles figurent dans l’encodage.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Diviser en syllabes',
+    description:
+      'Place des traits d’union entre les syllabes des mots, selon les règles de césure de la langue choisie : dans le texte sélectionné, ou dans tout le texte. Les mots qui ont déjà un trait d’union restent tels quels, si bien qu’un second passage conserve vos corrections. Seul le texte change ; « Appliquer » l’écrit sur les notes. Vérifiez le résultat : les règles sont faites pour le texte imprimé et manquent de temps en temps une syllabe.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Langue…', 'Anglais', 'Allemand', 'Italien', 'Latin'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'La langue dont les règles de césure divisent les mots. Elle est tirée de xml:lang là où l’encodage l’indique sur les paroles ; sinon, c’est la langue choisie en dernier.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} mots divisés' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 mot divisé' },
+  meiToolboxLyricsHyphenatedNone: { text: 'aucun mot divisé' },
+  meiToolboxLyricsHyphenatedKept: { text: 'déjà divisés : {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'Les règles de césure pour la langue « {language} » n’ont pas pu être chargées.',
+  },
   meiToolboxLyricsApplied: { text: 'appliquées' },
   meiToolboxLyricsUnderneath: {
     text: 'Les paroles de l’encodage ont changé depuis la modification du champ de texte ; « Appliquer » les écraserait comme indiqué dans la liste.',

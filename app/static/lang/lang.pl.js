@@ -432,6 +432,22 @@ export const lang = {
     text: 'Wczytaj ponownie z kodowania',
     description: 'Odrzuca zmiany w polu tekstowym i pokazuje tekst słowny w postaci zapisanej w kodowaniu.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Podziel na sylaby',
+    description:
+      'Wstawia łączniki między sylaby wyrazów, według reguł dzielenia wyrazów wybranego języka: w zaznaczonym tekście albo w całym tekście. Wyrazy, które mają już łącznik, pozostają bez zmian, więc ponowne użycie zachowuje wprowadzone poprawki. Zmienia się tylko tekst; „Zastosuj” zapisuje go przy nutach. Sprawdź wynik: reguły powstały z myślą o tekście drukowanym i czasem pomijają sylabę.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Język…', 'Angielski', 'Niemiecki', 'Włoski', 'Łaciński'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'Język, według którego reguł dzielone są wyrazy. Jest ustawiany na podstawie xml:lang, jeśli kodowanie podaje go przy tekście słownym; w przeciwnym razie jest to język wybrany ostatnio.',
+  },
+  meiToolboxLyricsHyphenated: { text: 'podzielone wyrazy: {n}' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 wyraz podzielony' },
+  meiToolboxLyricsHyphenatedNone: { text: 'nie podzielono żadnego wyrazu' },
+  meiToolboxLyricsHyphenatedKept: { text: 'już podzielone: {n}' },
+  meiToolboxLyricsHyphenateFailed: { text: 'Nie udało się wczytać reguł dzielenia wyrazów dla języka: {language}.' },
   meiToolboxLyricsApplied: { text: 'zastosowano' },
   meiToolboxLyricsUnderneath: {
     text: 'Tekst słowny w kodowaniu zmienił się od czasu edycji pola tekstowego; „Zastosuj” nadpisałoby go zgodnie z listą.',

@@ -431,6 +431,24 @@ export const lang = {
     text: 'Recarrega des de la codificació',
     description: 'Descarta els canvis del camp de text i mostra la lletra tal com la té la codificació.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Separa en síl·labes',
+    description:
+      'Posa guionets entre les síl·labes de les paraules, segons les regles de partició de mots de la llengua triada: al text seleccionat, o a tot el text. Les paraules que ja tenen un guionet es queden tal com són, de manera que una segona passada conserva les vostres correccions. Només canvia el text; «Aplica» l’escriu a les notes. Comproveu el resultat: les regles estan fetes per a text imprès i de tant en tant se’ls escapa una síl·laba.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Llengua…', 'Anglès', 'Alemany', 'Italià', 'Llatí'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'La llengua amb les regles de partició de la qual se separen les paraules. S’estableix a partir de xml:lang allà on la codificació l’indica a la lletra; si no, és la llengua triada l’última vegada.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} paraules separades' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 paraula separada' },
+  meiToolboxLyricsHyphenatedNone: { text: 'cap paraula separada' },
+  meiToolboxLyricsHyphenatedKept: { text: 'ja separades: {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'No s’han pogut carregar les regles de partició de mots de la llengua «{language}».',
+  },
   meiToolboxLyricsApplied: { text: 'aplicada' },
   meiToolboxLyricsUnderneath: {
     text: 'La lletra de la codificació ha canviat des que es va editar el camp de text; «Aplica» la sobreescriuria tal com es llista.',

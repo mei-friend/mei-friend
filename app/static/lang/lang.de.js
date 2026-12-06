@@ -432,6 +432,22 @@ export const lang = {
     text: 'Aus Kodierung neu laden',
     description: 'Verwirft die Änderungen im Textfeld und zeigt den Liedtext so, wie er in der Kodierung steht.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Silben trennen',
+    description:
+      'Setzt Bindestriche zwischen die Silben der Wörter, nach den Trennregeln der gewählten Sprache: im ausgewählten Text, sonst im ganzen. Wörter, die schon einen Bindestrich haben, bleiben, wie sie sind; ein zweiter Durchgang lässt eigene Korrekturen also stehen. Nur der Text ändert sich; „Anwenden“ schreibt ihn an die Noten. Das Ergebnis bitte prüfen: Die Regeln sind für gedruckten Text gemacht und übersehen hin und wieder eine Silbe.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Sprache…', 'Englisch', 'Deutsch', 'Italienisch', 'Latein'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'Die Sprache, nach deren Trennregeln die Wörter geteilt werden. Sie wird aus xml:lang gesetzt, wo die Kodierung es am Liedtext angibt; sonst ist es die zuletzt gewählte Sprache.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} Wörter getrennt' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 Wort getrennt' },
+  meiToolboxLyricsHyphenatedNone: { text: 'kein Wort getrennt' },
+  meiToolboxLyricsHyphenatedKept: { text: 'bereits getrennt: {n}' },
+  meiToolboxLyricsHyphenateFailed: { text: 'Die Trennregeln für {language} konnten nicht geladen werden.' },
   meiToolboxLyricsApplied: { text: 'angewandt' },
   meiToolboxLyricsUnderneath: {
     text: 'Der Liedtext in der Kodierung hat sich geändert, seit das Textfeld bearbeitet wurde; „Anwenden“ würde ihn wie aufgelistet überschreiben.',

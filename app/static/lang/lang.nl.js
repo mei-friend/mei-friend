@@ -427,6 +427,22 @@ export const lang = {
     text: 'Opnieuw laden uit codering',
     description: 'Verwerpt de wijzigingen in het tekstveld en toont de liedtekst zoals hij in de codering staat.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Lettergrepen splitsen',
+    description:
+      'Zet koppeltekens tussen de lettergrepen van de woorden, volgens de afbreekregels van de gekozen taal: in de geselecteerde tekst, of in de hele tekst. Woorden die al een koppelteken hebben, blijven zoals ze zijn, zodat eigen correcties bij een tweede keer behouden blijven. Alleen de tekst verandert; “Toepassen” schrijft hem naar de noten. Controleer het resultaat: de regels zijn gemaakt voor gedrukte tekst en missen af en toe een lettergreep.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Taal…', 'Engels', 'Duits', 'Italiaans', 'Latijn'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'De taal waarvan de afbreekregels de woorden splitsen. Ze wordt overgenomen uit xml:lang waar de codering dat bij de liedtekst aangeeft; anders is het de laatst gekozen taal.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} woorden gesplitst' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 woord gesplitst' },
+  meiToolboxLyricsHyphenatedNone: { text: 'geen woord gesplitst' },
+  meiToolboxLyricsHyphenatedKept: { text: 'al gesplitst: {n}' },
+  meiToolboxLyricsHyphenateFailed: { text: 'De afbreekregels voor {language} konden niet worden geladen.' },
   meiToolboxLyricsApplied: { text: 'toegepast' },
   meiToolboxLyricsUnderneath: {
     text: 'De liedtekst in de codering is gewijzigd sinds het tekstveld is bewerkt; “Toepassen” zou hem overschrijven zoals opgesomd.',

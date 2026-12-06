@@ -413,6 +413,22 @@ export const lang = {
     text: 'エンコーディングから再読み込み',
     description: 'テキスト欄での変更を破棄し、エンコーディングにあるとおりの歌詞を表示します。',
   },
+  meiToolboxLyricsHyphenate: {
+    text: '音節に分ける',
+    description:
+      '選択した言語のハイフネーション規則に従って、単語の音節の間にハイフンを入れます。選択範囲があればその中の単語、なければテキスト全体が対象です。すでにハイフンのある単語はそのまま残るので、もう一度実行しても自分で直した箇所は保たれます。変わるのはテキストだけで、音符への書き込みは「適用」で行います。結果は必ず確認してください。規則は印刷用の文章のためのもので、ときどき音節を見落とします。',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['言語…', '英語', 'ドイツ語', 'イタリア語', 'ラテン語'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: '単語を分けるハイフネーション規則の言語です。エンコーディングの歌詞に xml:lang があればそこから設定され、なければ最後に選んだ言語になります。',
+  },
+  meiToolboxLyricsHyphenated: { text: '分割した単語 {n} 個' },
+  meiToolboxLyricsHyphenatedOne: { text: '分割した単語 1 個' },
+  meiToolboxLyricsHyphenatedNone: { text: '分割した単語なし' },
+  meiToolboxLyricsHyphenatedKept: { text: 'ハイフン入力済み {n} 個' },
+  meiToolboxLyricsHyphenateFailed: { text: '{language}のハイフネーション規則を読み込めませんでした。' },
   meiToolboxLyricsApplied: { text: '適用済み' },
   meiToolboxLyricsUnderneath: {
     text: 'テキスト欄を編集した後に、エンコーディング内の歌詞が変更されました。「適用」すると、一覧のとおりに上書きされます。',

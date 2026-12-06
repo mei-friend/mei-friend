@@ -429,6 +429,22 @@ export const lang = {
     text: 'Genindlæs fra kodningen',
     description: 'Kasserer ændringerne i tekstfeltet og viser sangteksten, som den står i kodningen.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Del i stavelser',
+    description:
+      'Sætter bindestreger mellem stavelserne i ordene efter orddelingsreglerne for det valgte sprog: i den markerede tekst eller i hele teksten. Ord, der allerede har en bindestreg, forbliver, som de er, så en ny gennemgang bevarer dine rettelser. Kun teksten ændres; »Anvend« skriver den til noderne. Kontrollér resultatet: reglerne er lavet til trykt tekst og overser nu og da en stavelse.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Sprog…', 'Engelsk', 'Tysk', 'Italiensk', 'Latin'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'Det sprog, hvis orddelingsregler deler ordene. Det sættes ud fra xml:lang, hvor kodningen angiver det ved sangteksten; ellers er det det senest valgte sprog.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} ord delt' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 ord delt' },
+  meiToolboxLyricsHyphenatedNone: { text: 'intet ord delt' },
+  meiToolboxLyricsHyphenatedKept: { text: 'allerede delt: {n}' },
+  meiToolboxLyricsHyphenateFailed: { text: 'Orddelingsreglerne for {language} kunne ikke indlæses.' },
   meiToolboxLyricsApplied: { text: 'anvendt' },
   meiToolboxLyricsUnderneath: {
     text: 'Sangteksten i kodningen er ændret, siden tekstfeltet blev redigeret; »Anvend« ville overskrive den som anført.',

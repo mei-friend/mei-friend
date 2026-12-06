@@ -424,6 +424,22 @@ export const lang = {
     text: 'Ponovno učitaj iz kodiranja',
     description: 'Odbacuje promjene u tekstnom polju i prikazuje pjevani tekst kakav je u kodiranju.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Rastavi na slogove',
+    description:
+      'Stavlja spojnice između slogova riječi, prema pravilima rastavljanja riječi odabranog jezika: u odabranom tekstu ili u cijelom tekstu. Riječi koje već imaju spojnicu ostaju kakve jesu, pa drugi prolaz čuva vaše ispravke. Mijenja se samo tekst; „Primijeni“ ga upisuje na note. Provjerite rezultat: pravila su napravljena za tiskani tekst i katkad propuste poneki slog.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Jezik…', 'Engleski', 'Njemački', 'Talijanski', 'Latinski'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'Jezik po čijim se pravilima rastavljaju riječi. Postavlja se iz xml:lang ondje gdje ga kodiranje navodi uz pjevani tekst; inače je to posljednji odabrani jezik.',
+  },
+  meiToolboxLyricsHyphenated: { text: 'rastavljene riječi: {n}' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 rastavljena riječ' },
+  meiToolboxLyricsHyphenatedNone: { text: 'nijedna riječ nije rastavljena' },
+  meiToolboxLyricsHyphenatedKept: { text: 'već rastavljene: {n}' },
+  meiToolboxLyricsHyphenateFailed: { text: 'Pravila rastavljanja riječi za jezik „{language}“ nisu se mogla učitati.' },
   meiToolboxLyricsApplied: { text: 'primijenjeno' },
   meiToolboxLyricsUnderneath: {
     text: 'Pjevani tekst u kodiranju promijenio se otkad je tekstno polje uređeno; „Primijeni“ bi ga prebrisalo kako je navedeno u popisu.',
