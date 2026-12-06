@@ -163,6 +163,7 @@ export const lang = {
   compareViewNoChanges: { text: 'Brak zmian' },
   compareViewPrevious: { text: 'Poprzednia zmiana' },
   compareViewNext: { text: 'Następna zmiana' },
+  compareViewIgnoreWhitespace: { text: 'Ignoruj zmiany spacji i tabulatorów (np. wcięcia)' },
   compareViewMaximize: { text: 'Maksymalizuj lub przywróć widok porównania' },
   compareViewClose: { text: 'Zamknij (Escape)' },
   compareViewRevert: { text: 'Cofnij tę zmianę do stanu z ostatniego commita' },

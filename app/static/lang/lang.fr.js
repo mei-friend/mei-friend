@@ -162,6 +162,7 @@ export const lang = {
   compareViewNoChanges: { text: 'Aucune modification' },
   compareViewPrevious: { text: 'Modification précédente' },
   compareViewNext: { text: 'Modification suivante' },
+  compareViewIgnoreWhitespace: { text: 'Ignorer les modifications d’espaces et de tabulations (p. ex. l’indentation)' },
   compareViewMaximize: { text: 'Agrandir ou restaurer la vue de comparaison' },
   compareViewClose: { text: 'Fermer (Échap)' },
   compareViewRevert: { text: 'Rétablir cette modification à l’état du dernier commit' },

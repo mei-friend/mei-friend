@@ -161,6 +161,7 @@ export const lang = {
   compareViewNoChanges: { text: 'Keine Änderungen' },
   compareViewPrevious: { text: 'Vorherige Änderung' },
   compareViewNext: { text: 'Nächste Änderung' },
+  compareViewIgnoreWhitespace: { text: 'Änderungen von Leerzeichen und Tabulatoren ignorieren (z. B. Einrückung)' },
   compareViewMaximize: { text: 'Vergleichsansicht maximieren oder wiederherstellen' },
   compareViewClose: { text: 'Schließen (Escape)' },
   compareViewRevert: { text: 'Diese Änderung auf den letzten Commit zurücksetzen' },

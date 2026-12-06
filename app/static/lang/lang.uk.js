@@ -154,6 +154,7 @@ export const lang = {
   compareViewNoChanges: { text: 'Немає змін' },
   compareViewPrevious: { text: 'Попередня зміна' },
   compareViewNext: { text: 'Наступна зміна' },
+  compareViewIgnoreWhitespace: { text: 'Ігнорувати зміни пробілів і табуляцій (напр., відступи)' },
   compareViewMaximize: { text: 'Розгорнути або відновити вікно порівняння' },
   compareViewClose: { text: 'Закрити (Escape)' },
   compareViewRevert: { text: 'Повернути цю зміну до стану останнього коміту' },
