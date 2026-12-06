@@ -1841,6 +1841,15 @@ input.urlResolves {
   opacity: 0.8;
 }
 
+/* Hyphenate and its language come before Apply, a little apart from it */
+.mtActions .mtLyricsLanguage {
+  align-self: center;
+}
+
+.mtActions button.btn.mtLyricsHyphenate {
+  margin-right: 0.8em;
+}
+
 .mtLyricsState.mtLyricsInSync {
   opacity: 0.8;
 }

@@ -1,0 +1,119 @@
+Hyphenation patterns from the hyph-utf8 package (TeX hyphenation patterns),
+and exceptions to them from the Moby Hyphenation List
+==========================================================================
+
+The files `hyph-*.tex` in the directory `hyphenation/` beside this notice are
+hyphenation patterns for TeX from the hyph-utf8 package:
+
+    https://www.hyphenation.org/tex
+    https://github.com/hyphenation/tex-hyphen
+    (directory hyph-utf8/tex/generic/hyph-utf8/patterns/tex/, branch master)
+
+They were downloaded on 2026-12-06 and are distributed here UNMODIFIED. Each
+file begins with its own header, which names its authors and copyright
+holders and contains the full text of its licence. That header is the
+authoritative notice for the file and has to stay in it.
+
+mei-friend reads these files as they are (app/static/lib/hyphenation.js) to
+divide the words of lyrics into syllables. mei-friend itself is published
+under the GNU AGPL 3.0; the pattern files remain under their own licences,
+which permit this use and redistribution as long as the copyright notice and
+the licence notice are kept: the MIT licence, and for American English a
+notice of its own, quoted below. (The Italian file offers the LPPL as an
+alternative; it is used here under the MIT licence.)
+
+
+hyphenation/hyph-de-1996.tex
+----------------------------
+
+Title:     German Hyphenation Patterns (Reformed Orthography, 2006)
+Version:   2024-02-28
+Authors:   Deutschsprachige Trennmustermannschaft <trennmuster@dante.de>
+Copyright: Copyright (c) 2013-2024
+           Stephan Hennig, Werner Lemberg, Günter Milde,
+           Sander van Geloven, Georg Pfeiffer, Gisbert W. Selke,
+           Tobias Wendorf, Keno Wehr
+Licence:   MIT (text in the file's header, and below)
+Source:    https://repo.or.cz/w/wortliste.git?a=commit;h=304aaa2188a75e57afe36bad0443d90a9c715b8e
+SHA-256:   374ad1ce3263f8a2791ec070ef9b516c532dae64456f3fb656e617e8ae53a9d3
+
+
+hyphenation/hyph-en-us.tex
+--------------------------
+
+Title:     Hyphenation patterns for American English
+Version:   2005-05-30
+Authors:   Gerard D.C. Kuiken; the file contains the patterns and exceptions of
+           Donald E. Knuth's hyphen.tex (patterns by Frank M. Liang)
+Copyright: Copyright (C) 1990, 2004, 2005 Gerard D.C. Kuiken
+Licence:   "Copying and distribution of this file, with or without modification,
+           are permitted in any medium without royalty provided the copyright
+           notice and this notice are preserved." (in the file's header)
+SHA-256:   f4ffcd96c5cbc886bdad23f95dcae8edc3cd3620eae62f7946eceda97c4e68f8
+
+
+hyphenation/exceptions-en-us.tex
+--------------------------------
+
+Not from hyph-utf8: a list of English words that the patterns above give the
+wrong number of syllables, each with its hyphens. It is made by mei-friend's
+tools/make-hyphenation-exceptions.mjs, and its word divisions are taken over
+unchanged from the Moby Hyphenation List by Grady Ward, which is in the public
+domain: "Public Domain material by grant from the author, January, 2001."
+(Project Gutenberg ebook 3204, https://www.gutenberg.org/ebooks/3204). The
+Moby list itself is not part of mei-friend.
+
+
+hyphenation/hyph-it.tex
+-----------------------
+
+Title:     Hyphenation patterns for Italian
+Version:   4.9 2014/04/22
+Authors:   Claudio Beccari
+Copyright: Copyright (C) 2008-2011 Claudio Beccari
+Licence:   MIT, or LPPL 1.3 or later, at the user's choice; used here under the
+           MIT licence (text in the file's header, and below)
+SHA-256:   6ce56ed6ed2ca7c0688838e366e6595e0429f984f4fc6e96ec045cebb1e76a47
+
+
+hyphenation/hyph-la-x-liturgic.tex
+----------------------------------
+
+Title:     Hyphenation patterns for liturgical Latin
+Version:   2019-02-04
+Authors:   Claudio Beccari; Monastery of Solesmes; Élie Roux
+Copyright: Copyright (C) 2016-2019 Claudio Beccari, Elie Roux
+Licence:   MIT (text in the file's header, and below)
+SHA-256:   60fea9390492d86bf701f77da8ac818a027da7ea9badb2965e9889ddeb95a5d0
+
+
+The MIT licence, as the German, Italian and Latin files state it
+----------------------------------------------------------------
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Adding a language
+-----------------
+
+Copy its file from the same place without changing it, add a section above
+with title, version, authors, copyright, licence and checksum as the file's
+header gives them, and check the licence first: most files of hyph-utf8 are
+under the MIT licence, some offer the LPPL as an alternative, a few have a
+licence of their own.

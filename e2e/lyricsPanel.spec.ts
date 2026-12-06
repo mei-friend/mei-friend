@@ -33,7 +33,11 @@ async function provideModules(page: Page) {
   await page.evaluate(() => {
     (window as any).lyricsModules = async () => {
       const main = document.querySelector('script[type="module"][src*="lib/main.js"]') as HTMLScriptElement;
-      return { main: await import(main.src), lyrics: await import(main.src.replace(/main\.js.*$/, 'lyrics.js')) };
+      return {
+        main: await import(main.src),
+        lyrics: await import(main.src.replace(/main\.js.*$/, 'lyrics.js')),
+        hyphenation: await import(main.src.replace(/main\.js.*$/, 'hyphenation.js')),
+      };
     };
   });
 }
@@ -912,5 +916,200 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     expect(await versesOf(page, 'a1')).toEqual([syl('A', 'i', 'd')]);
     expect(await versesOf(page, 'a4')).toEqual([syl('men', 't')]);
     await expect(state(page)).toContainText('in sync with the encoding');
+  });
+
+  const languageSelect = (page: Page) => page.locator('#mtLyricsLanguage');
+  const hyphenateButton = (page: Page) => page.locator('#mtLyricsHyphenate');
+  const storedLanguage = (page: Page) => page.evaluate(() => window.localStorage.getItem('mf-meiToolboxLyricsLanguage'));
+
+  async function openWithoutLyrics(page: Page) {
+    await openLocalMei(page, 'no-lyrics.mei', slursMei.replace(/<verse[\s\S]*?<\/verse>\s*/g, ''));
+    await expect(page.locator('g#a1')).toBeVisible();
+    await notationSettled(page);
+    await openTab(page);
+  }
+
+  test('3.13 Hyphenate divides the words of the text in the chosen language, as one edit of the field', async ({ page }) => {
+    await page.evaluate(() => window.localStorage.removeItem('mf-meiToolboxLyricsLanguage'));
+    await openWithoutLyrics(page);
+    const before = await editorValue(page);
+    // without a language, or without text, there is nothing to do
+    await expect(languageSelect(page)).toHaveValue('');
+    await expect(hyphenateButton(page)).toBeDisabled();
+    const plain = 'Im wunderschönen Monat Mai,\nals alle Knos-pen sprangen';
+    await textField(page).fill(plain);
+    await expect(hyphenateButton(page)).toBeDisabled();
+    await languageSelect(page).selectOption('de');
+    expect(await storedLanguage(page)).toBe('de');
+    // The patterns are no part of what the app loads: a language's file is fetched when it is
+    // first used, and only that one.
+    const patternFiles = () =>
+      page.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .map((entry) => entry.name)
+          .filter((name) => name.includes('/deps/hyphenation/'))
+          .map((name) => name.replace(/^.*\//, ''))
+      );
+    expect(await patternFiles()).toEqual([]);
+    await hyphenateButton(page).click();
+    const divided = 'Im wun-der-schö-nen Mo-nat Mai,\nals al-le Knos-pen spran-gen';
+    await expect(textField(page)).toHaveValue(divided);
+    expect(await patternFiles()).toEqual(['hyph-de-1996.tex']);
+    // the counts follow, and say what was done
+    await expect(count(page)).toHaveText('Text: 15 syllables on 15 notes · 4 words divided, already hyphenated: 1');
+    // only the text has changed, and one undo in the field takes the hyphens out again
+    expect(await editorValue(page)).toBe(before);
+    await expect(textField(page)).toBeFocused();
+    await page.evaluate(() => document.execCommand('undo'));
+    await expect(textField(page)).toHaveValue(plain);
+    // what Hyphenate said is gone once the text is another
+    await expect(count(page)).toHaveText('Text: 9 syllables on 9 notes');
+    // a second run finds nothing to do
+    await hyphenateButton(page).click();
+    await expect(textField(page)).toHaveValue(divided);
+    await hyphenateButton(page).click();
+    await expect(textField(page)).toHaveValue(divided);
+    await expect(count(page)).toContainText('no word divided, already hyphenated: 5');
+  });
+
+  test('3.14 With a selection, Hyphenate divides only the words it touches', async ({ page }) => {
+    await page.evaluate(() => window.localStorage.setItem('mf-meiToolboxLyricsLanguage', 'de'));
+    await openWithoutLyrics(page);
+    await expect(languageSelect(page)).toHaveValue('de'); // the language chosen last
+    await textField(page).fill('Knospen sprangen wunderschönen');
+    await textField(page).evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(10, 12));
+    await hyphenateButton(page).click(); // the click leaves the selection to the field
+    await expect(textField(page)).toHaveValue('Knospen spran-gen wunderschönen');
+    await expect(count(page)).toContainText('1 word divided');
+  });
+
+  test('3.15 The language follows xml:lang on the lyrics; without it, it is the one chosen last', async ({ page }) => {
+    await page.evaluate(() => window.localStorage.setItem('mf-meiToolboxLyricsLanguage', 'de'));
+    const withLanguage = (tag: string) => slursMei.replace('<mdiv', '<mdiv xml:lang="' + tag + '"');
+    const open = async (name: string, mei: string) => {
+      await openLocalMei(page, name, mei);
+      await expect(page.locator('g#a1')).toBeVisible();
+      await notationSettled(page);
+      await openTab(page);
+      await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    };
+    // the fixture names no language
+    await openTab(page);
+    await expect(languageSelect(page)).toHaveValue('de');
+    // Latin, said somewhere above the lyrics; a regional subtag does not matter
+    await open('latin.mei', withLanguage('la-VA'));
+    await expect(languageSelect(page)).toHaveValue('la');
+    await hyphenateButton(page).click(); // the lyrics of the encoding are divided already
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    await expect(count(page)).toContainText('no word divided');
+    // the nearest xml:lang decides: here, the one on the verse of the start note
+    await open('verse.mei', withLanguage('la').replace('<verse', '<verse xml:lang="de"'));
+    await expect(languageSelect(page)).toHaveValue('de');
+    // a language that is not on offer leaves the choice to the user, rather than taking the wrong rules
+    await open('french.mei', withLanguage('fr'));
+    await expect(languageSelect(page)).toHaveValue('');
+    await expect(hyphenateButton(page)).toBeDisabled();
+    // what the user chooses stays while the text belongs to the same place, and is remembered
+    await languageSelect(page).selectOption('la');
+    await textField(page).fill('Gloria');
+    await expect(state(page)).toContainText('not applied');
+    await expect(languageSelect(page)).toHaveValue('la');
+    expect(await storedLanguage(page)).toBe('la');
+    await hyphenateButton(page).click();
+    await expect(textField(page)).toHaveValue('Glo-ri-a');
+  });
+});
+
+test.describe('4 Dividing words into syllables', () => {
+  // hyphenates words, or a text, with the patterns of a TeX file given as text
+  async function divide(page: Page, tex: string, words: string[], language = {}) {
+    return page.evaluate(
+      async ({ tex, words, language }) => {
+        const { hyphenation } = await (window as any).lyricsModules();
+        const patterns = hyphenation.parsePatterns(tex);
+        return words.map((word) => hyphenation.hyphenateWord(word, patterns, language));
+      },
+      { tex, words, language }
+    );
+  }
+  // the same with the patterns of a language that the app offers, as the app loads them
+  async function divideText(page: Page, code: string, text: string, from = 0, to = 0) {
+    return page.evaluate(
+      async ({ code, text, from, to }) => {
+        const { hyphenation } = await (window as any).lyricsModules();
+        const patterns = await hyphenation.loadPatterns(code);
+        return hyphenation.hyphenateLyricsText(text, patterns, hyphenation.languages[code], from, to);
+      },
+      { code, text, from, to }
+    );
+  }
+
+  test('4.1 Patterns are read from a TeX file and applied by Liang\'s rule', async ({ page }) => {
+    // a break before ba, na, ma and st; none after an a that begins a word and is followed by na
+    const tex = '% a comment with 1xx in it\n\\patterns{ % and another\n1ba 1na 1ma 1st\n.a2na }\n\\hyphenation{ba-nana}';
+    expect(await divide(page, tex, ['cabana', 'Cabana', 'anana', 'banana', 'Banana'])).toEqual([
+      'ca-ba-na',
+      'Ca-ba-na', // capitals stay
+      'ana-na', // the higher number wins, and an even one forbids
+      'ba-nana', // a word listed as an exception is divided as listed
+      'Ba-nana',
+    ]);
+    // a single letter may be a syllable; letters without a vowel may not
+    expect(await divide(page, tex, ['ama', 'bast', 'st'])).toEqual(['a-ma', 'bast', 'st']);
+  });
+
+  test('4.2 German and Latin as the app offers them', async ({ page }) => {
+    const german = await divideText(page, 'de', 'Im wunderschönen Monat Mai, als alle Knospen sprangen, Abend, Ufer; »Glocke«');
+    expect(german.text).toBe('Im wun-der-schö-nen Mo-nat Mai, als al-le Knos-pen spran-gen, A-bend, U-fer; »Glo-cke«');
+    expect(german).toMatchObject({ divided: 8, kept: 0, whole: 3 });
+    // an apostrophe for a vowel that was dropped divides, one before a last consonant does not
+    expect((await divideText(page, 'de', 'heil\'ge Nacht, ich hab\'s geseh\'n, mächt’ger')).text).toBe(
+      'heil\'-ge Nacht, ich hab\'s ge-seh\'n, mächt’-ger'
+    );
+    // English: the patterns alone would leave ever, over and away whole, and write Hal-lelu-jah; a
+    // list of the words they get wrong is loaded with them
+    expect(
+      (await divideText(page, 'en', 'Amazing grace! How sweet the sound; Hallelujah, for ever and ever, over the river and away. Don\'t worry'))
+        .text
+    ).toBe('A-maz-ing grace! How sweet the sound; Hal-le-lu-jah, for ev-er and ev-er, o-ver the riv-er and a-way. Don\'t wor-ry');
+    const fetched = await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .map((entry) => entry.name.replace(/^.*\//, ''))
+        .filter((name) => name.includes('en-us'))
+        .sort()
+    );
+    expect(fetched).toEqual(['exceptions-en-us.tex', 'hyph-en-us.tex']);
+    // Italian: its patterns know the apostrophe, which belongs to the syllable after it
+    expect((await divideText(page, 'it', 'Che farò senza Euridice? Una furtiva lagrima; m\'amò, l’onore dell\'amore')).text).toBe(
+      'Che fa-rò sen-za Eu-ri-di-ce? U-na fur-ti-va la-gri-ma; m\'a-mò, l’o-no-re del-l\'a-mo-re'
+    );
+    // Latin as it is sung: vowels that meet are two syllables, ae and oe one
+    expect((await divideText(page, 'la', 'Kyrie eleison. Requiem aeternam dona eis, Domine: Amen. Poena caeli')).text).toBe(
+      'Ky-ri-e e-le-i-son. Re-qui-em ae-ter-nam do-na e-is, Do-mi-ne: A-men. Poe-na cae-li'
+    );
+    // accents may be written as part of the letter or after it, as a combining mark
+    const acute = String.fromCharCode(0x301);
+    const diaeresis = String.fromCharCode(0x308);
+    expect((await divideText(page, 'la', `Dómine, sæculórum; Do${acute}mine`)).text).toBe(`Dó-mi-ne, sæ-cu-ló-rum; Do${acute}-mi-ne`);
+    expect((await divideText(page, 'de', `U${diaeresis}bermut, scho${diaeresis}nen`)).text).toBe(
+      `U${diaeresis}ber-mut, scho${diaeresis}-nen` // not Ü-ber: the patterns do not split it off
+    );
+  });
+
+  test('4.3 What is marked up already stays as it is, and only hyphens are added', async ({ page }) => {
+    // a word with a hyphen, also where it goes on after an underscore; underscores, asterisks, braces, backslashes
+    const marked = await divideText(page, 'de', 'Wun-derschönen Monat_ _ * {Mai en}- fro- _ her Knospen\n  Wasser\\-fall\tsprangen');
+    expect(marked.text).toBe('Wun-derschönen Mo-nat_ _ * {Mai en}- fro- _ her Knos-pen\n  Wasser\\-fall\tspran-gen');
+    expect(marked).toMatchObject({ divided: 3, kept: 1 }); // fro- goes on from the syllable in braces
+    // a second run changes nothing, and counts what it left alone
+    const again = await divideText(page, 'de', marked.text);
+    expect(again.text).toBe(marked.text);
+    expect(again).toMatchObject({ divided: 0, kept: 4 });
+    // only the words that the selection touches
+    const text = 'Knospen sprangen wunderschönen';
+    expect((await divideText(page, 'de', text, 10, 12)).text).toBe('Knospen spran-gen wunderschönen');
+    expect((await divideText(page, 'de', text, 6, 9)).text).toBe('Knos-pen spran-gen wunderschönen');
   });
 });

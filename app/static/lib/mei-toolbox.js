@@ -27,6 +27,7 @@ import { conversionGroups } from './attribute-conversion.js';
 import * as dutils from './dom-utils.js';
 import * as e from './editor.js';
 import { ingestFacsimile } from './facsimile.js';
+import * as hyphenation from './hyphenation.js';
 import * as lyrics from './lyrics.js';
 import { addModifyerKeys, adjustCtrlMenuOverflow, hideAllOverflowContents, wrapControlMenu } from './control-menu.js';
 import {
@@ -147,6 +148,7 @@ const storageKey = {
   transposeDirective: 'mf-meiToolboxTransposeDirective',
   lyricsPerSlur: 'mf-meiToolboxLyricsPerSlur',
   lyricsPerSlurKept: 'mf-meiToolboxLyricsPerSlurKept', // the encodings for which the user switched it on, see lyricsSlurKept()
+  lyricsLanguage: 'mf-meiToolboxLyricsLanguage', // the language last chosen for Hyphenate
 };
 
 const BUDGET_MS = 30; // work per time slice before yielding to the GUI
@@ -172,8 +174,14 @@ const panes = {}; // tab -> pane object, see buildPane()
 // the encoding has when the two were last compared, and fieldText is what the field held
 // then (see lyricsFieldInSync()); underneath says that the lyrics of the
 // encoding have changed while the field held other text; applying, that the tab is
-// writing to the encoding itself
+// writing to the encoding itself, or to the text field. languageFor is the place (start note,
+// verse, and what the encoding says there) for which the language of Hyphenate was last set,
+// see updateLyricsLanguage(); note is what Hyphenate has to say about its last run, shown
+// while the field holds the text that run left (noteText).
 const lyricsScope = {
+  languageFor: null,
+  note: '',
+  noteText: '',
   startId: '',
   endId: '',
   auto: false,
@@ -829,6 +837,113 @@ export function applyLyricsText() {
 } // applyLyricsText()
 
 /**
+ * Lyrics tab: puts hyphens between the syllables of the words in the text
+ * field, by the hyphenation patterns of the chosen language: of the words the
+ * selection touches, or of all words without a selection. Only the text field
+ * changes, as one edit that undo in the field takes back; Apply writes it. See
+ * hyphenation.hyphenateLyricsText() for what is left alone.
+ * @returns {Promise<Object|null>} what hyphenateLyricsText() returned, null if
+ * there was nothing to do or the patterns could not be loaded
+ */
+export async function hyphenateLyricsText() {
+  openToolbox('lyrics');
+  const p = panes.lyrics;
+  const code = p.language.value;
+  if (!hyphenation.languages[code] || !p.text.value.trim()) return null;
+  const languageName = p.language.selectedOptions[0]?.textContent || code;
+  let patterns;
+  p.hyphenate.disabled = true; // while the patterns are fetched, at the first use of a language
+  try {
+    patterns = await hyphenation.loadPatterns(code);
+  } catch (err) {
+    console.warn('Hyphenation patterns for ' + code + ' could not be loaded: ', err);
+    v.showAlert(
+      t('meiToolboxLyricsHyphenateFailed', 'The hyphenation rules for {language} could not be loaded.').replace(
+        '{language}',
+        languageName
+      ),
+      'warning'
+    );
+    return null;
+  } finally {
+    p.hyphenate.disabled = false;
+  }
+  const text = p.text.value;
+  const from = p.text.selectionStart;
+  const to = p.text.selectionEnd;
+  const result = hyphenation.hyphenateLyricsText(text, patterns, hyphenation.languages[code], from, to);
+  if (result.text !== text) {
+    // The part that differs is replaced as an edit of the field like one typed, so that undo in
+    // the field takes it back in one step (setting the value would drop the field's history).
+    let start = 0;
+    while (start < text.length && text[start] === result.text[start]) start++;
+    let end = 0; // counted from the end of either text
+    const changed = result.text;
+    while (end < text.length - start && text[text.length - 1 - end] === changed[changed.length - 1 - end]) end++;
+    lyricsScope.applying = true; // the tab's own edit: compared below, not after the pause of typing
+    try {
+      p.text.focus();
+      p.text.setSelectionRange(start, text.length - end);
+      const done = document.execCommand('insertText', false, changed.slice(start, changed.length - end));
+      if (!done || p.text.value !== changed) p.text.value = changed;
+    } finally {
+      lyricsScope.applying = false;
+    }
+  }
+  const notes = [];
+  if (result.divided === 1) {
+    notes.push(t('meiToolboxLyricsHyphenatedOne', '1 word divided'));
+  } else if (result.divided > 1) {
+    notes.push(t('meiToolboxLyricsHyphenated', '{n} words divided').replace('{n}', result.divided));
+  } else {
+    notes.push(t('meiToolboxLyricsHyphenatedNone', 'no word divided'));
+  }
+  if (result.kept > 0) {
+    notes.push(t('meiToolboxLyricsHyphenatedKept', 'already hyphenated: {n}').replace('{n}', result.kept));
+  }
+  lyricsScope.note = notes.join(', ');
+  lyricsScope.noteText = p.text.value;
+  refreshLyrics('text');
+  return result;
+} // hyphenateLyricsText()
+
+/**
+ * Lyrics tab: the language of the lyrics as the encoding says it, by the
+ * nearest xml:lang on the syllable of the start note, its verse, or an element
+ * that contains them.
+ * @returns {string|null} a language that Hyphenate offers; '' if the encoding
+ * names another one; null if it names none
+ */
+function lyricsLanguageOfEncoding() {
+  const host = lyricsScope.startId && v.xmlDoc ? lyrics.findHost(v.xmlDoc, lyricsScope.startId) : null;
+  if (!host) return null;
+  const syllable = lyrics.readSyllable(host, panes.lyrics.verse.value);
+  for (let node = syllable.syl || syllable.verse || host; node && node.nodeType === 1; node = node.parentNode) {
+    const tag = node.getAttribute('xml:lang');
+    if (tag) return hyphenation.languageForTag(tag);
+  }
+  return null;
+} // lyricsLanguageOfEncoding()
+
+/**
+ * Lyrics tab: sets the language of Hyphenate where the text has come to belong
+ * to another place: to what the encoding says there (no language, if it names
+ * one that is not on offer), else to the language chosen last. A language the
+ * user chooses stays until then.
+ */
+function updateLyricsLanguage() {
+  const p = panes.lyrics;
+  const encoded = lyricsLanguageOfEncoding();
+  const place = [lyricsScope.startId, p.verse.value, String(encoded)].join('|'); // "null": none named
+  if (place !== lyricsScope.languageFor) {
+    lyricsScope.languageFor = place;
+    const stored = load(storageKey.lyricsLanguage, '');
+    p.language.value = encoded !== null ? encoded : hyphenation.languages[stored] ? stored : '';
+  }
+  p.hyphenate.disabled = !p.language.value || !p.text.value.trim();
+} // updateLyricsLanguage()
+
+/**
  * Lyrics tab: sets the start note to where the encoding has lyrics, so that the tab
  * opens with them: the first note that carries a syllable, on the staff and layer of
  * the selected note if that has lyrics, else on the first that has; in the lowest
@@ -1023,6 +1138,9 @@ function refreshLyrics(reason = 'encoding', applied = null) {
   lyricsScope.fieldText = p.text.value;
 
   p.showScope();
+  updateLyricsLanguage();
+  // what Hyphenate said about its run stands, beside the counts, while the field holds the text it left
+  if (p.text.value !== lyricsScope.noteText) lyricsScope.note = '';
   // the count of syllables and notes, and how text and encoding stand to each other
   const tokens = lyrics.parseLyricsText(p.text.value);
   const counts = [
@@ -1046,6 +1164,7 @@ function refreshLyrics(reason = 'encoding', applied = null) {
   } else if (!lyricsScope.startId && p.text.value.trim()) {
     states.push(t('meiToolboxLyricsNotWritten', 'not in the encoding yet'));
   }
+  if (lyricsScope.note) counts.push(lyricsScope.note);
   p.lyricsCount.textContent = counts.join(' · ');
   p.lyricsState.textContent = states.join(' · ');
   // Text that the encoding does not have (yet) is marked wherever it can be overlooked: on the
@@ -2147,7 +2266,8 @@ function buildLyricsOptions(content, p) {
   p.text.dataset.langTitle = 'meiToolboxLyricsInfo'; // the syntax; the list says it, too, until a start note is set
   let textTimeout = null;
   p.text.addEventListener('input', () => {
-    if (lyricsScope.applying) return; // the tab's own edit after an Apply, compared there
+    if (lyricsScope.applying) return; // the tab's own edit after an Apply or by Hyphenate, compared there
+    p.hyphenate.disabled = !p.language.value || !p.text.value.trim();
     clearTimeout(textTimeout);
     textTimeout = setTimeout(() => refreshLyrics('text'), 200);
   });
@@ -2158,6 +2278,29 @@ function buildLyricsOptions(content, p) {
   const buttons = actions([{ lang: 'meiToolboxLyricsApplyButton', action: () => applyLyricsText() }]);
   p.apply = buttons.querySelector('button');
   p.apply.id = 'mtLyricsApply';
+  // Dividing the words into syllables comes before applying them: a language and a button. The
+  // labels of the languages are in the order of hyphenation.languages, after "no language".
+  p.language = el('select', 'mtLyricsLanguage');
+  p.language.id = 'mtLyricsLanguage';
+  p.language.dataset.langLabels = 'meiToolboxLyricsLanguage';
+  p.language.dataset.langTitle = 'meiToolboxLyricsLanguageInfo';
+  ['', ...Object.keys(hyphenation.languages)].forEach((code) => {
+    const option = el('option', '', code);
+    option.value = code;
+    p.language.appendChild(option);
+  });
+  p.language.addEventListener('change', () => {
+    save(storageKey.lyricsLanguage, p.language.value); // the user's choice, for the next time
+    p.hyphenate.disabled = !p.language.value || !p.text.value.trim();
+  });
+  p.hyphenate = el('button', 'btn mtLyricsHyphenate');
+  p.hyphenate.id = 'mtLyricsHyphenate';
+  p.hyphenate.dataset.lang = 'meiToolboxLyricsHyphenate';
+  p.hyphenate.disabled = true;
+  // the selection of the text field must outlive the click: the button does not take the focus
+  p.hyphenate.addEventListener('mousedown', (ev) => ev.preventDefault());
+  p.hyphenate.addEventListener('click', () => hyphenateLyricsText());
+  buttons.prepend(p.language, p.hyphenate);
   // only there while the text field differs from the encoding
   p.reload = el('button', 'btn');
   p.reload.id = 'mtLyricsReload';

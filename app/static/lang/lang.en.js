@@ -455,6 +455,23 @@ export const lang = {
     text: 'Reload from encoding',
     description: 'Drops the changes in the text field and shows the lyrics as the encoding has them.',
   },
+  meiToolboxLyricsHyphenate: {
+    text: 'Hyphenate',
+    description:
+      'Puts hyphens between the syllables of the words, by the hyphenation rules of the chosen language: in the selected text, or in all of it. Words that already have a hyphen stay as they are, so a second run keeps your corrections. Only the text changes; Apply writes it to the notes. Do check the result: the rules are made for printed text, and now and then miss a syllable.',
+  },
+  meiToolboxLyricsLanguage: {
+    // in the order of the languages in hyphenation.js, after the entry for no language
+    labels: ['Language…', 'English', 'German', 'Italian', 'Latin'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'The language whose hyphenation rules divide the words. It is set from xml:lang where the encoding has it on the lyrics, else it is the language chosen last.',
+  },
+  meiToolboxLyricsHyphenated: { text: '{n} words divided' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 word divided' },
+  meiToolboxLyricsHyphenatedNone: { text: 'no word divided' },
+  meiToolboxLyricsHyphenatedKept: { text: 'already hyphenated: {n}' },
+  meiToolboxLyricsHyphenateFailed: { text: 'The hyphenation rules for {language} could not be loaded.' },
   meiToolboxLyricsApplied: { text: 'applied' },
   meiToolboxLyricsUnderneath: {
     text: 'The lyrics in the encoding have changed since the text field was edited; Apply would overwrite them as listed.',
