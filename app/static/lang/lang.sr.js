@@ -368,6 +368,98 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Транспоновано: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'Напомена о транспозицији уписана је у pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'Напомена о транспозицији уклоњена је из pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Певани текст',
+    description:
+      'Певани текст једне строфе једног нотног система као обичан текст. Текстуално поље приказује певани текст од почетне ноте надаље; ту га уређујте, уписујте или налепите, а „Примени“ га уписује на ноте.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Један слог по ноти, на пример: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Цртица спаја слогове једне речи, доња црта продужава слог на још једну ноту, звездица оставља ноту без слога. Слогови у витичастим заградама садрже ознаке или елизију и остају какви јесу.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Почни од изабране ноте',
+    description:
+      'Узима ноту, акорд или слог изабран у нотацији као место на којем текст почиње и приказује певани текст одатле до краја нотног система. Ако је изабрано више нота једног нотног система, текст важи за распон од прве до последње од њих.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Још нема почетне ноте: изаберите ноту у нотацији, затим кликните на „Почни од изабране ноте“.',
+  },
+  meiToolboxLyricsStartLost: { text: 'Почетна нота {id} више није у кодирању; молимо поставите је поново.' },
+  meiToolboxLyricsEndLost: {
+    text: 'Нота којом се распон завршава више није у овом нотном систему; молимо поново поставите почетну ноту.',
+  },
+  meiToolboxLyricsMeasure: { text: 'т. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Нотни систем {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'слој {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'строфа {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'од {note}' },
+  meiToolboxLyricsScopeTo: { text: 'до {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'до краја нотног система' },
+  meiToolboxLyricsVerse: {
+    text: 'Строфа',
+    description: 'Број строфе која се приказује и уписује.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Један слог по легато луку',
+    description:
+      'Ноте под легато луком заједно добијају један слог, па мелизму означеном легато луком нису потребне доње црте. Промена ове опције изнова распоређује текст под ноте: ако слогови тиме дођу на друге ноте, „Примени“ их уписује; „Поново учитај из кодирања“ приказује певани текст онако како га опција чита. Слогови које кодирање има на нотама под легато луком приказују се у тексту; када је опција укључена, „Примени“ премешта певани текст на један слог по легато луку.',
+  },
+  meiToolboxLyricsCountText: { text: 'Текст – слогова: {syllables}, нота: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'нота тамо: {notes}' },
+  meiToolboxLyricsInSync: { text: 'усклађено са кодирањем' },
+  meiToolboxLyricsNotApplied: { text: 'непримењене измене: {n}' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 непримењена измена' },
+  meiToolboxLyricsNotWritten: { text: 'још није у кодирању: поставите почетну ноту, затим примените' },
+  meiToolboxLyricsTabDirty: { text: 'Текст у овој картици има измене које нису примењене на кодирање.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Примени',
+    description:
+      'Уписује текст на ноте, од почетне ноте надаље, као један корак који се може поништити. Текст је све што постоји у свом распону: ноте које оставља без слога губе свој.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Поново учитај из кодирања',
+    description: 'Одбацује измене у текстуалном пољу и приказује певани текст какав је у кодирању.',
+  },
+  meiToolboxLyricsApplied: { text: 'примењено' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Певани текст у кодирању променио се откако је текстуално поље уређено; „Примени“ би га заменило како је наведено на списку.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Слогови у витичастим заградама: {n}. Садрже ознаке или елизију, овде се не могу уређивати и морају остати на својим нотама.',
+  },
+  meiToolboxLyricsNothing: { text: 'Текстуално поље садржи исто што и кодирање.' },
+  meiToolboxLyricsMore: { text: '… и још {n}' },
+  meiToolboxLyricsSummary: { text: 'Слогови ({syllables})' },
+  meiToolboxLyricsUnchanged: { text: '{n} непромењено' },
+  meiToolboxLyricsAdded: { text: '{n} додато' },
+  meiToolboxLyricsChanged: { text: '{n} промењено' },
+  meiToolboxLyricsRemoved: { text: '{n} уклоњено' },
+  meiToolboxLyricsExtenders: { text: 'продужне линије: {added} додато, {dropped} уклоњено' },
+  meiToolboxLyricsProblemsTest: { text: 'проблеми: {n} – „Примени“ не би ништа уписало' },
+  meiToolboxLyricsProblems: { text: 'проблеми: {n} – ништа није уписано' },
+  meiToolboxLyricsLeftOver: { text: 'слогови без ноте: {n}' },
+  meiToolboxLyricsDropped: { text: 'слогови изостављени због недостатка нота: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Слогови без ноте, који би били изостављени ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Слогови изостављени због недостатка нота ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'носи слог {syllable}, који се овде не може уређивати; текст га мора задржати, у витичастим заградама, на овој ноти.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} није оно што ова нота носи; слог у витичастим заградама овде се не може мењати ни премештати.',
+  },
+  meiToolboxLyricsNoId: { text: 'нема xml:id, па упис није могућ; прво додајте xml:id-ове у картици Ид-ови.' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Ноте под легато луком које носе слог: {n}. Када је укључено „Један слог по легато луку“, „Примени“ изнова распоређује певани текст, по један слог по легато луку; искључите опцију да остане где јесте.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'под легато луком' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '„Један слог по легато луку“ искључено је за ово кодирање јер оно има слогове на нотама под легато луковима ({n}). Укључите опцију да се певани текст распореди изнова, по један слог по легато луку.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Легато лукови без почетне и завршне ноте (@startid, @endid), који нису прочитани као мелизми: {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Поправи {n} приказаних' },
   codeCheckerIgnoreShown: { text: 'Занемари {n} приказаних' },
@@ -453,6 +545,7 @@ export const lang = {
   addTempoText: { text: 'Темпо' },
   addDirectiveText: { text: 'Директива' },
   addDynamicsText: { text: 'Динамика' },
+  addLyricsText: { text: 'Певани текст' },
   addSlurText: { text: 'Легато лук' },
   addTieText: { text: 'Лук' },
   addCrescendoHairpinText: { text: 'Кресцендо' },
@@ -1580,6 +1673,23 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— циљ није пронађен у кодирању' },
   codeCheckerLinkingAttrEmpty: { text: '— атрибут повезивања нема вредност' },
   codeCheckerPlistMultipleBlanks: { text: '— садржи вишеструке или сувишне размаке између ставки' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Изаберите ноту, акорд или слог да бисте унели певани текст.' },
+  lyricsEntryMarkup: { text: 'Овај слог садржи ознаке; молимо уредите га у кодирању.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Ова нота носи више слогова у једној строфи; молимо уредите их у кодирању.',
+  },
+  lyricsEntryEndOfLine: { text: 'Достигнута је последња нота; преостало налепљених слогова: {n}.' },
+  lyricsEntryNotWritten: { text: 'Слог није могао да буде уписан у кодирање.' },
+  lyricsEntryNotShown: { text: 'Унос певаног текста је завршен јер његова нота није могла да се прикаже у нотацији.' },
+  lyricsEntryPull: { text: 'Повуци: кликните или превуците да бисте овај слог и оне иза њега преместили на ранију ноту' },
+  lyricsEntryPush: { text: 'Гурни: кликните или превуците да бисте овај слог и оне иза њега преместили на каснију ноту' },
+  lyricsEntryNoPull: { text: 'Певани текст може се повући само на ноту без слога непосредно испред њега.' },
+  lyricsEntryNoPush: {
+    text: 'Певани текст може се гурнути само тамо где пре следеће паузе следи нота без слога.',
+  },
+  lyricsEntryNothingToMove: { text: 'Овде нема слога који би се могао гурнути или повући.' },
 
   // Упозорење за недостајућим идентификаторима
   missingIdsWarningAlert: {

@@ -368,6 +368,98 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Транспоновано: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'Примітку про транспонування записано до pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'Примітку про транспонування вилучено з pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Вокальний текст',
+    description:
+      'Вокальний текст однієї строфи нотного стану у вигляді звичайного тексту. Текстове поле показує вокальний текст від початкової ноти; редагуйте, вводьте або вставляйте його там, а «Застосувати» запише його до нот.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Один склад на ноту, наприклад: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Дефіс з’єднує склади слова, знак підкреслення продовжує склад ще на одну ноту, зірочка залишає ноту без складу. Склади у фігурних дужках містять розмітку або елізію й залишаються без змін.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Почати з вибраної ноти',
+    description:
+      'Бере ноту, акорд або склад, вибрані в нотації, за місце, де починається текст, і показує вокальний текст звідти до кінця нотного стану. Якщо вибрано кілька нот одного нотного стану, текст охоплює відрізок від першої до останньої з них.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Початкової ноти ще немає: виберіть ноту в нотації, потім натисніть «Почати з вибраної ноти».',
+  },
+  meiToolboxLyricsStartLost: { text: 'Початкової ноти {id} більше немає в кодуванні; задайте її знову.' },
+  meiToolboxLyricsEndLost: {
+    text: 'Ноти, якою закінчується відрізок, більше немає на цьому нотному стані; задайте початкову ноту знову.',
+  },
+  meiToolboxLyricsMeasure: { text: 'т. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Нотний стан {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'шар {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'строфа {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'від {note}' },
+  meiToolboxLyricsScopeTo: { text: 'до {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'до кінця нотного стану' },
+  meiToolboxLyricsVerse: {
+    text: 'Строфа',
+    description: 'Номер строфи, яку показано і яка записується.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Один склад на лігу',
+    description:
+      'Ноти під лігою разом отримують один склад, тож розспів, позначений лігою, не потребує знаків підкреслення. Перемикання цього параметра наново розкладає текст під нотами: якщо через це склади потрапляють на інші ноти, «Застосувати» їх запише; «Перезавантажити з кодування» показує вокальний текст так, як його читає цей параметр. Склади, які в кодуванні стоять на нотах під лігою, показано в тексті; коли параметр увімкнено, «Застосувати» зводить вокальний текст до одного складу на лігу.',
+  },
+  meiToolboxLyricsCountText: { text: 'Текст: складів — {syllables}, займають нот — {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'нот у відрізку: {notes}' },
+  meiToolboxLyricsInSync: { text: 'збігається з кодуванням' },
+  meiToolboxLyricsNotApplied: { text: 'незастосованих змін: {n}' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 незастосована зміна' },
+  meiToolboxLyricsNotWritten: { text: 'ще немає в кодуванні: задайте початкову ноту, потім застосуйте' },
+  meiToolboxLyricsTabDirty: { text: 'Текст на цій вкладці має зміни, не застосовані до кодування.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Застосувати',
+    description:
+      'Записує текст до нот, починаючи з початкової ноти, одним кроком, який можна скасувати. У своєму відрізку текст — це все, що є: ноти, які він залишає без складу, втрачають свій.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Перезавантажити з кодування',
+    description: 'Відкидає зміни в текстовому полі й показує вокальний текст таким, яким він є в кодуванні.',
+  },
+  meiToolboxLyricsApplied: { text: 'застосовано' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Вокальний текст у кодуванні змінився після редагування текстового поля; кнопка «Застосувати» перезаписала б його, як показано в списку.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Складів, записаних у фігурних дужках: {n}. Вони містять розмітку або елізію, їх не можна редагувати тут, і вони мають залишатися на своїх нотах.',
+  },
+  meiToolboxLyricsNothing: { text: 'Текстове поле містить те саме, що й кодування.' },
+  meiToolboxLyricsMore: { text: '… і ще {n}' },
+  meiToolboxLyricsSummary: { text: 'Склади ({syllables})' },
+  meiToolboxLyricsUnchanged: { text: '{n} без змін' },
+  meiToolboxLyricsAdded: { text: '{n} додано' },
+  meiToolboxLyricsChanged: { text: '{n} змінено' },
+  meiToolboxLyricsRemoved: { text: '{n} вилучено' },
+  meiToolboxLyricsExtenders: { text: 'лінії продовження: {added} додано, {dropped} вилучено' },
+  meiToolboxLyricsProblemsTest: { text: 'проблем: {n} — «Застосувати» нічого не запише' },
+  meiToolboxLyricsProblems: { text: 'проблем: {n} — нічого не записано' },
+  meiToolboxLyricsLeftOver: { text: 'складів без ноти: {n}' },
+  meiToolboxLyricsDropped: { text: 'складів відкинуто через брак нот: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Склади без ноти, які було б відкинуто ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Склади, відкинуті через брак нот ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'має склад {syllable}, який тут не можна редагувати; текст мусить зберегти його, у фігурних дужках, на цій ноті.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} — не те, що має ця нота; склад у фігурних дужках тут не можна змінити чи перемістити.',
+  },
+  meiToolboxLyricsNoId: { text: 'не має xml:id, тож запис неможливий; спершу додайте xml:id на вкладці «Ід».' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Ноти під лігою, що мають склад: {n}. Коли «Один склад на лігу» ввімкнено, «Застосувати» наново розкладає вокальний текст, по одному складу на лігу; вимкніть цей параметр, щоб залишити склади на місці.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'під лігою' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '«Один склад на лігу» вимкнено для цього кодування, бо воно має склади на нотах під лігами ({n}). Увімкніть цей параметр, щоб наново розкласти вокальний текст, по одному складу на лігу.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Ліги без початкової та кінцевої ноти (@startid, @endid): {n}. Їх не прочитано як розспіви.',
+  },
 
   codeCheckerFixShown: { text: 'Виправити {n} показаних' },
   codeCheckerIgnoreShown: { text: 'Ігнорувати {n} показаних' },
@@ -453,6 +545,7 @@ export const lang = {
   addTempoText: { text: 'Темп' },
   addDirectiveText: { text: 'Директива' },
   addDynamicsText: { text: 'Динаміка' },
+  addLyricsText: { text: 'Вокальний текст' },
   addSlurText: { text: 'Ліга' },
   addTieText: { text: 'Ліга подовження' },
   addCrescendoHairpinText: { text: 'Кресцендо (клинчатий)' },
@@ -1582,6 +1675,23 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— ціль не знайдено в кодуванні' },
   codeCheckerLinkingAttrEmpty: { text: "— атрибут зв'язування не має значення" },
   codeCheckerPlistMultipleBlanks: { text: '— містить зайві або повторювані пробіли між елементами' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Виберіть ноту, акорд або склад, щоб ввести вокальний текст.' },
+  lyricsEntryMarkup: { text: 'Цей склад містить розмітку; відредагуйте його в кодуванні.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Ця нота має кілька складів в одній строфі; відредагуйте їх у кодуванні.',
+  },
+  lyricsEntryEndOfLine: { text: 'Досягнуто останньої ноти; вставлених складів залишилося: {n}.' },
+  lyricsEntryNotWritten: { text: 'Не вдалося записати склад до кодування.' },
+  lyricsEntryNotShown: { text: 'Введення вокального тексту завершено, бо його ноту не вдалося показати в нотації.' },
+  lyricsEntryPull: { text: 'Підтягнути: клацніть або перетягніть, щоб перемістити цей склад і наступні за ним на ранішу ноту' },
+  lyricsEntryPush: { text: 'Відсунути: клацніть або перетягніть, щоб перемістити цей склад і наступні за ним на пізнішу ноту' },
+  lyricsEntryNoPull: { text: 'Вокальний текст можна підтягнути лише на ноту без складу, що стоїть безпосередньо перед ним.' },
+  lyricsEntryNoPush: {
+    text: 'Вокальний текст можна відсунути лише тоді, коли до наступної паузи далі є нота без складу.',
+  },
+  lyricsEntryNothingToMove: { text: 'Тут немає складу, який можна відсунути чи підтягнути.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

@@ -370,6 +370,102 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Getransponeerd: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'De transpositieaanduiding is in de pgHead geschreven.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'De transpositieaanduiding is uit de pgHead verwijderd.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Liedtekst',
+    description:
+      'De liedtekst van één couplet van een notenbalk als platte tekst. Het tekstveld toont de liedtekst vanaf de beginnoot; bewerk, typ of plak de tekst daar, en “Toepassen” schrijft hem naar de noten.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Eén lettergreep per noot, bijvoorbeeld: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Een koppelteken verbindt de lettergrepen van een woord, een onderstrepingsteken houdt een lettergreep aan voor een volgende noot, een sterretje laat een noot zonder lettergreep. Lettergrepen tussen accolades bevatten markup of een elisie en blijven zoals ze zijn.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Beginnen bij geselecteerde noot',
+    description:
+      'Neemt de noot, het akkoord of de lettergreep die in de notatie is geselecteerd als de plaats waar de tekst begint, en toont de liedtekst vanaf daar tot het einde van de notenbalk. Zijn er meerdere noten van een notenbalk geselecteerd, dan staat de tekst voor het gedeelte van de eerste tot en met de laatste daarvan.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Nog geen beginnoot: selecteer een noot in de notatie en klik dan op “Beginnen bij geselecteerde noot”.',
+  },
+  meiToolboxLyricsStartLost: { text: 'De beginnoot {id} staat niet meer in de codering; stel deze opnieuw in.' },
+  meiToolboxLyricsEndLost: {
+    text: 'De noot waarmee het gedeelte eindigt, staat niet meer op deze notenbalk; stel de beginnoot opnieuw in.',
+  },
+  meiToolboxLyricsMeasure: { text: 'm. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Notenbalk {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'laag {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'couplet {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'vanaf {note}' },
+  meiToolboxLyricsScopeTo: { text: 'tot en met {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'tot het einde van de notenbalk' },
+  meiToolboxLyricsVerse: {
+    text: 'Couplet',
+    description: 'Het nummer van het couplet dat wordt getoond en geschreven.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Eén lettergreep per legatoboog',
+    description:
+      'Noten onder een legatoboog krijgen samen één lettergreep, zodat een melisma dat met een legatoboog is aangegeven geen onderstrepingstekens nodig heeft. Bij het omschakelen wordt de tekst opnieuw onder de noten gelegd: komen lettergrepen daardoor op andere noten, dan schrijft “Toepassen” ze; “Opnieuw laden uit codering” toont de liedtekst zoals de optie hem leest. Lettergrepen die in de codering op noten onder een legatoboog staan, worden in de tekst getoond; met de optie ingeschakeld verplaatst “Toepassen” de liedtekst naar één lettergreep per legatoboog.',
+  },
+  meiToolboxLyricsCountText: { text: 'Tekst: {syllables} lettergrepen op {notes} noten' },
+  meiToolboxLyricsCountNotes: { text: 'daar aanwezige noten: {notes}' },
+  meiToolboxLyricsInSync: { text: 'synchroon met de codering' },
+  meiToolboxLyricsNotApplied: { text: '{n} wijzigingen niet toegepast' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 wijziging niet toegepast' },
+  meiToolboxLyricsNotWritten: { text: 'nog niet in de codering: stel een beginnoot in en pas dan toe' },
+  meiToolboxLyricsTabDirty: {
+    text: 'De tekst op dit tabblad bevat wijzigingen die niet op de codering zijn toegepast.',
+  },
+  meiToolboxLyricsApplyButton: {
+    text: 'Toepassen',
+    description:
+      'Schrijft de tekst naar de noten, vanaf de beginnoot, als één stap die ongedaan kan worden gemaakt. In zijn gedeelte geldt alleen de tekst: noten die hij zonder lettergreep laat, verliezen de hunne.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Opnieuw laden uit codering',
+    description: 'Verwerpt de wijzigingen in het tekstveld en toont de liedtekst zoals hij in de codering staat.',
+  },
+  meiToolboxLyricsApplied: { text: 'toegepast' },
+  meiToolboxLyricsUnderneath: {
+    text: 'De liedtekst in de codering is gewijzigd sinds het tekstveld is bewerkt; “Toepassen” zou hem overschrijven zoals opgesomd.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Lettergrepen tussen accolades: {n}. Ze bevatten markup of een elisie, kunnen hier niet worden bewerkt en moeten op hun noten blijven.',
+  },
+  meiToolboxLyricsNothing: { text: 'Het tekstveld geeft weer wat in de codering staat.' },
+  meiToolboxLyricsMore: { text: '… en nog {n}' },
+  meiToolboxLyricsSummary: { text: '{syllables} lettergrepen' },
+  meiToolboxLyricsUnchanged: { text: '{n} ongewijzigd' },
+  meiToolboxLyricsAdded: { text: '{n} nieuw' },
+  meiToolboxLyricsChanged: { text: '{n} gewijzigd' },
+  meiToolboxLyricsRemoved: { text: '{n} verwijderd' },
+  meiToolboxLyricsExtenders: { text: 'verlengingslijnen: {added} toegevoegd, {dropped} vervallen' },
+  meiToolboxLyricsProblemsTest: { text: 'Problemen ({n}): “Toepassen” zou niets schrijven' },
+  meiToolboxLyricsProblems: { text: 'Problemen ({n}): er is niets geschreven' },
+  meiToolboxLyricsLeftOver: { text: 'Lettergrepen zonder noot: {n}' },
+  meiToolboxLyricsDropped: { text: 'Bij gebrek aan noten vervallen lettergrepen: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Lettergrepen zonder noot, die zouden vervallen ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Bij gebrek aan noten vervallen lettergrepen ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'draagt {syllable}, die hier niet kan worden bewerkt; de tekst moet die tussen accolades op deze noot houden.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} is niet wat deze noot draagt; een lettergreep tussen accolades kan hier niet worden gewijzigd of verplaatst.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'heeft geen xml:id en kan niet worden beschreven; voeg eerst xml:id’s toe op het tabblad Id’s.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Noten onder een legatoboog die een lettergreep dragen: {n}. Met “Eén lettergreep per legatoboog” ingeschakeld legt “Toepassen” de liedtekst opnieuw onder de noten, één lettergreep per legatoboog; schakel de optie uit om de lettergrepen te laten waar ze zijn.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'onder een legatoboog' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '“Eén lettergreep per legatoboog” is voor deze codering uitgeschakeld, omdat ze lettergrepen heeft op noten onder legatobogen ({n}). Schakel de optie in om de liedtekst opnieuw onder de noten te leggen, één lettergreep per legatoboog.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Legatobogen zonder begin- en eindnoot (@startid, @endid), die niet als melisma zijn gelezen: {n}.',
+  },
 
   codeCheckerFixShown: { text: '{n} getoonde herstellen' },
   codeCheckerIgnoreShown: { text: '{n} getoonde negeren' },
@@ -455,6 +551,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Instructie' },
   addDynamicsText: { text: 'Dynamiek' },
+  addLyricsText: { text: 'Liedtekst' },
   addSlurText: { text: 'Legatoboog' },
   addTieText: { text: 'Overbinding' },
   addCrescendoHairpinText: { text: 'Crescendo haak' },
@@ -1598,6 +1695,29 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— doel niet in de codering gevonden' },
   codeCheckerLinkingAttrEmpty: { text: '— koppelingsattribuut zonder waarde' },
   codeCheckerPlistMultipleBlanks: { text: '— bevat meerdere of omringende spaties tussen de items' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Selecteer een noot, een akkoord of een lettergreep om liedtekst in te voeren.' },
+  lyricsEntryMarkup: { text: 'Deze lettergreep bevat markup; bewerk deze in de codering.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Deze noot draagt meerdere lettergrepen in één couplet; bewerk deze in de codering.',
+  },
+  lyricsEntryEndOfLine: { text: 'De laatste noot is bereikt; overgebleven geplakte lettergrepen: {n}.' },
+  lyricsEntryNotWritten: { text: 'De lettergreep kon niet naar de codering worden geschreven.' },
+  lyricsEntryNotShown: {
+    text: 'De invoer van liedtekst is beëindigd, omdat de bijbehorende noot niet in de notatie kon worden getoond.',
+  },
+  lyricsEntryPull: {
+    text: 'Trekken: klik of sleep om deze lettergreep en de daaropvolgende naar een eerdere noot te verplaatsen',
+  },
+  lyricsEntryPush: {
+    text: 'Duwen: klik of sleep om deze lettergreep en de daaropvolgende naar een latere noot te verplaatsen',
+  },
+  lyricsEntryNoPull: { text: 'Liedtekst kan alleen worden getrokken naar een noot zonder lettergreep direct ervoor.' },
+  lyricsEntryNoPush: {
+    text: 'Liedtekst kan alleen worden geduwd waar vóór de volgende rust een noot zonder lettergreep volgt.',
+  },
+  lyricsEntryNothingToMove: { text: 'Er is hier geen lettergreep om te duwen of te trekken.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

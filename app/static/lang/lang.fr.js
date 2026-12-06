@@ -376,6 +376,105 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transposé : {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'L’indication de transposition a été écrite dans le pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'L’indication de transposition a été supprimée du pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Paroles',
+    description:
+      'Les paroles d’une strophe d’une portée, sous forme de texte brut. Le champ de texte affiche les paroles à partir de la note de départ ; modifiez-les, saisissez-les ou collez-les dans ce champ, et « Appliquer » les écrit sur les notes.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Une syllabe par note, par exemple : In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un trait d’union relie les syllabes d’un mot, un tiret bas prolonge une syllabe sur une note de plus, un astérisque laisse une note sans syllabe. Les syllabes entre accolades contiennent du balisage ou une élision et restent telles quelles.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Commencer à la note sélectionnée',
+    description:
+      'Prend l’élément sélectionné dans la notation (note, accord ou syllabe) comme point de départ du texte et affiche les paroles de là jusqu’à la fin de la portée. Si plusieurs notes d’une portée sont sélectionnées, le texte correspond au passage allant de la première à la dernière.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Pas encore de note de départ : sélectionnez une note dans la notation, puis cliquez sur « Commencer à la note sélectionnée ».',
+  },
+  meiToolboxLyricsStartLost: {
+    text: 'La note de départ {id} n’est plus dans l’encodage ; veuillez la définir à nouveau.',
+  },
+  meiToolboxLyricsEndLost: {
+    text: 'La note sur laquelle le passage se termine n’est plus sur cette portée ; veuillez définir à nouveau la note de départ.',
+  },
+  meiToolboxLyricsMeasure: { text: 'mes. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Portée {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'couche {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'strophe {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'à partir de {note}' },
+  meiToolboxLyricsScopeTo: { text: 'jusqu’à {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'jusqu’à la fin de la portée' },
+  meiToolboxLyricsVerse: {
+    text: 'Strophe',
+    description: 'Le numéro de la strophe affichée et écrite.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Une syllabe par liaison',
+    description:
+      'Les notes sous une liaison reçoivent ensemble une seule syllabe, de sorte qu’un mélisme marqué par une liaison n’a pas besoin de tirets bas. Changer cette option répartit à nouveau le texte sous les notes : si des syllabes se retrouvent ainsi sur d’autres notes, « Appliquer » les écrit ; « Recharger depuis l’encodage » affiche les paroles telles que l’option les lit. Les syllabes que l’encodage place sur des notes sous une liaison sont affichées dans le texte ; lorsque l’option est activée, « Appliquer » ramène les paroles à une syllabe par liaison.',
+  },
+  meiToolboxLyricsCountText: { text: 'Texte : {syllables} syllabes sur {notes} notes' },
+  meiToolboxLyricsCountNotes: { text: 'notes présentes : {notes}' },
+  meiToolboxLyricsInSync: { text: 'synchronisé avec l’encodage' },
+  meiToolboxLyricsNotApplied: { text: '{n} modifications non appliquées' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 modification non appliquée' },
+  meiToolboxLyricsNotWritten: { text: 'pas encore dans l’encodage : définissez une note de départ, puis appliquez' },
+  meiToolboxLyricsTabDirty: {
+    text: 'Le texte de cet onglet comporte des modifications qui ne sont pas appliquées à l’encodage.',
+  },
+  meiToolboxLyricsApplyButton: {
+    text: 'Appliquer',
+    description:
+      'Écrit le texte sur les notes, à partir de la note de départ, en une seule étape annulable. Le texte vaut pour tout son passage : les notes qu’il laisse sans syllabe perdent la leur.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Recharger depuis l’encodage',
+    description:
+      'Abandonne les modifications du champ de texte et affiche les paroles telles qu’elles figurent dans l’encodage.',
+  },
+  meiToolboxLyricsApplied: { text: 'appliquées' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Les paroles de l’encodage ont changé depuis la modification du champ de texte ; « Appliquer » les écraserait comme indiqué dans la liste.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Syllabes écrites entre accolades : {n}. Elles contiennent du balisage ou une élision, ne peuvent pas être modifiées ici et doivent rester sur leurs notes.',
+  },
+  meiToolboxLyricsNothing: { text: 'Le champ de texte correspond à l’encodage.' },
+  meiToolboxLyricsMore: { text: '… et {n} de plus' },
+  meiToolboxLyricsSummary: { text: '{syllables} syllabes' },
+  meiToolboxLyricsUnchanged: { text: '{n} inchangées' },
+  meiToolboxLyricsAdded: { text: '{n} nouvelles' },
+  meiToolboxLyricsChanged: { text: '{n} modifiées' },
+  meiToolboxLyricsRemoved: { text: '{n} supprimées' },
+  meiToolboxLyricsExtenders: { text: 'lignes d’extension : {added} ajoutées, {dropped} supprimées' },
+  meiToolboxLyricsProblemsTest: { text: '{n} problèmes : « Appliquer » n’écrirait rien' },
+  meiToolboxLyricsProblems: { text: '{n} problèmes : rien n’a été écrit' },
+  meiToolboxLyricsLeftOver: { text: '{n} syllabes sans note' },
+  meiToolboxLyricsDropped: { text: '{n} syllabes écartées faute de notes' },
+  meiToolboxLyricsSurplus: { text: '{n} syllabes sans note, qui seraient écartées : {text}' },
+  meiToolboxLyricsSurplusDropped: { text: '{n} syllabes écartées faute de notes : {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'porte {syllable}, non modifiable ici ; le texte doit conserver cette syllabe, entre accolades, sur cette note.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} n’est pas ce que porte cette note ; une syllabe entre accolades ne peut être ni modifiée ni déplacée ici.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'n’a pas d’xml:id, on ne peut donc rien y écrire ; ajoutez d’abord des xml:id dans l’onglet Ids.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Notes sous une liaison qui portent une syllabe : {n}. Lorsque « Une syllabe par liaison » est activée, « Appliquer » répartit à nouveau les paroles, à raison d’une syllabe par liaison ; désactivez l’option pour les laisser où elles sont.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'sous une liaison' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '« Une syllabe par liaison » est désactivée pour cet encodage, car il comporte des syllabes sur des notes sous des liaisons ({n}). Activez l’option pour répartir à nouveau les paroles, à raison d’une syllabe par liaison.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Liaisons sans note de début et de fin (@startid, @endid), non lues comme mélismes : {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Corriger les {n} affichés' },
   codeCheckerIgnoreShown: { text: 'Ignorer les {n} affichés' },
@@ -463,6 +562,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Directive' },
   addDynamicsText: { text: 'Dynamique' },
+  addLyricsText: { text: 'Paroles' },
   addSlurText: { text: 'Liaison' },
   addTieText: { text: 'Liaison de prolongation' },
   addCrescendoHairpinText: { text: 'Crescendo' },
@@ -1626,6 +1726,31 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: "— cible introuvable dans l'encodage" },
   codeCheckerLinkingAttrEmpty: { text: '— attribut de liaison sans valeur' },
   codeCheckerPlistMultipleBlanks: { text: '— contient des espaces multiples ou superflus entre les entrées' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Sélectionnez une note, un accord ou une syllabe pour saisir des paroles.' },
+  lyricsEntryMarkup: { text: 'Cette syllabe contient du balisage ; veuillez la modifier dans l’encodage.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Cette note porte plusieurs syllabes dans une même strophe ; veuillez les modifier dans l’encodage.',
+  },
+  lyricsEntryEndOfLine: { text: 'La dernière note est atteinte ; syllabes collées restantes : {n}.' },
+  lyricsEntryNotWritten: { text: 'La syllabe n’a pas pu être écrite dans l’encodage.' },
+  lyricsEntryNotShown: {
+    text: 'La saisie des paroles a pris fin, car sa note n’a pas pu être affichée dans la notation.',
+  },
+  lyricsEntryPull: {
+    text: 'Tirer : cliquez ou faites glisser pour déplacer cette syllabe et les suivantes vers une note antérieure',
+  },
+  lyricsEntryPush: {
+    text: 'Pousser : cliquez ou faites glisser pour déplacer cette syllabe et les suivantes vers une note ultérieure',
+  },
+  lyricsEntryNoPull: {
+    text: 'Les paroles ne peuvent être tirées que vers une note sans syllabe située juste avant elles.',
+  },
+  lyricsEntryNoPush: {
+    text: 'Les paroles ne peuvent être poussées que si une note sans syllabe suit avant le prochain silence.',
+  },
+  lyricsEntryNothingToMove: { text: 'Il n’y a ici aucune syllabe à pousser ou à tirer.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

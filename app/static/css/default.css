@@ -1769,6 +1769,129 @@ input.urlResolves {
   color: var(--highlightColor);
 }
 
+/* Lyrics tab: where the text belongs (a click goes to the start note), the text
+   itself, and the count of its syllables against the notes there are */
+.mtLyricsPlace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 2px 6px 4px;
+}
+
+.mtLyricsPlace .mtLyricsScope {
+  flex: 1 1 14em;
+  cursor: pointer;
+}
+
+.mtLyricsPlace button.btn {
+  margin-left: 0;
+}
+
+.mtLyricsPlace .mtOption {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+/* what the list says in place of results: the syntax of the text, or that all is in sync */
+.mtList .mtLyricsInfo {
+  white-space: normal;
+}
+
+/* The text is stacked above the results at any width of the toolbox: a line of
+   lyrics wants the width, and the results are few and short. */
+@container (min-width: 720px) {
+  .mtPane.active[data-tab='lyrics'] {
+    flex-direction: column;
+  }
+
+  .mtPane[data-tab='lyrics'] .mtOptions {
+    flex: 0 0 auto;
+    max-height: 75%;
+    border-right: none;
+    border-bottom: 1px solid var(--dropdownBorderColor);
+  }
+}
+
+.mtLyricsText {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 4px);
+  min-height: 4em;
+  margin: 4px 2px 2px;
+  padding: 4px 6px 4px 10px; /* room for the bar that marks text that is not applied */
+  resize: vertical;
+  border: 1px solid var(--dropdownBorderColor);
+  border-radius: 4px;
+  background-color: var(--backgroundColor);
+  color: var(--textColor);
+  font-family: inherit;
+  font-size: 1.05em;
+  line-height: 1.4;
+}
+
+.mtLyricsCount,
+.mtLyricsState {
+  align-self: center;
+  padding: 0 6px;
+  font-size: 0.9em;
+}
+
+.mtLyricsCount {
+  opacity: 0.8;
+}
+
+.mtLyricsState.mtLyricsInSync {
+  opacity: 0.8;
+}
+
+.mtLyricsState.mtLyricsInSync::before {
+  content: '\2713\00a0';
+}
+
+/* Text that is not applied: in the colour that the file name takes when the file has changes
+   that are not committed. The field gets a bar at its left edge, the state beside the buttons
+   a dot, Apply is filled, and the tab carries a dot, which is in view from the other tabs. */
+.mtLyricsDirty .mtLyricsText {
+  border-color: var(--fileStatusChangedColor);
+  box-shadow: inset 4px 0 0 var(--fileStatusChangedColor);
+}
+
+/* on the editor's background, as the file name is: the changed colour is made for that one, and
+   is too faint on the toolbox's own background in a third of the themes */
+.mtLyricsDirty .mtLyricsState {
+  font-weight: bold;
+  color: var(--fileStatusChangedColor);
+  background-color: var(--backgroundColor);
+  border: 1px solid var(--fileStatusChangedColor);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin: 0 4px;
+}
+
+.mtLyricsDirty .mtLyricsState::before {
+  content: '\25cf\00a0';
+}
+
+.mtLyricsDirty .mtLyricsState.mtLyricsOver {
+  color: var(--fileStatusWarnColor);
+}
+
+/* !important, as the colours of the toolbox's buttons are. The label is in the colour of the
+   editor's background: a theme makes the changed colour brighter than its strings where that
+   background is dark, and darker where it is bright, so the two are told apart in either. */
+#meiToolbox .mtLyricsDirty #mtLyricsApply:not(:disabled) {
+  border-color: var(--fileStatusChangedColor) !important;
+  background-color: var(--fileStatusChangedColor) !important;
+  color: var(--backgroundColor);
+  font-weight: bold;
+}
+
+.mtTab.mtTabDirty::after {
+  content: '\00a0\25cf';
+  color: var(--fileStatusChangedColor);
+}
+
 .mtActions.mtActionRows {
   /* one pair of buttons per direction: side by side if there is room, else stacked */
   column-gap: 1.5em;

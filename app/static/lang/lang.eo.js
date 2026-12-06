@@ -372,6 +372,102 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transponita: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'La transpona noto estis skribita en la pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'La transpona noto estis forigita el la pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Kantoteksto',
+    description:
+      'La kantoteksto de unu strofo de notliniaro kiel simpla teksto. La tekstkampo montras la kantotekston ekde la komenca noto; redaktu, tajpu aŭ algluu ĝin tie, kaj „Apliki“ skribas ĝin al la notoj.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Po unu silabo por noto, ekzemple: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Dividstreko kunigas la silabojn de vorto, substreko tenas silabon por plia noto, asterisko lasas noton sen silabo. Silaboj en kunigaj krampoj enhavas markadon aŭ elizion kaj restas kiaj ili estas.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Komenci ĉe la elektita noto',
+    description:
+      'Prenas la noton, akordon aŭ silabon elektitan en la notacio kiel la lokon, kie la teksto komenciĝas, kaj montras la kantotekston de tie ĝis la fino de la notliniaro. Se pluraj notoj de notliniaro estas elektitaj, la teksto validas por la segmento de la unua ĝis la lasta el ili.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Ankoraŭ neniu komenca noto: elektu noton en la notacio, poste alklaku „Komenci ĉe la elektita noto“.',
+  },
+  meiToolboxLyricsStartLost: { text: 'La komenca noto {id} ne plu estas en la kodigo; bonvolu difini ĝin denove.' },
+  meiToolboxLyricsEndLost: {
+    text: 'La noto, per kiu la segmento finiĝas, ne plu estas en ĉi tiu notliniaro; bonvolu difini la komencan noton denove.',
+  },
+  meiToolboxLyricsMeasure: { text: 't. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Notliniaro {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'tavolo {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'strofo {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'ekde {note}' },
+  meiToolboxLyricsScopeTo: { text: 'ĝis {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'ĝis la fino de la notliniaro' },
+  meiToolboxLyricsVerse: {
+    text: 'Strofo',
+    description: 'La numero de la strofo, kiu estas montrata kaj skribata.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Unu silabo por ligarko',
+    description:
+      'Notoj sub ligarko kune ricevas unu silabon, tiel ke melismo markita per ligarko ne bezonas substrekojn. Ŝanĝo de ĉi tiu opcio denove dismetas la tekston sub la notoj: se tio metas silabojn sur aliajn notojn, „Apliki“ skribas ilin; „Reŝargi el la kodigo“ montras la kantotekston tia, kia la opcio legas ĝin. Silaboj, kiujn la kodigo havas ĉe notoj sub ligarko, estas montrataj en la teksto; kun la opcio ŝaltita, „Apliki“ movas la kantotekston al unu silabo por ligarko.',
+  },
+  meiToolboxLyricsCountText: { text: 'Teksto: {syllables} silaboj sur {notes} notoj' },
+  meiToolboxLyricsCountNotes: { text: 'notoj en la segmento: {notes}' },
+  meiToolboxLyricsInSync: { text: 'sinkrona kun la kodigo' },
+  meiToolboxLyricsNotApplied: { text: '{n} ŝanĝoj ne aplikitaj' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 ŝanĝo ne aplikita' },
+  meiToolboxLyricsNotWritten: { text: 'ankoraŭ ne en la kodigo: difinu komencan noton, poste apliku' },
+  meiToolboxLyricsTabDirty: {
+    text: 'La teksto en ĉi tiu langeto havas ŝanĝojn, kiuj ne estas aplikitaj al la kodigo.',
+  },
+  meiToolboxLyricsApplyButton: {
+    text: 'Apliki',
+    description:
+      'Skribas la tekston al la notoj, ekde la komenca noto, kiel unu malfareblan paŝon. La teksto estas ĉio, kio estas en sia segmento: notoj, kiujn ĝi lasas sen silabo, perdas la sian.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Reŝargi el la kodigo',
+    description: 'Forĵetas la ŝanĝojn en la tekstkampo kaj montras la kantotekston tia, kia la kodigo havas ĝin.',
+  },
+  meiToolboxLyricsApplied: { text: 'aplikita' },
+  meiToolboxLyricsUnderneath: {
+    text: 'La kantoteksto en la kodigo ŝanĝiĝis, post kiam la tekstkampo estis redaktita; „Apliki“ superskribus ĝin kiel listigite.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Silaboj skribitaj en kunigaj krampoj: {n}. Ili enhavas markadon aŭ elizion, ne redakteblas ĉi tie kaj devas resti ĉe siaj notoj.',
+  },
+  meiToolboxLyricsNothing: { text: 'La tekstkampo diras tion, kion la kodigo havas.' },
+  meiToolboxLyricsMore: { text: '… kaj {n} pliaj' },
+  meiToolboxLyricsSummary: { text: '{syllables} silaboj' },
+  meiToolboxLyricsUnchanged: { text: '{n} senŝanĝaj' },
+  meiToolboxLyricsAdded: { text: '{n} novaj' },
+  meiToolboxLyricsChanged: { text: '{n} ŝanĝitaj' },
+  meiToolboxLyricsRemoved: { text: '{n} forigitaj' },
+  meiToolboxLyricsExtenders: { text: 'plilongigaj strekoj: {added} aldonitaj, {dropped} forigitaj' },
+  meiToolboxLyricsProblemsTest: { text: 'problemoj ({n}): „Apliki“ skribus nenion' },
+  meiToolboxLyricsProblems: { text: 'problemoj ({n}): nenio estis skribita' },
+  meiToolboxLyricsLeftOver: { text: 'silaboj sen noto: {n}' },
+  meiToolboxLyricsDropped: { text: 'silaboj forlasitaj pro manko de notoj: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Silaboj sen noto, kiuj estus forlasitaj ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Silaboj forlasitaj pro manko de notoj ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'portas {syllable}, kiu ne redakteblas ĉi tie; la teksto devas konservi ĝin, en kunigaj krampoj, ĉe ĉi tiu noto.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} ne estas tio, kion ĉi tiu noto portas; silabo en kunigaj krampoj ne ŝanĝeblas nek moveblas ĉi tie.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'ne havas xml:id kaj ne estas skribebla; unue aldonu xml:id-ojn en la langeto Id-oj.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Notoj sub ligarko, kiuj portas silabon: {n}. Kun „Unu silabo por ligarko“ ŝaltita, „Apliki“ denove dismetas la kantotekston, po unu silabo por ligarko; malŝaltu la opcion por lasi ilin, kie ili estas.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'sub ligarko' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '„Unu silabo por ligarko“ estas malŝaltita por ĉi tiu kodigo, ĉar ĝi havas silabojn ĉe notoj sub ligarkoj ({n}). Ŝaltu ĝin por denove dismeti la kantotekston, po unu silabo por ligarko.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Ligarkoj sen komenca kaj fina noto (@startid, @endid), ne legitaj kiel melismoj: {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Korekti {n} montritajn' },
   codeCheckerIgnoreShown: { text: 'Ignori {n} montritajn' },
@@ -461,6 +557,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Direktivo' },
   addDynamicsText: { text: 'Dinamiko' },
+  addLyricsText: { text: 'Kantoteksto' },
   addSlurText: { text: 'Ligarko' },
   addTieText: { text: 'Ligaturo' },
   addCrescendoHairpinText: { text: 'Kresĉendo-signo' },
@@ -1591,6 +1688,25 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— celo ne trovita en la kodigo' },
   codeCheckerLinkingAttrEmpty: { text: '— liga atributo sen valoro' },
   codeCheckerPlistMultipleBlanks: { text: '— enhavas plurajn aŭ superfluajn spacojn inter la eroj' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Elektu noton, akordon aŭ silabon por enigi kantotekston.' },
+  lyricsEntryMarkup: { text: 'Ĉi tiu silabo enhavas markadon; bonvolu redakti ĝin en la kodigo.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Ĉi tiu noto portas plurajn silabojn en unu strofo; bonvolu redakti ilin en la kodigo.',
+  },
+  lyricsEntryEndOfLine: { text: 'La lasta noto estas atingita; restantaj algluitaj silaboj: {n}.' },
+  lyricsEntryNotWritten: { text: 'La silabo ne povis esti skribita en la kodigon.' },
+  lyricsEntryNotShown: {
+    text: 'La enigo de kantoteksto finiĝis, ĉar ĝia noto ne povis esti montrata en la notacio.',
+  },
+  lyricsEntryPull: { text: 'Tiri: alklaku aŭ trenu por movi ĉi tiun silabon kaj la sekvajn al pli frua noto' },
+  lyricsEntryPush: { text: 'Puŝi: alklaku aŭ trenu por movi ĉi tiun silabon kaj la sekvajn al pli malfrua noto' },
+  lyricsEntryNoPull: { text: 'Kantoteksto estas tirebla nur al noto sen silabo rekte antaŭ ĝi.' },
+  lyricsEntryNoPush: {
+    text: 'Kantoteksto estas puŝebla nur tien, kie noto sen silabo sekvas antaŭ la sekva paŭzo.',
+  },
+  lyricsEntryNothingToMove: { text: 'Ĉi tie estas neniu silabo por puŝi aŭ tiri.' },
 
   // Averto pri mankantaj ID-oj
   missingIdsWarningAlert: {

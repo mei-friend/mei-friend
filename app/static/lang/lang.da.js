@@ -374,6 +374,98 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transponeret: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'Transpositionsangivelsen blev skrevet i pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'Transpositionsangivelsen blev fjernet fra pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Sangtekst',
+    description:
+      'Sangteksten til ét vers i et nodesystem som almindelig tekst. Tekstfeltet viser sangteksten fra startnoden; redigér, skriv eller indsæt den dér, så skriver »Anvend« den til noderne.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Én stavelse pr. node, for eksempel: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. En bindestreg forbinder stavelserne i et ord, et understregningstegn holder en stavelse over endnu en node, en stjerne lader en node stå uden stavelse. Stavelser i krøllede parenteser indeholder markup eller en elision og forbliver, som de er.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Start ved den valgte node',
+    description:
+      'Tager den node, akkord eller stavelse, der er valgt i notationen, som det sted, hvor teksten begynder, og viser sangteksten derfra til slutningen af nodesystemet. Er flere noder i et nodesystem valgt, står teksten for strækningen fra den første til den sidste af dem.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Ingen startnode endnu: vælg en node i notationen, og klik så på »Start ved den valgte node«.',
+  },
+  meiToolboxLyricsStartLost: { text: 'Startnoden {id} findes ikke længere i kodningen; angiv den igen.' },
+  meiToolboxLyricsEndLost: {
+    text: 'Den node, strækningen slutter med, står ikke længere i dette nodesystem; angiv startnoden igen.',
+  },
+  meiToolboxLyricsMeasure: { text: 't. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Nodesystem {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'lag {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'vers {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'fra {note}' },
+  meiToolboxLyricsScopeTo: { text: 'til {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'til slutningen af nodesystemet' },
+  meiToolboxLyricsVerse: {
+    text: 'Vers',
+    description: 'Nummeret på det vers, der vises og skrives.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Én stavelse pr. legatobue',
+    description:
+      'Noder under en legatobue får én stavelse tilsammen, så en melisme, der er angivet med en legatobue, ikke behøver understregningstegn. Når indstillingen skiftes, lægges teksten under noderne på ny: hvis stavelser derved kommer på andre noder, skriver »Anvend« dem; »Genindlæs fra kodningen« viser sangteksten, som indstillingen læser den. Stavelser, som kodningen har på noder under en legatobue, vises i teksten; når indstillingen er slået til, flytter »Anvend« sangteksten til én stavelse pr. legatobue.',
+  },
+  meiToolboxLyricsCountText: { text: 'Tekst: {syllables} stavelser på {notes} noder' },
+  meiToolboxLyricsCountNotes: { text: 'noder dér: {notes}' },
+  meiToolboxLyricsInSync: { text: 'stemmer overens med kodningen' },
+  meiToolboxLyricsNotApplied: { text: '{n} ændringer ikke anvendt' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 ændring ikke anvendt' },
+  meiToolboxLyricsNotWritten: { text: 'endnu ikke i kodningen: angiv en startnode, og anvend så' },
+  meiToolboxLyricsTabDirty: { text: 'Teksten i denne fane har ændringer, der ikke er anvendt på kodningen.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Anvend',
+    description:
+      'Skriver teksten til noderne, fra startnoden og frem, som ét trin, der kan fortrydes. På sin strækning er teksten alt, hvad der er: noder, den lader stå uden stavelse, mister deres.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Genindlæs fra kodningen',
+    description: 'Kasserer ændringerne i tekstfeltet og viser sangteksten, som den står i kodningen.',
+  },
+  meiToolboxLyricsApplied: { text: 'anvendt' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Sangteksten i kodningen er ændret, siden tekstfeltet blev redigeret; »Anvend« ville overskrive den som anført.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Stavelser i krøllede parenteser: {n}. De indeholder markup eller en elision, kan ikke redigeres her og skal blive på deres noder.',
+  },
+  meiToolboxLyricsNothing: { text: 'Tekstfeltet gengiver det, kodningen har.' },
+  meiToolboxLyricsMore: { text: '… og {n} til' },
+  meiToolboxLyricsSummary: { text: '{syllables} stavelser' },
+  meiToolboxLyricsUnchanged: { text: '{n} uændret' },
+  meiToolboxLyricsAdded: { text: '{n} tilføjet' },
+  meiToolboxLyricsChanged: { text: '{n} ændret' },
+  meiToolboxLyricsRemoved: { text: '{n} fjernet' },
+  meiToolboxLyricsExtenders: { text: 'forlængelsesstreger: {added} tilføjet, {dropped} udgået' },
+  meiToolboxLyricsProblemsTest: { text: 'Problemer ({n}): »Anvend« ville ikke skrive noget' },
+  meiToolboxLyricsProblems: { text: 'Problemer ({n}): intet blev skrevet' },
+  meiToolboxLyricsLeftOver: { text: 'Stavelser uden node: {n}' },
+  meiToolboxLyricsDropped: { text: 'Stavelser udgået af mangel på noder: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Stavelser uden node, som ville udgå ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Stavelser udgået af mangel på noder ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'bærer {syllable}, som ikke kan redigeres her; teksten skal beholde den i krøllede parenteser på denne node.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} er ikke det, denne node bærer; en stavelse i krøllede parenteser kan ikke ændres eller flyttes her.',
+  },
+  meiToolboxLyricsNoId: { text: 'har intet xml:id og kan ikke skrives til; tilføj først xml:id’er i fanen Id’er.' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Noder under en legatobue, der bærer en stavelse: {n}. Når »Én stavelse pr. legatobue« er slået til, lægger »Anvend« sangteksten under noderne på ny, én stavelse pr. legatobue; slå indstillingen fra for at lade stavelserne blive, hvor de er.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'under en legatobue' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '»Én stavelse pr. legatobue« er slået fra for denne kodning, da den har stavelser på noder under legatobuer ({n}). Slå indstillingen til for at lægge sangteksten under noderne på ny, én stavelse pr. legatobue.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Legatobuer uden start- og slutnode (@startid, @endid), som ikke blev læst som melismer: {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Ret {n} viste' },
   codeCheckerIgnoreShown: { text: 'Ignorer {n} viste' },
@@ -461,6 +553,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Direktiv' },
   addDynamicsText: { text: 'Dynamik' },
+  addLyricsText: { text: 'Sangtekst' },
   addSlurText: { text: 'Legatobue' },
   addTieText: { text: 'Bindebue' },
   addCrescendoHairpinText: { text: 'Crescendotegn' },
@@ -1588,6 +1681,29 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— mål ikke fundet i kodningen' },
   codeCheckerLinkingAttrEmpty: { text: '— forbindelsesattribut uden værdi' },
   codeCheckerPlistMultipleBlanks: { text: '— indeholder flere eller omgivende mellemrum mellem posterne' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Vælg en node, en akkord eller en stavelse for at indtaste sangtekst.' },
+  lyricsEntryMarkup: { text: 'Denne stavelse indeholder markup; redigér den i kodningen.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Denne node bærer flere stavelser i ét vers; redigér dem i kodningen.',
+  },
+  lyricsEntryEndOfLine: { text: 'Den sidste node er nået; indsatte stavelser tilovers: {n}.' },
+  lyricsEntryNotWritten: { text: 'Stavelsen kunne ikke skrives til kodningen.' },
+  lyricsEntryNotShown: {
+    text: 'Indtastningen af sangtekst blev afsluttet, fordi dens node ikke kunne vises i notationen.',
+  },
+  lyricsEntryPull: {
+    text: 'Træk: klik eller træk for at flytte denne stavelse og de efterfølgende til en tidligere node',
+  },
+  lyricsEntryPush: {
+    text: 'Skub: klik eller træk for at flytte denne stavelse og de efterfølgende til en senere node',
+  },
+  lyricsEntryNoPull: { text: 'Sangtekst kan kun trækkes til en node uden stavelse umiddelbart før den.' },
+  lyricsEntryNoPush: {
+    text: 'Sangtekst kan kun skubbes, hvor der følger en node uden stavelse før den næste pause.',
+  },
+  lyricsEntryNothingToMove: { text: 'Der er ingen stavelse her at skubbe eller trække.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

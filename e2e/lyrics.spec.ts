@@ -166,12 +166,14 @@ test.describe('1 Reading lyrics', () => {
   test('1.1 Plain-text lyrics are parsed into one token per note', async ({ page }) => {
     const s = (text: string, connector = 'none') => ({ text, connector });
     const skip = { skip: true };
-    expect(await parse(page, 'Ky-ri-e_ _ lei-son')).toEqual([
+    expect(await parse(page, 'Ky-ri-e_ _ e-le-i-son')).toEqual([
       s('Ky', 'hyphen'),
       s('ri', 'hyphen'),
       s('e', 'extender'),
       skip,
-      s('lei', 'hyphen'),
+      s('e', 'hyphen'),
+      s('le', 'hyphen'),
+      s('i', 'hyphen'),
       s('son'),
     ]);
     // an underscore on its own gives the syllable before it its extender

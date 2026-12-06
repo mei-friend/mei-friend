@@ -358,6 +358,98 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: '移調: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: '移調の注記を pgHead に書き込みました。' },
   meiToolboxTransposeDirectiveRemoved: { text: '移調の注記を pgHead から取り除きました。' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: '歌詞',
+    description:
+      '1 つの譜表の、歌詞 1 番分をプレーンテキストで表します。テキスト欄には開始音符以降の歌詞が表示されます。そこで編集、入力、または貼り付けを行い、「適用」で音符に書き込みます。',
+  },
+  meiToolboxLyricsInfo: {
+    text: '音符 1 つにつき 1 音節で書きます（例: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil）。ハイフンは単語の音節をつなぎ、アンダースコアは音節を次の音符まで延ばし、アスタリスクは音符を音節なしにします。波括弧内の音節はマークアップまたはエリジオンを含み、そのまま保たれます。',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: '選択した音符から開始',
+    description:
+      '楽譜で選択した音符、和音、または音節をテキストの始まる位置とし、そこから譜表の終わりまでの歌詞を表示します。同じ譜表の音符を複数選択している場合、テキストはその最初から最後までの範囲を表します。',
+  },
+  meiToolboxLyricsNoStart: {
+    text: '開始音符がまだありません。楽譜で音符を選択してから「選択した音符から開始」をクリックしてください。',
+  },
+  meiToolboxLyricsStartLost: { text: '開始音符 {id} はエンコーディング内にもうありません。設定し直してください。' },
+  meiToolboxLyricsEndLost: {
+    text: '範囲の最後の音符がこの譜表にもうありません。開始音符を設定し直してください。',
+  },
+  meiToolboxLyricsMeasure: { text: '第 {n} 小節' },
+  meiToolboxLyricsScopeStaff: { text: '譜表 {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'レイヤー {n}' },
+  meiToolboxLyricsScopeVerse: { text: '歌詞 {n} 番' },
+  meiToolboxLyricsScopeFrom: { text: '{note} から' },
+  meiToolboxLyricsScopeTo: { text: '{note} まで' },
+  meiToolboxLyricsScopeToEnd: { text: '譜表の終わりまで' },
+  meiToolboxLyricsVerse: {
+    text: '歌詞の番',
+    description: '表示および書き込みの対象となる歌詞の番号（1 番、2 番…）です。',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'スラーごとに 1 音節',
+    description:
+      'スラー内の音符はまとめて 1 つの音節を受け持つため、スラーで示されたメリスマにアンダースコアは不要です。このオプションを切り替えると、テキストは音符の下に割り付け直されます。その結果、音節が別の音符に移る場合は「適用」で書き込まれます。「エンコーディングから再読み込み」は、このオプションの読み方に従って歌詞を表示します。エンコーディングでスラー内の音符に付いている音節は、テキストに表示されます。オプションがオンの場合、「適用」は歌詞をスラーごとに 1 音節へ移します。',
+  },
+  meiToolboxLyricsCountText: { text: 'テキスト: {notes} 個の音符に {syllables} 音節' },
+  meiToolboxLyricsCountNotes: { text: '範囲内の音符: {notes} 個' },
+  meiToolboxLyricsInSync: { text: 'エンコーディングと一致' },
+  meiToolboxLyricsNotApplied: { text: '未適用の変更 {n} 件' },
+  meiToolboxLyricsNotAppliedOne: { text: '未適用の変更 1 件' },
+  meiToolboxLyricsNotWritten: { text: 'まだエンコーディングにありません: 開始音符を設定してから適用してください' },
+  meiToolboxLyricsTabDirty: { text: 'このタブのテキストには、エンコーディングに適用されていない変更があります。' },
+  meiToolboxLyricsApplyButton: {
+    text: '適用',
+    description:
+      'テキストを開始音符から順に音符へ書き込みます。全体を 1 回の操作として元に戻せます。その範囲ではテキストがすべてです: テキストで音節のない音符は、元の音節を失います。',
+  },
+  meiToolboxLyricsReload: {
+    text: 'エンコーディングから再読み込み',
+    description: 'テキスト欄での変更を破棄し、エンコーディングにあるとおりの歌詞を表示します。',
+  },
+  meiToolboxLyricsApplied: { text: '適用済み' },
+  meiToolboxLyricsUnderneath: {
+    text: 'テキスト欄を編集した後に、エンコーディング内の歌詞が変更されました。「適用」すると、一覧のとおりに上書きされます。',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: '{n} 個の音節が波括弧で書かれています。これらはマークアップまたはエリジオンを含むため、ここでは編集できず、元の音符に残す必要があります。',
+  },
+  meiToolboxLyricsNothing: { text: 'テキスト欄の内容はエンコーディングと同じです。' },
+  meiToolboxLyricsMore: { text: '… ほか {n} 件' },
+  meiToolboxLyricsSummary: { text: '{syllables} 音節' },
+  meiToolboxLyricsUnchanged: { text: '{n} 件変更なし' },
+  meiToolboxLyricsAdded: { text: '{n} 件追加' },
+  meiToolboxLyricsChanged: { text: '{n} 件変更' },
+  meiToolboxLyricsRemoved: { text: '{n} 件削除' },
+  meiToolboxLyricsExtenders: { text: '延長線: {added} 本追加、{dropped} 本削除' },
+  meiToolboxLyricsProblemsTest: { text: '{n} 件の問題: 「適用」しても何も書き込まれません' },
+  meiToolboxLyricsProblems: { text: '{n} 件の問題: 何も書き込まれませんでした' },
+  meiToolboxLyricsLeftOver: { text: '音符のない音節 {n} 個' },
+  meiToolboxLyricsDropped: { text: '音符不足で破棄された音節 {n} 個' },
+  meiToolboxLyricsSurplus: { text: '{n} 個の音節は対応する音符がなく、適用すると破棄されます: {text}' },
+  meiToolboxLyricsSurplusDropped: { text: '音符不足のため {n} 個の音節が破棄されました: {text}' },
+  meiToolboxLyricsProtected: {
+    text: '{syllable} が付いていますが、ここでは編集できません。テキストでは、波括弧付きのままこの音符に残す必要があります。',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} はこの音符に付いているものと異なります。波括弧内の音節は、ここでは変更も移動もできません。',
+  },
+  meiToolboxLyricsNoId: { text: 'xml:id がないため書き込めません。先に「ID」タブで xml:id を追加してください。' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'スラー内の音符のうち音節を持つもの: {n} 個。「スラーごとに 1 音節」がオンの場合、「適用」は歌詞をスラーごとに 1 音節へ割り付け直します。今の位置のままにするには、このオプションをオフにしてください。',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'スラー内' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: 'このエンコーディングにはスラー内の音符に音節があるため（{n} 個）、「スラーごとに 1 音節」はオフになっています。歌詞をスラーごとに 1 音節へ割り付け直すには、オンにしてください。',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: '{n} 本のスラーには開始音符と終了音符 (@startid, @endid) がなく、メリスマとして読み取られませんでした。',
+  },
 
   codeCheckerFixShown: { text: '表示中の {n} 件を修正' },
   codeCheckerIgnoreShown: { text: '表示中の {n} 件を無視' },
@@ -451,6 +543,7 @@ export const lang = {
   addTempoText: { text: 'テンポ' },
   addDirectiveText: { text: '指示' },
   addDynamicsText: { text: 'ダイナミクス' },
+  addLyricsText: { text: '歌詞' },
   addSlurText: { text: 'スラー' },
   addTieText: { text: 'タイ' },
   addCrescendoHairpinText: { text: 'クレッシェンド' },
@@ -1546,6 +1639,23 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— 参照先が符号化内に見つかりません' },
   codeCheckerLinkingAttrEmpty: { text: '— リンク属性に値がありません' },
   codeCheckerPlistMultipleBlanks: { text: '— 項目間に余分な空白または連続した空白があります' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: '歌詞を入力するには、音符、和音、または音節を選択してください。' },
+  lyricsEntryMarkup: { text: 'この音節にはマークアップが含まれています。エンコーディングで編集してください。' },
+  lyricsEntrySeveralSyllables: {
+    text: 'この音符には、歌詞の同じ番に複数の音節があります。エンコーディングで編集してください。',
+  },
+  lyricsEntryEndOfLine: { text: '最後の音符に達しました。貼り付けた音節が {n} 個残っています。' },
+  lyricsEntryNotWritten: { text: '音節をエンコーディングに書き込めませんでした。' },
+  lyricsEntryNotShown: { text: '音符を楽譜に表示できなかったため、歌詞入力を終了しました。' },
+  lyricsEntryPull: { text: '前へ引く: クリックまたはドラッグで、この音節とそれ以降の音節を前の音符へ移動します' },
+  lyricsEntryPush: { text: '後ろへ送る: クリックまたはドラッグで、この音節とそれ以降の音節を後ろの音符へ移動します' },
+  lyricsEntryNoPull: { text: '歌詞を前へ引けるのは、直前に音節のない音符がある場合だけです。' },
+  lyricsEntryNoPush: {
+    text: '歌詞を後ろへ送れるのは、次の休符までの間に音節のない音符が続く場合だけです。',
+  },
+  lyricsEntryNothingToMove: { text: 'ここには、前へ引いたり後ろへ送ったりできる音節がありません。' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

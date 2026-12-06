@@ -375,6 +375,102 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transponiert: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'Die Transpositionsangabe wurde in den pgHead geschrieben.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'Die Transpositionsangabe wurde aus dem pgHead entfernt.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Liedtext',
+    description:
+      'Der Liedtext einer Strophe einer Notenzeile als einfacher Text. Das Textfeld zeigt den Liedtext ab der Startnote; dort lässt er sich bearbeiten, eintippen oder einfügen, und „Anwenden“ schreibt ihn an die Noten.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Eine Silbe je Note, zum Beispiel: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Ein Bindestrich verbindet die Silben eines Wortes, ein Unterstrich hält eine Silbe über eine weitere Note, ein Sternchen lässt eine Note ohne Silbe. Silben in geschweiften Klammern enthalten Markup oder eine Elision und bleiben, wie sie sind.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Bei ausgewählter Note beginnen',
+    description:
+      'Nimmt die Note, den Akkord oder die Silbe, die in der Notation ausgewählt ist, als die Stelle, an der der Text beginnt, und zeigt den Liedtext von dort bis zum Ende der Notenzeile. Sind mehrere Noten einer Notenzeile ausgewählt, steht der Text für den Abschnitt von der ersten bis zur letzten von ihnen.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Noch keine Startnote: eine Note in der Notation auswählen, dann auf „Bei ausgewählter Note beginnen“ klicken.',
+  },
+  meiToolboxLyricsStartLost: { text: 'Die Startnote {id} ist nicht mehr in der Kodierung; bitte neu festlegen.' },
+  meiToolboxLyricsEndLost: {
+    text: 'Die Note, mit der der Abschnitt endet, steht nicht mehr in dieser Notenzeile; bitte die Startnote neu festlegen.',
+  },
+  meiToolboxLyricsMeasure: { text: 'T. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Notenzeile {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'Layer {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'Strophe {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'ab {note}' },
+  meiToolboxLyricsScopeTo: { text: 'bis {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'bis zum Ende der Notenzeile' },
+  meiToolboxLyricsVerse: {
+    text: 'Strophe',
+    description: 'Die Nummer der Strophe, die angezeigt und geschrieben wird.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Eine Silbe je Bindebogen',
+    description:
+      'Noten unter einem Bindebogen erhalten gemeinsam eine Silbe, sodass ein durch einen Bindebogen bezeichnetes Melisma keine Unterstriche braucht. Beim Umschalten wird der Text den Noten neu unterlegt: Kommen dadurch Silben auf andere Noten, schreibt „Anwenden“ sie; „Aus Kodierung neu laden“ zeigt den Liedtext so, wie die Option ihn liest. Silben, die in der Kodierung an Noten unter einem Bindebogen stehen, werden im Text angezeigt; bei eingeschalteter Option verlegt „Anwenden“ den Liedtext auf eine Silbe je Bindebogen.',
+  },
+  meiToolboxLyricsCountText: { text: 'Text: {syllables} Silben auf {notes} Noten' },
+  meiToolboxLyricsCountNotes: { text: 'dort vorhandene Noten: {notes}' },
+  meiToolboxLyricsInSync: { text: 'stimmt mit der Kodierung überein' },
+  meiToolboxLyricsNotApplied: { text: '{n} Änderungen nicht angewandt' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 Änderung nicht angewandt' },
+  meiToolboxLyricsNotWritten: { text: 'noch nicht in der Kodierung: eine Startnote festlegen, dann anwenden' },
+  meiToolboxLyricsTabDirty: {
+    text: 'Der Text in diesem Reiter enthält Änderungen, die nicht auf die Kodierung angewandt sind.',
+  },
+  meiToolboxLyricsApplyButton: {
+    text: 'Anwenden',
+    description:
+      'Schreibt den Text an die Noten, ab der Startnote, als einen Schritt, der sich rückgängig machen lässt. In seinem Abschnitt gilt allein der Text: Noten, die er ohne Silbe lässt, verlieren ihre.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Aus Kodierung neu laden',
+    description: 'Verwirft die Änderungen im Textfeld und zeigt den Liedtext so, wie er in der Kodierung steht.',
+  },
+  meiToolboxLyricsApplied: { text: 'angewandt' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Der Liedtext in der Kodierung hat sich geändert, seit das Textfeld bearbeitet wurde; „Anwenden“ würde ihn wie aufgelistet überschreiben.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Silben in geschweiften Klammern: {n}. Sie enthalten Markup oder eine Elision, lassen sich hier nicht bearbeiten und müssen an ihren Noten bleiben.',
+  },
+  meiToolboxLyricsNothing: { text: 'Das Textfeld gibt wieder, was in der Kodierung steht.' },
+  meiToolboxLyricsMore: { text: '… und {n} weitere' },
+  meiToolboxLyricsSummary: { text: '{syllables} Silben' },
+  meiToolboxLyricsUnchanged: { text: '{n} unverändert' },
+  meiToolboxLyricsAdded: { text: '{n} neu' },
+  meiToolboxLyricsChanged: { text: '{n} geändert' },
+  meiToolboxLyricsRemoved: { text: '{n} entfernt' },
+  meiToolboxLyricsExtenders: { text: 'Verlängerungsstriche: {added} hinzugefügt, {dropped} entfallen' },
+  meiToolboxLyricsProblemsTest: { text: 'Probleme ({n}): „Anwenden“ würde nichts schreiben' },
+  meiToolboxLyricsProblems: { text: 'Probleme ({n}): Es wurde nichts geschrieben' },
+  meiToolboxLyricsLeftOver: { text: 'Silben ohne Note: {n}' },
+  meiToolboxLyricsDropped: { text: 'Mangels Noten entfallene Silben: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Silben ohne Note, die entfallen würden ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Mangels Noten entfallene Silben ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'trägt {syllable}, was sich hier nicht bearbeiten lässt; der Text muss es in geschweiften Klammern an dieser Note belassen.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} ist nicht, was diese Note trägt; eine Silbe in geschweiften Klammern lässt sich hier weder ändern noch verschieben.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'hat keine xml:id und kann nicht beschrieben werden; zuerst im Reiter „Ids“ xml:ids hinzufügen.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Noten unter einem Bindebogen, die eine Silbe tragen: {n}. Ist „Eine Silbe je Bindebogen“ eingeschaltet, unterlegt „Anwenden“ den Liedtext neu, eine Silbe je Bindebogen; die Option ausschalten, um die Silben zu lassen, wo sie sind.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'unter einem Bindebogen' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '„Eine Silbe je Bindebogen“ ist für diese Kodierung ausgeschaltet, da sie Silben an Noten unter Bindebögen hat ({n}). Die Option einschalten, um den Liedtext neu zu unterlegen, eine Silbe je Bindebogen.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Bindebögen ohne Start- und Endnote (@startid, @endid), die nicht als Melismen gelesen wurden: {n}.',
+  },
 
   codeCheckerFixShown: { text: '{n} angezeigte beheben' },
   codeCheckerIgnoreShown: { text: '{n} angezeigte ignorieren' },
@@ -460,6 +556,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Spielanweisung' },
   addDynamicsText: { text: 'Dynamik' },
+  addLyricsText: { text: 'Liedtext' },
   addSlurText: { text: 'Bindebogen' },
   addTieText: { text: 'Haltebogen' },
   addCrescendoHairpinText: { text: 'Crescendo-Gabel' },
@@ -1599,6 +1696,29 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— Ziel in der Kodierung nicht gefunden' },
   codeCheckerLinkingAttrEmpty: { text: '— Verknüpfungsattribut ohne Wert' },
   codeCheckerPlistMultipleBlanks: { text: '— enthält mehrfache oder umgebende Leerzeichen zwischen den Einträgen' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Eine Note, einen Akkord oder eine Silbe auswählen, um Liedtext einzugeben.' },
+  lyricsEntryMarkup: { text: 'Diese Silbe enthält Markup; bitte in der Kodierung bearbeiten.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Diese Note trägt mehrere Silben in einer Strophe; bitte in der Kodierung bearbeiten.',
+  },
+  lyricsEntryEndOfLine: { text: 'Die letzte Note ist erreicht; übrig gebliebene eingefügte Silben: {n}.' },
+  lyricsEntryNotWritten: { text: 'Die Silbe konnte nicht in die Kodierung geschrieben werden.' },
+  lyricsEntryNotShown: {
+    text: 'Die Liedtexteingabe wurde beendet, da ihre Note in der Notation nicht angezeigt werden konnte.',
+  },
+  lyricsEntryPull: {
+    text: 'Ziehen: klicken oder ziehen, um diese Silbe und die folgenden auf eine frühere Note zu verschieben',
+  },
+  lyricsEntryPush: {
+    text: 'Schieben: klicken oder ziehen, um diese Silbe und die folgenden auf eine spätere Note zu verschieben',
+  },
+  lyricsEntryNoPull: { text: 'Liedtext lässt sich nur auf eine Note ohne Silbe direkt davor ziehen.' },
+  lyricsEntryNoPush: {
+    text: 'Liedtext lässt sich nur schieben, wenn vor der nächsten Pause eine Note ohne Silbe folgt.',
+  },
+  lyricsEntryNothingToMove: { text: 'Hier ist keine Silbe zum Schieben oder Ziehen.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

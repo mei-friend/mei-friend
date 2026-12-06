@@ -376,6 +376,98 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transposat: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'La indicació de transposició s’ha escrit al pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'La indicació de transposició s’ha eliminat del pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Lletra',
+    description:
+      'La lletra d’una estrofa d’un pentagrama com a text pla. El camp de text mostra la lletra a partir de la nota inicial; editeu-la, escriviu-la o enganxeu-la allà, i «Aplica» l’escriu a les notes.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Una síl·laba per nota, per exemple: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un guionet uneix les síl·labes d’una paraula, un guió baix manté una síl·laba durant una nota més, un asterisc deixa una nota sense síl·laba. Les síl·labes entre claus contenen marcatge o una elisió i es queden tal com són.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Comença a la nota seleccionada',
+    description:
+      'Pren la nota, l’acord o la síl·laba seleccionats a la notació com el lloc on comença el text, i mostra la lletra des d’allà fins al final del pentagrama. Si hi ha diverses notes d’un pentagrama seleccionades, el text correspon al tram que va de la primera a l’última.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Encara no hi ha nota inicial: seleccioneu una nota a la notació i feu clic a «Comença a la nota seleccionada».',
+  },
+  meiToolboxLyricsStartLost: { text: 'La nota inicial {id} ja no és a la codificació; torneu-la a establir.' },
+  meiToolboxLyricsEndLost: {
+    text: 'La nota amb què acaba el tram ja no és en aquest pentagrama; torneu a establir la nota inicial.',
+  },
+  meiToolboxLyricsMeasure: { text: 'c. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Pentagrama {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'capa {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'estrofa {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'des de {note}' },
+  meiToolboxLyricsScopeTo: { text: 'fins a {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'fins al final del pentagrama' },
+  meiToolboxLyricsVerse: {
+    text: 'Estrofa',
+    description: 'El número de l’estrofa que es mostra i s’escriu.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Una síl·laba per lligadura d’expressió',
+    description:
+      'Les notes sota una lligadura d’expressió comparteixen una sola síl·laba, de manera que un melisma marcat amb una lligadura no necessita guions baixos. En canviar aquesta opció, el text es torna a distribuir sota les notes: si això posa síl·labes en altres notes, «Aplica» les escriu; «Recarrega des de la codificació» mostra la lletra tal com la llegeix l’opció. Les síl·labes que la codificació té en notes sota una lligadura d’expressió es mostren al text; amb l’opció activada, «Aplica» redistribueix la lletra a una síl·laba per lligadura.',
+  },
+  meiToolboxLyricsCountText: { text: 'Text: {syllables} síl·labes en {notes} notes' },
+  meiToolboxLyricsCountNotes: { text: 'notes al tram: {notes}' },
+  meiToolboxLyricsInSync: { text: 'sincronitzat amb la codificació' },
+  meiToolboxLyricsNotApplied: { text: '{n} canvis sense aplicar' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 canvi sense aplicar' },
+  meiToolboxLyricsNotWritten: { text: 'encara no és a la codificació: establiu una nota inicial i apliqueu' },
+  meiToolboxLyricsTabDirty: { text: 'El text d’aquesta pestanya té canvis que no s’han aplicat a la codificació.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Aplica',
+    description:
+      'Escriu el text a les notes, a partir de la nota inicial, en un sol pas que es pot desfer. El text és tot el que hi ha al seu tram: les notes que deixa sense síl·laba perden la seva.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Recarrega des de la codificació',
+    description: 'Descarta els canvis del camp de text i mostra la lletra tal com la té la codificació.',
+  },
+  meiToolboxLyricsApplied: { text: 'aplicada' },
+  meiToolboxLyricsUnderneath: {
+    text: 'La lletra de la codificació ha canviat des que es va editar el camp de text; «Aplica» la sobreescriuria tal com es llista.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Síl·labes escrites entre claus: {n}. Contenen marcatge o una elisió, no es poden editar aquí i s’han de quedar a les seves notes.',
+  },
+  meiToolboxLyricsNothing: { text: 'El camp de text diu el mateix que la codificació.' },
+  meiToolboxLyricsMore: { text: '… i {n} més' },
+  meiToolboxLyricsSummary: { text: '{syllables} síl·labes' },
+  meiToolboxLyricsUnchanged: { text: '{n} sense canvis' },
+  meiToolboxLyricsAdded: { text: '{n} noves' },
+  meiToolboxLyricsChanged: { text: '{n} canviades' },
+  meiToolboxLyricsRemoved: { text: '{n} eliminades' },
+  meiToolboxLyricsExtenders: { text: 'línies d’extensió: {added} afegides, {dropped} eliminades' },
+  meiToolboxLyricsProblemsTest: { text: 'problemes ({n}): «Aplica» no escriuria res' },
+  meiToolboxLyricsProblems: { text: 'problemes ({n}): no s’ha escrit res' },
+  meiToolboxLyricsLeftOver: { text: 'síl·labes sense nota: {n}' },
+  meiToolboxLyricsDropped: { text: 'síl·labes descartades per falta de notes: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Síl·labes sense nota, que es descartarien ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Síl·labes descartades per falta de notes ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'porta {syllable}, que no es pot editar aquí; el text l’ha de conservar, entre claus, en aquesta nota.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} no és el que porta aquesta nota; una síl·laba entre claus no es pot canviar ni moure aquí.',
+  },
+  meiToolboxLyricsNoId: { text: 'no té xml:id i no s’hi pot escriure; afegiu primer els xml:id a la pestanya Ids.' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Notes sota una lligadura d’expressió que porten una síl·laba: {n}. Amb «Una síl·laba per lligadura d’expressió» activada, «Aplica» torna a distribuir la lletra, una síl·laba per lligadura; desactiveu l’opció per deixar-les on són.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'sota una lligadura d’expressió' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '«Una síl·laba per lligadura d’expressió» està desactivada per a aquesta codificació, perquè té síl·labes en notes sota lligadures d’expressió ({n}). Activeu-la per tornar a distribuir la lletra, una síl·laba per lligadura.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Lligadures d’expressió sense nota inicial ni final (@startid, @endid), que no s’han llegit com a melismes: {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Corregeix els {n} mostrats' },
   codeCheckerIgnoreShown: { text: 'Ignora els {n} mostrats' },
@@ -467,6 +559,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Anotació de sistema (directive)' },
   addDynamicsText: { text: 'Dinàmica' },
+  addLyricsText: { text: 'Lletra' },
   addSlurText: { text: "Lligadura d'expressió" },
   addTieText: { text: 'Lligadura de prolongació' },
   addCrescendoHairpinText: { text: 'Crescendo' },
@@ -1619,6 +1712,31 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— destinació no trobada a la codificació' },
   codeCheckerLinkingAttrEmpty: { text: '— atribut d’enllaç sense valor' },
   codeCheckerPlistMultipleBlanks: { text: '— conté espais múltiples o sobrants entre les entrades' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Seleccioneu una nota, un acord o una síl·laba per introduir la lletra.' },
+  lyricsEntryMarkup: { text: 'Aquesta síl·laba conté marcatge; editeu-la a la codificació.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Aquesta nota porta diverses síl·labes en una mateixa estrofa; editeu-les a la codificació.',
+  },
+  lyricsEntryEndOfLine: { text: 'S’ha arribat a l’última nota; síl·labes enganxades que sobren: {n}.' },
+  lyricsEntryNotWritten: { text: 'La síl·laba no s’ha pogut escriure a la codificació.' },
+  lyricsEntryNotShown: {
+    text: 'La introducció de la lletra s’ha acabat, perquè la seva nota no s’ha pogut mostrar a la notació.',
+  },
+  lyricsEntryPull: {
+    text: 'Estira: feu clic o arrossegueu per moure aquesta síl·laba i les següents a una nota anterior',
+  },
+  lyricsEntryPush: {
+    text: 'Empeny: feu clic o arrossegueu per moure aquesta síl·laba i les següents a una nota posterior',
+  },
+  lyricsEntryNoPull: {
+    text: 'La lletra només es pot estirar cap a una nota sense síl·laba que la precedeixi immediatament.',
+  },
+  lyricsEntryNoPush: {
+    text: 'La lletra només es pot empènyer on hi ha una nota sense síl·laba abans del silenci següent.',
+  },
+  lyricsEntryNothingToMove: { text: 'Aquí no hi ha cap síl·laba per empènyer o estirar.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

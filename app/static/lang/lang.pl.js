@@ -377,6 +377,100 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transponowano: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'Adnotacja o transpozycji została wpisana do pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'Adnotacja o transpozycji została usunięta z pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Tekst słowny',
+    description:
+      'Tekst słowny jednej zwrotki na jednej pięciolinii jako zwykły tekst. Pole tekstowe pokazuje tekst słowny od nuty początkowej; edytuj go, wpisz lub wklej tam, a „Zastosuj” zapisze go przy nutach.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Jedna sylaba na nutę, na przykład: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Łącznik łączy sylaby wyrazu, podkreślnik przedłuża sylabę na kolejną nutę, gwiazdka pozostawia nutę bez sylaby. Sylaby w nawiasach klamrowych zawierają znaczniki lub elizję i pozostają bez zmian.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Zacznij od zaznaczonej nuty',
+    description:
+      'Przyjmuje nutę, akord lub sylabę zaznaczoną w notacji jako miejsce, w którym zaczyna się tekst, i pokazuje tekst słowny od tego miejsca do końca pięciolinii. Gdy zaznaczono kilka nut jednej pięciolinii, tekst obejmuje odcinek od pierwszej do ostatniej z nich.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Nie ma jeszcze nuty początkowej: zaznacz nutę w notacji, a następnie kliknij „Zacznij od zaznaczonej nuty”.',
+  },
+  meiToolboxLyricsStartLost: { text: 'Nuty początkowej {id} nie ma już w kodowaniu; ustaw ją ponownie.' },
+  meiToolboxLyricsEndLost: {
+    text: 'Nuty, na której kończy się odcinek, nie ma już na tej pięciolinii; ustaw nutę początkową ponownie.',
+  },
+  meiToolboxLyricsMeasure: { text: 't. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Pięciolinia {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'warstwa {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'zwrotka {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'od {note}' },
+  meiToolboxLyricsScopeTo: { text: 'do {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'do końca pięciolinii' },
+  meiToolboxLyricsVerse: {
+    text: 'Zwrotka',
+    description: 'Numer zwrotki, która jest pokazywana i zapisywana.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Jedna sylaba na łuk legato',
+    description:
+      'Nuty pod łukiem legato otrzymują wspólnie jedną sylabę, dzięki czemu melizmat oznaczony łukiem nie wymaga podkreślników. Przełączenie tej opcji rozkłada tekst pod nutami na nowo: jeśli sylaby trafiają przez to na inne nuty, „Zastosuj” je zapisze; „Wczytaj ponownie z kodowania” pokazuje tekst słowny tak, jak odczytuje go ta opcja. Sylaby, które w kodowaniu stoją przy nutach pod łukiem legato, są pokazywane w tekście; przy włączonej opcji „Zastosuj” przenosi tekst słowny do układu z jedną sylabą na łuk.',
+  },
+  meiToolboxLyricsCountText: { text: 'Tekst – sylab: {syllables}, nut: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'nut na odcinku: {notes}' },
+  meiToolboxLyricsInSync: { text: 'zgodny z kodowaniem' },
+  meiToolboxLyricsNotApplied: { text: 'niezastosowane zmiany: {n}' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 niezastosowana zmiana' },
+  meiToolboxLyricsNotWritten: { text: 'jeszcze nie w kodowaniu: ustaw nutę początkową, a potem zastosuj' },
+  meiToolboxLyricsTabDirty: { text: 'Tekst na tej karcie zawiera zmiany, których nie zastosowano w kodowaniu.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Zastosuj',
+    description:
+      'Zapisuje tekst przy nutach, począwszy od nuty początkowej, w jednym kroku, który można cofnąć. Tekst jest wszystkim, co znajduje się na jego odcinku: nuty, które pozostawia bez sylaby, tracą swoją.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Wczytaj ponownie z kodowania',
+    description: 'Odrzuca zmiany w polu tekstowym i pokazuje tekst słowny w postaci zapisanej w kodowaniu.',
+  },
+  meiToolboxLyricsApplied: { text: 'zastosowano' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Tekst słowny w kodowaniu zmienił się od czasu edycji pola tekstowego; „Zastosuj” nadpisałoby go zgodnie z listą.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Sylaby zapisane w nawiasach klamrowych: {n}. Zawierają znaczniki lub elizję, nie można ich tu edytować i muszą pozostać przy swoich nutach.',
+  },
+  meiToolboxLyricsNothing: { text: 'Pole tekstowe zawiera to samo, co kodowanie.' },
+  meiToolboxLyricsMore: { text: '… i jeszcze {n}' },
+  meiToolboxLyricsSummary: { text: 'Sylaby ({syllables})' },
+  meiToolboxLyricsUnchanged: { text: 'bez zmian {n}' },
+  meiToolboxLyricsAdded: { text: 'dodano {n}' },
+  meiToolboxLyricsChanged: { text: 'zmieniono {n}' },
+  meiToolboxLyricsRemoved: { text: 'usunięto {n}' },
+  meiToolboxLyricsExtenders: { text: 'linie przedłużające: dodano {added}, usunięto {dropped}' },
+  meiToolboxLyricsProblemsTest: { text: 'problemy ({n}): „Zastosuj” niczego by nie zapisało' },
+  meiToolboxLyricsProblems: { text: 'problemy ({n}): niczego nie zapisano' },
+  meiToolboxLyricsLeftOver: { text: 'sylaby bez nuty: {n}' },
+  meiToolboxLyricsDropped: { text: 'sylaby pominięte z braku nut: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Sylaby bez nuty, które zostałyby pominięte ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Sylaby pominięte z braku nut ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'ma sylabę {syllable}, której nie można tu edytować; tekst musi ją zachować, w nawiasach klamrowych, przy tej nucie.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} to nie to, co ma ta nuta; sylaby w nawiasach klamrowych nie można tu zmienić ani przenieść.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'nie ma xml:id, więc nie można tu nic zapisać; najpierw dodaj xml:id na karcie Id.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Nuty pod łukiem legato, które mają sylabę: {n}. Gdy opcja „Jedna sylaba na łuk legato” jest włączona, „Zastosuj” rozłoży tekst słowny na nowo, po jednej sylabie na łuk; wyłącz tę opcję, aby pozostawić sylaby tam, gdzie są.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'pod łukiem legato' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: 'Opcja „Jedna sylaba na łuk legato” jest dla tego kodowania wyłączona, ponieważ zawiera ono sylaby przy nutach pod łukami legato ({n}). Włącz ją, aby rozłożyć tekst słowny na nowo, po jednej sylabie na łuk.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Łuki legato bez nuty początkowej i końcowej (@startid, @endid), których nie odczytano jako melizmatów: {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Popraw {n} wyświetlonych' },
   codeCheckerIgnoreShown: { text: 'Zignoruj {n} wyświetlonych' },
@@ -464,6 +558,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Dyrektywa' },
   addDynamicsText: { text: 'Dynamika' },
+  addLyricsText: { text: 'Tekst słowny' },
   addSlurText: { text: 'Łuk legato' },
   addTieText: { text: 'Łuk przedłużający' },
   addCrescendoHairpinText: { text: 'Crescendo' },
@@ -1607,6 +1702,31 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— nie znaleziono celu w kodowaniu' },
   codeCheckerLinkingAttrEmpty: { text: '— atrybut powiązania nie ma wartości' },
   codeCheckerPlistMultipleBlanks: { text: '— zawiera wielokrotne lub zbędne spacje między pozycjami' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Zaznacz nutę, akord lub sylabę, aby wprowadzić tekst słowny.' },
+  lyricsEntryMarkup: { text: 'Ta sylaba zawiera znaczniki; edytuj ją w kodowaniu.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Ta nuta ma kilka sylab w jednej zwrotce; edytuj je w kodowaniu.',
+  },
+  lyricsEntryEndOfLine: { text: 'Osiągnięto ostatnią nutę; pozostałe wklejone sylaby: {n}.' },
+  lyricsEntryNotWritten: { text: 'Nie udało się zapisać sylaby w kodowaniu.' },
+  lyricsEntryNotShown: {
+    text: 'Wprowadzanie tekstu słownego zakończono, ponieważ jego nuty nie można było pokazać w notacji.',
+  },
+  lyricsEntryPull: {
+    text: 'Przyciągnij: kliknij lub przeciągnij, aby przenieść tę sylabę i następne na wcześniejszą nutę',
+  },
+  lyricsEntryPush: {
+    text: 'Odsuń: kliknij lub przeciągnij, aby przenieść tę sylabę i następne na późniejszą nutę',
+  },
+  lyricsEntryNoPull: {
+    text: 'Tekst słowny można przyciągnąć tylko do nuty bez sylaby, która stoi bezpośrednio przed nim.',
+  },
+  lyricsEntryNoPush: {
+    text: 'Tekst słowny można odsunąć tylko tam, gdzie przed najbliższą pauzą następuje nuta bez sylaby.',
+  },
+  lyricsEntryNothingToMove: { text: 'Nie ma tu sylaby, którą można by odsunąć lub przyciągnąć.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

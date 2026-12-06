@@ -357,6 +357,98 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: '移调：{what}' },
   meiToolboxTransposeDirectiveAdded: { text: '移调说明已写入 pgHead。' },
   meiToolboxTransposeDirectiveRemoved: { text: '移调说明已从 pgHead 中移除。' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: '歌词',
+    description:
+      '以纯文本呈现一个谱表的一段歌词。文本框显示从起始音符开始的歌词；可在其中编辑、输入或粘贴，“应用”会将其写入音符。',
+  },
+  meiToolboxLyricsInfo: {
+    text: '每个音符一个音节，例如：In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil。连字符连接同一个词的各个音节，下划线让音节延续到下一个音符，星号让音符不带音节。花括号中的音节含有标记或省音，保持原样。',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: '从所选音符开始',
+    description:
+      '以乐谱中所选的音符、和弦或音节作为文本的起点，并显示从该处到谱表末尾的歌词。若选中了同一谱表的多个音符，文本即对应从其中第一个到最后一个的范围。',
+  },
+  meiToolboxLyricsNoStart: {
+    text: '尚无起始音符：请在乐谱中选择一个音符，然后点击“从所选音符开始”。',
+  },
+  meiToolboxLyricsStartLost: { text: '起始音符 {id} 已不在编码中；请重新设置。' },
+  meiToolboxLyricsEndLost: {
+    text: '范围末尾的音符已不在此谱表上；请重新设置起始音符。',
+  },
+  meiToolboxLyricsMeasure: { text: '第 {n} 小节' },
+  meiToolboxLyricsScopeStaff: { text: '谱表 {n}' },
+  meiToolboxLyricsScopeLayer: { text: '声部 {n}' },
+  meiToolboxLyricsScopeVerse: { text: '第 {n} 段歌词' },
+  meiToolboxLyricsScopeFrom: { text: '从{note}' },
+  meiToolboxLyricsScopeTo: { text: '到{note}' },
+  meiToolboxLyricsScopeToEnd: { text: '到谱表末尾' },
+  meiToolboxLyricsVerse: {
+    text: '歌词段',
+    description: '所显示和写入的歌词段的编号。',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: '每条圆滑线一个音节',
+    description:
+      '圆滑线下的音符共用一个音节，因此用圆滑线标出的花唱无需下划线。切换此选项会把文本重新排到音符下：若音节因此落到其他音符上，“应用”会将其写入；“从编码重新加载”则按此选项的读法显示歌词。编码中位于圆滑线下音符上的音节会显示在文本中；选项开启时，“应用”会把歌词改为每条圆滑线一个音节。',
+  },
+  meiToolboxLyricsCountText: { text: '文本：{syllables} 个音节，占 {notes} 个音符' },
+  meiToolboxLyricsCountNotes: { text: '范围内的音符：{notes} 个' },
+  meiToolboxLyricsInSync: { text: '与编码一致' },
+  meiToolboxLyricsNotApplied: { text: '{n} 处更改未应用' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 处更改未应用' },
+  meiToolboxLyricsNotWritten: { text: '尚未写入编码：请先设置起始音符，再应用' },
+  meiToolboxLyricsTabDirty: { text: '此选项卡中的文本有尚未应用到编码的更改。' },
+  meiToolboxLyricsApplyButton: {
+    text: '应用',
+    description:
+      '从起始音符开始把文本写入音符，整个操作可一步撤销。在其范围内以文本为准：文本中不带音节的音符会失去原有的音节。',
+  },
+  meiToolboxLyricsReload: {
+    text: '从编码重新加载',
+    description: '放弃文本框中的更改，按编码中的内容显示歌词。',
+  },
+  meiToolboxLyricsApplied: { text: '已应用' },
+  meiToolboxLyricsUnderneath: {
+    text: '文本框编辑之后，编码中的歌词已发生变化；“应用”将按所列内容覆盖它们。',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: '有 {n} 个音节写在花括号中：它们含有标记或省音，无法在此编辑，且必须留在原来的音符上。',
+  },
+  meiToolboxLyricsNothing: { text: '文本框的内容与编码一致。' },
+  meiToolboxLyricsMore: { text: '… 以及另外 {n} 项' },
+  meiToolboxLyricsSummary: { text: '{syllables} 个音节' },
+  meiToolboxLyricsUnchanged: { text: '未变 {n} 个' },
+  meiToolboxLyricsAdded: { text: '新增 {n} 个' },
+  meiToolboxLyricsChanged: { text: '更改 {n} 个' },
+  meiToolboxLyricsRemoved: { text: '删除 {n} 个' },
+  meiToolboxLyricsExtenders: { text: '延长线：新增 {added} 条，删除 {dropped} 条' },
+  meiToolboxLyricsProblemsTest: { text: '{n} 个问题：“应用”不会写入任何内容' },
+  meiToolboxLyricsProblems: { text: '{n} 个问题：未写入任何内容' },
+  meiToolboxLyricsLeftOver: { text: '{n} 个音节没有音符' },
+  meiToolboxLyricsDropped: { text: '{n} 个音节因音符不足而被舍弃' },
+  meiToolboxLyricsSurplus: { text: '{n} 个音节没有音符，将被舍弃：{text}' },
+  meiToolboxLyricsSurplusDropped: { text: '{n} 个音节因音符不足而被舍弃：{text}' },
+  meiToolboxLyricsProtected: {
+    text: '带有 {syllable}，无法在此编辑；文本必须把它留在这个音符上，并写在花括号中。',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} 与此音符所带的音节不符；花括号中的音节无法在此更改或移动。',
+  },
+  meiToolboxLyricsNoId: { text: '没有 xml:id，无法写入；请先在“ID”选项卡中添加 xml:id。' },
+  meiToolboxLyricsUnderSlur: {
+    text: '圆滑线下带有音节的音符：{n} 个。开启“每条圆滑线一个音节”时，“应用”会重新排布歌词，每条圆滑线一个音节；若要让歌词留在原处，请关闭此选项。',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: '圆滑线下' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '此编码在圆滑线下的音符上带有音节（{n} 个），因此“每条圆滑线一个音节”已关闭。开启它即可重新排布歌词，每条圆滑线一个音节。',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: '{n} 条圆滑线没有起始音符和结束音符 (@startid, @endid)，未被读作花唱。',
+  },
 
   codeCheckerFixShown: { text: '修复显示的 {n} 项' },
   codeCheckerIgnoreShown: { text: '忽略显示的 {n} 项' },
@@ -440,6 +532,7 @@ export const lang = {
   addTempoText: { text: '速度' },
   addDirectiveText: { text: '指示' },
   addDynamicsText: { text: '力度' },
+  addLyricsText: { text: '歌词' },
   addSlurText: { text: '圆滑线' },
   addTieText: { text: '延音线' },
   addCrescendoHairpinText: { text: '渐强' },
@@ -1503,6 +1596,23 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— 在编码中找不到目标' },
   codeCheckerLinkingAttrEmpty: { text: '— 关联属性没有值' },
   codeCheckerPlistMultipleBlanks: { text: '— 各项之间含有多余或重复的空格' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: '请选择一个音符、和弦或音节以输入歌词。' },
+  lyricsEntryMarkup: { text: '此音节含有标记；请在编码中编辑。' },
+  lyricsEntrySeveralSyllables: {
+    text: '此音符在同一段歌词中带有多个音节；请在编码中编辑。',
+  },
+  lyricsEntryEndOfLine: { text: '已到达最后一个音符；粘贴的音节还剩 {n} 个。' },
+  lyricsEntryNotWritten: { text: '无法将音节写入编码。' },
+  lyricsEntryNotShown: { text: '歌词输入已结束，因为其音符无法在乐谱中显示。' },
+  lyricsEntryPull: { text: '前移：点击或拖动，将此音节及其后的音节移到更靠前的音符上' },
+  lyricsEntryPush: { text: '后移：点击或拖动，将此音节及其后的音节移到更靠后的音符上' },
+  lyricsEntryNoPull: { text: '歌词只能前移到紧邻其前且不带音节的音符上。' },
+  lyricsEntryNoPush: {
+    text: '只有在下一个休止符之前还有不带音节的音符时，歌词才能后移。',
+  },
+  lyricsEntryNothingToMove: { text: '此处没有可前移或后移的音节。' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

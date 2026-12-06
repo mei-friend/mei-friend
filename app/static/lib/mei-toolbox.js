@@ -1,5 +1,5 @@
 /**
- * MEI toolbox panel beside the encoding, with eight tabs:
+ * MEI toolbox panel beside the encoding, with nine tabs:
  *   Validate:  validation against the schema and its Schematron rules: the options
  *              (mirrored from the settings panel) and the validation report
  *   Check:     accid.ges, metcon and linked-element checks (mei-checker.js)
@@ -10,6 +10,8 @@
  *   Reformat:  writing the encoding anew through Verovio or the XML parser, with
  *              the attribute order used when writing elements back
  *   Transpose: transposing the notation through the Verovio transpose option
+ *   Lyrics:    the lyrics of a staff as plain text: read from the encoding, and
+ *              written to it (lyrics.js)
  * Each tab has an options section with the buttons running its action, and a
  * result list with a text filter. Each tab keeps its results; results are marked
  * as outdated when the encoding changes afterwards. In a narrow panel, the
@@ -25,14 +27,25 @@ import { conversionGroups } from './attribute-conversion.js';
 import * as dutils from './dom-utils.js';
 import * as e from './editor.js';
 import { ingestFacsimile } from './facsimile.js';
+import * as lyrics from './lyrics.js';
 import { addModifyerKeys, adjustCtrlMenuOverflow, hideAllOverflowContents, wrapControlMenu } from './control-menu.js';
-import { cm, cmd, handleEditorChanges, shortcutForCommand, translator, v } from './main.js';
+import {
+  cm,
+  cmd,
+  fileLocationType,
+  handleEditorChanges,
+  meiFileLocation,
+  meiFileName,
+  shortcutForCommand,
+  translator,
+  v,
+} from './main.js';
 import * as checker from './mei-checker.js';
 import { meiToolboxVisible, setOrientation } from './resizer.js';
 import * as utils from './utils.js';
 import * as icon from '../css/icons.js';
 
-const tabs = ['validate', 'check', 'convert', 'renumber', 'ids', 'facsimile', 'reformat', 'transpose'];
+const tabs = ['validate', 'check', 'convert', 'renumber', 'ids', 'facsimile', 'reformat', 'transpose', 'lyrics'];
 
 // the validation options of the settings panel (ids of their controls there, which
 // are their language keys as well) that the Validate tab mirrors
@@ -132,6 +145,8 @@ const storageKey = {
   transposeInterval: 'mf-transposeInterval',
   transposeDirection: 'mf-transposeDirection',
   transposeDirective: 'mf-meiToolboxTransposeDirective',
+  lyricsPerSlur: 'mf-meiToolboxLyricsPerSlur',
+  lyricsPerSlurKept: 'mf-meiToolboxLyricsPerSlurKept', // the encodings for which the user switched it on, see lyricsSlurKept()
 };
 
 const BUDGET_MS = 30; // work per time slice before yielding to the GUI
@@ -145,6 +160,30 @@ let ownChangeTab = null; // tab whose fix is currently changing the encoding
 let validationReport = null; // last report of showValidation(), also from before the panel was built
 let validationTimer = null; // counts the seconds of a validation under way
 const panes = {}; // tab -> pane object, see buildPane()
+
+// Lyrics tab: where its text belongs, and how it stands to the encoding. startId is the
+// xml:id of the note or chord that takes the first syllable; endId that of the last one of
+// a stretch that was selected, or empty for the staff to its end. auto says that the tab
+// has set the start note itself, to where the lyrics begin, and moves it when they begin
+// elsewhere (see followLyricsStart()); a start note that the user set stays. slurOff says that
+// the tab has switched "one syllable per slur" off for this encoding (see adaptLyricsSlurOption()).
+// encodingText is the
+// lyrics there as last read from the encoding; inSync says that the text field said what
+// the encoding has when the two were last compared, and fieldText is what the field held
+// then (see lyricsFieldInSync()); underneath says that the lyrics of the
+// encoding have changed while the field held other text; applying, that the tab is
+// writing to the encoding itself
+const lyricsScope = {
+  startId: '',
+  endId: '',
+  auto: false,
+  slurOff: false,
+  encodingText: null,
+  fieldText: '',
+  inSync: true,
+  underneath: false,
+  applying: false,
+};
 
 // ############################################################################
 // public functions
@@ -298,6 +337,14 @@ export function resetToolbox() {
     p.options.classList.remove('collapsed');
     showPlaceholder(p);
   });
+  // Lyrics tab: the start note belonged to that encoding, and so did lyrics that were read
+  // from it; text that was typed and not applied stays
+  if (lyricsScope.startId && lyricsFieldInSync()) panes.lyrics.text.value = '';
+  lyricsScope.startId = '';
+  lyricsScope.endId = '';
+  panes.lyrics.perSlur.checked = load(storageKey.lyricsPerSlur, 'true') === 'true';
+  lyricsScope.slurOff = false;
+  refreshLyrics('place');
 } // resetToolbox()
 
 /**
@@ -320,7 +367,7 @@ export function startRun(tab, title) {
   p.pane.classList.remove('stale');
   p.pane.classList.add('running');
   p.stop.disabled = false;
-  p.options.classList.add('collapsed');
+  if (!p.keepOptions) p.options.classList.add('collapsed');
   updateOptionsSummary(tab);
   updateCounts(p);
 } // startRun()
@@ -701,6 +748,545 @@ export function runTranspose(reset = false) {
 } // runTranspose()
 
 /**
+ * Lyrics tab: takes the note, chord or syllable selected in the notation (or
+ * the one the editor cursor is in) as the place where the text begins. With
+ * several notes of one staff and layer selected, the text stands for the
+ * stretch from the first to the last of them; else for the staff from the
+ * start note to its end. The text field then shows the lyrics there, unless
+ * it holds text that has not been applied.
+ * @returns {boolean} false if nothing is selected that takes lyrics
+ */
+export function setLyricsStart() {
+  openToolbox('lyrics');
+  const p = panes.lyrics;
+  v.loadXml(cm.getValue());
+  const ids = v.selectedElements.length > 0 ? v.selectedElements : [utils.getElementIdAtCursor(cm)];
+  const hosts = Array.from(new Set(ids.map((id) => lyrics.findHost(v.xmlDoc, id)).filter(Boolean)));
+  hosts.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const start = hosts[0];
+  if (!start?.getAttribute('xml:id')) {
+    v.showAlert(t('lyricsEntryNoNote', 'Select a note, a chord, or a syllable to enter lyrics.'), 'info');
+    return false;
+  }
+  const end = hosts.filter((host) => host !== start && lyrics.onSameLine(start, host)).pop();
+  lyricsScope.startId = start.getAttribute('xml:id');
+  lyricsScope.endId = end?.getAttribute('xml:id') || '';
+  lyricsScope.auto = false; // the user's choice: it stays
+  // a selected syllable also says which verse is meant
+  const verse = ids
+    .map((id) => id && v.xmlDoc.querySelector('[*|id="' + id + '"]')?.closest('verse')?.getAttribute('n'))
+    .find(Boolean);
+  if (verse && /^\d+$/.test(verse)) p.verse.value = verse;
+  refreshLyrics('place');
+  return true;
+} // setLyricsStart()
+
+/**
+ * Lyrics tab: puts the lyrics as the encoding has them into the text field, in
+ * place of what the field holds.
+ */
+export function reloadLyrics() {
+  openToolbox('lyrics');
+  refreshLyrics('reload');
+} // reloadLyrics()
+
+/**
+ * Lyrics tab: writes the text to the encoding, from the start note on, as one
+ * step that can be undone. See lyrics.planLyrics() for the rules.
+ */
+export function applyLyricsText() {
+  openToolbox('lyrics');
+  const p = panes.lyrics;
+  if (!lyricsScope.startId) {
+    v.showAlert(t('meiToolboxLyricsNoStart', 'Select a note, then click “Start at selected note”.'), 'info');
+    return;
+  }
+  const tokens = lyrics.parseLyricsText(p.text.value, { positions: true });
+  let result;
+  lyricsScope.applying = true; // the changes of the editor, and of the text field below, are this tab's own
+  try {
+    result = lyrics.applyLyrics(v, cm, lyricsScope.startId, p.verse.value, tokens, lyricsOptions());
+    // Lyrics that are lost are said aloud, as when they are pasted in the notation, and are taken
+    // out of the text field, which says what the encoding has from then on. That is an edit of the
+    // field like one typed, so that undo in the field brings them back.
+    if (result.ok && result.plan.surplus.length > 0) {
+      v.showAlert(
+        t('meiToolboxLyricsSurplusDropped', '{n} syllables dropped')
+          .replace('{n}', result.plan.surplus.length)
+          .replace('{text}', () => lyricsSurplusText(result.plan)),
+        'warning'
+      );
+      const text = p.text.value;
+      const kept = text.slice(0, tokens[result.plan.used].at).replace(/[ \t\n\r]+$/, '').length;
+      p.text.focus();
+      p.text.setSelectionRange(kept, text.length);
+      if (!document.execCommand('delete') || p.text.value.length !== kept) p.text.value = text.slice(0, kept);
+    }
+  } finally {
+    lyricsScope.applying = false;
+  }
+  refreshLyrics('applied', result);
+} // applyLyricsText()
+
+/**
+ * Lyrics tab: sets the start note to where the encoding has lyrics, so that the tab
+ * opens with them: the first note that carries a syllable, on the staff and layer of
+ * the selected note if that has lyrics, else on the first that has; in the lowest
+ * verse there. "Start at selected note" chooses another place.
+ * @returns {boolean} false if the encoding has no lyrics (on notes with an xml:id)
+ */
+function preloadLyricsStart() {
+  v.loadXml(cm.getValue());
+  const hosts = lyricsHosts();
+  if (hosts.length === 0) return false;
+  const selected = lyrics.findHost(v.xmlDoc, v.selectedElements[0] || '');
+  const first = (selected && hosts.find((host) => lyrics.onSameLine(selected, host))) || hosts[0];
+  const line = hosts.filter((host) => lyrics.onSameLine(first, host));
+  const verses = Array.from(new Set(line.flatMap((host) => lyrics.verseNumbers(host))))
+    .filter((n) => /^[1-9]\d*$/.test(n))
+    .sort((a, b) => Number(a) - Number(b));
+  const verse = verses[0] || '1';
+  const start = line.find((host) => lyrics.readSyllable(host, verse).exists);
+  if (!start) return false;
+  lyricsScope.startId = start.getAttribute('xml:id');
+  lyricsScope.endId = '';
+  lyricsScope.auto = true;
+  panes.lyrics.verse.value = verse;
+  return true;
+} // preloadLyricsStart()
+
+// the notes and chords of the encoding (v.xmlDoc) that carry lyrics and can be addressed, in order
+function lyricsHosts() {
+  return Array.from(
+    new Set(
+      Array.from(v.xmlDoc.querySelectorAll('verse, syl, [syl]')).map(
+        (element) => element.closest('chord') || element.closest('note')
+      )
+    )
+  ).filter((host) => host && host.getAttribute('xml:id') && host.closest('layer'));
+} // lyricsHosts()
+
+/**
+ * Lyrics tab: keeps a start note that the tab has set itself on the first note of its
+ * staff and layer that carries a syllable of the verse, so that the tab goes on showing
+ * all the lyrics there are when they begin elsewhere: a syllable entered or moved to an
+ * earlier note, the first one removed, another verse chosen. Where the verse has no
+ * syllable on that staff (yet), the start note stays where it is.
+ */
+function followLyricsStart() {
+  v.loadXml(cm.getValue());
+  const start = lyrics.findHost(v.xmlDoc, lyricsScope.startId);
+  if (!start) return;
+  const verse = panes.lyrics.verse.value;
+  const first = lyricsHosts().find(
+    (host) => lyrics.onSameLine(start, host) && lyrics.readSyllable(host, verse).exists
+  );
+  if (first) lyricsScope.startId = first.getAttribute('xml:id');
+} // followLyricsStart()
+
+/**
+ * Lyrics tab, "one syllable per slur": the encodings for which the user has switched the
+ * option on although they have syllables on notes under slurs. For those, the tab leaves
+ * the option alone (adaptLyricsSlurOption()), also after the page is loaded anew. An
+ * encoding is known by where it comes from and its name; the last 30 are remembered.
+ * @returns {string[]}
+ */
+function lyricsSlurKept() {
+  try {
+    const list = JSON.parse(load(storageKey.lyricsPerSlurKept, '[]'));
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    return [];
+  }
+} // lyricsSlurKept()
+
+// the encoding in the editor, for lyricsSlurKept()
+function lyricsFileKey() {
+  return [fileLocationType, meiFileLocation, meiFileName].join('|');
+} // lyricsFileKey()
+
+// remembers (or forgets) that the user wants one syllable per slur for the encoding in the editor
+function keepLyricsSlurOn(keep) {
+  const key = lyricsFileKey();
+  const list = lyricsSlurKept().filter((other) => other !== key);
+  if (keep) list.push(key);
+  save(storageKey.lyricsPerSlurKept, JSON.stringify(list.slice(-30)));
+} // keepLyricsSlurOn()
+
+// how many notes of the stretch a slur reaches that carry a syllable all the same
+function lyricsUnderSlur() {
+  if (!lyricsScope.startId) return 0;
+  v.loadXml(cm.getValue());
+  const options = { ...lyricsOptions(), perSlur: true };
+  return lyrics.lyricSlots(v.xmlDoc, lyricsScope.startId, panes.lyrics.verse.value, options).slots.filter((slot) => slot.under)
+    .length;
+} // lyricsUnderSlur()
+
+/**
+ * Lyrics tab: switches "one syllable per slur" off where the encoding does not go by it,
+ * i.e. has syllables on notes under slurs, so that the tab shows the lyrics as they are
+ * and not as something to be applied. The user's stored preference stays as it is: it
+ * holds again for the next encoding. Not done for an encoding for which the user has
+ * switched the option on (lyricsSlurKept()).
+ * @returns {boolean} whether the option has been switched off
+ */
+function adaptLyricsSlurOption() {
+  const p = panes.lyrics;
+  if (!p.perSlur.checked || lyricsSlurKept().includes(lyricsFileKey()) || lyricsUnderSlur() === 0) return false;
+  p.perSlur.checked = false;
+  lyricsScope.slurOff = true;
+  return true;
+} // adaptLyricsSlurOption()
+
+// the options of the Lyrics tab, as lyrics.js takes them: the text is all there is in its stretch
+function lyricsOptions() {
+  const options = { perSlur: panes.lyrics.perSlur.checked, clearRest: true };
+  if (lyricsScope.endId) options.endId = lyricsScope.endId;
+  return options;
+} // lyricsOptions()
+
+/**
+ * Lyrics tab: compares the text field with the encoding, and shows the outcome:
+ * where the text belongs, how many syllables it has for how many notes, whether
+ * it says what the encoding has, and the list of what Apply would change. While
+ * the field says what the encoding has, it follows the encoding: lyrics changed
+ * elsewhere (in the notation, in the editor, by undo) appear in it. A field that
+ * was edited keeps its text until it is applied or reloaded.
+ * @param {string} reason what calls for the comparison: 'text' (the field was
+ * edited), 'encoding' or 'tab' (the encoding may have changed), 'place' (another
+ * start note), 'option' (verse, slur option), 'reload', 'applied'
+ * @param {Object} applied what lyrics.applyLyrics() returned, after an Apply:
+ * the list then shows what was written
+ */
+function refreshLyrics(reason = 'encoding', applied = null) {
+  const p = panes.lyrics;
+  if (!p) return;
+  let options = null;
+  let plan = null;
+  // the lyrics of the stretch as the encoding has them; null without a start note, or if it is gone
+  const readOut = () => {
+    if (!lyricsScope.startId) return null;
+    v.loadXml(cm.getValue());
+    options = lyricsOptions();
+    const result = lyrics.lyricsToText(v.xmlDoc, lyricsScope.startId, p.verse.value, options);
+    return result.reason ? null : result;
+  };
+  // a start note of the tab's own follows the lyrics, as long as the field holds nothing else
+  if (lyricsScope.auto && lyricsScope.startId && ['encoding', 'tab', 'option'].includes(reason) && lyricsFieldInSync()) {
+    followLyricsStart();
+  }
+  let read = readOut();
+  // Without a start note (none set yet, or the encoding it was in has given way to another), the
+  // tab that is looked at shows the lyrics there are, unless the field holds text of the user's.
+  const untouched = lyricsScope.startId ? lyricsFieldInSync() : !p.text.value.trim();
+  if (!read && untouched && (reason === 'tab' || reason === 'encoding') && activeTab === 'lyrics' && meiToolboxVisible()) {
+    if (preloadLyricsStart()) {
+      reason = 'place';
+      lyricsScope.inSync = true; // nothing of the user's is in the field
+      lyricsScope.fieldText = p.text.value;
+      read = readOut();
+    } else if (lyricsScope.startId) {
+      // lyrics read from an encoding that is gone
+      lyricsScope.startId = '';
+      lyricsScope.endId = '';
+      p.text.value = '';
+    }
+  }
+  // where the tab shows the lyrics of the encoding (not text of the user's), it reads them the
+  // way the encoding has them
+  if (read && reason !== 'text' && reason !== 'applied' && lyricsFieldInSync() && adaptLyricsSlurOption()) {
+    read = readOut();
+  }
+  if (read) {
+    const changed = read.text !== lyricsScope.encodingText;
+    const follow =
+      reason === 'reload' ||
+      (lyricsFieldInSync() &&
+        (reason === 'place' || reason === 'option' || ((reason === 'encoding' || reason === 'tab') && changed)));
+    if (follow) {
+      p.text.value = read.text;
+    } else if (changed && lyricsScope.encodingText !== null && (reason === 'encoding' || reason === 'tab')) {
+      lyricsScope.underneath = true;
+    }
+    if (['place', 'option', 'reload', 'applied'].includes(reason)) lyricsScope.underneath = false;
+    lyricsScope.encodingText = read.text;
+    const tokens = lyrics.parseLyricsText(p.text.value);
+    plan = lyrics.planLyrics(v.xmlDoc, lyricsScope.startId, p.verse.value, tokens, options);
+    lyricsScope.inSync = plan.ok && lyricsChanges(plan) === 0 && plan.surplus.length === 0;
+    if (lyricsScope.inSync) lyricsScope.underneath = false;
+  } else {
+    lyricsScope.encodingText = null;
+    lyricsScope.underneath = false;
+    lyricsScope.inSync = !lyricsScope.startId && !p.text.value.trim();
+  }
+
+  lyricsScope.fieldText = p.text.value;
+
+  p.showScope();
+  // the count of syllables and notes, and how text and encoding stand to each other
+  const tokens = lyrics.parseLyricsText(p.text.value);
+  const counts = [
+    t('meiToolboxLyricsCountText', '{syllables} syllables on {notes} notes')
+      .replace('{syllables}', tokens.filter((token) => !token.skip).length)
+      .replace('{notes}', tokens.length),
+  ];
+  const states = [];
+  if (plan && !plan.reason) {
+    counts.push(t('meiToolboxLyricsCountNotes', '{notes} notes there').replace('{notes}', plan.slots));
+    const changes = lyricsChanges(plan);
+    if (lyricsScope.inSync) states.push(t('meiToolboxLyricsInSync', 'in sync with the encoding'));
+    if (changes === 1) states.push(t('meiToolboxLyricsNotAppliedOne', '1 change not applied'));
+    if (changes > 1) states.push(t('meiToolboxLyricsNotApplied', '{n} changes not applied').replace('{n}', changes));
+    if (plan.problems > 0) {
+      states.push(t('meiToolboxLyricsProblemsTest', '{n} problems').replace('{n}', plan.problems));
+    }
+    if (plan.surplus.length > 0) {
+      states.push(t('meiToolboxLyricsLeftOver', '{n} without a note').replace('{n}', plan.surplus.length));
+    }
+  } else if (!lyricsScope.startId && p.text.value.trim()) {
+    states.push(t('meiToolboxLyricsNotWritten', 'not in the encoding yet'));
+  }
+  p.lyricsCount.textContent = counts.join(' · ');
+  p.lyricsState.textContent = states.join(' · ');
+  // Text that the encoding does not have (yet) is marked wherever it can be overlooked: on the
+  // field, beside the Apply button, and on the tab, which is in view from the other tabs, too.
+  const dirty = lyricsScope.startId ? !!read && !lyricsScope.inSync : !!p.text.value.trim();
+  const over = !!plan && (plan.surplus.length > 0 || plan.problems > 0);
+  p.lyricsState.classList.toggle('mtLyricsOver', over);
+  p.lyricsState.classList.toggle('mtLyricsInSync', !!plan && lyricsScope.inSync);
+  p.pane.classList.toggle('mtLyricsDirty', dirty);
+  const tabButton = panel.querySelector('.mtTab[data-tab="lyrics"]');
+  if (tabButton && tabButton.classList.contains('mtTabDirty') !== dirty) {
+    tabButton.classList.toggle('mtTabDirty', dirty);
+    tabButton.title = dirty ? t('meiToolboxLyricsTabDirty', 'The text has not been applied.') : '';
+    adjustTabOverflow(); // the mark makes the tab wider
+  }
+  // Apply is for what it can write: syllables that find no note are no reason for it, and are
+  // still not in the encoding after it (the state goes on saying so)
+  p.apply.disabled = !plan || !plan.ok || lyricsChanges(plan) === 0;
+  p.reload.style.display = read && !lyricsScope.inSync ? '' : 'none';
+
+  // the list: what Apply would change, or has changed just now
+  const shown = applied ? applied.plan : plan;
+  const written = !!applied && applied.ok;
+  clearResults(p);
+  p.hasResults = !!shown;
+  p.pane.classList.remove('stale', 'running');
+  setTitle(p, () => t('meiToolboxTabLyrics', 'Lyrics') + (written ? ': ' + t('meiToolboxLyricsApplied', 'applied') : ''));
+  p.summary.innerHTML = '';
+  // without a start note there is nothing to compare: the room goes to the syntax of the text
+  let emptyText = t('meiToolboxLyricsInfo', '');
+  if (lyricsScope.startId && !read) {
+    emptyText = '';
+    addEntry(
+      {
+        className: 'mtWarning',
+        html:
+          '&#9888; ' +
+          esc(t('meiToolboxLyricsStartLost', 'The start note {id} is no longer in the encoding.')).replace(
+            '{id}',
+            () => '<code>#' + esc(lyricsScope.startId) + '</code>'
+          ),
+      },
+      'lyrics'
+    );
+  } else if (shown) {
+    emptyText = t('meiToolboxLyricsNothing', 'The text field says what the encoding has.');
+    const entries = [];
+    if (shown.reason === 'noEnd') {
+      entries.push({
+        className: 'mtWarning',
+        html: '&#9888; ' + esc(t('meiToolboxLyricsEndLost', 'The end of the stretch is no longer on the line.')),
+      });
+    } else if (applied && !applied.ok && applied.reason !== 'problems') {
+      entries.push({ className: 'mtWarning', html: '&#9888; ' + esc(t('lyricsEntryNotWritten')) });
+    }
+    if (lyricsScope.underneath && !applied) {
+      entries.push({
+        className: 'mtWarning',
+        html: '&#9888; ' + esc(t('meiToolboxLyricsUnderneath', 'The lyrics in the encoding have changed since.')),
+      });
+    }
+    entries.push(...lyricsEntries(shown, written, options));
+    // why the option is off, though the user has not switched it: said first, in place of "in sync",
+    // which the state beside the Apply button says as well
+    if (lyricsScope.slurOff && !options.perSlur && lyricsUnderSlur() > 0) {
+      emptyText = t('meiToolboxLyricsSlurSwitchedOff', 'One syllable per slur is switched off.').replace(
+        '{n}',
+        lyricsUnderSlur()
+      );
+    }
+    if (read.protected > 0) {
+      entries.push({
+        className: 'mtMuted',
+        html: esc(t('meiToolboxLyricsReadProtected', '{n} syllables are in braces').replace('{n}', read.protected)),
+      });
+    }
+    // a text that moves a whole verse changes every note of it: the first of them say enough
+    const limit = 200;
+    entries.slice(0, limit).forEach((entry) => addEntry(entry, 'lyrics'));
+    if (entries.length > limit) {
+      addEntry(
+        {
+          className: 'mtMuted',
+          html: esc(t('meiToolboxLyricsMore', '… and {n} more').replace('{n}', entries.length - limit)),
+        },
+        'lyrics'
+      );
+    }
+    if (!shown.reason) p.summary.innerHTML = lyricsSummary(shown, written);
+  }
+  p.title.parentElement.title = p.title.textContent + ' ' + p.summary.textContent;
+  // said first, also where notes on the reading follow (syllables in braces, slurs not read)
+  if (emptyText && (p.total === 0 || (!applied && lyricsScope.inSync))) {
+    p.list.prepend(el('div', 'validation-item mtInfo mtLyricsInfo', emptyText));
+  }
+  updateCounts(p);
+  updateOptionsSummary('lyrics');
+} // refreshLyrics()
+
+// Whether the text field says what the encoding has: it did when the two were last compared, and
+// has not been edited since. (The comparison follows an edit with a delay, so the flag alone
+// would let an option that is changed right after typing replace what was typed.)
+function lyricsFieldInSync() {
+  return lyricsScope.inSync && panes.lyrics.text.value === lyricsScope.fieldText;
+} // lyricsFieldInSync()
+
+// the number of notes whose syllable a plan would add, change or remove
+function lyricsChanges(plan) {
+  return plan.counts.added + plan.counts.changed + plan.counts.removed;
+} // lyricsChanges()
+
+// the summary line of a plan: its syllables, and what becomes (or became) of them
+function lyricsSummary(plan, written) {
+  const c = plan.counts;
+  const parts = [
+    ['meiToolboxLyricsUnchanged', c.unchanged + c.kept],
+    ['meiToolboxLyricsAdded', c.added],
+    ['meiToolboxLyricsChanged', c.changed],
+    ['meiToolboxLyricsRemoved', c.removed],
+  ]
+    .filter(([key, n]) => n > 0)
+    .map(([key, n]) => t(key, '{n}').replace('{n}', n));
+  let summary = t('meiToolboxLyricsSummary', '{syllables} syllables').replace('{syllables}', plan.syllables);
+  if (parts.length > 0) summary += ': ' + parts.join(', ');
+  if (c.extendersAdded + c.extendersDropped > 0) {
+    summary +=
+      ' &middot; ' +
+      t('meiToolboxLyricsExtenders', 'extenders: {added} added, {dropped} dropped')
+        .replace('{added}', c.extendersAdded)
+        .replace('{dropped}', c.extendersDropped);
+  }
+  if (plan.problems > 0) {
+    summary +=
+      ' &middot; ' +
+      t(written ? 'meiToolboxLyricsProblems' : 'meiToolboxLyricsProblemsTest', '{n} problems').replace('{n}', plan.problems);
+  }
+  if (plan.surplus.length > 0) {
+    summary +=
+      ' &middot; ' +
+      t(written ? 'meiToolboxLyricsDropped' : 'meiToolboxLyricsLeftOver', '{n} without a note').replace(
+        '{n}',
+        plan.surplus.length
+      );
+  }
+  return summary;
+} // lyricsSummary()
+
+// result entry: slur elements that could not be read as melismas
+function lyricsSlursEntry(n) {
+  return {
+    className: 'mtMuted',
+    html: esc(t('meiToolboxLyricsSlursNotRead', '{n} slurs without @startid and @endid were not read.').replace('{n}', n)),
+  };
+} // lyricsSlursEntry()
+
+// a syllable as the text field writes it, for the result list
+function lyricsSyllableHtml(syllable, braces = false) {
+  const text = syllable.text + ({ hyphen: '-', extender: '_' }[syllable.connector] || '');
+  return braces ? '<code>{' + esc(syllable.text) + '}</code>' : '&ldquo;' + esc(text) + '&rdquo;';
+} // lyricsSyllableHtml()
+
+// the syllables of a plan that find no note, as text (the first of them)
+function lyricsSurplusText(plan) {
+  const shown = plan.surplus.slice(0, 12).map((s) => s.text + ({ hyphen: '-', extender: '_' }[s.connector] || ''));
+  return shown.join(' ') + (plan.surplus.length > shown.length ? ' …' : '');
+} // lyricsSurplusText()
+
+/**
+ * Result entries of the Lyrics tab: what is left over and what stands in the
+ * way first, then the changes in the order of the notes
+ * @param {Object} plan as lyrics.planLyrics() returns it
+ * @param {boolean} written whether the plan has been written to the encoding
+ * @param {Object} options the options the plan was made with
+ */
+function lyricsEntries(plan, written, options) {
+  const entries = [];
+  const where = (entry) =>
+    t('meiToolboxLyricsMeasure', 'm. {n}').replace('{n}', esc(entry.measure)) +
+    ' <b>' +
+    entry.element +
+    '</b>' +
+    (entry.hostId ? ' <code>#' + esc(entry.hostId) + '</code>' : '');
+  const warning = (xmlId, html) => entries.push({ xmlId: xmlId, className: 'mtWarning', html: '&#9888; ' + html });
+
+  // first, as it is the reason for much of what follows
+  if (plan.counts.underSlur > 0 && !written) {
+    warning(
+      plan.entries.find((entry) => entry.under)?.hostId || '',
+      esc(t('meiToolboxLyricsUnderSlur', '{n} notes under a slur carry a syllable').replace('{n}', plan.counts.underSlur))
+    );
+  }
+  if (plan.surplus.length > 0) {
+    warning(
+      plan.endHostId,
+      esc(
+        t(written ? 'meiToolboxLyricsSurplusDropped' : 'meiToolboxLyricsSurplus', '{n} syllables have no note: {text}')
+          .replace('{n}', plan.surplus.length)
+          .replace('{text}', () => lyricsSurplusText(plan))
+      )
+    );
+  }
+  for (const entry of plan.entries) {
+    if (entry.action === 'protected') {
+      warning(
+        entry.hostId,
+        where(entry) +
+          ': ' +
+          esc(t('meiToolboxLyricsProtected', 'carries {syllable}, which cannot be edited here')).replace(
+            '{syllable}',
+            () => lyricsSyllableHtml(entry.from, true)
+          )
+      );
+    } else if (entry.action === 'misplaced') {
+      warning(
+        entry.hostId,
+        where(entry) +
+          ': ' +
+          esc(t('meiToolboxLyricsMisplaced', '{syllable} is not what this note carries')).replace(
+            '{syllable}',
+            () => lyricsSyllableHtml(entry.to, true)
+          )
+      );
+    } else if (entry.action === 'noId') {
+      warning('', where(entry) + ': ' + esc(t('meiToolboxLyricsNoId', 'has no xml:id and cannot be written to')));
+    }
+  }
+  for (const entry of plan.entries) {
+    let change = '';
+    if (entry.action === 'add') change = '+ ' + lyricsSyllableHtml(entry.to);
+    else if (entry.action === 'remove') {
+      change = '&minus; ' + lyricsSyllableHtml(entry.from);
+      if (entry.under) change += ' (' + esc(t('meiToolboxLyricsUnderSlurNote', 'under a slur')) + ')';
+    }
+    else if (entry.action === 'change') change = lyricsSyllableHtml(entry.from) + ' &rarr; ' + lyricsSyllableHtml(entry.to);
+    if (change) entries.push({ xmlId: entry.hostId, html: where(entry) + ': ' + change });
+  }
+  if (options.perSlur && plan.slursNotRead > 0) entries.push(lyricsSlursEntry(plan.slursNotRead));
+  return entries;
+} // lyricsEntries()
+
+/**
  * Lists the facsimile of the encoding (surfaces with their graphic and zones, and
  * the page break pointing to each surface) as the result of the Facsimile tab.
  * @param {string} summaryPrefix put before the summary, e.g. what an ingestion did
@@ -848,6 +1434,7 @@ function build() {
   buildPane('facsimile', buildFacsimileOptions);
   buildPane('reformat', buildReformatOptions);
   buildPane('transpose', buildTransposeOptions);
+  buildPane('lyrics', buildLyricsOptions);
   applyAttributeOrder();
 
   applyTexts();
@@ -995,6 +1582,8 @@ function buildPane(tab, buildOptions) {
     // not for the action buttons: they start a run, which clears the list itself
     // (and a run that finishes synchronously would otherwise be wiped right away)
     if (ev?.target?.closest('.mtActions')) return;
+    // a pane that keeps its list up to date itself has nothing to drop
+    if (p.liveResults) return;
     if (!p.hasResults || (running && runTab === tab)) return;
     clearResults(p);
     p.hasResults = false;
@@ -1489,6 +2078,147 @@ function buildTransposeOptions(content, p) {
 } // buildTransposeOptions()
 
 /**
+ * The Lyrics tab: a text field for the lyrics of one verse of a staff, in the
+ * plain-text syntax of lyrics.parseLyricsText(). Where the text belongs is said by
+ * the scope line: it is set from the selection in the notation with a button, and
+ * stays until it is set again, whatever is selected meanwhile. Text field and
+ * encoding are compared whenever one of them changes (refreshLyrics()), and the
+ * result list shows what Apply would write.
+ */
+function buildLyricsOptions(content, p) {
+  p.keepOptions = true; // the text is what the results are about: it stays in view
+  p.liveResults = true; // the list follows text and encoding, there is nothing to drop
+
+  // where the text belongs
+  const place = el('div', 'mtLyricsPlace');
+  p.scope = el('div', 'mtScope mtLyricsScope');
+  p.scope.id = 'mtLyricsScope';
+  p.scope.addEventListener('click', () => {
+    if (lyricsScope.startId && utils.setCursorToId(cm, lyricsScope.startId)) cm.focus();
+  });
+  const setStart = el('button', 'btn');
+  setStart.id = 'mtLyricsSetStart';
+  setStart.dataset.lang = 'meiToolboxLyricsSetStart';
+  setStart.addEventListener('click', () => setLyricsStart());
+
+  const verseRow = el('label', 'mtOption mtRow');
+  const verseText = el('span');
+  verseText.dataset.lang = 'meiToolboxLyricsVerse';
+  p.verse = el('input', 'mtNumber');
+  p.verse.id = 'mtLyricsVerse';
+  p.verse.type = 'number';
+  p.verse.min = '1';
+  p.verse.step = '1';
+  p.verse.value = '1';
+  p.verse.addEventListener('change', () => {
+    if (!/^[1-9]\d*$/.test(p.verse.value)) p.verse.value = '1';
+    refreshLyrics('option');
+  });
+  verseRow.append(verseText, p.verse);
+
+  const slurRow = el('label', 'mtOption mtRow');
+  const slurText = el('span');
+  slurText.dataset.lang = 'meiToolboxLyricsPerSlur';
+  p.perSlur = el('input');
+  p.perSlur.id = 'mtLyricsPerSlur';
+  p.perSlur.type = 'checkbox';
+  p.perSlur.checked = load(storageKey.lyricsPerSlur, 'true') === 'true';
+  p.perSlur.addEventListener('change', () => {
+    save(storageKey.lyricsPerSlur, p.perSlur.checked);
+    lyricsScope.slurOff = false; // the user's own choice from here on
+    // switched on over syllables under slurs: that is meant, and remembered for this encoding
+    keepLyricsSlurOn(p.perSlur.checked && lyricsUnderSlur() > 0);
+    // The notes are counted differently now. The text stays as it is, also where it was in sync:
+    // the option says how it is laid under the notes, so the same text may ask for other syllables
+    // on other notes, and Apply is there to write them. ("Reload from encoding" shows the lyrics
+    // as the option reads them.)
+    refreshLyrics('text');
+  });
+  slurRow.append(slurText, p.perSlur);
+  // one row where the toolbox is wide, wrapping where it is narrow
+  place.append(p.scope, setStart, verseRow, slurRow);
+  content.appendChild(place);
+
+  p.text = el('textarea', 'mtLyricsText');
+  p.text.id = 'mtLyricsText';
+  p.text.rows = 4;
+  p.text.spellcheck = false;
+  p.text.dataset.langPlaceholder = 'meiToolboxLyricsPlaceholder';
+  p.text.dataset.langTitle = 'meiToolboxLyricsInfo'; // the syntax; the list says it, too, until a start note is set
+  let textTimeout = null;
+  p.text.addEventListener('input', () => {
+    if (lyricsScope.applying) return; // the tab's own edit after an Apply, compared there
+    clearTimeout(textTimeout);
+    textTimeout = setTimeout(() => refreshLyrics('text'), 200);
+  });
+  // the editor and the notation have keyboard shortcuts of their own
+  p.text.addEventListener('keydown', (ev) => ev.stopPropagation());
+  content.appendChild(p.text);
+
+  const buttons = actions([{ lang: 'meiToolboxLyricsApplyButton', action: () => applyLyricsText() }]);
+  p.apply = buttons.querySelector('button');
+  p.apply.id = 'mtLyricsApply';
+  // only there while the text field differs from the encoding
+  p.reload = el('button', 'btn');
+  p.reload.id = 'mtLyricsReload';
+  p.reload.dataset.lang = 'meiToolboxLyricsReload';
+  p.reload.addEventListener('click', () => reloadLyrics());
+  // how text and encoding stand to each other, and the count of syllables and notes
+  p.lyricsState = el('span', 'mtLyricsState');
+  p.lyricsState.id = 'mtLyricsState';
+  p.lyricsCount = el('span', 'mtLyricsCount');
+  p.lyricsCount.id = 'mtLyricsCount';
+  buttons.append(p.reload, p.lyricsState, p.lyricsCount); // beside the buttons, to save a line
+  content.appendChild(buttons);
+
+  // staff, layer, verse, and the notes the text begins and ends at
+  p.showScope = () => {
+    p.scope.classList.toggle('mtScopeSelection', !!lyricsScope.startId);
+    if (!lyricsScope.startId) {
+      p.scope.textContent = t('meiToolboxLyricsNoStart', 'No start note yet.');
+      return;
+    }
+    const start = lyrics.findHost(v.xmlDoc, lyricsScope.startId);
+    if (!start) {
+      p.scope.innerHTML = esc(t('meiToolboxLyricsStartLost', 'The start note {id} is no longer in the encoding.')).replace(
+        '{id}',
+        () => '<code>#' + esc(lyricsScope.startId) + '</code>'
+      );
+      return;
+    }
+    const noteHtml = (host) =>
+      esc(t('meiToolboxLyricsMeasure', 'm. {n}').replace('{n}', host.closest('measure')?.getAttribute('n') || '?')) +
+      idHtml(host);
+    const staffN = start.closest('staff')?.getAttribute('n') || '';
+    let label = '';
+    for (const def of v.xmlDoc.querySelectorAll('staffDef[n="' + staffN + '"]')) {
+      const child = Array.from(def.children).find((c) => c.localName === 'label');
+      label = (child?.textContent || def.getAttribute('label') || '').replace(/\s+/g, ' ').trim();
+      if (label) break;
+    }
+    const end = lyricsScope.endId ? lyrics.findHost(v.xmlDoc, lyricsScope.endId) : null;
+    const parts = [
+      esc(t('meiToolboxLyricsScopeStaff', 'Staff {n}').replace('{n}', staffN) + (label ? ' (' + label + ')' : '')),
+      esc(t('meiToolboxLyricsScopeLayer', 'layer {n}').replace('{n}', start.closest('layer')?.getAttribute('n') || '')),
+      esc(t('meiToolboxLyricsScopeVerse', 'verse {n}').replace('{n}', p.verse.value)),
+      esc(t('meiToolboxLyricsScopeFrom', 'from {note}')).replace('{note}', () => noteHtml(start)),
+      end
+        ? esc(t('meiToolboxLyricsScopeTo', 'to {note}')).replace('{note}', () => noteHtml(end))
+        : esc(t('meiToolboxLyricsScopeToEnd', 'to the end of the staff')),
+    ];
+    p.scope.innerHTML = parts.join(' &middot; ');
+  };
+
+  // the lyrics may change with the encoding; the changes of an Apply are this tab's own
+  let changeTimeout = null;
+  cm.on('changes', () => {
+    if (lyricsScope.applying || activeTab !== 'lyrics' || !meiToolboxVisible()) return;
+    clearTimeout(changeTimeout);
+    changeTimeout = setTimeout(() => refreshLyrics('encoding'), 400);
+  });
+} // buildLyricsOptions()
+
+/**
  * Adds a titled block to the options of a tab, for options that apply to one
  * method only. Returns the block and its body, to be filled by the caller.
  * @param {Element} content options content of the tab
@@ -1616,6 +2346,7 @@ function selectTab(tab) {
   panel.querySelectorAll('.mtTab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   tabs.forEach((tb) => panes[tb].pane.classList.toggle('active', tb === tab));
   hideAllOverflowContents(); // the tab may have been chosen from the overflow menu
+  if (tab === 'lyrics') refreshLyrics('tab'); // the encoding may have changed meanwhile
   adjustTabOverflow(); // the active tab stays in the row, and is bold, thereby wider
 } // selectTab()
 
@@ -1846,6 +2577,9 @@ function updateOptionsSummary(tab) {
       break;
     case 'transpose':
       text = transposeSummary();
+      break;
+    case 'lyrics':
+      text = p.scope?.textContent || '';
       break;
     case 'reformat': {
       const preset = document.getElementById('mtAttributeOrderPreset');
@@ -2096,6 +2830,7 @@ function applyTexts() {
   panes.convert?.updateScope?.();
   panes.ids?.updateScope?.();
   panes.reformat?.updatePreview?.();
+  if (panes.lyrics?.showScope) refreshLyrics('tab');
 } // applyTexts()
 
 function t(key, fallback = '') {

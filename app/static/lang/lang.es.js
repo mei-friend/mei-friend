@@ -373,6 +373,102 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transpuesto: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'La indicación de transposición se escribió en el pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'La indicación de transposición se eliminó del pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Letra',
+    description:
+      'La letra de una estrofa de un pentagrama, como texto sin formato. El campo de texto muestra la letra a partir de la nota inicial; edítela, escríbala o péguela allí, y «Aplicar» la escribe en las notas.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Una sílaba por nota, por ejemplo: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un guion une las sílabas de una palabra, un guion bajo prolonga una sílaba una nota más, un asterisco deja una nota sin sílaba. Las sílabas entre llaves contienen marcado o una sinalefa y se quedan como están.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Empezar en la nota seleccionada',
+    description:
+      'Toma la nota, el acorde o la sílaba seleccionados en la notación como el lugar donde empieza el texto y muestra la letra desde allí hasta el final del pentagrama. Con varias notas de un pentagrama seleccionadas, el texto corresponde al tramo que va de la primera a la última.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Aún no hay nota inicial: seleccione una nota en la notación y haga clic en «Empezar en la nota seleccionada».',
+  },
+  meiToolboxLyricsStartLost: { text: 'La nota inicial {id} ya no está en la codificación; vuelva a establecerla.' },
+  meiToolboxLyricsEndLost: {
+    text: 'La nota con la que termina el tramo ya no está en este pentagrama; vuelva a establecer la nota inicial.',
+  },
+  meiToolboxLyricsMeasure: { text: 'c. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Pentagrama {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'capa {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'estrofa {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'desde {note}' },
+  meiToolboxLyricsScopeTo: { text: 'hasta {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'hasta el final del pentagrama' },
+  meiToolboxLyricsVerse: {
+    text: 'Estrofa',
+    description: 'El número de la estrofa que se muestra y se escribe.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Una sílaba por ligadura de expresión',
+    description:
+      'Las notas bajo una ligadura de expresión reciben juntas una sola sílaba, de modo que un melisma marcado con una ligadura no necesita guiones bajos. Al cambiar esta opción, el texto se distribuye de nuevo bajo las notas: si con ello hay sílabas que pasan a otras notas, «Aplicar» las escribe; «Recargar desde la codificación» muestra la letra tal como la lee la opción. Las sílabas que la codificación tiene en notas bajo una ligadura de expresión se muestran en el texto; con la opción activada, «Aplicar» pasa la letra a una sílaba por ligadura.',
+  },
+  meiToolboxLyricsCountText: { text: 'Texto: {syllables} sílabas en {notes} notas' },
+  meiToolboxLyricsCountNotes: { text: 'notas existentes: {notes}' },
+  meiToolboxLyricsInSync: { text: 'sincronizado con la codificación' },
+  meiToolboxLyricsNotApplied: { text: '{n} cambios sin aplicar' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 cambio sin aplicar' },
+  meiToolboxLyricsNotWritten: { text: 'aún no está en la codificación: establezca una nota inicial y aplique' },
+  meiToolboxLyricsTabDirty: {
+    text: 'El texto de esta pestaña tiene cambios que no se han aplicado a la codificación.',
+  },
+  meiToolboxLyricsApplyButton: {
+    text: 'Aplicar',
+    description:
+      'Escribe el texto en las notas, a partir de la nota inicial, en un solo paso que se puede deshacer. El texto vale para todo su tramo: las notas que deja sin sílaba pierden la suya.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Recargar desde la codificación',
+    description: 'Descarta los cambios del campo de texto y muestra la letra tal como está en la codificación.',
+  },
+  meiToolboxLyricsApplied: { text: 'aplicada' },
+  meiToolboxLyricsUnderneath: {
+    text: 'La letra de la codificación ha cambiado desde que se editó el campo de texto; «Aplicar» la sobrescribiría como se indica en la lista.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Sílabas escritas entre llaves: {n}. Contienen marcado o una sinalefa, no se pueden editar aquí y tienen que quedarse en sus notas.',
+  },
+  meiToolboxLyricsNothing: { text: 'El campo de texto coincide con la codificación.' },
+  meiToolboxLyricsMore: { text: '… y {n} más' },
+  meiToolboxLyricsSummary: { text: '{syllables} sílabas' },
+  meiToolboxLyricsUnchanged: { text: '{n} sin cambios' },
+  meiToolboxLyricsAdded: { text: '{n} nuevas' },
+  meiToolboxLyricsChanged: { text: '{n} cambiadas' },
+  meiToolboxLyricsRemoved: { text: '{n} eliminadas' },
+  meiToolboxLyricsExtenders: { text: 'líneas de extensión: {added} añadidas, {dropped} eliminadas' },
+  meiToolboxLyricsProblemsTest: { text: '{n} problemas: «Aplicar» no escribiría nada' },
+  meiToolboxLyricsProblems: { text: '{n} problemas: no se ha escrito nada' },
+  meiToolboxLyricsLeftOver: { text: '{n} sílabas sin nota' },
+  meiToolboxLyricsDropped: { text: '{n} sílabas descartadas por falta de notas' },
+  meiToolboxLyricsSurplus: { text: '{n} sílabas sin nota, que se descartarían: {text}' },
+  meiToolboxLyricsSurplusDropped: { text: '{n} sílabas descartadas por falta de notas: {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'lleva {syllable}, que no se puede editar aquí; el texto tiene que conservar esta sílaba, entre llaves, en esta nota.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} no es lo que lleva esta nota; una sílaba entre llaves no se puede cambiar ni mover aquí.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'no tiene xml:id, por lo que no se le puede escribir nada; añada primero los xml:id en la pestaña Ids.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Notas bajo una ligadura de expresión que llevan una sílaba: {n}. Con «Una sílaba por ligadura de expresión» activada, «Aplicar» distribuye de nuevo la letra, una sílaba por ligadura; desactive la opción para dejarla donde está.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'bajo una ligadura de expresión' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '«Una sílaba por ligadura de expresión» está desactivada para esta codificación, porque tiene sílabas en notas bajo ligaduras de expresión ({n}). Actívela para distribuir de nuevo la letra, una sílaba por ligadura.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Ligaduras de expresión sin nota de inicio y de fin (@startid, @endid), no leídas como melismas: {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Corregir {n} mostrados' },
   codeCheckerIgnoreShown: { text: 'Ignorar {n} mostrados' },
@@ -464,6 +560,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Directiva de juego' },
   addDynamicsText: { text: 'Dinámica' },
+  addLyricsText: { text: 'Letra' },
   addSlurText: { text: 'Ligadura de expresión' },
   addTieText: { text: 'Ligadura de prolongación' },
   addCrescendoHairpinText: { text: 'Crescendo' },
@@ -1619,6 +1716,27 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— destino no encontrado en la codificación' },
   codeCheckerLinkingAttrEmpty: { text: '— atributo de enlace sin valor' },
   codeCheckerPlistMultipleBlanks: { text: '— contiene espacios múltiples o sobrantes entre las entradas' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Seleccione una nota, un acorde o una sílaba para introducir la letra.' },
+  lyricsEntryMarkup: { text: 'Esta sílaba contiene marcado; edítela en la codificación.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Esta nota lleva varias sílabas en una misma estrofa; edítelas en la codificación.',
+  },
+  lyricsEntryEndOfLine: { text: 'Se ha llegado a la última nota; sílabas pegadas que sobran: {n}.' },
+  lyricsEntryNotWritten: { text: 'No se pudo escribir la sílaba en la codificación.' },
+  lyricsEntryNotShown: {
+    text: 'La introducción de la letra ha terminado, porque no se pudo mostrar su nota en la notación.',
+  },
+  lyricsEntryPull: { text: 'Tirar: haga clic o arrastre para mover esta sílaba y las siguientes a una nota anterior' },
+  lyricsEntryPush: {
+    text: 'Empujar: haga clic o arrastre para mover esta sílaba y las siguientes a una nota posterior',
+  },
+  lyricsEntryNoPull: { text: 'Solo se puede tirar de la letra hacia una nota sin sílaba situada justo antes de ella.' },
+  lyricsEntryNoPush: {
+    text: 'Solo se puede empujar la letra donde hay una nota sin sílaba antes del siguiente silencio.',
+  },
+  lyricsEntryNothingToMove: { text: 'Aquí no hay ninguna sílaba que empujar o tirar.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

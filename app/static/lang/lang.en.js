@@ -400,6 +400,98 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transposed: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'The transposition directive was written into the pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'The transposition directive was removed from the pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Lyrics',
+    description:
+      'The lyrics of one verse of a staff as plain text. The text field shows the lyrics from the start note on; edit, type or paste them there, and Apply writes them to the notes.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'One syllable per note, such as: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. A hyphen joins the syllables of a word, an underscore holds a syllable for a further note, an asterisk leaves a note without a syllable. Syllables in braces hold markup or an elision and stay as they are.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Start at selected note',
+    description:
+      'Takes the note, chord or syllable selected in the notation as the place where the text begins, and shows the lyrics from there to the end of the staff. With several notes of a staff selected, the text stands for the stretch from the first to the last of them.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'No start note yet: select a note in the notation, then click “Start at selected note”.',
+  },
+  meiToolboxLyricsStartLost: { text: 'The start note {id} is no longer in the encoding; please set it again.' },
+  meiToolboxLyricsEndLost: {
+    text: 'The note that the stretch ends with is no longer on this staff; please set the start note again.',
+  },
+  meiToolboxLyricsMeasure: { text: 'm. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Staff {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'layer {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'verse {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'from {note}' },
+  meiToolboxLyricsScopeTo: { text: 'to {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'to the end of the staff' },
+  meiToolboxLyricsVerse: {
+    text: 'Verse',
+    description: 'The number of the verse that is shown and written.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'One syllable per slur',
+    description:
+      'Notes under a slur take one syllable together, so that a melisma marked by a slur needs no underscores. Switching this lays the text under the notes anew: if that puts syllables on other notes, Apply writes them; “Reload from encoding” shows the lyrics as the option reads them. Syllables that the encoding has on notes under a slur are shown in the text; with the option on, Apply moves the lyrics to one syllable per slur.',
+  },
+  meiToolboxLyricsCountText: { text: 'Text: {syllables} syllables on {notes} notes' },
+  meiToolboxLyricsCountNotes: { text: 'notes there: {notes}' },
+  meiToolboxLyricsInSync: { text: 'in sync with the encoding' },
+  meiToolboxLyricsNotApplied: { text: '{n} changes not applied' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 change not applied' },
+  meiToolboxLyricsNotWritten: { text: 'not in the encoding yet: set a start note, then apply' },
+  meiToolboxLyricsTabDirty: { text: 'The text in this tab has changes that are not applied to the encoding.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Apply',
+    description:
+      'Writes the text to the notes, from the start note on, as one step that can be undone. The text is all there is in its stretch: notes that it leaves without a syllable lose theirs.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Reload from encoding',
+    description: 'Drops the changes in the text field and shows the lyrics as the encoding has them.',
+  },
+  meiToolboxLyricsApplied: { text: 'applied' },
+  meiToolboxLyricsUnderneath: {
+    text: 'The lyrics in the encoding have changed since the text field was edited; Apply would overwrite them as listed.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: '{n} syllables are written in braces: they hold markup or an elision, cannot be edited here, and have to stay on their notes.',
+  },
+  meiToolboxLyricsNothing: { text: 'The text field says what the encoding has.' },
+  meiToolboxLyricsMore: { text: '… and {n} more' },
+  meiToolboxLyricsSummary: { text: '{syllables} syllables' },
+  meiToolboxLyricsUnchanged: { text: '{n} unchanged' },
+  meiToolboxLyricsAdded: { text: '{n} new' },
+  meiToolboxLyricsChanged: { text: '{n} changed' },
+  meiToolboxLyricsRemoved: { text: '{n} removed' },
+  meiToolboxLyricsExtenders: { text: 'extenders: {added} added, {dropped} dropped' },
+  meiToolboxLyricsProblemsTest: { text: '{n} problems: Apply would write nothing' },
+  meiToolboxLyricsProblems: { text: '{n} problems: nothing was written' },
+  meiToolboxLyricsLeftOver: { text: '{n} syllables without a note' },
+  meiToolboxLyricsDropped: { text: '{n} syllables dropped for lack of notes' },
+  meiToolboxLyricsSurplus: { text: '{n} syllables have no note and would be dropped: {text}' },
+  meiToolboxLyricsSurplusDropped: { text: '{n} syllables dropped for lack of notes: {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'carries {syllable}, which cannot be edited here; the text has to keep it, in braces, on this note.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} is not what this note carries; a syllable in braces cannot be changed or moved here.',
+  },
+  meiToolboxLyricsNoId: { text: 'has no xml:id and cannot be written to; add xml:ids in the Ids tab first.' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Notes under a slur that carry a syllable: {n}. With “One syllable per slur” on, Apply lays the lyrics out anew, one syllable per slur; switch the option off to keep them where they are.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'under a slur' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '“One syllable per slur” is switched off for this encoding, as it has syllables on notes under slurs ({n}). Switch it on to lay the lyrics out anew, one syllable per slur.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: '{n} slurs have no start and end note (@startid, @endid) and were not read as melismas.',
+  },
 
   codeCheckerFixShown: { text: 'Fix {n} shown' },
   codeCheckerIgnoreShown: { text: 'Ignore {n} shown' },
