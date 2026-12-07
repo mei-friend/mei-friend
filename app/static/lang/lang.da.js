@@ -435,11 +435,12 @@ export const lang = {
       'Sætter bindestreger mellem stavelserne i ordene efter orddelingsreglerne for det valgte sprog: i den markerede tekst eller i hele teksten. Ord, der allerede har en bindestreg, forbliver, som de er, så en ny gennemgang bevarer dine rettelser. Kun teksten ændres; »Anvend« skriver den til noderne. Kontrollér resultatet: reglerne er lavet til trykt tekst og overser nu og da en stavelse.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Sprog…', 'Engelsk', 'Tysk', 'Italiensk', 'Latin'],
+    labels: ['Sprog…', 'Genkend sprog', 'Engelsk', 'Fransk', 'Tysk', 'Italiensk', 'Latin'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'Det sprog, hvis orddelingsregler deler ordene. Det sættes ud fra xml:lang, hvor kodningen angiver det ved sangteksten; ellers er det det senest valgte sprog.',
+    text: 'Det sprog, hvis orddelingsregler deler ordene. Det sættes ud fra xml:lang, hvor kodningen angiver det ved sangteksten; ellers er det det senest valgte sprog. »Genkend sprog« genkender sproget på tekstens småord og har brug for en linje eller to; finder den intet sprog eller det forkerte, så vælg selv sproget.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Genkendt: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} ord delt' },
   meiToolboxLyricsHyphenatedOne: { text: '1 ord delt' },
   meiToolboxLyricsHyphenatedNone: { text: 'intet ord delt' },

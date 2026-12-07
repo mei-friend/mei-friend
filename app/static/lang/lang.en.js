@@ -461,12 +461,13 @@ export const lang = {
       'Puts hyphens between the syllables of the words, by the hyphenation rules of the chosen language: in the selected text, or in all of it. Words that already have a hyphen stay as they are, so a second run keeps your corrections. Only the text changes; Apply writes it to the notes. Do check the result: the rules are made for printed text, and now and then miss a syllable.',
   },
   meiToolboxLyricsLanguage: {
-    // in the order of the languages in hyphenation.js, after the entry for no language
-    labels: ['Language…', 'English', 'German', 'Italian', 'Latin'],
+    // no language, "Detect language", then the languages in their order in hyphenation.js
+    labels: ['Language…', 'Detect language', 'English', 'French', 'German', 'Italian', 'Latin'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'The language whose hyphenation rules divide the words. It is set from xml:lang where the encoding has it on the lyrics, else it is the language chosen last.',
+    text: 'The language whose hyphenation rules divide the words. It is set from xml:lang where the encoding has it on the lyrics, else it is the language chosen last. “Detect language” tells the language from the small words of the text and needs a line or two of it; where it finds none, or the wrong one, choose the language yourself.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Detected: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} words divided' },
   meiToolboxLyricsHyphenatedOne: { text: '1 word divided' },
   meiToolboxLyricsHyphenatedNone: { text: 'no word divided' },

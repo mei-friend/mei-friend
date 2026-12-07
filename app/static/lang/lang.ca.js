@@ -437,11 +437,12 @@ export const lang = {
       'Posa guionets entre les síl·labes de les paraules, segons les regles de partició de mots de la llengua triada: al text seleccionat, o a tot el text. Les paraules que ja tenen un guionet es queden tal com són, de manera que una segona passada conserva les vostres correccions. Només canvia el text; «Aplica» l’escriu a les notes. Comproveu el resultat: les regles estan fetes per a text imprès i de tant en tant se’ls escapa una síl·laba.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Llengua…', 'Anglès', 'Alemany', 'Italià', 'Llatí'],
+    labels: ['Llengua…', 'Detecta la llengua', 'Anglès', 'Francès', 'Alemany', 'Italià', 'Llatí'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'La llengua amb les regles de partició de la qual se separen les paraules. S’estableix a partir de xml:lang allà on la codificació l’indica a la lletra; si no, és la llengua triada l’última vegada.',
+    text: 'La llengua amb les regles de partició de la qual se separen les paraules. S’estableix a partir de xml:lang allà on la codificació l’indica a la lletra; si no, és la llengua triada l’última vegada. «Detecta la llengua» reconeix la llengua per les paraules curtes del text i necessita una o dues línies; si no en troba cap, o no la correcta, trieu la llengua vosaltres mateixos.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Detectada: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} paraules separades' },
   meiToolboxLyricsHyphenatedOne: { text: '1 paraula separada' },
   meiToolboxLyricsHyphenatedNone: { text: 'cap paraula separada' },

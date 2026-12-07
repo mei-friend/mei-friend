@@ -438,11 +438,12 @@ export const lang = {
       'Setzt Bindestriche zwischen die Silben der Wörter, nach den Trennregeln der gewählten Sprache: im ausgewählten Text, sonst im ganzen. Wörter, die schon einen Bindestrich haben, bleiben, wie sie sind; ein zweiter Durchgang lässt eigene Korrekturen also stehen. Nur der Text ändert sich; „Anwenden“ schreibt ihn an die Noten. Das Ergebnis bitte prüfen: Die Regeln sind für gedruckten Text gemacht und übersehen hin und wieder eine Silbe.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Sprache…', 'Englisch', 'Deutsch', 'Italienisch', 'Latein'],
+    labels: ['Sprache…', 'Sprache erkennen', 'Englisch', 'Französisch', 'Deutsch', 'Italienisch', 'Latein'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'Die Sprache, nach deren Trennregeln die Wörter geteilt werden. Sie wird aus xml:lang gesetzt, wo die Kodierung es am Liedtext angibt; sonst ist es die zuletzt gewählte Sprache.',
+    text: 'Die Sprache, nach deren Trennregeln die Wörter geteilt werden. Sie wird aus xml:lang gesetzt, wo die Kodierung es am Liedtext angibt; sonst ist es die zuletzt gewählte Sprache. „Sprache erkennen“ erkennt die Sprache an den kleinen Wörtern des Textes und braucht dafür ein, zwei Zeilen; findet es keine oder die falsche, die Sprache selbst wählen.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Erkannt: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} Wörter getrennt' },
   meiToolboxLyricsHyphenatedOne: { text: '1 Wort getrennt' },
   meiToolboxLyricsHyphenatedNone: { text: 'kein Wort getrennt' },

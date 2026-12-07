@@ -64,6 +64,25 @@ domain: "Public Domain material by grant from the author, January, 2001."
 Moby list itself is not part of mei-friend.
 
 
+hyphenation/hyph-fr.tex
+-----------------------
+
+Title:     Hyphenation patterns for French
+Version:   V2.13 2016/05/12
+Authors:   Daniel Flipo, Bernard Gaulle, Arthur Reutenauer; the file's header
+           names those whose work it builds on (Jacques Desarmenien, Norman
+           Buckle, Michael Ferguson, Justin Bur, GUTenberg)
+Copyright: Copyright (C) 1994-2002 Daniel Flipo, Bernard Gaulle,
+           2016 Arthur Reutenauer
+Licence:   MIT (text in the file's header, and below)
+SHA-256:   526cad6fe8f52fcd3caa3fcaf667cb1740cfc14bca198680e00dc343a84594de
+
+The file is read as it is. Some of its patterns are not used: those that
+forbid, for printed text, a break after the first vowel of a word and before
+a last mute syllable, which sung French needs (app/static/lib/hyphenation.js,
+`languages.fr.setAside`).
+
+
 hyphenation/hyph-it.tex
 -----------------------
 
@@ -87,8 +106,8 @@ Licence:   MIT (text in the file's header, and below)
 SHA-256:   60fea9390492d86bf701f77da8ac818a027da7ea9badb2965e9889ddeb95a5d0
 
 
-The MIT licence, as the German, Italian and Latin files state it
-----------------------------------------------------------------
+The MIT licence, as the French, German, Italian and Latin files state it
+------------------------------------------------------------------------
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

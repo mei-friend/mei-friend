@@ -177,9 +177,12 @@ const panes = {}; // tab -> pane object, see buildPane()
 // writing to the encoding itself, or to the text field. languageFor is the place (start note,
 // verse, and what the encoding says there) for which the language of Hyphenate was last set,
 // see updateLyricsLanguage(); note is what Hyphenate has to say about its last run, shown
-// while the field holds the text that run left (noteText).
+// while the field holds the text that run left (noteText); detected is the language that the
+// text of the field was found to be in, while "Detect language" is chosen ('' for none).
+const detectLanguageValue = 'detect'; // the entry of the language list that guesses the language
 const lyricsScope = {
   languageFor: null,
+  detected: '',
   note: '',
   noteText: '',
   startId: '',
@@ -848,9 +851,9 @@ export function applyLyricsText() {
 export async function hyphenateLyricsText() {
   openToolbox('lyrics');
   const p = panes.lyrics;
-  const code = p.language.value;
+  const code = lyricsLanguageCode();
   if (!hyphenation.languages[code] || !p.text.value.trim()) return null;
-  const languageName = p.language.selectedOptions[0]?.textContent || code;
+  const languageName = lyricsLanguageName(code);
   let patterns;
   p.hyphenate.disabled = true; // while the patterns are fetched, at the first use of a language
   try {
@@ -928,8 +931,9 @@ function lyricsLanguageOfEncoding() {
 /**
  * Lyrics tab: sets the language of Hyphenate where the text has come to belong
  * to another place: to what the encoding says there (no language, if it names
- * one that is not on offer), else to the language chosen last. A language the
- * user chooses stays until then.
+ * one that is not on offer), else to the entry chosen last, which is "Detect
+ * language" for someone who has not chosen yet. What the user chooses stays
+ * until then.
  */
 function updateLyricsLanguage() {
   const p = panes.lyrics;
@@ -937,11 +941,48 @@ function updateLyricsLanguage() {
   const place = [lyricsScope.startId, p.verse.value, String(encoded)].join('|'); // "null": none named
   if (place !== lyricsScope.languageFor) {
     lyricsScope.languageFor = place;
-    const stored = load(storageKey.lyricsLanguage, '');
-    p.language.value = encoded !== null ? encoded : hyphenation.languages[stored] ? stored : '';
+    const stored = load(storageKey.lyricsLanguage, detectLanguageValue);
+    const known = hyphenation.languages[stored] || stored === detectLanguageValue;
+    p.language.value = encoded !== null ? encoded : known ? stored : '';
   }
-  p.hyphenate.disabled = !p.language.value || !p.text.value.trim();
+  updateLyricsHyphenate();
 } // updateLyricsLanguage()
+
+/**
+ * Lyrics tab: the language that Hyphenate divides by: the one chosen, or with
+ * "Detect language" the one that the text of the field was found to be in.
+ * @returns {string} a key of hyphenation.languages, or '' for none
+ */
+function lyricsLanguageCode() {
+  const value = panes.lyrics.language.value;
+  return value === detectLanguageValue ? lyricsScope.detected : value;
+} // lyricsLanguageCode()
+
+// Lyrics tab: the name of a language as the list has it, after "no language" and "Detect language"
+function lyricsLanguageName(code) {
+  const index = Object.keys(hyphenation.languages).indexOf(code);
+  return (index >= 0 && translator?.lang?.meiToolboxLyricsLanguage?.labels?.[index + 2]) || code;
+} // lyricsLanguageName()
+
+/**
+ * Lyrics tab: with "Detect language" chosen, guesses the language of the text
+ * in the field, from all of it, and says so in the list ("Detected: German").
+ * Hyphenate is on only with a language and a text: where no language is found,
+ * the user chooses one.
+ */
+function updateLyricsHyphenate() {
+  const p = panes.lyrics;
+  const detecting = p.language.value === detectLanguageValue;
+  lyricsScope.detected = detecting ? hyphenation.detectLanguage(p.text.value) : '';
+  const entry = p.language.querySelector('option[value="' + detectLanguageValue + '"]');
+  entry.textContent = lyricsScope.detected
+    ? t('meiToolboxLyricsLanguageDetected', 'Detected: {language}').replace(
+        '{language}',
+        lyricsLanguageName(lyricsScope.detected)
+      )
+    : (translator?.lang?.meiToolboxLyricsLanguage?.labels?.[1] ?? 'Detect language');
+  p.hyphenate.disabled = !lyricsLanguageCode() || !p.text.value.trim();
+} // updateLyricsHyphenate()
 
 /**
  * Lyrics tab: sets the start note to where the encoding has lyrics, so that the tab
@@ -2267,7 +2308,7 @@ function buildLyricsOptions(content, p) {
   let textTimeout = null;
   p.text.addEventListener('input', () => {
     if (lyricsScope.applying) return; // the tab's own edit after an Apply or by Hyphenate, compared there
-    p.hyphenate.disabled = !p.language.value || !p.text.value.trim();
+    updateLyricsHyphenate();
     clearTimeout(textTimeout);
     textTimeout = setTimeout(() => refreshLyrics('text'), 200);
   });
@@ -2279,19 +2320,20 @@ function buildLyricsOptions(content, p) {
   p.apply = buttons.querySelector('button');
   p.apply.id = 'mtLyricsApply';
   // Dividing the words into syllables comes before applying them: a language and a button. The
-  // labels of the languages are in the order of hyphenation.languages, after "no language".
+  // labels of the languages are in the order of hyphenation.languages, after "no language" and
+  // "Detect language".
   p.language = el('select', 'mtLyricsLanguage');
   p.language.id = 'mtLyricsLanguage';
   p.language.dataset.langLabels = 'meiToolboxLyricsLanguage';
   p.language.dataset.langTitle = 'meiToolboxLyricsLanguageInfo';
-  ['', ...Object.keys(hyphenation.languages)].forEach((code) => {
+  ['', detectLanguageValue, ...Object.keys(hyphenation.languages)].forEach((code) => {
     const option = el('option', '', code);
     option.value = code;
     p.language.appendChild(option);
   });
   p.language.addEventListener('change', () => {
     save(storageKey.lyricsLanguage, p.language.value); // the user's choice, for the next time
-    p.hyphenate.disabled = !p.language.value || !p.text.value.trim();
+    updateLyricsHyphenate();
   });
   p.hyphenate = el('button', 'btn mtLyricsHyphenate');
   p.hyphenate.id = 'mtLyricsHyphenate';

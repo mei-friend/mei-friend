@@ -430,11 +430,12 @@ export const lang = {
       'Stavlja spojnice između slogova riječi, prema pravilima rastavljanja riječi odabranog jezika: u odabranom tekstu ili u cijelom tekstu. Riječi koje već imaju spojnicu ostaju kakve jesu, pa drugi prolaz čuva vaše ispravke. Mijenja se samo tekst; „Primijeni“ ga upisuje na note. Provjerite rezultat: pravila su napravljena za tiskani tekst i katkad propuste poneki slog.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Jezik…', 'Engleski', 'Njemački', 'Talijanski', 'Latinski'],
+    labels: ['Jezik…', 'Prepoznaj jezik', 'Engleski', 'Francuski', 'Njemački', 'Talijanski', 'Latinski'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'Jezik po čijim se pravilima rastavljaju riječi. Postavlja se iz xml:lang ondje gdje ga kodiranje navodi uz pjevani tekst; inače je to posljednji odabrani jezik.',
+    text: 'Jezik po čijim se pravilima rastavljaju riječi. Postavlja se iz xml:lang ondje gdje ga kodiranje navodi uz pjevani tekst; inače je to posljednji odabrani jezik. „Prepoznaj jezik“ prepoznaje jezik po kratkim riječima teksta i za to treba redak ili dva; ako ne nađe nijedan, ili nađe pogrešan, odaberite jezik sami.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Prepoznato: {language}' },
   meiToolboxLyricsHyphenated: { text: 'rastavljene riječi: {n}' },
   meiToolboxLyricsHyphenatedOne: { text: '1 rastavljena riječ' },
   meiToolboxLyricsHyphenatedNone: { text: 'nijedna riječ nije rastavljena' },

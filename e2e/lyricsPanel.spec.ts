@@ -933,9 +933,11 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await page.evaluate(() => window.localStorage.removeItem('mf-meiToolboxLyricsLanguage'));
     await openWithoutLyrics(page);
     const before = await editorValue(page);
-    // without a language, or without text, there is nothing to do
-    await expect(languageSelect(page)).toHaveValue('');
+    // without text, or without a language, there is nothing to do
+    await expect(languageSelect(page)).toHaveValue('detect'); // nobody has chosen yet, see 3.16
     await expect(hyphenateButton(page)).toBeDisabled();
+    await languageSelect(page).selectOption({ index: 0 }); // no language
+    await expect(languageSelect(page)).toHaveValue('');
     const plain = 'Im wunderschönen Monat Mai,\nals alle Knos-pen sprangen';
     await textField(page).fill(plain);
     await expect(hyphenateButton(page)).toBeDisabled();
@@ -1007,7 +1009,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await open('verse.mei', withLanguage('la').replace('<verse', '<verse xml:lang="de"'));
     await expect(languageSelect(page)).toHaveValue('de');
     // a language that is not on offer leaves the choice to the user, rather than taking the wrong rules
-    await open('french.mei', withLanguage('fr'));
+    await open('spanish.mei', withLanguage('es'));
     await expect(languageSelect(page)).toHaveValue('');
     await expect(hyphenateButton(page)).toBeDisabled();
     // what the user chooses stays while the text belongs to the same place, and is remembered
@@ -1018,6 +1020,59 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     expect(await storedLanguage(page)).toBe('la');
     await hyphenateButton(page).click();
     await expect(textField(page)).toHaveValue('Glo-ri-a');
+  });
+
+  test('3.16 "Detect language" guesses the language of the text and says so; the encoding and the user overrule it', async ({
+    page,
+  }) => {
+    await page.evaluate(() => window.localStorage.removeItem('mf-meiToolboxLyricsLanguage'));
+    await openWithoutLyrics(page);
+    const chosen = () => languageSelect(page).locator('option:checked');
+    // nobody has chosen a language yet: it is guessed
+    await expect(languageSelect(page)).toHaveValue('detect');
+    await expect(chosen()).toHaveText('Detect language');
+    // too little to go by: no language, and nothing to do
+    await textField(page).fill('la la la');
+    await expect(chosen()).toHaveText('Detect language');
+    await expect(hyphenateButton(page)).toBeDisabled();
+    await textField(page).fill('Je crois entendre encore, caché sous les palmiers, sa voix tendre et sonore');
+    await expect(chosen()).toHaveText('Detected: French');
+    await expect(hyphenateButton(page)).toBeEnabled();
+    // Text read out of an encoding has its hyphens and underscores: they are looked through. The
+    // guess is made from all of the text; a selection only says which words are divided.
+    const german = 'In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil die launische Forelle';
+    await textField(page).fill(german);
+    await expect(chosen()).toHaveText('Detected: German');
+    await textField(page).evaluate((field: HTMLTextAreaElement) => {
+      const from = field.value.indexOf('launische');
+      field.setSelectionRange(from, from + 3);
+    });
+    await hyphenateButton(page).click();
+    await expect(textField(page)).toHaveValue(german.replace('launische', 'lau-ni-sche'));
+    expect(await storedLanguage(page)).toBe(null); // a guess is no choice
+    // what the user chooses overrules the guess and is remembered; so is the wish to have it guessed
+    await languageSelect(page).selectOption('it');
+    await expect(chosen()).toHaveText('Italian');
+    await expect(languageSelect(page).locator('option[value="detect"]')).toHaveText('Detect language');
+    expect(await storedLanguage(page)).toBe('it');
+    await languageSelect(page).selectOption('detect');
+    await expect(chosen()).toHaveText('Detected: German');
+    expect(await storedLanguage(page)).toBe('detect');
+    // What the encoding says comes first, also where the text reads like another language; and a
+    // language that is not on offer is not guessed away.
+    const open = async (name: string, tag: string) => {
+      await textField(page).fill(''); // typed text would be kept, and the lyrics of the encoding not shown
+      await openLocalMei(page, name, slursMei.replace('<mdiv', '<mdiv xml:lang="' + tag + '"'));
+      await expect(page.locator('g#a1')).toBeVisible();
+      await notationSettled(page);
+      await openTab(page);
+      await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    };
+    await open('german.mei', 'de');
+    await expect(languageSelect(page)).toHaveValue('de');
+    await open('spanish.mei', 'es');
+    await expect(languageSelect(page)).toHaveValue('');
+    await expect(hyphenateButton(page)).toBeDisabled();
   });
 });
 
@@ -1096,6 +1151,56 @@ test.describe('4 Dividing words into syllables', () => {
     expect((await divideText(page, 'de', `U${diaeresis}bermut, scho${diaeresis}nen`)).text).toBe(
       `U${diaeresis}ber-mut, scho${diaeresis}-nen` // not Ü-ber: the patterns do not split it off
     );
+  });
+
+  test('4.4 French as it is sung: the mute e, its elision, and vowels that are two syllables', async ({ page }) => {
+    const french = (text: string) => divideText(page, 'fr', text).then((result) => result.text);
+    // a last mute e is a syllable (the pattern file forbids that break, for printed text), also
+    // after a vowel; so is a first vowel, also after an apostrophe
+    expect(await french('Les donneurs de sérénades et les belles écouteuses échangent des propos fades')).toBe(
+      'Les don-neurs de sé-ré-na-des et les bel-les é-cou-teu-ses é-chan-gent des pro-pos fa-des'
+    );
+    expect(await french('toute ma vie, l’amour, contre toi le sort conspire')).toBe(
+      'tou-te ma vi-e, l’a-mour, con-tre toi le sort cons-pi-re'
+    );
+    // before a word that begins with a vowel the mute e is elided and gets no note of its own;
+    // not across punctuation, a line break, an underscore or an asterisk, and not for es or ent
+    expect(await french('Je crois entendre encore, caché sous les palmiers, sa voix tendre et sonore comme un chant')).toBe(
+      'Je crois en-tendre en-co-re, ca-ché sous les pal-miers, sa voix tendre et so-no-re comme un chant'
+    );
+    expect(await french('une âme tendre\net fidèle, aimée et belle; tendre _ et, tendre * et')).toBe(
+      'une â-me ten-dre\net fi-dè-le, ai-mée et bel-le; ten-dre _ et, ten-dre * et'
+    );
+    // an aspirated h is a consonant, a mute one is none
+    expect(await french('une haine, une heure')).toBe('u-ne hai-ne, une heu-re');
+    // two vowels that are two syllables by spelling and sound; and pairs that are one
+    expect(await french('prier, oublier, la fille, le rayon joyeux, le pays, l’océan, le poète, Noël')).toBe(
+      'pri-er, ou-bli-er, la fil-le, le ra-yon jo-yeux, le pa-ys, l’o-cé-an, le po-è-te, No-ël'
+    );
+    expect(await french('inespérée, brouillard, bruit, lumière, dieu, mieux, quelque, langue, étaient')).toBe(
+      'i-nes-pé-ré-e, brouil-lard, bruit, lu-miè-re, dieu, mieux, quel-que, lan-gue, é-taient'
+    );
+    // accents written as combining marks
+    const acute = String.fromCharCode(0x301);
+    expect(await french(`e${acute}couter, re${acute}pe${acute}ter`)).toBe(`e${acute}-cou-ter, re${acute}-pe${acute}-ter`);
+  });
+
+  test('4.5 The language of a text is guessed from its small words, or not at all', async ({ page }) => {
+    const guesses = await page.evaluate(async (texts) => {
+      const { hyphenation } = await (window as any).lyricsModules();
+      return texts.map((text) => hyphenation.detectLanguage(text));
+    }, [
+      'Amazing grace! How sweet the sound, that saved a wretch like me',
+      'Les donneurs de sérénades et les belles écouteuses échangent des propos fades',
+      'Im wun-der-schö-nen Mo-nat Mai, als al-le Knos-pen spran-gen',
+      'Che farò senza Euridice? Dove andrò senza il mio ben?',
+      'Gloria in excelsis Deo, et in terra pax hominibus bonae voluntatis',
+      'L’amour est un oiseau rebelle', // an apostrophe leaves a small word, too
+      '', // nothing
+      'Hallelujah, hallelujah', // no small word
+      'la la la', // a word that three languages share
+    ]);
+    expect(guesses).toEqual(['en', 'fr', 'de', 'it', 'la', 'fr', '', '', '']);
   });
 
   test('4.3 What is marked up already stays as it is, and only hyphens are added', async ({ page }) => {

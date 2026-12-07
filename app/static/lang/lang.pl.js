@@ -438,11 +438,12 @@ export const lang = {
       'Wstawia łączniki między sylaby wyrazów, według reguł dzielenia wyrazów wybranego języka: w zaznaczonym tekście albo w całym tekście. Wyrazy, które mają już łącznik, pozostają bez zmian, więc ponowne użycie zachowuje wprowadzone poprawki. Zmienia się tylko tekst; „Zastosuj” zapisuje go przy nutach. Sprawdź wynik: reguły powstały z myślą o tekście drukowanym i czasem pomijają sylabę.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Język…', 'Angielski', 'Niemiecki', 'Włoski', 'Łaciński'],
+    labels: ['Język…', 'Wykryj język', 'Angielski', 'Francuski', 'Niemiecki', 'Włoski', 'Łaciński'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'Język, według którego reguł dzielone są wyrazy. Jest ustawiany na podstawie xml:lang, jeśli kodowanie podaje go przy tekście słownym; w przeciwnym razie jest to język wybrany ostatnio.',
+    text: 'Język, według którego reguł dzielone są wyrazy. Jest ustawiany na podstawie xml:lang, jeśli kodowanie podaje go przy tekście słownym; w przeciwnym razie jest to język wybrany ostatnio. „Wykryj język” rozpoznaje język po krótkich wyrazach tekstu i potrzebuje do tego jednego lub dwóch wierszy; jeśli nie znajdzie żadnego albo znajdzie niewłaściwy, wybierz język samodzielnie.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Wykryto: {language}' },
   meiToolboxLyricsHyphenated: { text: 'podzielone wyrazy: {n}' },
   meiToolboxLyricsHyphenatedOne: { text: '1 wyraz podzielony' },
   meiToolboxLyricsHyphenatedNone: { text: 'nie podzielono żadnego wyrazu' },

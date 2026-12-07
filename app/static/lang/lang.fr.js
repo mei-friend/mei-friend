@@ -442,11 +442,12 @@ export const lang = {
       'Place des traits d’union entre les syllabes des mots, selon les règles de césure de la langue choisie : dans le texte sélectionné, ou dans tout le texte. Les mots qui ont déjà un trait d’union restent tels quels, si bien qu’un second passage conserve vos corrections. Seul le texte change ; « Appliquer » l’écrit sur les notes. Vérifiez le résultat : les règles sont faites pour le texte imprimé et manquent de temps en temps une syllabe.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Langue…', 'Anglais', 'Allemand', 'Italien', 'Latin'],
+    labels: ['Langue…', 'Détecter la langue', 'Anglais', 'Français', 'Allemand', 'Italien', 'Latin'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'La langue dont les règles de césure divisent les mots. Elle est tirée de xml:lang là où l’encodage l’indique sur les paroles ; sinon, c’est la langue choisie en dernier.',
+    text: 'La langue dont les règles de césure divisent les mots. Elle est tirée de xml:lang là où l’encodage l’indique sur les paroles ; sinon, c’est la langue choisie en dernier. « Détecter la langue » reconnaît la langue aux petits mots du texte et a besoin pour cela d’une ligne ou deux ; si elle n’en trouve aucune, ou pas la bonne, choisissez la langue vous-même.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Détectée : {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} mots divisés' },
   meiToolboxLyricsHyphenatedOne: { text: '1 mot divisé' },
   meiToolboxLyricsHyphenatedNone: { text: 'aucun mot divisé' },

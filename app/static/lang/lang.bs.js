@@ -430,11 +430,12 @@ export const lang = {
       'Stavlja crtice između slogova riječi, prema pravilima rastavljanja riječi odabranog jezika: u odabranom tekstu ili u cijelom tekstu. Riječi koje već imaju crticu ostaju kakve jesu, pa drugi prolaz čuva vaše ispravke. Mijenja se samo tekst; „Primijeni“ ga upisuje na note. Provjerite rezultat: pravila su napravljena za štampani tekst i ponekad propuste poneki slog.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Jezik…', 'Engleski', 'Njemački', 'Italijanski', 'Latinski'],
+    labels: ['Jezik…', 'Prepoznaj jezik', 'Engleski', 'Francuski', 'Njemački', 'Italijanski', 'Latinski'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'Jezik po čijim se pravilima rastavljaju riječi. Postavlja se iz xml:lang tamo gdje ga kodiranje navodi uz pjevani tekst; inače je to posljednji odabrani jezik.',
+    text: 'Jezik po čijim se pravilima rastavljaju riječi. Postavlja se iz xml:lang tamo gdje ga kodiranje navodi uz pjevani tekst; inače je to posljednji odabrani jezik. „Prepoznaj jezik“ prepoznaje jezik po kratkim riječima teksta i za to treba red ili dva; ako ne nađe nijedan, ili nađe pogrešan, odaberite jezik sami.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Prepoznato: {language}' },
   meiToolboxLyricsHyphenated: { text: 'rastavljene riječi: {n}' },
   meiToolboxLyricsHyphenatedOne: { text: '1 rastavljena riječ' },
   meiToolboxLyricsHyphenatedNone: { text: 'nijedna riječ nije rastavljena' },

@@ -438,11 +438,12 @@ export const lang = {
       'Inserisce trattini tra le sillabe delle parole, secondo le regole di sillabazione della lingua scelta: nel testo selezionato, oppure in tutto il testo. Le parole che hanno già un trattino restano come sono, così un secondo passaggio conserva le tue correzioni. Cambia solo il testo; «Applica» lo scrive sulle note. Controlla il risultato: le regole sono fatte per il testo stampato e ogni tanto non colgono una sillaba.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Lingua…', 'Inglese', 'Tedesco', 'Italiano', 'Latino'],
+    labels: ['Lingua…', 'Rileva lingua', 'Inglese', 'Francese', 'Tedesco', 'Italiano', 'Latino'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'La lingua le cui regole di sillabazione dividono le parole. È impostata da xml:lang dove la codifica lo indica sul testo cantato, altrimenti è l’ultima lingua scelta.',
+    text: 'La lingua le cui regole di sillabazione dividono le parole. È impostata da xml:lang dove la codifica lo indica sul testo cantato, altrimenti è l’ultima lingua scelta. «Rileva lingua» riconosce la lingua dalle parole brevi del testo e ha bisogno di una riga o due; se non ne trova nessuna, o trova quella sbagliata, scegli tu la lingua.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Rilevata: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} parole divise' },
   meiToolboxLyricsHyphenatedOne: { text: '1 parola divisa' },
   meiToolboxLyricsHyphenatedNone: { text: 'nessuna parola divisa' },

@@ -435,11 +435,12 @@ export const lang = {
       'Metas dividstrekojn inter la silabojn de la vortoj, laŭ la vortdividaj reguloj de la elektita lingvo: en la elektita teksto, aŭ en la tuta teksto. Vortoj, kiuj jam havas dividstrekon, restas kiaj ili estas, tiel ke dua trairo konservas viajn korektojn. Nur la teksto ŝanĝiĝas; „Apliki“ skribas ĝin al la notoj. Kontrolu la rezulton: la reguloj estas faritaj por presita teksto kaj de tempo al tempo maltrafas silabon.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Lingvo…', 'Angla', 'Germana', 'Itala', 'Latina'],
+    labels: ['Lingvo…', 'Detekti lingvon', 'Angla', 'Franca', 'Germana', 'Itala', 'Latina'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'La lingvo, kies vortdividaj reguloj dividas la vortojn. Ĝi estas prenita el xml:lang, kie la kodigo indikas ĝin ĉe la kantoteksto; alie ĝi estas la laste elektita lingvo.',
+    text: 'La lingvo, kies vortdividaj reguloj dividas la vortojn. Ĝi estas prenita el xml:lang, kie la kodigo indikas ĝin ĉe la kantoteksto; alie ĝi estas la laste elektita lingvo. „Detekti lingvon“ rekonas la lingvon laŭ la malgrandaj vortoj de la teksto kaj bezonas por tio unu aŭ du liniojn; se ĝi trovas neniun, aŭ malĝustan, elektu la lingvon mem.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Detektita: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} vortoj dividitaj' },
   meiToolboxLyricsHyphenatedOne: { text: '1 vorto dividita' },
   meiToolboxLyricsHyphenatedNone: { text: 'neniu vorto dividita' },

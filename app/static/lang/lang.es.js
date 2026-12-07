@@ -436,11 +436,12 @@ export const lang = {
       'Pone guiones entre las sílabas de las palabras, según las reglas de división de palabras del idioma elegido: en el texto seleccionado o en todo el texto. Las palabras que ya tienen un guion se quedan como están, de modo que una segunda pasada conserva sus correcciones. Solo cambia el texto; «Aplicar» lo escribe en las notas. Revise el resultado: las reglas están hechas para texto impreso y de vez en cuando se les escapa una sílaba.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Idioma…', 'Inglés', 'Alemán', 'Italiano', 'Latín'],
+    labels: ['Idioma…', 'Detectar idioma', 'Inglés', 'Francés', 'Alemán', 'Italiano', 'Latín'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'El idioma cuyas reglas de división separan las palabras. Se toma de xml:lang cuando la codificación lo indica en la letra; si no, es el último idioma elegido.',
+    text: 'El idioma cuyas reglas de división separan las palabras. Se toma de xml:lang cuando la codificación lo indica en la letra; si no, es el último idioma elegido. «Detectar idioma» reconoce el idioma por las palabras cortas del texto y necesita una o dos líneas; si no encuentra ninguno, o no el correcto, elija el idioma usted mismo.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Detectado: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} palabras separadas' },
   meiToolboxLyricsHyphenatedOne: { text: '1 palabra separada' },
   meiToolboxLyricsHyphenatedNone: { text: 'ninguna palabra separada' },

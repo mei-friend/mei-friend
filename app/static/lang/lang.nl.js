@@ -433,11 +433,12 @@ export const lang = {
       'Zet koppeltekens tussen de lettergrepen van de woorden, volgens de afbreekregels van de gekozen taal: in de geselecteerde tekst, of in de hele tekst. Woorden die al een koppelteken hebben, blijven zoals ze zijn, zodat eigen correcties bij een tweede keer behouden blijven. Alleen de tekst verandert; “Toepassen” schrijft hem naar de noten. Controleer het resultaat: de regels zijn gemaakt voor gedrukte tekst en missen af en toe een lettergreep.',
   },
   meiToolboxLyricsLanguage: {
-    labels: ['Taal…', 'Engels', 'Duits', 'Italiaans', 'Latijn'],
+    labels: ['Taal…', 'Taal herkennen', 'Engels', 'Frans', 'Duits', 'Italiaans', 'Latijn'],
   },
   meiToolboxLyricsLanguageInfo: {
-    text: 'De taal waarvan de afbreekregels de woorden splitsen. Ze wordt overgenomen uit xml:lang waar de codering dat bij de liedtekst aangeeft; anders is het de laatst gekozen taal.',
+    text: 'De taal waarvan de afbreekregels de woorden splitsen. Ze wordt overgenomen uit xml:lang waar de codering dat bij de liedtekst aangeeft; anders is het de laatst gekozen taal. “Taal herkennen” herkent de taal aan de kleine woorden van de tekst en heeft daarvoor een regel of twee nodig; vindt het geen taal, of de verkeerde, kies de taal dan zelf.',
   },
+  meiToolboxLyricsLanguageDetected: { text: 'Herkend: {language}' },
   meiToolboxLyricsHyphenated: { text: '{n} woorden gesplitst' },
   meiToolboxLyricsHyphenatedOne: { text: '1 woord gesplitst' },
   meiToolboxLyricsHyphenatedNone: { text: 'geen woord gesplitst' },
