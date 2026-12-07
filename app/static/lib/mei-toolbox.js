@@ -1191,7 +1191,8 @@ function refreshLyrics(reason = 'encoding', applied = null) {
   ];
   const states = [];
   if (plan && !plan.reason) {
-    counts.push(t('meiToolboxLyricsCountNotes', '{notes} notes there').replace('{notes}', plan.slots));
+    const notesThere = t('meiToolboxLyricsCountNotes', 'encoding: {notes} notes that can take a syllable');
+    counts.push(notesThere.replace('{notes}', plan.slots));
     const changes = lyricsChanges(plan);
     if (lyricsScope.inSync) states.push(t('meiToolboxLyricsInSync', 'in sync with the encoding'));
     if (changes === 1) states.push(t('meiToolboxLyricsNotAppliedOne', '1 change not applied'));
@@ -1251,7 +1252,7 @@ function refreshLyrics(reason = 'encoding', applied = null) {
       'lyrics'
     );
   } else if (shown) {
-    emptyText = t('meiToolboxLyricsNothing', 'The text field says what the encoding has.');
+    emptyText = t('meiToolboxLyricsNothing', 'The lyrics above currently match those in the encoding.');
     const entries = [];
     if (shown.reason === 'noEnd') {
       entries.push({

@@ -570,7 +570,9 @@ async function paste(page: Page, text: string): Promise<boolean> {
   return page.evaluate((text) => {
     const clipboardData = new DataTransfer();
     clipboardData.setData('text/plain', text);
-    const event = new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true });
+    // Firefox gives a made-up paste a clipboard of its own, empty unless the text is handed over as data
+    const init: any = { clipboardData, dataType: 'text/plain', data: text, bubbles: true, cancelable: true };
+    const event = new ClipboardEvent('paste', init);
     return !document.getElementById('lyricsEntry')!.dispatchEvent(event);
   }, text);
 }
@@ -650,8 +652,10 @@ test.describe('3 Entering lyrics in the notation', () => {
       await page.keyboard.press(key);
       await expect(box(page), 'after ' + key).toHaveValue(text);
     }
-    // with the cursor inside the text, the arrow keys move it there first
-    for (const key of ['End', 'ArrowLeft', 'ArrowRight']) await page.keyboard.press(key);
+    // with the cursor inside the text, the arrow keys move it there first (it is put at the end
+    // by hand: on macOS the End key does not move it in every browser)
+    await box(page).evaluate((input: HTMLInputElement) => input.setSelectionRange(input.value.length, input.value.length));
+    for (const key of ['ArrowLeft', 'ArrowRight']) await page.keyboard.press(key);
     await expect(box(page)).toHaveValue('Ky');
     await page.keyboard.press('ArrowRight');
     await expect(box(page)).toHaveValue('ri');
@@ -1003,7 +1007,8 @@ test.describe('3 Entering lyrics in the notation', () => {
     const pull = await centre(page, '#lyricsEntryPullTab');
     await page.mouse.move(pull.x, pull.y);
     await page.mouse.down();
-    await page.mouse.move(pull.x - 2000, pull.y, { steps: 10 });
+    // to the left edge of the window, well beyond the first note (a test's pointer does not leave the window in Firefox)
+    await page.mouse.move(2, pull.y, { steps: 10 });
     await expect(page.locator('body')).toHaveClass(/lyricsEntryPulling/);
     await page.mouse.up();
     expect(await versesOf(page, 'n1')).toEqual([syl('Ky', 'i', 'd')]);
@@ -1372,5 +1377,62 @@ test.describe('3 Entering lyrics in the notation', () => {
       const placed = await centre(page, '#lyricsEntry');
       expect(Math.abs(placed.x - rendered.x), name + ' is centred').toBeLessThan(2);
     }
+  });
+
+  // A hand holds the button for some 100 ms; a test's click releases it within 1 or 2. Writing at the
+  // press has the notation drawn anew before the release, and a browser sends no click then.
+  test('3.19 While typing, a click on the lyric line that takes its time moves the box; a drag from there ends the entry', async ({
+    page,
+  }) => {
+    const before = await editorValue(page);
+    const head = (id: string) => centre(page, 'g#' + id + ' .notehead');
+    const line = (await centre(page, 'g#sy3 text')).y;
+    const [n4, n7] = [await head('n4'), await head('n7')];
+    await page.mouse.click(n4.x, line, { delay: 100 });
+    await expect(box(page)).toBeFocused();
+    await expect(box(page)).toHaveValue('');
+    // with nothing typed, the box goes on and nothing is written
+    await page.mouse.click(n7.x, line, { delay: 100 });
+    await expect(box(page)).toBeFocused();
+    expect(Math.abs((await centre(page, '#lyricsEntry')).x - n7.x)).toBeLessThan(3);
+    expect(await editorValue(page)).toBe(before);
+    await page.mouse.click(n4.x, line, { delay: 100 });
+    await expect(box(page)).toBeFocused();
+    await page.keyboard.type('x');
+
+    // with something typed: while the button is down the box stays, and nothing is drawn anew
+    await page.mouse.move(n7.x, line);
+    await page.evaluate(() => ((window as any).renderedAtPress = document.querySelector('#verovio-panel svg')));
+    await page.mouse.down();
+    await page.waitForTimeout(100);
+    await expect(box(page)).toBeVisible();
+    await expect(box(page)).toHaveValue('x');
+    const sameRendering = () => (window as any).renderedAtPress === document.querySelector('#verovio-panel svg');
+    expect(await page.evaluate(sameRendering)).toBe(true);
+    // released, the x is written and the box is below the other note
+    await page.mouse.up();
+    await expect(box(page)).toBeFocused();
+    await expect(box(page)).toHaveValue('');
+    expect(await versesOf(page, 'n4')).toEqual([syl('x')]);
+    await expect(page.locator('g#n4 g.syl')).toHaveText('x'); // drawn anew
+    await notationSettled(page);
+    await expect(box(page)).toBeFocused();
+    expect(Math.abs((await centre(page, '#lyricsEntry')).x - (await head('n7')).x)).toBeLessThan(3);
+
+    // a press there that moves is a drag: it writes what is typed and ends the entry, and opens nothing
+    await page.keyboard.type('y');
+    const n5 = await head('n5');
+    await page.mouse.move(n5.x, line);
+    await page.mouse.down();
+    await page.waitForTimeout(100);
+    await expect(box(page)).toBeVisible();
+    await expect(box(page)).toHaveValue('y');
+    await page.mouse.move(n5.x + 30, line + 4, { steps: 4 });
+    await expect(box(page)).toBeHidden();
+    await page.mouse.up();
+    await expect(page.locator('g#n7 g.syl')).toHaveText('y');
+    await expect(box(page)).toBeHidden();
+    expect(await versesOf(page, 'n7')).toEqual([syl('y')]);
+    expect(await versesOf(page, 'n5')).toEqual([]);
   });
 });

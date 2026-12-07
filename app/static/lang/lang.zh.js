@@ -397,7 +397,7 @@ export const lang = {
       '圆滑线下的音符共用一个音节，因此用圆滑线标出的花唱无需下划线。切换此选项会把文本重新排到音符下：若音节因此落到其他音符上，“应用”会将其写入；“从编码重新加载”则按此选项的读法显示歌词。编码中位于圆滑线下音符上的音节会显示在文本中；选项开启时，“应用”会把歌词改为每条圆滑线一个音节。',
   },
   meiToolboxLyricsCountText: { text: '文本：{syllables} 个音节，占 {notes} 个音符' },
-  meiToolboxLyricsCountNotes: { text: '范围内的音符：{notes} 个' },
+  meiToolboxLyricsCountNotes: { text: '编码：可承载音节的音符 {notes} 个' },
   meiToolboxLyricsInSync: { text: '与编码一致' },
   meiToolboxLyricsNotApplied: { text: '{n} 处更改未应用' },
   meiToolboxLyricsNotAppliedOne: { text: '1 处更改未应用' },
@@ -436,7 +436,7 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: '有 {n} 个音节写在花括号中：它们含有标记或省音，无法在此编辑，且必须留在原来的音符上。',
   },
-  meiToolboxLyricsNothing: { text: '文本框的内容与编码一致。' },
+  meiToolboxLyricsNothing: { text: '上方的歌词目前与编码中的一致。如有更改，其对编码的影响将在此处列出。' },
   meiToolboxLyricsMore: { text: '… 以及另外 {n} 项' },
   meiToolboxLyricsSummary: { text: '{syllables} 个音节' },
   meiToolboxLyricsUnchanged: { text: '未变 {n} 个' },

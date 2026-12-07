@@ -416,7 +416,7 @@ export const lang = {
       'Les notes sota una lligadura d’expressió comparteixen una sola síl·laba, de manera que un melisma marcat amb una lligadura no necessita guions baixos. En canviar aquesta opció, el text es torna a distribuir sota les notes: si això posa síl·labes en altres notes, «Aplica» les escriu; «Recarrega des de la codificació» mostra la lletra tal com la llegeix l’opció. Les síl·labes que la codificació té en notes sota una lligadura d’expressió es mostren al text; amb l’opció activada, «Aplica» redistribueix la lletra a una síl·laba per lligadura.',
   },
   meiToolboxLyricsCountText: { text: 'Text: {syllables} síl·labes en {notes} notes' },
-  meiToolboxLyricsCountNotes: { text: 'notes al tram: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'codificació: {notes} notes que poden portar una síl·laba' },
   meiToolboxLyricsInSync: { text: 'sincronitzat amb la codificació' },
   meiToolboxLyricsNotApplied: { text: '{n} canvis sense aplicar' },
   meiToolboxLyricsNotAppliedOne: { text: '1 canvi sense aplicar' },
@@ -457,7 +457,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Síl·labes escrites entre claus: {n}. Contenen marcatge o una elisió, no es poden editar aquí i s’han de quedar a les seves notes.',
   },
-  meiToolboxLyricsNothing: { text: 'El camp de text diu el mateix que la codificació.' },
+  meiToolboxLyricsNothing: {
+    text: 'La lletra de dalt coincideix ara amb la de la codificació. Si la modifiqueu, els efectes sobre la codificació es mostraran aquí.',
+  },
   meiToolboxLyricsMore: { text: '… i {n} més' },
   meiToolboxLyricsSummary: { text: '{syllables} síl·labes' },
   meiToolboxLyricsUnchanged: { text: '{n} sense canvis' },

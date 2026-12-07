@@ -409,7 +409,7 @@ export const lang = {
       'Note pod legato lukom zajedno dobijaju jedan slog, pa melizam označen legato lukom ne treba donje crte. Promjena ove opcije iznova raspoređuje tekst pod note: ako slogovi time dođu na druge note, „Primijeni“ ih upisuje; „Ponovo učitaj iz kodiranja“ prikazuje pjevani tekst onako kako ga opcija čita. Slogovi koje kodiranje ima na notama pod legato lukom prikazuju se u tekstu; kada je opcija uključena, „Primijeni“ premješta pjevani tekst na jedan slog po legato luku.',
   },
   meiToolboxLyricsCountText: { text: 'Tekst – slogova: {syllables}, nota: {notes}' },
-  meiToolboxLyricsCountNotes: { text: 'nota tamo: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'kodiranje – nota koje mogu primiti slog: {notes}' },
   meiToolboxLyricsInSync: { text: 'usklađeno s kodiranjem' },
   meiToolboxLyricsNotApplied: { text: 'neprimijenjene promjene: {n}' },
   meiToolboxLyricsNotAppliedOne: { text: '1 neprimijenjena promjena' },
@@ -448,7 +448,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Slogovi u vitičastim zagradama: {n}. Sadrže oznake ili eliziju, ovdje se ne mogu uređivati i moraju ostati na svojim notama.',
   },
-  meiToolboxLyricsNothing: { text: 'Tekstualno polje sadrži isto što i kodiranje.' },
+  meiToolboxLyricsNothing: {
+    text: 'Pjevani tekst iznad trenutno odgovara onom u kodiranju. Ako ga promijenite, učinci na kodiranje bit će navedeni ovdje.',
+  },
   meiToolboxLyricsMore: { text: '… i još {n}' },
   meiToolboxLyricsSummary: { text: 'Slogovi ({syllables})' },
   meiToolboxLyricsUnchanged: { text: '{n} nepromijenjeno' },

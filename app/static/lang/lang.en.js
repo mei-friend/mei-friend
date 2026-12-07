@@ -440,7 +440,7 @@ export const lang = {
       'Notes under a slur take one syllable together, so that a melisma marked by a slur needs no underscores. Switching this lays the text under the notes anew: if that puts syllables on other notes, Apply writes them; “Reload from encoding” shows the lyrics as the option reads them. Syllables that the encoding has on notes under a slur are shown in the text; with the option on, Apply moves the lyrics to one syllable per slur.',
   },
   meiToolboxLyricsCountText: { text: 'Text: {syllables} syllables on {notes} notes' },
-  meiToolboxLyricsCountNotes: { text: 'notes there: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'encoding: {notes} notes that can take a syllable' },
   meiToolboxLyricsInSync: { text: 'in sync with the encoding' },
   meiToolboxLyricsNotApplied: { text: '{n} changes not applied' },
   meiToolboxLyricsNotAppliedOne: { text: '1 change not applied' },
@@ -480,7 +480,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: '{n} syllables are written in braces: they hold markup or an elision, cannot be edited here, and have to stay on their notes.',
   },
-  meiToolboxLyricsNothing: { text: 'The text field says what the encoding has.' },
+  meiToolboxLyricsNothing: {
+    text: 'The lyrics above currently match those in the encoding. If you make changes, their effects on the encoding will be listed here.',
+  },
   meiToolboxLyricsMore: { text: '… and {n} more' },
   meiToolboxLyricsSummary: { text: '{syllables} syllables' },
   meiToolboxLyricsUnchanged: { text: '{n} unchanged' },

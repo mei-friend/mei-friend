@@ -30,7 +30,7 @@ test.describe('1 A single Ctrl-Z reverts a whole mei-friend edit operation.', ()
 
     await test.step('A single undo restores the pre-edit encoding', async () => {
       await page.locator('#notation').focus();
-      await page.keyboard.press('Control+z');
+      await pressUndo(page);
       await expect(async () => {
         expect(await getEditorValue(page)).toEqual(before);
       }).toPass({ timeout: 5000 });
@@ -60,7 +60,7 @@ test.describe('1 A single Ctrl-Z reverts a whole mei-friend edit operation.', ()
 
     await test.step('A single undo restores the pre-insert encoding', async () => {
       await page.locator('#notation').focus();
-      await page.keyboard.press('Control+z');
+      await pressUndo(page);
       await expect(async () => {
         expect(await getEditorValue(page)).toEqual(before);
       }).toPass({ timeout: 5000 });
@@ -126,7 +126,7 @@ test.describe('2 Undo keeps the annotation list and notation highlights in sync.
 
     await test.step('A single undo removes the annotation, its list entry, and its highlight', async () => {
       await page.locator('#notation').focus();
-      await page.keyboard.press('Control+z');
+      await pressUndo(page);
       await expect(page.locator('#' + noteId)).not.toHaveClass(/annotationHighlight/);
       await expect(async () => {
         expect(await page.locator('#listAnnotations .annotationListItem').count()).toEqual(listItemCountBefore);
@@ -140,6 +140,15 @@ test.describe('2 Undo keeps the annotation list and notation highlights in sync.
  * @param {Page} page
  * @returns {Promise<string>}
  */
+// The app's undo shortcut follows the platform that the browser reports (defaults.js `platform`):
+// the one of the user agent in Chromium, the host's in Firefox. So Ctrl-Z here, Cmd-Z there.
+async function pressUndo(page: Page) {
+  const mac = await page.evaluate(() =>
+    ((navigator as any).userAgentData?.platform || navigator.platform || '').toLowerCase().startsWith('mac')
+  );
+  await page.keyboard.press((mac ? 'Meta' : 'Control') + '+z');
+}
+
 async function getEditorValue(page: Page): Promise<string> {
   return page.evaluate(() => (document.querySelector('.CodeMirror') as any).CodeMirror.getValue());
 } // getEditorValue()

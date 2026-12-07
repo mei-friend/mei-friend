@@ -418,7 +418,7 @@ export const lang = {
       'Les notes sous une liaison reçoivent ensemble une seule syllabe, de sorte qu’un mélisme marqué par une liaison n’a pas besoin de tirets bas. Changer cette option répartit à nouveau le texte sous les notes : si des syllabes se retrouvent ainsi sur d’autres notes, « Appliquer » les écrit ; « Recharger depuis l’encodage » affiche les paroles telles que l’option les lit. Les syllabes que l’encodage place sur des notes sous une liaison sont affichées dans le texte ; lorsque l’option est activée, « Appliquer » ramène les paroles à une syllabe par liaison.',
   },
   meiToolboxLyricsCountText: { text: 'Texte : {syllables} syllabes sur {notes} notes' },
-  meiToolboxLyricsCountNotes: { text: 'notes présentes : {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'encodage : {notes} notes pouvant porter une syllabe' },
   meiToolboxLyricsInSync: { text: 'synchronisé avec l’encodage' },
   meiToolboxLyricsNotApplied: { text: '{n} modifications non appliquées' },
   meiToolboxLyricsNotAppliedOne: { text: '1 modification non appliquée' },
@@ -462,7 +462,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Syllabes écrites entre accolades : {n}. Elles contiennent du balisage ou une élision, ne peuvent pas être modifiées ici et doivent rester sur leurs notes.',
   },
-  meiToolboxLyricsNothing: { text: 'Le champ de texte correspond à l’encodage.' },
+  meiToolboxLyricsNothing: {
+    text: 'Les paroles ci-dessus correspondent actuellement à celles de l’encodage. Si vous les modifiez, les effets sur l’encodage seront listés ici.',
+  },
   meiToolboxLyricsMore: { text: '… et {n} de plus' },
   meiToolboxLyricsSummary: { text: '{syllables} syllabes' },
   meiToolboxLyricsUnchanged: { text: '{n} inchangées' },

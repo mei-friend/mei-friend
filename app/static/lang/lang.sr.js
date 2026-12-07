@@ -408,7 +408,7 @@ export const lang = {
       'Ноте под легато луком заједно добијају један слог, па мелизму означеном легато луком нису потребне доње црте. Промена ове опције изнова распоређује текст под ноте: ако слогови тиме дођу на друге ноте, „Примени“ их уписује; „Поново учитај из кодирања“ приказује певани текст онако како га опција чита. Слогови које кодирање има на нотама под легато луком приказују се у тексту; када је опција укључена, „Примени“ премешта певани текст на један слог по легато луку.',
   },
   meiToolboxLyricsCountText: { text: 'Текст – слогова: {syllables}, нота: {notes}' },
-  meiToolboxLyricsCountNotes: { text: 'нота тамо: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'кодирање – нота које могу да приме слог: {notes}' },
   meiToolboxLyricsInSync: { text: 'усклађено са кодирањем' },
   meiToolboxLyricsNotApplied: { text: 'непримењене измене: {n}' },
   meiToolboxLyricsNotAppliedOne: { text: '1 непримењена измена' },
@@ -447,7 +447,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Слогови у витичастим заградама: {n}. Садрже ознаке или елизију, овде се не могу уређивати и морају остати на својим нотама.',
   },
-  meiToolboxLyricsNothing: { text: 'Текстуално поље садржи исто што и кодирање.' },
+  meiToolboxLyricsNothing: {
+    text: 'Певани текст изнад тренутно одговара оном у кодирању. Ако га измените, ефекти на кодирање биће наведени овде.',
+  },
   meiToolboxLyricsMore: { text: '… и још {n}' },
   meiToolboxLyricsSummary: { text: 'Слогови ({syllables})' },
   meiToolboxLyricsUnchanged: { text: '{n} непромењено' },

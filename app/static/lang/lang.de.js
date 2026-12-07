@@ -415,7 +415,7 @@ export const lang = {
       'Noten unter einem Bindebogen erhalten gemeinsam eine Silbe, sodass ein durch einen Bindebogen bezeichnetes Melisma keine Unterstriche braucht. Beim Umschalten wird der Text den Noten neu unterlegt: Kommen dadurch Silben auf andere Noten, schreibt „Anwenden“ sie; „Aus Kodierung neu laden“ zeigt den Liedtext so, wie die Option ihn liest. Silben, die in der Kodierung an Noten unter einem Bindebogen stehen, werden im Text angezeigt; bei eingeschalteter Option verlegt „Anwenden“ den Liedtext auf eine Silbe je Bindebogen.',
   },
   meiToolboxLyricsCountText: { text: 'Text: {syllables} Silben auf {notes} Noten' },
-  meiToolboxLyricsCountNotes: { text: 'dort vorhandene Noten: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'Kodierung: {notes} Noten, die eine Silbe tragen können' },
   meiToolboxLyricsInSync: { text: 'stimmt mit der Kodierung überein' },
   meiToolboxLyricsNotApplied: { text: '{n} Änderungen nicht angewandt' },
   meiToolboxLyricsNotAppliedOne: { text: '1 Änderung nicht angewandt' },
@@ -456,7 +456,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Silben in geschweiften Klammern: {n}. Sie enthalten Markup oder eine Elision, lassen sich hier nicht bearbeiten und müssen an ihren Noten bleiben.',
   },
-  meiToolboxLyricsNothing: { text: 'Das Textfeld gibt wieder, was in der Kodierung steht.' },
+  meiToolboxLyricsNothing: {
+    text: 'Der Liedtext oben stimmt derzeit mit dem in der Kodierung überein. Wird er geändert, werden die Auswirkungen auf die Kodierung hier aufgelistet.',
+  },
   meiToolboxLyricsMore: { text: '… und {n} weitere' },
   meiToolboxLyricsSummary: { text: '{syllables} Silben' },
   meiToolboxLyricsUnchanged: { text: '{n} unverändert' },

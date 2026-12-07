@@ -412,7 +412,7 @@ export const lang = {
       'Notoj sub ligarko kune ricevas unu silabon, tiel ke melismo markita per ligarko ne bezonas substrekojn. Ŝanĝo de ĉi tiu opcio denove dismetas la tekston sub la notoj: se tio metas silabojn sur aliajn notojn, „Apliki“ skribas ilin; „Reŝargi el la kodigo“ montras la kantotekston tia, kia la opcio legas ĝin. Silaboj, kiujn la kodigo havas ĉe notoj sub ligarko, estas montrataj en la teksto; kun la opcio ŝaltita, „Apliki“ movas la kantotekston al unu silabo por ligarko.',
   },
   meiToolboxLyricsCountText: { text: 'Teksto: {syllables} silaboj sur {notes} notoj' },
-  meiToolboxLyricsCountNotes: { text: 'notoj en la segmento: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'kodigo: {notes} notoj, kiuj povas porti silabon' },
   meiToolboxLyricsInSync: { text: 'sinkrona kun la kodigo' },
   meiToolboxLyricsNotApplied: { text: '{n} ŝanĝoj ne aplikitaj' },
   meiToolboxLyricsNotAppliedOne: { text: '1 ŝanĝo ne aplikita' },
@@ -455,7 +455,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Silaboj skribitaj en kunigaj krampoj: {n}. Ili enhavas markadon aŭ elizion, ne redakteblas ĉi tie kaj devas resti ĉe siaj notoj.',
   },
-  meiToolboxLyricsNothing: { text: 'La tekstkampo diras tion, kion la kodigo havas.' },
+  meiToolboxLyricsNothing: {
+    text: 'La kantoteksto ĉi-supre nun kongruas kun tiu en la kodigo. Se vi ŝanĝos ĝin, la efikoj al la kodigo estos listigitaj ĉi tie.',
+  },
   meiToolboxLyricsMore: { text: '… kaj {n} pliaj' },
   meiToolboxLyricsSummary: { text: '{syllables} silaboj' },
   meiToolboxLyricsUnchanged: { text: '{n} senŝanĝaj' },

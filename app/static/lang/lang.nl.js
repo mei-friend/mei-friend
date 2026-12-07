@@ -410,7 +410,7 @@ export const lang = {
       'Noten onder een legatoboog krijgen samen één lettergreep, zodat een melisma dat met een legatoboog is aangegeven geen onderstrepingstekens nodig heeft. Bij het omschakelen wordt de tekst opnieuw onder de noten gelegd: komen lettergrepen daardoor op andere noten, dan schrijft “Toepassen” ze; “Opnieuw laden uit codering” toont de liedtekst zoals de optie hem leest. Lettergrepen die in de codering op noten onder een legatoboog staan, worden in de tekst getoond; met de optie ingeschakeld verplaatst “Toepassen” de liedtekst naar één lettergreep per legatoboog.',
   },
   meiToolboxLyricsCountText: { text: 'Tekst: {syllables} lettergrepen op {notes} noten' },
-  meiToolboxLyricsCountNotes: { text: 'daar aanwezige noten: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'codering: {notes} noten die een lettergreep kunnen dragen' },
   meiToolboxLyricsInSync: { text: 'synchroon met de codering' },
   meiToolboxLyricsNotApplied: { text: '{n} wijzigingen niet toegepast' },
   meiToolboxLyricsNotAppliedOne: { text: '1 wijziging niet toegepast' },
@@ -451,7 +451,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Lettergrepen tussen accolades: {n}. Ze bevatten markup of een elisie, kunnen hier niet worden bewerkt en moeten op hun noten blijven.',
   },
-  meiToolboxLyricsNothing: { text: 'Het tekstveld geeft weer wat in de codering staat.' },
+  meiToolboxLyricsNothing: {
+    text: 'De liedtekst hierboven komt momenteel overeen met die in de codering. Na een wijziging worden de gevolgen voor de codering hier vermeld.',
+  },
   meiToolboxLyricsMore: { text: '… en nog {n}' },
   meiToolboxLyricsSummary: { text: '{syllables} lettergrepen' },
   meiToolboxLyricsUnchanged: { text: '{n} ongewijzigd' },

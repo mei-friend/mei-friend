@@ -571,9 +571,9 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await startAt(page, 'b1');
     await expect(scope(page)).toHaveText('Staff 1 (Canto) · layer 1 · verse 1 · from m. 2 #b1 · to the end of the staff');
     await expect(textField(page)).toHaveValue('la * la_ _ Glo-ri-a Do *\nmi-ne');
-    await expect(count(page)).toHaveText('Text: 8 syllables on 11 notes · notes there: 11');
+    await expect(count(page)).toHaveText('Text: 8 syllables on 11 notes · encoding: 11 notes that can take a syllable');
     await expect(state(page)).toHaveText('in sync with the encoding');
-    await expect(results(page)).toHaveText(/The text field says what the encoding has/);
+    await expect(results(page)).toHaveText(/The lyrics above currently match those in the encoding/);
     await expect(applyButton(page)).toBeDisabled();
     await expect(reloadButton(page)).toBeHidden();
     // selecting something else does not move it
@@ -607,7 +607,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await page.locator('#mtLyricsSetStart').click();
     await expect(scope(page)).toContainText('from m. 2 #b1 · to m. 2 #b4');
     await expect(textField(page)).toHaveValue('la * la_');
-    await expect(count(page)).toContainText('notes there: 4');
+    await expect(count(page)).toContainText('encoding: 4 notes that can take a syllable');
   });
 
   test('3.3 The list shows what Apply would write, and Apply writes it in one step', async ({ page }) => {
@@ -626,7 +626,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
       'm. 2 note #b2: + “ja”',
       /^1 slurs have no start and end note/,
     ]);
-    await expect(count(page)).toHaveText('Text: 11 syllables on 13 notes · notes there: 13');
+    await expect(count(page)).toHaveText('Text: 11 syllables on 13 notes · encoding: 13 notes that can take a syllable');
     await expect(state(page)).toHaveText('2 changes not applied');
     await expect(reloadButton(page)).toBeVisible();
     // text that is not applied is marked on the field and on the tab
@@ -695,7 +695,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     // puts its syllables on other notes, so there is something to apply
     await page.locator('#mtLyricsPerSlur').setChecked(false);
     await expect(textField(page)).toHaveValue(slursTextPerSlur);
-    await expect(count(page)).toHaveText('Text: 10 syllables on 13 notes · notes there: 16');
+    await expect(count(page)).toHaveText('Text: 10 syllables on 13 notes · encoding: 16 notes that can take a syllable');
     await expect(state(page)).toHaveText('13 changes not applied');
     await expect(results(page).locator('.mtEntry').first()).toHaveText('m. 1 note #a2: + “men”');
     await expect(applyButton(page)).toBeEnabled();
@@ -708,7 +708,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await page.locator('#mtLyricsPerSlur').setChecked(false);
     await reloadButton(page).click();
     await expect(textField(page)).toHaveValue(slursTextPerNote);
-    await expect(count(page)).toHaveText('Text: 10 syllables on 16 notes · notes there: 16');
+    await expect(count(page)).toHaveText('Text: 10 syllables on 16 notes · encoding: 16 notes that can take a syllable');
     await expect(state(page)).toHaveText('in sync with the encoding');
     // a text that was edited stays as well, and the list shows where its syllables would go now
     await textField(page).fill(slursTextPerNote.replace('Do', 'Deo'));
@@ -723,7 +723,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await startAt(page, 'd3');
     await expect(textField(page)).toHaveValue('mi-ne');
     await textField(page).fill('mi-ne-ra-lis');
-    await expect(count(page)).toHaveText('Text: 4 syllables on 4 notes · notes there: 2');
+    await expect(count(page)).toHaveText('Text: 4 syllables on 4 notes · encoding: 2 notes that can take a syllable');
     await expect(state(page)).toHaveText('1 change not applied · 2 syllables without a note');
     await expect(state(page)).toHaveClass(/mtLyricsOver/);
     await expect(results(page).locator('.mtWarning')).toHaveText('⚠ 2 syllables have no note and would be dropped: ra- lis');

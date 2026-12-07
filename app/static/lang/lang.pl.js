@@ -417,7 +417,7 @@ export const lang = {
       'Nuty pod łukiem legato otrzymują wspólnie jedną sylabę, dzięki czemu melizmat oznaczony łukiem nie wymaga podkreślników. Przełączenie tej opcji rozkłada tekst pod nutami na nowo: jeśli sylaby trafiają przez to na inne nuty, „Zastosuj” je zapisze; „Wczytaj ponownie z kodowania” pokazuje tekst słowny tak, jak odczytuje go ta opcja. Sylaby, które w kodowaniu stoją przy nutach pod łukiem legato, są pokazywane w tekście; przy włączonej opcji „Zastosuj” przenosi tekst słowny do układu z jedną sylabą na łuk.',
   },
   meiToolboxLyricsCountText: { text: 'Tekst – sylab: {syllables}, nut: {notes}' },
-  meiToolboxLyricsCountNotes: { text: 'nut na odcinku: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'kodowanie – nut, które mogą przyjąć sylabę: {notes}' },
   meiToolboxLyricsInSync: { text: 'zgodny z kodowaniem' },
   meiToolboxLyricsNotApplied: { text: 'niezastosowane zmiany: {n}' },
   meiToolboxLyricsNotAppliedOne: { text: '1 niezastosowana zmiana' },
@@ -456,7 +456,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Sylaby zapisane w nawiasach klamrowych: {n}. Zawierają znaczniki lub elizję, nie można ich tu edytować i muszą pozostać przy swoich nutach.',
   },
-  meiToolboxLyricsNothing: { text: 'Pole tekstowe zawiera to samo, co kodowanie.' },
+  meiToolboxLyricsNothing: {
+    text: 'Tekst słowny powyżej jest obecnie zgodny z tekstem w kodowaniu. Jeśli go zmienisz, skutki dla kodowania pojawią się tutaj.',
+  },
   meiToolboxLyricsMore: { text: '… i jeszcze {n}' },
   meiToolboxLyricsSummary: { text: 'Sylaby ({syllables})' },
   meiToolboxLyricsUnchanged: { text: 'bez zmian {n}' },

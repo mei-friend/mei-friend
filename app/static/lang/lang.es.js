@@ -413,7 +413,7 @@ export const lang = {
       'Las notas bajo una ligadura de expresión reciben juntas una sola sílaba, de modo que un melisma marcado con una ligadura no necesita guiones bajos. Al cambiar esta opción, el texto se distribuye de nuevo bajo las notas: si con ello hay sílabas que pasan a otras notas, «Aplicar» las escribe; «Recargar desde la codificación» muestra la letra tal como la lee la opción. Las sílabas que la codificación tiene en notas bajo una ligadura de expresión se muestran en el texto; con la opción activada, «Aplicar» pasa la letra a una sílaba por ligadura.',
   },
   meiToolboxLyricsCountText: { text: 'Texto: {syllables} sílabas en {notes} notas' },
-  meiToolboxLyricsCountNotes: { text: 'notas existentes: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'codificación: {notes} notas que admiten una sílaba' },
   meiToolboxLyricsInSync: { text: 'sincronizado con la codificación' },
   meiToolboxLyricsNotApplied: { text: '{n} cambios sin aplicar' },
   meiToolboxLyricsNotAppliedOne: { text: '1 cambio sin aplicar' },
@@ -456,7 +456,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Sílabas escritas entre llaves: {n}. Contienen marcado o una sinalefa, no se pueden editar aquí y tienen que quedarse en sus notas.',
   },
-  meiToolboxLyricsNothing: { text: 'El campo de texto coincide con la codificación.' },
+  meiToolboxLyricsNothing: {
+    text: 'La letra de arriba coincide actualmente con la de la codificación. Si la modifica, los efectos sobre la codificación se mostrarán aquí.',
+  },
   meiToolboxLyricsMore: { text: '… y {n} más' },
   meiToolboxLyricsSummary: { text: '{syllables} sílabas' },
   meiToolboxLyricsUnchanged: { text: '{n} sin cambios' },

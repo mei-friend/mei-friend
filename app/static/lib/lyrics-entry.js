@@ -55,6 +55,7 @@ let observer = null; // watches the notation panel for renders
 let active = null; // while the box is there: the host, the verse, what its syllable was, and whether it is typed in
 let pageTimer = null; // runs while waiting for the page with the host to be rendered
 let pressed = null; // where the mouse button went down in the notation
+let slotPressed = null; // while typing, and the button is down on a free place of a lyric line: where, and its note and verse
 let drag = null; // while a tab is pressed: its direction and, once it is dragged, where it can go
 const previewed = new Map(); // the rendered elements shifted for a preview, each with what restores it
 const sungStaves = new WeakMap(); // by rendering: the staves known to carry lyrics, or not, by their @n
@@ -136,6 +137,7 @@ export function editSelectedLyrics() {
 export function endLyricsEntry(keep = true, focusNotation = true) {
   if (!active) return;
   cancelDrag();
+  forgetSlotPressed();
   const typing = active.typing;
   if (keep && typing) commit('keep');
   unmirror(); // if it was not to be kept
@@ -794,12 +796,12 @@ function changeVerse(by, create = false) {
   open(active.hostId, String(verse));
 } // changeVerse()
 
-// writes what the box holds and moves it to the note or syllable clicked on
-function jumpTo(id) {
+// writes what the box holds and moves it to the note or syllable clicked on; a click below a note names the verse
+function jumpTo(id, verse = '') {
   if (!commit('keep')) return;
   v.loadXml(cm.getValue());
   const inVerse = !!v.xmlDoc.querySelector('[*|id="' + id + '"]')?.closest('verse');
-  const target = resolve(id, inVerse ? '' : active.verse) || active; // stays where it is, if there is no note
+  const target = resolve(id, verse || (inVerse ? '' : active.verse)) || active; // stays where it is, if there is no note
   open(target.hostId, target.verse);
 } // jumpTo()
 
@@ -1148,8 +1150,13 @@ function onPaste(ev) {
   open(result.nextHostId || result.lastHostId || active.hostId, active.verse);
 } // onPaste()
 
-// a click on a note or syllable moves the box there, a click anywhere else but on a tab ends the entry
+// A press on a note or syllable moves the box there, a press anywhere else but on a tab ends the entry.
+// A press on a free place of a lyric line decides nothing yet: released there, it moves the box to that
+// note; moved first, it is a drag, and ends the entry. Ending it at the press would have the notation
+// drawn anew under the pointer, and a browser sends no click whose press and release fall on different
+// renderings, so the box would not open at the new place.
 function onMouseDown(ev) {
+  forgetSlotPressed(); // of a press whose release never came
   if (ev.target === input || ev.target.closest?.('.lyricsEntryTab')) return;
   const inNotation = document.getElementById('verovio-panel').contains(ev.target);
   if (!active.typing) {
@@ -1162,10 +1169,30 @@ function onMouseDown(ev) {
     ev.preventDefault(); // the keyboard stays with the box
     ev.stopPropagation(); // and no selection is dragged
     jumpTo(target.id);
+    return;
+  }
+  // as for the click that starts typing there (see addLyricsEntryListeners()): no modifier, a staff with lyrics
+  const plain = ev.button === 0 && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey;
+  const slot = inNotation && plain && onNothing(ev) ? slotAt(ev.clientX, ev.clientY) : null;
+  if (slot?.sung) {
+    slotPressed = { hostId: slot.hostId, verse: slot.verse, x: ev.clientX, y: ev.clientY };
+    document.addEventListener('mousemove', onSlotPressMoved, true);
   } else {
     endLyricsEntry(true, false);
   }
 } // onMouseDown()
+
+// the press on a free place of a lyric line has become a drag: the entry ends, as at any other press outside
+function onSlotPressMoved(ev) {
+  if (!slotPressed || Math.hypot(ev.clientX - slotPressed.x, ev.clientY - slotPressed.y) < dragThreshold) return;
+  endLyricsEntry(true, false);
+} // onSlotPressMoved()
+
+function forgetSlotPressed() {
+  if (!slotPressed) return;
+  slotPressed = null;
+  document.removeEventListener('mousemove', onSlotPressMoved, true);
+} // forgetSlotPressed()
 
 // while lyrics are entered, clicks in the notation select nothing
 function onClick(ev) {
@@ -1212,7 +1239,16 @@ function onKeyDownAnywhere(ev) {
   }
 } // onKeyDownAnywhere()
 
-// the same after the mouse: a click with a modifier, or a dragged selection
-function onMouseUpAnywhere() {
+// The button is released. After a press on a free place of a lyric line that has not moved, the box
+// goes to that note, writing what it holds (see onMouseDown()). While the box is only shown, it is
+// looked at again as after a key: a click with a modifier, or a dragged selection
+function onMouseUpAnywhere(ev) {
+  if (slotPressed && active?.typing) {
+    const slot = slotPressed;
+    forgetSlotPressed();
+    if (Math.hypot(ev.clientX - slot.x, ev.clientY - slot.y) < dragThreshold) jumpTo(slot.hostId, slot.verse);
+    else endLyricsEntry(true, false);
+    return;
+  }
   if (active && !active.typing) setTimeout(checkShown);
 } // onMouseUpAnywhere()

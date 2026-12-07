@@ -398,7 +398,7 @@ export const lang = {
       'スラー内の音符はまとめて 1 つの音節を受け持つため、スラーで示されたメリスマにアンダースコアは不要です。このオプションを切り替えると、テキストは音符の下に割り付け直されます。その結果、音節が別の音符に移る場合は「適用」で書き込まれます。「エンコーディングから再読み込み」は、このオプションの読み方に従って歌詞を表示します。エンコーディングでスラー内の音符に付いている音節は、テキストに表示されます。オプションがオンの場合、「適用」は歌詞をスラーごとに 1 音節へ移します。',
   },
   meiToolboxLyricsCountText: { text: 'テキスト: {notes} 個の音符に {syllables} 音節' },
-  meiToolboxLyricsCountNotes: { text: '範囲内の音符: {notes} 個' },
+  meiToolboxLyricsCountNotes: { text: 'エンコーディング: 音節を置ける音符 {notes} 個' },
   meiToolboxLyricsInSync: { text: 'エンコーディングと一致' },
   meiToolboxLyricsNotApplied: { text: '未適用の変更 {n} 件' },
   meiToolboxLyricsNotAppliedOne: { text: '未適用の変更 1 件' },
@@ -437,7 +437,7 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: '{n} 個の音節が波括弧で書かれています。これらはマークアップまたはエリジオンを含むため、ここでは編集できず、元の音符に残す必要があります。',
   },
-  meiToolboxLyricsNothing: { text: 'テキスト欄の内容はエンコーディングと同じです。' },
+  meiToolboxLyricsNothing: { text: '上の歌詞は現在、エンコーディングの歌詞と一致しています。変更すると、エンコーディングへの影響がここに一覧表示されます。' },
   meiToolboxLyricsMore: { text: '… ほか {n} 件' },
   meiToolboxLyricsSummary: { text: '{syllables} 音節' },
   meiToolboxLyricsUnchanged: { text: '{n} 件変更なし' },

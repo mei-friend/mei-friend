@@ -417,7 +417,7 @@ export const lang = {
       'Le note sotto una legatura di portamento ricevono insieme una sola sillaba, così che un melisma indicato da una legatura non richieda trattini bassi. Cambiando questa opzione il testo viene disposto di nuovo sotto le note: se così delle sillabe finiscono su altre note, «Applica» le scrive; «Ricarica dalla codifica» mostra il testo cantato come lo legge l’opzione. Le sillabe che la codifica ha su note sotto una legatura di portamento sono mostrate nel testo; con l’opzione attiva, «Applica» riporta il testo cantato a una sillaba per legatura.',
   },
   meiToolboxLyricsCountText: { text: 'Testo: {syllables} sillabe su {notes} note' },
-  meiToolboxLyricsCountNotes: { text: 'note presenti: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'codifica: {notes} note che possono portare una sillaba' },
   meiToolboxLyricsInSync: { text: 'sincronizzato con la codifica' },
   meiToolboxLyricsNotApplied: { text: '{n} modifiche non applicate' },
   meiToolboxLyricsNotAppliedOne: { text: '1 modifica non applicata' },
@@ -458,7 +458,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Sillabe scritte tra parentesi graffe: {n}. Contengono markup o un’elisione, non possono essere modificate qui e devono restare sulle loro note.',
   },
-  meiToolboxLyricsNothing: { text: 'Il campo di testo corrisponde alla codifica.' },
+  meiToolboxLyricsNothing: {
+    text: 'Il testo cantato qui sopra corrisponde attualmente a quello della codifica. Se lo modifichi, gli effetti sulla codifica saranno elencati qui.',
+  },
   meiToolboxLyricsMore: { text: '… e altri {n}' },
   meiToolboxLyricsSummary: { text: '{syllables} sillabe' },
   meiToolboxLyricsUnchanged: { text: '{n} invariate' },

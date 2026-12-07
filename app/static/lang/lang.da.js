@@ -414,7 +414,7 @@ export const lang = {
       'Noder under en legatobue får én stavelse tilsammen, så en melisme, der er angivet med en legatobue, ikke behøver understregningstegn. Når indstillingen skiftes, lægges teksten under noderne på ny: hvis stavelser derved kommer på andre noder, skriver »Anvend« dem; »Genindlæs fra kodningen« viser sangteksten, som indstillingen læser den. Stavelser, som kodningen har på noder under en legatobue, vises i teksten; når indstillingen er slået til, flytter »Anvend« sangteksten til én stavelse pr. legatobue.',
   },
   meiToolboxLyricsCountText: { text: 'Tekst: {syllables} stavelser på {notes} noder' },
-  meiToolboxLyricsCountNotes: { text: 'noder dér: {notes}' },
+  meiToolboxLyricsCountNotes: { text: 'kodning: {notes} noder, der kan bære en stavelse' },
   meiToolboxLyricsInSync: { text: 'stemmer overens med kodningen' },
   meiToolboxLyricsNotApplied: { text: '{n} ændringer ikke anvendt' },
   meiToolboxLyricsNotAppliedOne: { text: '1 ændring ikke anvendt' },
@@ -453,7 +453,9 @@ export const lang = {
   meiToolboxLyricsReadProtected: {
     text: 'Stavelser i krøllede parenteser: {n}. De indeholder markup eller en elision, kan ikke redigeres her og skal blive på deres noder.',
   },
-  meiToolboxLyricsNothing: { text: 'Tekstfeltet gengiver det, kodningen har.' },
+  meiToolboxLyricsNothing: {
+    text: 'Sangteksten ovenfor stemmer i øjeblikket overens med kodningens. Hvis du ændrer den, vises virkningerne på kodningen her.',
+  },
   meiToolboxLyricsMore: { text: '… og {n} til' },
   meiToolboxLyricsSummary: { text: '{syllables} stavelser' },
   meiToolboxLyricsUnchanged: { text: '{n} uændret' },
