@@ -152,6 +152,7 @@ export const lang = {
   compareViewPrevious: { text: '上一处更改' },
   compareViewNext: { text: '下一处更改' },
   compareViewIgnoreWhitespace: { text: '忽略空格和制表符的更改（例如缩进）' },
+  compareViewScoreDiff: { text: '在乐谱中显示更改：新增为绿色，删除为红色（期间速度模式关闭）' },
   compareViewMaximize: { text: '最大化或还原比较视图' },
   compareViewClose: { text: '关闭 (Escape)' },
   compareViewRevert: { text: '将此更改还原为上次提交的状态' },

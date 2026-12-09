@@ -16,6 +16,8 @@
 
 import { cm, fileChanged, fileLocationType, gm, translator, v } from './main.js';
 import { isLetsEncodeMode } from './lets-encode.js';
+import { handleSmartBreaksOption } from './control-menu.js';
+import { isScoreDiffActive, setScoreDiffBase } from './score-diff.js';
 import * as icon from '../css/icons.js';
 
 const UPDATE_DELAY = 400; // ms, after a change of the encoding (the merge addon needs 250 ms for its own diff)
@@ -33,7 +35,12 @@ const restoreIcon =
 const whitespaceIcon =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M1.5 9.5a.75.75 0 0 1 1.5 0v1.75h10V9.5a.75.75 0 0 1 1.5 0V12a.75.75 0 0 1-.75.75H2.25A.75.75 0 0 1 1.5 12Z"/><path d="M5 3.25a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 5 3.25Zm0 3a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 5 6.25Z" opacity="0.45"/></svg>';
 
+// a note with a plus and a minus
+const scoreDiffIcon =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><ellipse cx="4.6" cy="12.3" rx="3" ry="2.2" transform="rotate(-20 4.6 12.3)"/><rect x="6.5" y="2" width="1.2" height="10.2"/><rect x="11.4" y="1.6" width="1.2" height="5"/><rect x="9.5" y="3.5" width="5" height="1.2"/><rect x="9.5" y="10" width="5" height="1.2"/></svg>';
+
 const STORAGE_KEY = 'mf-compareIgnoreWhitespace';
+const SCORE_DIFF_STORAGE_KEY = 'mf-compareScoreDiff';
 
 // texts: [language key, English text]
 const texts = {
@@ -44,6 +51,10 @@ const texts = {
   previous: ['compareViewPrevious', 'Previous change'],
   next: ['compareViewNext', 'Next change'],
   whitespace: ['compareViewIgnoreWhitespace', 'Ignore changes of spaces and tabs (such as indentation)'],
+  scoreDiff: [
+    'compareViewScoreDiff',
+    'Show the changes in the notation: added in green, deleted in red (speed mode is off meanwhile)',
+  ],
   maximize: ['compareViewMaximize', 'Maximise or restore the compare view'],
   close: ['compareViewClose', 'Close (Escape)'],
   revert: ['compareViewRevert', 'Revert this change to the last commit'],
@@ -78,8 +89,12 @@ let lintEditor = null;
 // changes of spaces and tabs are not shown as changes: by default, unless switched
 // off (remembered across sessions)
 let ignoreWhitespace = true;
+let showScoreDiff = false; // show the changes in the notation as well (score-diff.js)
+let speedModeBefore = false; // speed mode is off while they are shown
+let rebuilding = false; // the compare view is closed only to be built anew
 try {
   ignoreWhitespace = window.localStorage.getItem(STORAGE_KEY) !== 'false';
+  showScoreDiff = window.localStorage.getItem(SCORE_DIFF_STORAGE_KEY) === 'true';
 } catch (err) {
   // no storage
 }
@@ -150,6 +165,7 @@ export function closeCompareView() {
   if (!view) return;
   const closing = view;
   view = null;
+  if (!rebuilding) setScoreDiff(false);
   clearTimeout(closing.updateTimer);
   clearTimeout(closing.markTimer);
   cancelAnimationFrame(closing.refreshFrame);
@@ -269,6 +285,7 @@ function build(base) {
     previous: button('previous', icon.arrowUp, () => goToChange(-1)),
     next: button('next', icon.arrowDown, () => goToChange(1)),
     whitespace: button('whitespace', whitespaceIcon, toggleIgnoreWhitespace),
+    scoreDiff: button('scoreDiff', scoreDiffIcon, toggleScoreDiff),
     maximize: button('maximize', maximizeIcon, toggleMaximized),
     close: button('close', closeIcon, closeCompareView),
   };
@@ -289,7 +306,9 @@ function build(base) {
   controls.className = 'compareViewControls';
   ui.whitespace.classList.toggle('active', ignoreWhitespace);
   ui.whitespace.setAttribute('aria-pressed', String(ignoreWhitespace));
-  controls.append(ui.count, ui.previous, ui.next, ui.whitespace, ui.maximize, ui.close);
+  ui.scoreDiff.classList.toggle('active', showScoreDiff);
+  ui.scoreDiff.setAttribute('aria-pressed', String(showScoreDiff));
+  controls.append(ui.count, ui.previous, ui.next, ui.whitespace, ui.scoreDiff, ui.maximize, ui.close);
   right.append(ui.current, controls);
   header.append(left, right);
 
@@ -396,6 +415,7 @@ function build(base) {
 
   applyTexts();
   update();
+  if (showScoreDiff) setScoreDiff(true);
 
   // start at the cursor of the editor, or at the first change after it
   const cursor = cm.getCursor();
@@ -491,12 +511,67 @@ function toggleIgnoreWhitespace() {
   const base = view.base;
   const maximized = view.panel.classList.contains('maximized');
   const cursor = view.mv.editor().getCursor();
-  closeCompareView();
+  rebuilding = true;
+  try {
+    closeCompareView();
+  } finally {
+    rebuilding = false;
+  }
   cm.setCursor(cursor);
   build(base);
   if (maximized) toggleMaximized();
   updateCompareViewControls();
 } // toggleIgnoreWhitespace()
+
+// ############################################################################
+// changes in the notation
+// ############################################################################
+
+/**
+ * Shows the changes since the last commit in the notation as well, or not, and
+ * remembers the choice
+ */
+function toggleScoreDiff() {
+  if (!view) return;
+  showScoreDiff = !showScoreDiff;
+  try {
+    window.localStorage.setItem(SCORE_DIFF_STORAGE_KEY, String(showScoreDiff));
+  } catch (err) {
+    // no storage
+  }
+  view.ui.scoreDiff.classList.toggle('active', showScoreDiff);
+  view.ui.scoreDiff.setAttribute('aria-pressed', String(showScoreDiff));
+  setScoreDiff(showScoreDiff);
+} // toggleScoreDiff()
+
+/**
+ * Switches the score diff on, against the last commit of the compare view, or off,
+ * and renders the notation anew. It needs all of the encoding to be rendered, so
+ * speed mode is off while it is on; the stored setting of speed mode stays as it is.
+ * @param {boolean} on
+ */
+function setScoreDiff(on) {
+  if (on === isScoreDiffActive()) return;
+  if (on && (!view || !setScoreDiffBase(view.base.content))) return;
+  if (!on) setScoreDiffBase(null);
+
+  const speedControls = ['speedCheckbox', 'toggleSpeedMode', 'midiSpeedmodeCheckbox']
+    .map((id) => document.getElementById(id))
+    .filter((el) => el);
+  if (on) speedModeBefore = v.speedMode;
+  const speedMode = on ? false : speedModeBefore;
+  speedControls.forEach((el) => {
+    el.disabled = on;
+    el.checked = speedMode;
+  });
+  if (v.speedMode !== speedMode) {
+    v.speedMode = speedMode;
+    handleSmartBreaksOption(speedMode);
+    if (speedMode && Object.keys(v.pageBreaks).length > 0) v.pageCount = Object.keys(v.pageBreaks).length;
+    v.applySpeedModeUi();
+  }
+  v.updateAll(cm, {}, v.selectedElements[0]);
+} // setScoreDiff()
 
 const MARK_MARGIN = 20; // lines around what is shown, in which the changed characters are marked
 const MARK_MAX_LENGTH = 200000; // characters of a change, beyond which they are not

@@ -163,6 +163,7 @@ export const lang = {
   compareViewPrevious: { text: 'Modification précédente' },
   compareViewNext: { text: 'Modification suivante' },
   compareViewIgnoreWhitespace: { text: 'Ignorer les modifications d’espaces et de tabulations (p. ex. l’indentation)' },
+  compareViewScoreDiff: { text: 'Afficher les modifications dans la notation : ajouts en vert, suppressions en rouge (le mode de vitesse est désactivé entre-temps)' },
   compareViewMaximize: { text: 'Agrandir ou restaurer la vue de comparaison' },
   compareViewClose: { text: 'Fermer (Échap)' },
   compareViewRevert: { text: 'Rétablir cette modification à l’état du dernier commit' },

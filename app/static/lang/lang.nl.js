@@ -157,6 +157,7 @@ export const lang = {
   compareViewPrevious: { text: 'Vorige wijziging' },
   compareViewNext: { text: 'Volgende wijziging' },
   compareViewIgnoreWhitespace: { text: 'Wijzigingen in spaties en tabs negeren (bijv. inspringing)' },
+  compareViewScoreDiff: { text: 'Wijzigingen in de notatie tonen: toegevoegd in groen, verwijderd in rood (de snelheidsmodus is intussen uit)' },
   compareViewMaximize: { text: 'Vergelijkingsweergave maximaliseren of herstellen' },
   compareViewClose: { text: 'Sluiten (Escape)' },
   compareViewRevert: { text: 'Deze wijziging terugzetten naar de laatste commit' },

@@ -159,6 +159,7 @@ export const lang = {
   compareViewPrevious: { text: 'Forrige ændring' },
   compareViewNext: { text: 'Næste ændring' },
   compareViewIgnoreWhitespace: { text: 'Ignorer ændringer af mellemrum og tabulatorer (f.eks. indrykning)' },
+  compareViewScoreDiff: { text: 'Vis ændringerne i noderne: tilføjet med grønt, slettet med rødt (hastigheds mode er slået fra imens)' },
   compareViewMaximize: { text: 'Maksimer eller gendan sammenligningsvisningen' },
   compareViewClose: { text: 'Luk (Escape)' },
   compareViewRevert: { text: 'Fortryd denne ændring til seneste commit' },

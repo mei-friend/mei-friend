@@ -156,6 +156,7 @@ export const lang = {
   compareViewPrevious: { text: 'Prethodna promjena' },
   compareViewNext: { text: 'Sljedeća promjena' },
   compareViewIgnoreWhitespace: { text: 'Zanemari promjene razmaka i tabulatora (npr. uvlačenje)' },
+  compareViewScoreDiff: { text: 'Prikaži izmjene u notaciji: dodano zelenom, obrisano crvenom bojom (brzi režim za to je vrijeme isključen)' },
   compareViewMaximize: { text: 'Maksimiziraj ili vrati prikaz usporedbe' },
   compareViewClose: { text: 'Zatvori (Escape)' },
   compareViewRevert: { text: 'Vrati ovu promjenu na stanje posljednjeg commita' },

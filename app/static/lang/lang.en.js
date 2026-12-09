@@ -177,6 +177,7 @@ export const lang = {
   compareViewPrevious: { text: 'Previous change' },
   compareViewNext: { text: 'Next change' },
   compareViewIgnoreWhitespace: { text: 'Ignore changes of spaces and tabs (such as indentation)' },
+  compareViewScoreDiff: { text: 'Show the changes in the notation: added in green, deleted in red (speed mode is off meanwhile)' },
   compareViewMaximize: { text: 'Maximise or restore the compare view' },
   compareViewClose: { text: 'Close (Escape)' },
   compareViewRevert: { text: 'Revert this change to the last commit' },

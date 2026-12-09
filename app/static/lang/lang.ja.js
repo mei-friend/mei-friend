@@ -151,6 +151,7 @@ export const lang = {
   compareViewPrevious: { text: '前の変更' },
   compareViewNext: { text: '次の変更' },
   compareViewIgnoreWhitespace: { text: 'スペースとタブの変更を無視（インデントなど）' },
+  compareViewScoreDiff: { text: '変更を楽譜に表示：追加は緑、削除は赤（その間スピードモードはオフになります）' },
   compareViewMaximize: { text: '比較ビューを最大化または元に戻す' },
   compareViewClose: { text: '閉じる (Escape)' },
   compareViewRevert: { text: 'この変更を最後のコミットの状態に戻す' },

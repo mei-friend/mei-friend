@@ -108,6 +108,7 @@ import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
 import * as searchPanel from './search-panel.js';
 import * as compareView from './compare-view.js';
+import { decorateScoreDiff } from './score-diff.js';
 import {
   highlightNotesAtMidiPlaybackTime,
   mp,
@@ -1457,6 +1458,7 @@ async function vrvWorkerEventsHandler(ev) {
         // when MEI was re-parsed. Layout-only updates (e.g. resizer drags)
         // must preserve any existing warning state.
         document.getElementById('verovio-panel').innerHTML = ev.data.svg;
+        decorateScoreDiff(document.getElementById('verovio-panel'));
         if (document.getElementById('showFacsimilePanel') && document.getElementById('showFacsimilePanel').checked) {
           // loadFacsimile(v.xmlDoc);
           await drawFacsimile();
@@ -1490,6 +1492,7 @@ async function vrvWorkerEventsHandler(ev) {
       setProgressBar(0);
       v.clearNotationStale();
       document.getElementById('verovio-panel').innerHTML = ev.data.svg;
+      decorateScoreDiff(document.getElementById('verovio-panel'));
       let ms = document.querySelectorAll('.measure'); // find measures on page
       if (ms.length > 0) {
         let m = ms[0];

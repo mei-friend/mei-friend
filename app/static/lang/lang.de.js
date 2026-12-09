@@ -162,6 +162,7 @@ export const lang = {
   compareViewPrevious: { text: 'Vorherige Änderung' },
   compareViewNext: { text: 'Nächste Änderung' },
   compareViewIgnoreWhitespace: { text: 'Änderungen von Leerzeichen und Tabulatoren ignorieren (z. B. Einrückung)' },
+  compareViewScoreDiff: { text: 'Änderungen in der Notation anzeigen: Hinzugefügtes grün, Gelöschtes rot (der Speed Mode ist währenddessen aus)' },
   compareViewMaximize: { text: 'Vergleichsansicht maximieren oder wiederherstellen' },
   compareViewClose: { text: 'Schließen (Escape)' },
   compareViewRevert: { text: 'Diese Änderung auf den letzten Commit zurücksetzen' },

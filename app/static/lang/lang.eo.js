@@ -159,6 +159,7 @@ export const lang = {
   compareViewPrevious: { text: 'Antaŭa ŝanĝo' },
   compareViewNext: { text: 'Sekva ŝanĝo' },
   compareViewIgnoreWhitespace: { text: 'Ignori ŝanĝojn de spacetoj kaj taboj (ekz. deŝovon)' },
+  compareViewScoreDiff: { text: 'Montri la ŝanĝojn en la notacio: aldonitaĵoj verde, forigitaĵoj ruĝe (la rapidigado estas dume malŝaltita)' },
   compareViewMaximize: { text: 'Maksimumigi aŭ restarigi la komparan vidon' },
   compareViewClose: { text: 'Fermi (Escape)' },
   compareViewRevert: { text: 'Malfari ĉi tiun ŝanĝon al la lasta enmeto' },

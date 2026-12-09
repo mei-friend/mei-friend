@@ -164,6 +164,7 @@ export const lang = {
   compareViewPrevious: { text: 'Poprzednia zmiana' },
   compareViewNext: { text: 'Następna zmiana' },
   compareViewIgnoreWhitespace: { text: 'Ignoruj zmiany spacji i tabulatorów (np. wcięcia)' },
+  compareViewScoreDiff: { text: 'Pokaż zmiany w zapisie nutowym: dodane na zielono, usunięte na czerwono (tryb szybki jest w tym czasie wyłączony)' },
   compareViewMaximize: { text: 'Maksymalizuj lub przywróć widok porównania' },
   compareViewClose: { text: 'Zamknij (Escape)' },
   compareViewRevert: { text: 'Cofnij tę zmianę do stanu z ostatniego commita' },

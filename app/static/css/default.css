@@ -4175,3 +4175,45 @@ midi-player::part(play-button) {
   fill: rgba(128, 128, 128, 0.2);
   stroke: rgba(128, 128, 128, 0.5);
 }
+
+/* score diff (score-diff.js): what has been added to and deleted from the notation */
+:root {
+  --scoreDiffAddedColor: #1a9c3c;
+  --scoreDiffDeletedColor: #d73a49;
+  --scoreDiffAddedBackground: rgba(46, 160, 67, 0.16);
+  --scoreDiffDeletedBackground: rgba(215, 58, 73, 0.14);
+}
+
+#verovio-panel .mfdiff-added,
+#verovio-panel .mfdiff-added g {
+  color: var(--scoreDiffAddedColor);
+  fill: var(--scoreDiffAddedColor);
+  stroke: var(--scoreDiffAddedColor);
+}
+
+#verovio-panel .mfdiff-deleted,
+#verovio-panel .mfdiff-deleted g {
+  color: var(--scoreDiffDeletedColor);
+  fill: var(--scoreDiffDeletedColor);
+  stroke: var(--scoreDiffDeletedColor);
+}
+
+/* an old note that is the same as the new one, shown for what was attached to it */
+#verovio-panel .mfdiff-hidden {
+  visibility: hidden;
+}
+
+#verovio-panel .mfdiff-hidden .mfdiff-deleted {
+  visibility: visible;
+}
+
+#verovio-panel rect.mfdiff-background-added {
+  fill: var(--scoreDiffAddedBackground);
+  stroke: none;
+}
+
+#verovio-panel rect.mfdiff-background-deleted {
+  fill: var(--scoreDiffDeletedBackground);
+  stroke: none;
+}
+/* end of score diff */

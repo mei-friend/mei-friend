@@ -163,6 +163,7 @@ export const lang = {
   compareViewPrevious: { text: 'Canvi anterior' },
   compareViewNext: { text: 'Canvi següent' },
   compareViewIgnoreWhitespace: { text: 'Ignora els canvis d’espais i tabulacions (p. ex., el sagnat)' },
+  compareViewScoreDiff: { text: 'Mostra els canvis a la notació: afegits en verd, eliminats en vermell (el mode de velocitat queda desactivat mentrestant)' },
   compareViewMaximize: { text: 'Maximitza o restaura la vista de comparació' },
   compareViewClose: { text: 'Tanca (Escape)' },
   compareViewRevert: { text: 'Reverteix aquest canvi a l’últim commit' },

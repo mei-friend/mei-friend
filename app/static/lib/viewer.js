@@ -4,6 +4,7 @@ import * as dutils from './dom-utils.js';
 import { selectItemInAnnotationList } from './enrichment-panel.js';
 import * as pageRagenSelector from './page-range-selector.js';
 import * as speed from './speed.js';
+import { isScoreDiffActive, scoreDiffMei, scoreDiffPrefix } from './score-diff.js';
 import * as utils from './utils.js';
 import {
   getControlMenuState,
@@ -136,7 +137,7 @@ export default class Viewer {
     let message = {
       cmd: 'updateAll',
       options: this.vrvOptions,
-      mei: this.speedFilter(cm.getValue()),
+      mei: this.meiForNotation(cm.getValue()),
       pageNo: p,
       xmlId: xmlId,
       speedMode: this.speedMode,
@@ -150,7 +151,7 @@ export default class Viewer {
     let message = {
       breaks: this.breaksSelect.value,
       cmd: 'updateData',
-      mei: this.speedFilter(cm.getValue()),
+      mei: this.meiForNotation(cm.getValue()),
       pageNo: this.currentPage,
       xmlId: '',
       setCursorToPageBeginning: setCursorToPageBeg,
@@ -222,7 +223,7 @@ export default class Viewer {
     };
     // pass MEI through to worker, if tk is outDated or in speed mode
     if (this.speedMode || this.toolkitDataOutdated) {
-      message.mei = this.speedFilter(cm.getValue());
+      message.mei = this.meiForNotation(cm.getValue());
     }
     this.busy();
     this.vrvWorker.postMessage(message);
@@ -261,6 +262,17 @@ export default class Viewer {
       }.bind(that)
     );
   } // getPageWithElementFromVrvWorker()
+
+  /**
+   * @param {string} mei the encoding
+   * @returns {string} what Verovio is to render of it: the excerpt of the current
+   * page in speed mode, or, while the score diff is shown, the encoding with the
+   * differences to the version it is compared with (score-diff.js)
+   */
+  meiForNotation(mei) {
+    if (isScoreDiffActive() && !this.speedMode) return scoreDiffMei(mei);
+    return this.speedFilter(mei);
+  } // meiForNotation()
 
   /**
    * with normal mode: load DOM and pass-through the MEI code;
@@ -609,6 +621,11 @@ export default class Viewer {
     let itemId = String(event.currentTarget.id);
     if (!itemId || itemId === 'undefined') {
       console.warn('handleClickOnNotation() Cannot find id for clicked element ', event);
+      return;
+    }
+    // what the score diff shows of the old version is not in the encoding
+    if (itemId.startsWith(scoreDiffPrefix)) {
+      this.allowCursorActivity = true;
       return;
     }
     // take chord rather than note xml:id, when ALT is pressed

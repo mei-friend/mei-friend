@@ -160,6 +160,7 @@ export const lang = {
   compareViewPrevious: { text: 'Cambio anterior' },
   compareViewNext: { text: 'Cambio siguiente' },
   compareViewIgnoreWhitespace: { text: 'Ignorar los cambios de espacios y tabulaciones (p. ej., la sangría)' },
+  compareViewScoreDiff: { text: 'Mostrar los cambios en la notación: lo añadido en verde, lo eliminado en rojo (el modo de velocidad queda desactivado mientras tanto)' },
   compareViewMaximize: { text: 'Maximizar o restaurar la vista de comparación' },
   compareViewClose: { text: 'Cerrar (Escape)' },
   compareViewRevert: { text: 'Revertir este cambio al último commit' },
