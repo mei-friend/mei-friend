@@ -246,6 +246,79 @@ test.describe('accid.ges code checker', () => {
     // a fix that did not reach the encoding would show up again here
     expect(await runChecker(page, 'accidGes')).toEqual([]);
   });
+
+  test('more than one notated or gestural accidental at a note is reported', async ({ page }) => {
+    await loadFixture(page, 'checker-accid-multiple.mei', 'd1');
+    const messages = await runChecker(page, 'accidGes');
+    const [contradicting, agreeing, multiple, both] = await page.evaluate(async () => {
+      const main = await import('/static/lib/main.js');
+      const lang = main.translator.lang;
+      return [
+        lang.codeCheckerWithContradictingContent.text,
+        lang.codeCheckerWithAgreeingContent.text,
+        lang.codeCheckerHasMultiple.text,
+        lang.codeCheckerHasBoth.text,
+      ];
+    });
+    // one message each for the notes with two gestural or two notated accidentals
+    for (const id of ['d1', 'd2', 'd4', 'd6']) {
+      expect(naming(messages, id), `messages naming ${id}`).toHaveLength(1);
+      expect(naming(messages, id)[0]).toContain(multiple);
+      expect(naming(messages, id)[0], `${id} reported as contradicting`).toContain(contradicting);
+    }
+    for (const id of ['d3', 'd5']) {
+      expect(naming(messages, id), `messages naming ${id}`).toHaveLength(1);
+      expect(naming(messages, id)[0]).toContain(multiple);
+      expect(naming(messages, id)[0], `${id} reported as agreeing`).toContain(agreeing);
+    }
+    // the gestural accidentals are named as they are encoded, and so is what is kept
+    expect(naming(messages, 'd1')[0]).toContain('accid.ges="f", accid.ges="n"');
+    expect(naming(messages, 'd2')[0]).toMatch(/accid\.ges="f", accid\.ges="n".* accid\.ges="f"$/);
+    expect(naming(messages, 'd4')[0]).toMatch(/accid\.ges="n", accid\.ges="f".* accid\.ges="f"$/);
+    // d7 is told both: two notated accidentals, and notated beside gestural ones
+    expect(naming(messages, 'd7'), 'messages naming d7').toHaveLength(2);
+    expect(naming(messages, 'd7')[0]).toContain(multiple);
+    expect(naming(messages, 'd7')[1]).toContain(both);
+    expect(naming(messages, 'd7')[1]).toContain(contradicting);
+    // the readings of an app are alternatives, not doubled information
+    expect(naming(messages, 'd8'), 'messages naming d8').toEqual([]);
+    expect(messages).toHaveLength(8);
+  });
+
+  test('fixing multiple accidentals leaves one of each kind at most', async ({ page }) => {
+    await loadFixture(page, 'checker-accid-multiple.mei', 'd1');
+    await runChecker(page, 'accidGes');
+    await fixAll(page);
+
+    const mei = await editorValue(page);
+    const occurrences = (id: string, attribute: string) => element(mei, id).split(` ${attribute}="`).length - 1;
+    // neither gestural accidental of d1 is called for; its emptied accid element is gone
+    expect(element(mei, 'd1')).not.toContain('accid.ges');
+    expect(mei).not.toContain('xml:id="a1"');
+    // d2 sounds the flat of the key signature, d4 the flat earlier in its measure
+    for (const id of ['d2', 'd4']) {
+      expect(occurrences(id, 'accid.ges'), `gestural accidentals of ${id}`).toBe(1);
+      expect(element(mei, id)).toContain('accid.ges="f"');
+    }
+    // of two agreeing accid elements the first one stays
+    expect(occurrences('d3', 'accid.ges'), 'gestural accidentals of d3').toBe(1);
+    expect(element(mei, 'a3a')).toContain('accid.ges="f"');
+    expect(mei).not.toContain('xml:id="a3b"');
+    // a repeated notated accidental stays at the accid element
+    expect(occurrences('d5', 'accid'), 'notated accidentals of d5').toBe(1);
+    expect(element(mei, 'a5')).toContain('accid="s"');
+    expect(occurrences('d7', 'accid'), 'notated accidentals of d7').toBe(1);
+    expect(element(mei, 'd7')).not.toContain('accid.ges');
+    expect(element(mei, 'a7')).toContain('accid="s"');
+    // the readings are untouched
+    expect(element(mei, 'd8')).toContain('accid="s"');
+    expect(element(mei, 'd8')).toContain('accid="f"');
+
+    // all that is left is the contradiction without a fix
+    const left = await runChecker(page, 'accidGes');
+    expect(left).toHaveLength(1);
+    expect(naming(left, 'd6')).toHaveLength(1);
+  });
 });
 
 test.describe('meter conformance code checker', () => {

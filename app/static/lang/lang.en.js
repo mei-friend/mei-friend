@@ -1588,6 +1588,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Staff' },
   codeCheckerNote: { text: 'Note' },
   codeCheckerHasBoth: { text: 'has both' },
+  codeCheckerHasMultiple: { text: 'has multiple' },
+  codeCheckerKeepOne: { text: 'Keep one' },
   codeCheckerAnd: { text: 'and' },
   codeCheckerHasADurationOf: { text: 'has a duration of' },
   codeCheckerInsteadOf: { text: 'instead of' },
