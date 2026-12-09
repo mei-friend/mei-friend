@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Notes carrying more than one notated or more than one gestural accidental, at
+     the note and at child accid elements, for the accid.ges code checker.
+
+     d1 .. d7 must be reported, d8 (two readings of one accidental) must not.
+     Only d6 has no fix: which of two contradicting notated accidentals is meant
+     cannot be told. -->
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">
+  <meiHead><fileDesc><titleStmt><title>multiple accidentals</title></titleStmt><pubStmt/></fileDesc></meiHead>
+  <music><body><mdiv><score>
+    <scoreDef meter.count="4" meter.unit="4">
+      <staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"><keySig xml:id="k1" sig="1f"/></staffDef></staffGrp>
+    </scoreDef>
+    <section>
+      <!-- d1: two contradicting gestural accidentals, neither called for: both go -->
+      <measure n="1" xml:id="md1"><staff n="1" xml:id="md1s1"><layer n="1">
+        <note xml:id="d1" pname="d" oct="5" dur="4" accid.ges="f"><accid xml:id="a1" accid.ges="n"/></note>
+        <note xml:id="y1" pname="g" oct="4" dur="4"/>
+        <note xml:id="y2" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- d2: the same on a note of the key signature: the flat stays -->
+      <measure n="2" xml:id="md2"><staff n="1" xml:id="md2s1"><layer n="1">
+        <note xml:id="d2" pname="b" oct="4" dur="4" accid.ges="f"><accid xml:id="a2" accid.ges="n"/></note>
+        <note xml:id="y3" pname="g" oct="4" dur="4"/>
+        <note xml:id="y4" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- d3: two agreeing gestural accidentals at two accid elements: one stays -->
+      <measure n="3" xml:id="md3"><staff n="1" xml:id="md3s1"><layer n="1">
+        <note xml:id="d3" pname="b" oct="4" dur="4"><accid xml:id="a3a" accid.ges="f"/><accid xml:id="a3b" accid.ges="f"/></note>
+        <note xml:id="y5" pname="g" oct="4" dur="4"/>
+        <note xml:id="y6" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- d4: contradicting, after a flat earlier in the measure: the flat stays -->
+      <measure n="4" xml:id="md4"><staff n="1" xml:id="md4s1"><layer n="1">
+        <note xml:id="y7" pname="e" oct="5" dur="4" accid="f"/>
+        <note xml:id="d4" pname="e" oct="5" dur="4" accid.ges="n"><accid xml:id="a4" accid.ges="f"/></note>
+        <note xml:id="y8" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- d5: the same notated accidental at the note and at an accid element -->
+      <measure n="5" xml:id="md5"><staff n="1" xml:id="md5s1"><layer n="1">
+        <note xml:id="d5" pname="f" oct="5" dur="4" accid="s"><accid xml:id="a5" accid="s"/></note>
+        <note xml:id="y9" pname="g" oct="4" dur="4"/>
+        <note xml:id="y10" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- d6: contradicting notated accidentals, reported without a fix -->
+      <measure n="6" xml:id="md6"><staff n="1" xml:id="md6s1"><layer n="1">
+        <note xml:id="d6" pname="f" oct="5" dur="4" accid="s"><accid xml:id="a6" accid="f"/></note>
+        <note xml:id="y11" pname="g" oct="4" dur="4"/>
+        <note xml:id="y12" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- d7: everything twice: notated and gestural, at the note and at the element -->
+      <measure n="7" xml:id="md7"><staff n="1" xml:id="md7s1"><layer n="1">
+        <note xml:id="d7" pname="c" oct="5" dur="4" accid="s" accid.ges="s"><accid xml:id="a7" accid="s" accid.ges="f"/></note>
+        <note xml:id="y13" pname="g" oct="4" dur="4"/>
+        <note xml:id="y14" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+      <!-- d8: two readings of one accidental are alternatives, nothing to report -->
+      <measure n="8" xml:id="md8"><staff n="1" xml:id="md8s1"><layer n="1">
+        <note xml:id="d8" pname="g" oct="5" dur="4"><app><lem><accid xml:id="a8a" accid="s"/></lem><rdg><accid xml:id="a8b" accid="f"/></rdg></app></note>
+        <note xml:id="y15" pname="g" oct="4" dur="4"/>
+        <note xml:id="y16" pname="a" oct="4" dur="2"/>
+      </layer></staff></measure>
+    </section>
+  </score></mdiv></body></music>
+</mei>

@@ -1556,6 +1556,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Notni sistem' },
   codeCheckerNote: { text: 'Napomena' },
   codeCheckerHasBoth: { text: 'ima i' },
+  codeCheckerHasMultiple: { text: 'ima više' },
+  codeCheckerKeepOne: { text: 'Zadrži jedan' },
   codeCheckerAnd: { text: 'i' },
   codeCheckerHasADurationOf: { text: 'ima trajanje' },
   codeCheckerInsteadOf: { text: 'umjesto' },

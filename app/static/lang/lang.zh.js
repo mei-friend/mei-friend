@@ -1479,6 +1479,8 @@ export const lang = {
   codeCheckerStaff: { text: '谱表' },
   codeCheckerNote: { text: '音符' },
   codeCheckerHasBoth: { text: '都有' },
+  codeCheckerHasMultiple: { text: '有多个' },
+  codeCheckerKeepOne: { text: '保留一个' },
   codeCheckerAnd: { text: '和' },
   codeCheckerHasADurationOf: { text: '的时值为' },
   codeCheckerInsteadOf: { text: '而非' },

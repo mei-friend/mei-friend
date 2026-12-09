@@ -1558,6 +1558,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Нотний стан' },
   codeCheckerNote: { text: 'Нота' },
   codeCheckerHasBoth: { text: 'має обидва' },
+  codeCheckerHasMultiple: { text: 'має кілька' },
+  codeCheckerKeepOne: { text: 'Залишити один' },
   codeCheckerAnd: { text: 'та' },
   codeCheckerHasADurationOf: { text: 'має тривалість' },
   codeCheckerInsteadOf: { text: 'замість' },

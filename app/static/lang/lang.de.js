@@ -847,12 +847,12 @@ export const lang = {
     ],
   },
   alternativeEncodingsGrp: {
-    text: 'Alternative Codierungen',
+    text: 'Alternative Kodierungen',
     description: 'Markup-Elemente, die mehrere Versionen enthalten.',
   },
   addChoiceText: {
     text: '<choice>',
-    description: 'Gruppiert mehrere alternative Codierungen für denselben Punkt in einem Text.',
+    description: 'Gruppiert mehrere alternative Kodierungen für denselben Punkt in einem Text.',
   },
   choiceSicCorr: {
     description: 'Setze die Auswahl in <sic> und füge <corr> hinzu.',
@@ -885,7 +885,7 @@ export const lang = {
   },
   editInterventionsGrp: {
     text: 'Editorische Eingriffe',
-    description: 'Markup-Elemente, die zur Codierung editorischer Eingriffe verwendet werden.',
+    description: 'Markup-Elemente, die zur Kodierung editorischer Eingriffe verwendet werden.',
   },
   addSuppliedText: {
     text: '<supplied>',
@@ -913,7 +913,7 @@ export const lang = {
   },
   descMarkupGrp: {
     text: 'Deskriptive Markup',
-    description: 'Markup-Elemente, die zur Codierung von Interventionen im Quellenmaterial verwendet werden.',
+    description: 'Markup-Elemente, die zur Kodierung von Interventionen im Quellenmaterial verwendet werden.',
   },
   addAddText: { text: '<add>', description: '(Hinzufügung) – Markiert eine Hinzufügung zum Text.' },
   addDelText: {
@@ -1258,9 +1258,9 @@ export const lang = {
     description: 'Editorisches Markup in PDF exportieren',
   },
   alternativeVersionContent: {
-    text: 'Befüllung alternative Codierungen',
+    text: 'Befüllung alternative Kodierungen',
     description:
-      'Vorbefüllung für alternative Codierungen auswählen: neu erstellte alternative Codierungen sind leer oder Kopien der originalen Lesung',
+      'Vorbefüllung für alternative Kodierungen auswählen: neu erstellte alternative Kodierungen sind leer oder Kopien der originalen Lesung',
     labels: ['leer', 'Kopie'],
   },
   suppliedColor: {
@@ -1575,6 +1575,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Notenzeile' },
   codeCheckerNote: { text: 'Note' },
   codeCheckerHasBoth: { text: 'hat' },
+  codeCheckerHasMultiple: { text: 'hat mehrfach' },
+  codeCheckerKeepOne: { text: 'Behalte ein' },
   codeCheckerAnd: { text: 'und' },
   codeCheckerHasADurationOf: { text: 'hat eine Länge von' },
   codeCheckerInsteadOf: { text: 'statt' },
@@ -1603,6 +1605,6 @@ export const lang = {
 
   // Warning for missing ids
   missingIdsWarningAlert: {
-    text: 'mei-friend kann nicht zu den selektierten Elementen in der Enkodierung scrollen. Bitte xml:ids zur Kodierung hinzufügen.',
+    text: 'mei-friend kann nicht zu den selektierten Elementen in der Kodierung scrollen. Bitte xml:ids zur Kodierung hinzufügen.',
   },
 };

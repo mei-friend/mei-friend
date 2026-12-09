@@ -3,6 +3,7 @@
 ### 1.7.2 patch: diff view
 * New diff view for encodings opened from GitHub: shows the differences to the last commit side by side, with the current encoding editable and single changes revertible (CODE menu, `*` in the file status display, or `Show changes` in the GitHub menu)
 * Diff view omits whitespace-only changes by default, with a toggle to show them (remembered across sessions)
+* Accid.ges checker reports notes with multiple `@accid` or multiple `@accid.ges`, as attributes of the note and of `accid` child elements in any combination
 
 ### 1.7.1 patch: Search and replace panel, bug fixes and improvements
 * New search and replace panel with options for case sensitivity, whole word matching, and regex search; supports replacing in the entire encoding or only in the editor selection

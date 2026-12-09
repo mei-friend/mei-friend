@@ -1602,6 +1602,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Portée' },
   codeCheckerNote: { text: 'Note' },
   codeCheckerHasBoth: { text: 'possède les deux' },
+  codeCheckerHasMultiple: { text: 'possède plusieurs' },
+  codeCheckerKeepOne: { text: 'Conserver un seul' },
   codeCheckerAnd: { text: 'et' },
   codeCheckerHasADurationOf: { text: 'a une durée de' },
   codeCheckerInsteadOf: { text: 'au lieu de' },

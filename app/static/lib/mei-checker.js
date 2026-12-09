@@ -181,28 +181,65 @@ function getAccidsInMeasure(measure, tstamps) {
 } // getAccidsInMeasure()
 
 /**
- * Removes the gestural accidental of a note, wherever it is encoded: at the note
- * itself and/or at a child accid element. A child accid element that carries no
+ * All occurrences of a written (@accid) or gestural (@accid.ges) accidental of a
+ * note: at the note itself and at any descendant (accid elements). Within editorial
+ * alternatives (app, choice) only one reading is followed, lem or else the first
+ * child, as alternatives are not doubled information. Empty values are skipped.
+ * @param {Element} note
+ * @param {string} attribute 'accid' or 'accid.ges'
+ * @returns {{el: Element, value: string}[]} the note itself first, then in document order
+ */
+function accidOccurrences(note, attribute) {
+  const out = [];
+  if (note.getAttribute(attribute)) out.push({ el: note, value: note.getAttribute(attribute) });
+  note.querySelectorAll('[' + attribute.replace('.', '\\.') + ']').forEach((el) => {
+    if (!el.getAttribute(attribute)) return;
+    for (let e = el; e !== note; e = e.parentElement) {
+      const p = e.parentElement;
+      if (
+        (p.nodeName === 'app' || p.nodeName === 'choice') &&
+        e !== (Array.from(p.children).find((c) => c.nodeName === 'lem') || p.firstElementChild)
+      ) {
+        return; // inside a reading that is not followed
+      }
+    }
+    out.push({ el, value: el.getAttribute(attribute) });
+  });
+  return out;
+} // accidOccurrences()
+
+/**
+ * Removes @accid.ges from an element; a child accid element that carries no
  * notated accidental of its own is removed together with it.
+ * @param {Element} el note or descendant of a note
+ */
+function dropAccidGes(el) {
+  el.removeAttribute('accid.ges');
+  if (el.nodeName === 'accid' && !el.hasAttribute('accid')) el.parentNode?.removeChild(el);
+} // dropAccidGes()
+
+/**
+ * Removes the gestural accidental of a note, wherever it is encoded: at the note
+ * itself and/or at child accid elements.
  * @param {Element} note
  */
 function removeAccidGes(note) {
   note.removeAttribute('accid.ges');
-  note.querySelectorAll('[accid\\.ges]').forEach((child) => {
-    child.removeAttribute('accid.ges');
-    if (child.nodeName === 'accid' && !child.hasAttribute('accid')) child.parentNode?.removeChild(child);
-  });
+  note.querySelectorAll('[accid\\.ges]').forEach((child) => dropAccidGes(child));
 } // removeAccidGes()
 
 /**
  * Sets the gestural accidental of a note where it is already encoded (at the note
- * itself or at a child accid element), otherwise at the note.
+ * itself or at a child accid element), otherwise at the note. Any further
+ * gestural accidental of the note is removed, so that exactly one remains.
  * @param {Element} note
  * @param {string} value
  */
 function setAccidGes(note, value) {
-  const child = note.hasAttribute('accid.ges') ? null : note.querySelector('[accid\\.ges]');
-  (child || note).setAttribute('accid.ges', value);
+  const holders = Array.from(note.querySelectorAll('[accid\\.ges]'));
+  if (note.hasAttribute('accid.ges')) holders.unshift(note);
+  holders.slice(1).forEach((el) => dropAccidGes(el));
+  (holders[0] || note).setAttribute('accid.ges', value);
 } // setAccidGes()
 
 /**
@@ -367,10 +404,12 @@ export function checkAccidGes(v, cm) {
     if (!keySigCache.has(keySig)) keySigCache.set(keySig, dutils.getAffectedNotesFromKeySig(keySig));
     const { affectedNotes, keySigAccid } = keySigCache.get(keySig);
 
-    const accid = element.getAttribute('accid') || element.querySelector('[accid]')?.getAttribute('accid');
-    const accidGesEncoded =
-      element.getAttribute('accid.ges') || element.querySelector('[accid\\.ges]')?.getAttribute('accid.ges');
-    const accidGesMeaning = accidGesEncoded || 'n';
+    // all written and gestural accidentals of the note, as attributes and as elements
+    const written = accidOccurrences(element, 'accid');
+    const gestural = accidOccurrences(element, 'accid.ges');
+    const accid = written[0]?.value;
+    let accidGesEncoded = gestural[0]?.value;
+    let accidGesMeaning = accidGesEncoded || 'n';
 
     // last accidental for this pitch slot in the current measure at or before tstamp
     let mAccid = '';
@@ -382,55 +421,104 @@ export function checkAccidGes(v, cm) {
       }
     }
 
+    // start of a message about this note, and its accidentals as they are encoded
+    const noteHead = () =>
+      ++count +
+      (' ' + translator.lang.codeCheckerMeasure.text + ' ' + data.measure) +
+      (', ' + translator.lang.codeCheckerNote.text + ' "' + data.xmlId + '" ');
+    const listing = (occurrences, attribute) => occurrences.map((o) => attribute + '="' + o.value + '"').join(', ');
+    const agreeOrNot = (agreeing) =>
+      agreeing
+        ? translator.lang.codeCheckerWithAgreeingContent.text
+        : translator.lang.codeCheckerWithContradictingContent.text;
+    const soundTheSame = (occurrences) => new Set(occurrences.map((o) => soundingAccid(o.value))).size === 1;
+    // the accidental of the note this one is tied from, if that has been checked already
+    const tiedFrom = data.xmlId ? tieStartAccids.get(ties[data.xmlId]) : undefined;
+
+    // more than one written accidental (note@accid and/or several accid elements)
+    if (written.length > 1) {
+      const agreeing = new Set(written.map((o) => o.value)).size === 1;
+      const entry = { xmlId: data.xmlId, measure: data.measure };
+      entry.html =
+        noteHead() +
+        (translator.lang.codeCheckerHasMultiple.text + ' ' + listing(written, 'accid')) +
+        (' ' + agreeOrNot(agreeing) + '.');
+      // only a repetition at the note itself is safe to drop: an accid element may say
+      // more than the attribute, and which of two contradicting signs is meant is unknown
+      if (agreeing && written[0].el === element) {
+        entry.html += ' ' + translator.lang.codeCheckerRemove.text + ' note@accid';
+        entry.correct = () => {
+          element.removeAttribute('accid');
+          writeToEditor(element);
+        };
+      }
+      v.addCodeCheckerEntry(entry);
+    }
+
+    if (written.length && gestural.length) {
+      // doubled accid/accid.ges information; say which of the two it is: they may also
+      // agree while being spelled differently (accid="nf" sounds the accid.ges="f" beside it)
+      const entry = { xmlId: data.xmlId, measure: data.measure };
+      entry.html =
+        noteHead() +
+        (translator.lang.codeCheckerHasBoth.text + ' ' + listing(written, 'accid')) +
+        (' ' + translator.lang.codeCheckerAnd.text + ' ' + listing(gestural, 'accid.ges')) +
+        (' ' + agreeOrNot(soundTheSame([...written, ...gestural]))) +
+        ('. ' + translator.lang.codeCheckerRemove.text + ' accid.ges');
+      // remove @accid.ges in all cases
+      entry.correct = () => {
+        removeAccidGes(element);
+        writeToEditor(element);
+      };
+      v.addCodeCheckerEntry(entry);
+    } else if (gestural.length > 1) {
+      // more than one gestural accidental, and no written one to decide between them
+      const entry = { xmlId: data.xmlId, measure: data.measure };
+      entry.html =
+        noteHead() + translator.lang.codeCheckerHasMultiple.text + ' ' + listing(gestural, 'accid.ges') + ' ';
+      if (soundTheSame(gestural)) {
+        const value = accidGesEncoded;
+        entry.html += agreeOrNot(true) + '. ' + translator.lang.codeCheckerKeepOne.text + ' accid.ges="' + value + '"';
+        entry.correct = () => {
+          setAccidGes(element, value);
+          writeToEditor(element);
+        };
+      } else {
+        // what the note sounds by its context decides: the note it is tied from, an
+        // accidental earlier in the measure, or the key signature
+        const affected = affectedNotes.includes(pName);
+        const expected = soundingAccid(tiedFrom || mAccid) || (affected ? keySigAccid : 'n');
+        // a natural needs no accid.ges unless it cancels something
+        const needed = expected !== 'n' || mAccid || affected;
+        entry.html +=
+          agreeOrNot(false) +
+          '. ' +
+          (needed
+            ? translator.lang.codeCheckerFixTo.text + ' accid.ges="' + expected + '"'
+            : translator.lang.codeCheckerRemove.text + ' accid.ges');
+        entry.correct = () => {
+          if (needed) setAccidGes(element, expected);
+          else removeAccidGes(element);
+          writeToEditor(element);
+        };
+        // the checks below go on with what this fix leaves, and so have nothing to add
+        accidGesEncoded = needed ? expected : undefined;
+        accidGesMeaning = expected;
+      }
+      v.addCodeCheckerEntry(entry);
+    }
+
     // When this note starts a tie, remember the accidental it sounds with, so that the
     // note ending the tie can be checked against it. That accidental is not necessarily
     // encoded at the note itself: it may come from an accidental earlier in the measure,
     // from the key signature, or from a tie that this note itself ends.
     if (data.xmlId && tieStartIds.has(data.xmlId)) {
-      const tiedFrom = tieStartAccids.get(ties[data.xmlId]);
       tieStartAccids.set(
         data.xmlId,
         soundingAccid(
           accid || accidGesEncoded || tiedFrom || mAccid || (affectedNotes.includes(pName) ? keySigAccid : 'n')
         )
       );
-    }
-
-    // find doubled accid/accid.ges information
-    if (accidGesEncoded && accid) {
-      data.html =
-        ++count +
-        ' ' +
-        translator.lang.codeCheckerMeasure.text +
-        ' ' +
-        data.measure +
-        ', ' +
-        translator.lang.codeCheckerNote.text +
-        ' "' +
-        data.xmlId +
-        '" ' +
-        translator.lang.codeCheckerHasBoth.text +
-        ' accid="' +
-        accid +
-        '" ' +
-        translator.lang.codeCheckerAnd.text +
-        ' accid.ges="' +
-        accidGesEncoded +
-        '"';
-      // say which of the two it is: the pair may also agree while being spelled
-      // differently (accid="nf" sounds the accid.ges="f" beside it)
-      data.html +=
-        ' ' +
-        (soundingAccid(accidGesEncoded) !== soundingAccid(accid)
-          ? translator.lang.codeCheckerWithContradictingContent.text
-          : translator.lang.codeCheckerWithAgreeingContent.text);
-      data.html += '. ' + translator.lang.codeCheckerRemove.text + ' accid.ges';
-      // remove @accid.ges in all cases
-      data.correct = () => {
-        removeAccidGes(element);
-        writeToEditor(element);
-      };
-      v.addCodeCheckerEntry(data);
     }
 
     if (data.xmlId && data.xmlId in ties) {
