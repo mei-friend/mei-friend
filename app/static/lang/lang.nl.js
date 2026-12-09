@@ -1574,6 +1574,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Notenbalk' },
   codeCheckerNote: { text: 'Noot' },
   codeCheckerHasBoth: { text: 'heeft beide' },
+  codeCheckerHasMultiple: { text: 'heeft meerdere' },
+  codeCheckerKeepOne: { text: 'Eén behouden' },
   codeCheckerAnd: { text: 'en' },
   codeCheckerHasADurationOf: { text: 'heeft een duur van' },
   codeCheckerInsteadOf: { text: 'in plaats van' },

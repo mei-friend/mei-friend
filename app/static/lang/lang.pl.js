@@ -1583,6 +1583,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Pięciolinia' },
   codeCheckerNote: { text: 'Nutę' },
   codeCheckerHasBoth: { text: 'ma oba' },
+  codeCheckerHasMultiple: { text: 'ma wiele' },
+  codeCheckerKeepOne: { text: 'Zachowaj jeden' },
   codeCheckerAnd: { text: 'i' },
   codeCheckerHasADurationOf: { text: 'ma czas trwania' },
   codeCheckerInsteadOf: { text: 'zamiast' },

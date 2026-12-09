@@ -1567,6 +1567,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Liniaro' },
   codeCheckerNote: { text: 'Noto' },
   codeCheckerHasBoth: { text: 'havas kaj' },
+  codeCheckerHasMultiple: { text: 'havas plurajn' },
+  codeCheckerKeepOne: { text: 'Konservi unu' },
   codeCheckerAnd: { text: 'kaj' },
   codeCheckerHasADurationOf: { text: 'havas daŭron de' },
   codeCheckerInsteadOf: { text: 'anstataŭ' },

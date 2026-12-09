@@ -1522,6 +1522,8 @@ export const lang = {
   codeCheckerStaff: { text: '譜表' },
   codeCheckerNote: { text: '音符' },
   codeCheckerHasBoth: { text: '両方を持つ' },
+  codeCheckerHasMultiple: { text: '複数を持つ' },
+  codeCheckerKeepOne: { text: '1つを残す' },
   codeCheckerAnd: { text: 'および' },
   codeCheckerHasADurationOf: { text: 'の長さは' },
   codeCheckerInsteadOf: { text: 'ではなく' },

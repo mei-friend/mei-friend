@@ -1595,6 +1595,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Pentagrama' },
   codeCheckerNote: { text: 'Nota' },
   codeCheckerHasBoth: { text: 'té ambdós' },
+  codeCheckerHasMultiple: { text: 'té múltiples' },
+  codeCheckerKeepOne: { text: 'Conserva un' },
   codeCheckerAnd: { text: 'i' },
   codeCheckerHasADurationOf: { text: 'té una durada de' },
   codeCheckerInsteadOf: { text: 'en lloc de' },

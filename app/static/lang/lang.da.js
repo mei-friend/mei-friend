@@ -1564,6 +1564,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Nodesystem' },
   codeCheckerNote: { text: 'Note' },
   codeCheckerHasBoth: { text: 'har både' },
+  codeCheckerHasMultiple: { text: 'har flere' },
+  codeCheckerKeepOne: { text: 'Behold én' },
   codeCheckerAnd: { text: 'og' },
   codeCheckerHasADurationOf: { text: 'har en varighed på' },
   codeCheckerInsteadOf: { text: 'i stedet for' },

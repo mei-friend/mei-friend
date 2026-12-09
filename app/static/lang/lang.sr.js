@@ -1556,6 +1556,8 @@ export const lang = {
   codeCheckerStaff: { text: 'Нотни систем' },
   codeCheckerNote: { text: 'Напомена' },
   codeCheckerHasBoth: { text: 'има и' },
+  codeCheckerHasMultiple: { text: 'има више' },
+  codeCheckerKeepOne: { text: 'Задржи један' },
   codeCheckerAnd: { text: 'и' },
   codeCheckerHasADurationOf: { text: 'има трајање' },
   codeCheckerInsteadOf: { text: 'уместо' },
