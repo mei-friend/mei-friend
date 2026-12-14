@@ -184,11 +184,12 @@ addEventListener(
           }
           if (!result.speedMode) {
             result.pageCount = tk.getPageCount();
-            if (result.pageNo > result.pageCount) result.pageNo = result.pageCount;
-          }
-          if (!result.speedMode && result.pageNo > tk.getPageCount()) {
-            result.pageNo = Math.min(result.pageNo, tk.getPageCount());
-            result.forceUpdate = true;
+            if (result.pageNo > result.pageCount) {
+              // fewer pages than before (e.g., after changing the breaks option):
+              // the viewer has to adopt the new page number, or it drops the result
+              result.pageNo = result.pageCount;
+              result.forceUpdate = true;
+            }
           }
           let pg = result.speedMode && result.pageNo > 1 ? 2 : result.pageNo;
           result.svg = tk.renderToSVG(pg);

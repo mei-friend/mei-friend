@@ -126,7 +126,12 @@ export default class Viewer {
     if (this.speedMode && xmlId) {
       const breaksOption = this.breaksSelect.value;
       speed.getPageWithElement(this.xmlDoc, this.breaksValue(), xmlId, breaksOption).then((p) => {
-        this.changeCurrentPage(p);
+        // not changeCurrentPage(): pageCount may still be that of the previous
+        // breaks option and would reject a valid page; speedFilter() recounts
+        if (p > 0 && p !== this.currentPage) {
+          this.currentPage = p;
+          if (storage && storage.supported) storage.page = this.currentPage;
+        }
         this.postUpdateAllMessage(xmlId, p, computePageBreaks);
       });
     } else {
@@ -136,10 +141,15 @@ export default class Viewer {
 
   // helper function to send a message to the worker
   postUpdateAllMessage(xmlId, p, computePageBreaks) {
+    const mei = this.speedFilter(cm.getValue());
+    // speedFilter() recounts the pages and resets currentPage when it is out of
+    // range (e.g., after changing the breaks option); request the page the
+    // excerpt was made for, or the result is dropped as belonging to another page
+    if (this.speedMode && !computePageBreaks) p = this.currentPage;
     let message = {
       cmd: 'updateAll',
       options: this.vrvOptions,
-      mei: this.speedFilter(cm.getValue()),
+      mei: mei,
       pageNo: p,
       xmlId: xmlId,
       speedMode: this.speedMode,
