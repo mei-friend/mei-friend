@@ -57,6 +57,33 @@ let fontList = {
 };
 let registeredFonts = new Set(); // music fonts registration was attempted for, per toolkit instance
 
+// text font list: fonts for Verovio's fontText option (Verovio 6.5.0 or
+// later), registered at runtime from mei-friend's own copies; files in the
+// order regular, italic, bold, bold italic. Tinos comes with Verovio.
+// Keep in sync with textFonts in defaults.js.
+const textFontPath = '../fonts/text/';
+const defaultTextFont = 'Tinos';
+const textFontStyles = ['Roman', 'Italic', 'Bold', 'BoldItalic']; // suffixes of the PDF font names
+let textFontList = {
+  Edwin: { dir: 'Edwin', files: ['Edwin-Roman.otf', 'Edwin-Italic.otf', 'Edwin-Bold.otf', 'Edwin-BdIta.otf'] },
+  Arimo: { dir: 'Arimo', files: ['Arimo-Regular.ttf', 'Arimo-Italic.ttf', 'Arimo-Bold.ttf', 'Arimo-BoldItalic.ttf'] },
+  'Libertinus Serif': {
+    dir: 'LibertinusSerif',
+    files: [
+      'LibertinusSerif-Regular.ttf',
+      'LibertinusSerif-Italic.ttf',
+      'LibertinusSerif-Bold.ttf',
+      'LibertinusSerif-BoldItalic.ttf',
+    ],
+  },
+  'Petaluma Script': { dir: 'PetalumaScript', files: ['PetalumaScript.otf'] },
+};
+let textFontsSupported = false; // whether the loaded toolkit offers a choice of text fonts
+let registeredTextFonts = new Set(); // text fonts registered successfully, per toolkit instance
+let failedTextFonts = new Set(); // text fonts that could not be registered, per toolkit instance
+let currentTextFont = defaultTextFont; // text font the toolkit instance is set to
+let textFontBuffers = {}; // font files by text font name, kept for the PDF export
+
 loadVerovio = () => {
   /* create the worker toolkit instance */
   console.info('VerovioWorker: Loading toolkit...');
@@ -70,15 +97,27 @@ loadVerovio = () => {
       return _origLoadData(...args);
     };
     // Wrap setOptions so that a music font the toolkit does not bundle is
-    // registered before it is selected (otherwise Verovio falls back to Leipzig)
+    // registered before it is selected (otherwise Verovio falls back to
+    // Leipzig), and likewise a text font. Toolkits without a choice of text
+    // fonts never get to see the fontText option.
     registeredFonts = new Set();
-    if (typeof tk.registerMusicFont === 'function') {
-      const _origSetOptions = tk.setOptions.bind(tk);
-      tk.setOptions = function (options) {
-        if (options && options.font) registerMusicFont(options.font);
-        return _origSetOptions(options);
-      };
-    }
+    registeredTextFonts = new Set();
+    failedTextFonts = new Set();
+    currentTextFont = defaultTextFont;
+    textFontsSupported = toolkitSupportsTextFonts();
+    const musicFontsRegistrable = typeof tk.registerMusicFont === 'function';
+    const _origSetOptions = tk.setOptions.bind(tk);
+    tk.setOptions = function (options) {
+      if (options && musicFontsRegistrable && options.font) registerMusicFont(options.font);
+      if (options && 'fontText' in options) {
+        options = { ...options };
+        if (textFontsSupported && !registerTextFont(options.fontText)) options.fontText = defaultTextFont;
+        // leave the option out when unsupported, or when unchanged (setting it makes Verovio redo the layout)
+        if (!textFontsSupported || options.fontText === currentTextFont) delete options.fontText;
+        else currentTextFont = options.fontText;
+      }
+      return _origSetOptions(options);
+    };
     tkOptions = {};
     let message = {
       cmd: 'vrvLoaded',
@@ -474,11 +513,23 @@ addEventListener(
           CreationDate: new Date(),
         };
 
+        // text font for the PDF: the selected one, if the toolkit could register it
+        let pdfTextFont = '';
+        if (textFontsSupported && tkOptions.fontText in textFontList && registerTextFont(tkOptions.fontText)) {
+          pdfTextFont = tkOptions.fontText;
+        }
+
         // fetch font into a font buffer and await registration
         fetch(fontList[tkOptions.font].otf)
           .then((response) => response.arrayBuffer())
           .then((fontBuffer) => {
             doc.registerFont(tkOptions.font, fontBuffer);
+            if (pdfTextFont) {
+              const buffers = textFontBuffers[pdfTextFont];
+              textFontStyles.forEach((style, i) =>
+                doc.registerFont(pdfTextFont + '-' + style, buffers[i] || buffers[0])
+              );
+            }
 
             // create stream
             const stream = doc.pipe(blobStream());
@@ -496,7 +547,13 @@ addEventListener(
                 return family;
               }
               if (family.match(/(?:^|,)\s*sans-serif\s*$/) || true) {
-                let font = 'Times'; // 'Edwin'; does not work, because pdfkit is using the fs package available in node.js only
+                // Times, unless the text is set in the selected text font (first family in the list)
+                let font = 'Times';
+                const firstFamily = String(family || '')
+                  .split(',')[0]
+                  .trim()
+                  .replace(/^['"]|['"]$/g, '');
+                if (pdfTextFont && firstFamily === pdfTextFont) font = pdfTextFont;
                 if (bold && italic) {
                   return font + '-BoldItalic';
                 }
@@ -649,6 +706,52 @@ function registerMusicFont(fontName) {
     console.warn('Could not load music font ' + fontName + ' (' + err.message + '); using Leipzig instead.');
   }
 } // registerMusicFont()
+
+/**
+ * Whether the loaded toolkit offers a choice of text fonts: Verovio 6.5.0 or
+ * later (registerTextFont() and the fontText option).
+ * @returns {boolean}
+ */
+function toolkitSupportsTextFonts() {
+  const [major, minor] = String(tk.getVersion())
+    .split('.')
+    .map((n) => parseInt(n, 10));
+  return (major > 6 || (major === 6 && minor >= 5)) && typeof tk.registerTextFont === 'function';
+} // toolkitSupportsTextFonts()
+
+/**
+ * Registers the style files of a text font with the toolkit, once per
+ * toolkit instance, under the name of the font in textFontList. Loads
+ * synchronously, as registerMusicFont() does.
+ * @param {string} fontName (e.g., 'Edwin')
+ * @returns {boolean} false if the font is unknown or could not be registered
+ */
+function registerTextFont(fontName) {
+  if (fontName === defaultTextFont || registeredTextFonts.has(fontName)) return true;
+  if (failedTextFonts.has(fontName)) return false; // warned already
+  const font = textFontList[fontName];
+  try {
+    if (!font) throw new Error('unknown font');
+    if (!textFontBuffers[fontName]) {
+      textFontBuffers[fontName] = font.files.map((file) =>
+        fetchSync(textFontPath + font.dir + '/' + file, 'arraybuffer')
+      );
+    }
+    textFontBuffers[fontName].forEach((buffer) => {
+      if (!tk.registerTextFont(buffer, fontName)) throw new Error('rejected by Verovio');
+    });
+    registeredTextFonts.add(fontName);
+    console.info('VerovioWorker: Registered text font ' + fontName + '.');
+    return true;
+  } catch (err) {
+    failedTextFonts.add(fontName);
+    // console.warn surfaces to the user with Verovio's own warnings
+    console.warn(
+      'Could not load text font ' + fontName + ' (' + err.message + '); using ' + defaultTextFont + ' instead.'
+    );
+    return false;
+  }
+} // registerTextFont()
 
 function fetchSync(url, responseType = '') {
   const xhr = new XMLHttpRequest();

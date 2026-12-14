@@ -46,12 +46,15 @@ import {
   defaultNotationProportion,
   defaultNotationUpdateDelay,
   defaultSpeedMode,
+  defaultTextFont,
   defaultViewerTimeoutDelay,
   fontList,
   isSafari,
   meiFriendSettingsOptions,
   platform,
   supportedVerovioVersions,
+  textFontMinVerovioVersion,
+  textFonts,
 } from './defaults.js';
 import * as icon from './../css/icons.js';
 
@@ -2474,6 +2477,13 @@ export default class Viewer {
             if (restoreFromLocalStorage) value = storage['vrv-' + opt];
             else delete storage['vrv-' + opt];
           }
+          if (opt === 'fontText') {
+            // choice of text fonts only with toolkits that support it
+            if (tkVersionNumber < textFontMinVerovioVersion) return;
+            if (!(value in textFonts)) value = defaultTextFont;
+            this.vrvOptions.fontText = value;
+            utils.loadTextFont(value);
+          }
           if (!skipList.includes(opt)) {
             let div = this.createOptionsItem('vrv-' + opt, o, value);
             if (div) details.appendChild(div);
@@ -2518,6 +2528,8 @@ export default class Viewer {
         }
         if (opt === 'vrv-font') {
           document.getElementById('engravingFontSelect').value = value;
+        } else if (opt === 'vrv-fontText') {
+          utils.loadTextFont(value);
         } else if (opt.startsWith('vrv-midi')) {
           if (document.getElementById('showMidiPlaybackControlBar').checked) {
             startMidiTimeout(true);
@@ -2719,6 +2731,11 @@ export default class Viewer {
           fontList.forEach((str, i) =>
             input.add(new Option(str, str, fontList.indexOf(optDefault) === i ? true : false))
           );
+        } else if (opt === 'vrv-fontText') {
+          input = document.createElement('select');
+          input.setAttribute('name', opt);
+          input.setAttribute('id', opt);
+          Object.keys(textFonts).forEach((str) => input.add(new Option(str, str, str === optDefault)));
         }
         break;
       case 'select':

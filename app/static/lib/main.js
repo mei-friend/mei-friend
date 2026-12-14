@@ -102,7 +102,7 @@ import {
 } from './control-menu.js';
 import { arrowDown, arrowUp, clock, unverified, xCircleFill } from '../css/icons.js';
 import { keymap } from '../keymaps/default-keymap.js';
-import { setCursorToId, getChangelogUrl, toolkitVersionToDecimal } from './utils.js';
+import { setCursorToId, getChangelogUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
@@ -167,6 +167,7 @@ import {
   isSafari,
   supportedLanguages,
   supportedVerovioVersions,
+  textFontMinVerovioVersion,
   defaultValidatorEngine,
   schematronCompiledSchemas,
   schematronDelay,
@@ -1946,8 +1947,24 @@ export function requestMidiFromVrvWorker(requestTimemap = false) {
   vrvWorker.postMessage(message);
 } // requestMidiFromVrvWorker()
 
-function downloadSvg() {
-  let svg = document.getElementById('verovio-panel').innerHTML;
+async function downloadSvg() {
+  let panel = document.getElementById('verovio-panel');
+  // embed a selected text font that the reader of the SVG is unlikely to have
+  if (tkVersionNumber >= textFontMinVerovioVersion && v.vrvOptions.fontText) {
+    try {
+      const css = await textFontFaceCss(v.vrvOptions.fontText);
+      if (css) {
+        panel = panel.cloneNode(true);
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.setAttribute('type', 'text/css');
+        style.textContent = css;
+        panel.querySelector('svg')?.prepend(style);
+      }
+    } catch (err) {
+      console.warn('downloadSvg(): text font not embedded: ', err);
+    }
+  }
+  let svg = panel.innerHTML;
   let blob = new Blob([svg], {
     type: 'image/svg+xml',
   });
