@@ -28,6 +28,7 @@ import * as dutils from './dom-utils.js';
 import * as e from './editor.js';
 import { ingestFacsimile } from './facsimile.js';
 import { addModifyerKeys, adjustCtrlMenuOverflow, hideAllOverflowContents, wrapControlMenu } from './control-menu.js';
+import { cleanUpExpanded } from './expansion-cleanup.js';
 import { cm, cmd, handleEditorChanges, shortcutForCommand, tkVersionNumber, translator, v } from './main.js';
 import * as checker from './mei-checker.js';
 import { meiToolboxVisible, setOrientation } from './resizer.js';
@@ -135,6 +136,10 @@ const storageKey = {
   transposeDirection: 'mf-transposeDirection',
   transposeDirective: 'mf-meiToolboxTransposeDirective',
   expandTarget: 'mf-meiToolboxExpandTarget',
+  expandVerses: 'mf-meiToolboxExpandVerses',
+  expandRepeats: 'mf-meiToolboxExpandRepeats',
+  expandDirectives: 'mf-meiToolboxExpandDirectives',
+  expandSpanners: 'mf-meiToolboxExpandSpanners',
 };
 
 // what the Expand tab changes, and the language keys of the labels
@@ -144,6 +149,10 @@ const expandTargets = {
 };
 // elements an expansion can list, and that Verovio removes when it does not list them
 const expansionParts = ['section', 'ending', 'lem', 'rdg'];
+// what is tidied in an expanded encoding (see expansion-cleanup.js); the language
+// key of each is 'meiToolboxExpand' + the capitalized name
+const expandCleanups = ['verses', 'repeats', 'directives', 'spanners'];
+const expandCleanupKey = (name) => 'expand' + name[0].toUpperCase() + name.slice(1);
 
 const BUDGET_MS = 30; // work per time slice before yielding to the GUI
 
@@ -805,8 +814,10 @@ export function runExpand(reset = false, confirmed = false) {
   }
   startRun('expand', () => title() + ' (' + t(expandTargets.encoding) + ') &middot; ' + what);
   const entries = planEntries(plan);
+  const cleanups = expandCleanupOptions();
   requestExpandedMei(id, (mei) => {
-    const expanded = removeExpansionElements(mei);
+    const { text: expanded, report } = tidyExpandedMei(mei, id, cleanups);
+    entries.push(...cleanupEntries(report));
     if (!expanded || expanded === cm.getValue()) {
       finishRun(t('meiToolboxExpandFailed', 'Verovio could not expand the encoding; it is unchanged.'), '');
       return;
@@ -903,10 +914,98 @@ function requestExpandedMei(id, callback) {
   v.vrvWorker.postMessage({ cmd: 'expandMei', mei: cm.getValue(), expand: id });
 } // requestExpandedMei()
 
-// the encoding without its <expansion> elements (as text, to keep it as Verovio wrote it)
+/**
+ * The expanded encoding as it goes into the editor: tidied as chosen in the tab
+ * (expansion-cleanup.js), and without its <expansion> elements, which would expand
+ * it once more.
+ * @param {string} mei the encoding as Verovio expanded it
+ * @param {string} id xml:id of the expansion; empty for the first or a generated one
+ * @param {Object} cleanups see expandCleanupOptions()
+ * @returns {{text: string, report: Object|null}} report: see cleanUpExpanded()
+ */
+function tidyExpandedMei(mei, id, cleanups) {
+  const doc = mei ? new DOMParser().parseFromString(mei, 'text/xml') : null;
+  if (!doc || doc.querySelector('parsererror')) return { text: removeExpansionElements(mei), report: null };
+  const report = cleanUpExpanded(doc, id, cleanups);
+  for (const expansion of Array.from(doc.querySelectorAll('expansion'))) {
+    const before = expansion.previousSibling;
+    if (before?.nodeType === Node.TEXT_NODE && !before.textContent.trim()) before.remove();
+    expansion.remove();
+  }
+  return { text: e.serializeXmlDocument(doc, mei), report };
+} // tidyExpandedMei()
+
+// the encoding without its <expansion> elements, as text (when it cannot be parsed)
 function removeExpansionElements(mei) {
   return mei.replace(/[ \t]*<expansion\b[^>]*?(?:\/>|>[\s\S]*?<\/expansion\s*>)[ \t]*\r?\n?/g, '');
 } // removeExpansionElements()
+
+// what is to be tidied in the expanded encoding, as chosen in the Expand tab
+function expandCleanupOptions() {
+  const options = {};
+  for (const name of expandCleanups) options[name] = !!panes.expand.cleanups?.[name]?.checked;
+  return options;
+} // expandCleanupOptions()
+
+/**
+ * What tidying the expanded encoding did, as entries of the result list
+ * @param {Object|null} report see cleanUpExpanded()
+ * @returns {Object[]}
+ */
+function cleanupEntries(report) {
+  if (!report) return [];
+  const entries = [];
+  const fill = (key, values) =>
+    Object.entries(values).reduce((text, [name, value]) => text.replace('{' + name + '}', value), t(key));
+  const measure = (n) =>
+    n ? ' &middot; ' + esc(t('meiToolboxExpandMeasureRange', 'm. {range}').replace('{range}', n)) : '';
+  const head = (name, id) => '<b>' + esc(name) + '</b>' + (id ? ' <code>#' + esc(id) + '</code>' : '');
+  for (const part of report.verses) {
+    const values = { verses: part.numbers.join(', '), count: part.numbers.length, passes: part.passes };
+    entries.push({
+      xmlId: part.id,
+      className: part.distributed ? '' : 'mtWarning',
+      html:
+        (part.distributed ? '' : '&#9888; ') +
+        head(part.name, part.id) +
+        ': ' +
+        esc(fill(part.distributed ? 'meiToolboxExpandVersesDistributed' : 'meiToolboxExpandVersesMismatch', values)),
+    });
+  }
+  for (const spanner of report.spanners) {
+    const removed = spanner.action === 'removed';
+    const key = {
+      adjusted: 'meiToolboxExpandSpannerAdjusted',
+      linked: 'meiToolboxExpandTieLinked',
+      linkedNext: 'meiToolboxExpandTieLinkedNext',
+    }[spanner.action];
+    entries.push({
+      xmlId: removed ? '' : spanner.id,
+      className: removed ? 'mtMuted' : '',
+      html:
+        head(spanner.name, spanner.id) +
+        ': ' +
+        esc(t(key || 'meiToolboxExpandSpannerRemoved')) +
+        measure(spanner.measure),
+    });
+  }
+  for (const directive of report.directives) {
+    entries.push({
+      className: 'mtMuted',
+      html:
+        head(directive.name) +
+        (directive.text ? ' “' + esc(directive.text) + '”' : '') +
+        ': ' +
+        esc(t('meiToolboxExpandDirectiveRemoved')) +
+        measure(directive.measure),
+    });
+  }
+  if (report.repeatSigns) {
+    entries.push({ html: esc(fill('meiToolboxExpandRepeatSignsRemoved', { count: report.repeatSigns })) });
+  }
+  if (report.endings) entries.push({ html: esc(fill('meiToolboxExpandEndingsChanged', { count: report.endings })) });
+  return entries;
+} // cleanupEntries()
 
 // the <expansion> elements of the encoding
 function encodedExpansions() {
@@ -1113,6 +1212,7 @@ function confirmExpandEncoding(id, plan, proceed) {
     .replace('{expansion}', what)
     .replace('{before}', plan.before)
     .replace('{after}', plan.after)
+    .replace('{cleanup}', expandCleanupSummary())
     .split('\n\n')
     .map((paragraph) => '<p>' + paragraph + '</p>')
     .join('');
@@ -1131,6 +1231,16 @@ function confirmExpandEncoding(id, plan, proceed) {
     'warning'
   );
 } // confirmExpandEncoding()
+
+// what will be tidied in the expanded encoding, as a sentence of the warning
+function expandCleanupSummary() {
+  const chosen = expandCleanups.filter((name) => panes.expand.cleanups?.[name]?.checked);
+  if (chosen.length === 0) return t('meiToolboxExpandCleanupNone');
+  return t('meiToolboxExpandCleanupSome').replace(
+    '{list}',
+    chosen.map((name) => t(langKeyOf(storageKey[expandCleanupKey(name)]))).join('; ')
+  );
+} // expandCleanupSummary()
 
 /**
  * Lists the facsimile of the encoding (surfaces with their graphic and zones, and
@@ -1958,6 +2068,7 @@ function buildExpandOptions(content, p) {
     radio.checked = target === (stored in expandTargets ? stored : 'notation');
     radio.addEventListener('change', () => {
       save(storageKey.expandTarget, target);
+      updateCleanups();
       updateOptionsSummary('expand');
     });
     const name = el('span');
@@ -1966,6 +2077,35 @@ function buildExpandOptions(content, p) {
     targets.appendChild(label);
   }
   content.appendChild(targets);
+
+  // what is tidied in the expanded encoding (expansion-cleanup.js)
+  const { body } = methodBlock(content, 'meiToolboxExpandCleanup');
+  const cleanupGroup = el('div', 'mtOptionGroup mtStriped');
+  p.cleanups = {};
+  for (const name of expandCleanups) {
+    const key = storageKey[expandCleanupKey(name)];
+    const label = el('label', 'mtOption mtRow');
+    const labelText = el('span');
+    labelText.dataset.lang = langKeyOf(key);
+    const checkbox = el('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = 'mtExpand-' + name;
+    checkbox.checked = load(key, 'true') === 'true';
+    checkbox.addEventListener('change', () => save(key, checkbox.checked));
+    label.append(labelText, checkbox);
+    cleanupGroup.appendChild(label);
+    p.cleanups[name] = checkbox;
+  }
+  body.appendChild(cleanupGroup);
+  // they apply to the encoding only: Verovio draws an expanded notation as it copies it
+  const updateCleanups = () => {
+    const off = expandTarget() !== 'encoding';
+    Object.values(p.cleanups).forEach((checkbox) => {
+      checkbox.disabled = off;
+      checkbox.parentElement.classList.toggle('disabled', off);
+    });
+  };
+  updateCleanups();
 
   const buttons = actions([
     { lang: 'meiToolboxExpandAdd', action: () => runAddExpansion() },

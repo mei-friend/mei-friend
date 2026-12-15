@@ -10,6 +10,7 @@ import { setupPage, openLocalMei, setSpeedMode } from './setup';
  */
 
 const fixture = readFileSync(join(__dirname, 'fixtures', 'expansion-repeat.mei'), 'utf-8');
+const cleanupFixture = readFileSync(join(__dirname, 'fixtures', 'expansion-cleanup.mei'), 'utf-8');
 
 // a plain repeat without <expansion> element: measures 2 and 3 are played twice
 const plainRepeat = `<?xml version="1.0" encoding="UTF-8"?>
@@ -148,6 +149,81 @@ test.describe('Expand tab', () => {
 
     await page.evaluate(() => (document.querySelector('.CodeMirror') as any).CodeMirror.undo());
     expect(await getEditorValue(page)).toBe(before);
+  });
+
+  test('tidies the expanded encoding: verses, repeat signs, directives, slurs into endings', async ({ page }) => {
+    if (!(await isV6OrLater(page))) test.skip(true, 'Verovio <6');
+    await openExpandTab(page, 'expansion-cleanup.mei', cleanupFixture, 'n1');
+    await expect(page.locator(pane + '.mtExpandCount')).toHaveText('5 → 10 measures');
+
+    // the clean-ups apply to the encoding only
+    await page.locator(pane + 'input[value="notation"]').check();
+    await expect(page.locator('#mtExpand-verses')).toBeDisabled();
+    await page.locator(pane + 'input[value="encoding"]').check();
+    for (const name of ['verses', 'repeats', 'directives', 'spanners']) {
+      await expect(page.locator('#mtExpand-' + name)).toBeChecked();
+    }
+    await button(page, 'meiToolboxExpandButton').click();
+    await expect(page.locator('#promptMessage')).toContainText('Distribute verses over the repeats');
+    await page.locator('#promptButtons .promptButton:not(.promptCancelButton)').click();
+    await expect(async () => {
+      expect(await getEditorValue(page)).toContain('xml:id="sA-rend3"');
+    }).toPass({ timeout: 30000 });
+    const value = await getEditorValue(page);
+    expect(new DOMParserCheck(value).wellFormed).toBe(true);
+    expect(value.match(/<measure /g)!.length).toBe(10);
+
+    // one verse per pass, in the order played; section B (two verses, played once) is left alone
+    const syllables = Array.from(value.matchAll(/<syl[^>]*>([^<]*)<\/syl>/g)).map((m) => m[1]);
+    expect(syllables).toEqual(['one', 'eins', 'two', 'zwei', 'la', 'lu', 'three', 'drei']);
+    expect(value.match(/<verse [^>]*n="[23]"/g)!.length).toBe(1); // "lu" of section B
+    await expect(page.locator(pane + '.mtEntry.mtWarning')).toContainText('do not line up');
+
+    // no repeat barlines, endings or repeat directives; other directives and barlines stay
+    expect(value).not.toMatch(/rptstart|rptend|<ending|<repeatMark|Fine|<expansion/);
+    expect(value).toContain('dolce');
+    expect(value).toContain('right="end"');
+    expect(value).toMatch(/<section [^>]*xml:id="e2-rend2"/);
+
+    // each pass keeps the slur into the ending that follows it
+    const slurs = Array.from(value.matchAll(/<slur [^>]*\/>/g)).map((m) => {
+      const attribute = (name: string) => m[0].match(new RegExp(' ' + name + '="([^"]*)"'))![1];
+      return [attribute('xml:id'), attribute('startid'), attribute('endid')].join(' ');
+    });
+    expect(slurs).toEqual(['sl1 #n2b #n3', 'sl2-rend2 #n2b-rend2 #n4', 'sl2-rend3 #n2b-rend3 #n4-rend2']);
+    // the tie coming into the second ending starts at the note played before, in its measure
+    const ties = Array.from(value.matchAll(/<tie [^>]*\/>/g)).map((m) => m[0]);
+    expect(ties.length).toBe(3);
+    expect(ties[1]).toMatch(/xml:id="t4".*startid="#n2b-rend2"/);
+    expect(ties[1]).toContain('endid="#n4"');
+    expect(ties[2]).toMatch(/xml:id="t4-rend2".*startid="#n2b-rend3"/);
+    // the tie leaving the first ending ends at the note that opens the repeat
+    expect(ties[0]).toMatch(/xml:id="t3".*startid="#n3".*endid="#n1-rend2"/);
+    expect(ties.join('')).not.toContain('tstamp');
+    expect(value).toMatch(/<measure [^>]*xml:id="m2-rend2"[^>]*>(?:(?!<\/measure>)[\s\S])*xml:id="t4"/);
+    await expect(page.locator('#verovio-panel g.slur')).toHaveCount(3, { timeout: 30000 });
+    await expect(page.locator('#verovio-panel g.tie')).toHaveCount(3);
+    expect(await measuresShown(page)).toBe(10);
+  });
+
+  test('leaves the expanded encoding as Verovio copies it when nothing is to be tidied', async ({ page }) => {
+    if (!(await isV6OrLater(page))) test.skip(true, 'Verovio <6');
+    await openExpandTab(page, 'expansion-cleanup.mei', cleanupFixture, 'n1');
+    await page.locator(pane + 'input[value="encoding"]').check();
+    for (const name of ['verses', 'repeats', 'directives', 'spanners']) await page.locator('#mtExpand-' + name).uncheck();
+    await button(page, 'meiToolboxExpandButton').click();
+    await expect(page.locator('#promptMessage')).toContainText('stay as they are');
+    await page.locator('#promptButtons .promptButton:not(.promptCancelButton)').click();
+    await expect(async () => {
+      expect(await getEditorValue(page)).toContain('xml:id="sA-rend3"');
+    }).toPass({ timeout: 30000 });
+    const value = await getEditorValue(page);
+    expect(value).not.toContain('<expansion');
+    expect(value.match(/<verse /g)!.length).toBe(16);
+    expect(value.match(/<ending /g)!.length).toBe(3);
+    expect(value.match(/left="rptstart"/g)!.length).toBe(3);
+    expect(value.match(/<slur /g)!.length).toBe(6);
+    expect(value).toContain('D.S. al Fine');
   });
 
   test('uses the expansion Verovio generates for a plain repeat, and writes it into the encoding', async ({ page }) => {

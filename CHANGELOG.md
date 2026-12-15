@@ -2,6 +2,7 @@
 
 ### 1.7.4 patch: expansion tab in toolbox
 * New **Expand** tab in the MEI toolbox: writes repeats out as an `<expansion>` element lists them (or as Verovio generates one for plain repeats), in the notation only or, after a warning, in the encoding too; requires Verovio 6.0.0 or later
+* Expanding the encoding tidies it on request: verses are distributed over the repeats (mismatches are reported), repeat barlines, endings and D.C./D.S. directives are removed, and slurs and ties between parts are adjusted
 
 ### 1.7.3 patch: text font choice in Verovio settings
 * New `Text font` choice in the Verovio settings (Tinos, Edwin, Arimo, Libertinus Serif, Petaluma Script; all under the SIL Open Font License) for headers, lyrics and other text, also in PDF and SVG export; requires Verovio 6.5.0 or later

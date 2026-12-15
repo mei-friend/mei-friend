@@ -430,7 +430,7 @@ export const lang = {
   meiToolboxExpandEncoding: {
     text: 'Notation and encoding',
     description:
-      'Replaces the encoding by the expanded one as Verovio writes it: repeated parts are copied, the <expansion> elements are removed.',
+      'Replaces the encoding by the expanded one as Verovio writes it: repeated parts are copied, the <expansion> elements are removed, and the result is tidied as chosen below.',
   },
   meiToolboxExpandButton: { text: 'Expand' },
   meiToolboxExpandReset: { text: 'Reset', description: 'Shows the notation as encoded again.' },
@@ -456,8 +456,45 @@ export const lang = {
     text: 'The generated expansion could not be matched to the encoding; it is unchanged.',
   },
   meiToolboxExpandConfirmation: {
-    text: 'Expand the encoding with {expansion}?\n\nVerovio writes the whole encoding anew, with {after} measures instead of {before}. Repeated parts are copied, and the copies get new xml:ids ending in -rend2, -rend3 and so on. Parts the expansion does not list are removed, and so are the <expansion> elements. Repeat barlines and measure numbers stay as they are.\n\nYou can take it back with Undo.',
+    text: 'Expand the encoding with {expansion}?\n\nVerovio writes the whole encoding anew, with {after} measures instead of {before}. Repeated parts are copied, and the copies get new xml:ids ending in -rend2, -rend3 and so on. Parts the expansion does not list are removed, and so are the <expansion> elements. {cleanup} Measure numbers stay as they are.\n\nYou can take it back with Undo.',
   },
+  meiToolboxExpandCleanup: {
+    text: 'In the expanded encoding',
+    description: 'What is tidied once the repeated parts are written out. Applies to the encoding only.',
+  },
+  meiToolboxExpandVerses: {
+    text: 'Distribute verses over the repeats',
+    description:
+      'A part played as many times as it has verses (by @n) keeps the first verse the first time, the second verse the second time and so on; an ending keeps the verse of its round. Parts where verses and passes do not line up are left as they are and reported.',
+  },
+  meiToolboxExpandRepeats: {
+    text: 'Remove repeat barlines and endings',
+    description:
+      'Removes repeat barlines (@left and @right of measures, <barLine>) and turns each <ending> into a <section>.',
+  },
+  meiToolboxExpandDirectives: {
+    text: 'Remove repeat directives',
+    description:
+      'Removes every <repeatMark>, and each <dir> that says nothing but D.C., D.S., Fine, Coda and the like, or shows a segno or coda sign.',
+  },
+  meiToolboxExpandSpanners: {
+    text: 'Adjust slurs and ties between parts',
+    description:
+      'A slur, tie or other element with @startid and @endid that leads from one part into another is pointed to the copy played next, or removed where it belongs to another pass. A tie coming into a second ending (@tstamp="0") is linked to the note played before and moved to its measure; a tie leaving a first ending (@startid and @tstamp2) is linked to the note played next.',
+  },
+  meiToolboxExpandCleanupNone: { text: 'Lyrics, repeat barlines, endings and directives stay as they are.' },
+  meiToolboxExpandCleanupSome: { text: 'Afterwards: {list}.' },
+  meiToolboxExpandVersesDistributed: { text: 'verses {verses} distributed over {passes} passes' },
+  meiToolboxExpandVersesMismatch: {
+    text: '{count} verses ({verses}) do not line up with {passes} pass(es); left as encoded',
+  },
+  meiToolboxExpandSpannerAdjusted: { text: 'now leads to the copy played next' },
+  meiToolboxExpandSpannerRemoved: { text: 'removed, it belongs to another pass' },
+  meiToolboxExpandTieLinked: { text: 'linked to the note played before, and moved to its measure' },
+  meiToolboxExpandTieLinkedNext: { text: 'linked to the note played next' },
+  meiToolboxExpandDirectiveRemoved: { text: 'removed' },
+  meiToolboxExpandRepeatSignsRemoved: { text: '{count} repeat barline(s) removed' },
+  meiToolboxExpandEndingsChanged: { text: '{count} ending(s) turned into sections' },
   meiToolboxExpandConfirm: { text: 'Expand encoding' },
 
   codeCheckerFixShown: { text: 'Fix {n} shown' },
