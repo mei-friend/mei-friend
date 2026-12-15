@@ -1521,6 +1521,44 @@ input.urlResolves {
   opacity: 0.85;
 }
 
+/* a note in the options that tells of a limit */
+.mtMethodNote.mtWarningNote {
+  border-left: 3px solid var(--highlightColor);
+  opacity: 1;
+}
+
+/* Expand tab: the parts of an expansion in the order played, each a button leading
+   to it in the encoding; a part played before is set off */
+#meiToolbox .mtExpandOrder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.6em;
+}
+
+#meiToolbox .mtExpandPart {
+  padding: 1px 7px;
+  border: 1px solid rgba(127, 127, 127, 0.6);
+  border-radius: 3px;
+  background-color: rgba(127, 127, 127, 0.12);
+  color: inherit;
+  font-family: monospace;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+
+#meiToolbox .mtExpandPart.repeated {
+  border-color: var(--highlightColor);
+  font-weight: bold;
+}
+
+#meiToolbox .mtExpandCount {
+  margin-left: 6px;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+
 /* inside a method block the buttons belong to that block, so they scroll with it
    rather than sticking to the bottom of the whole options area */
 .mtMethod .mtActions {
