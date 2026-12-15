@@ -579,6 +579,30 @@ supportedVerovioVersions['3.7.0*'] = {
 
 export const fontList = ['Leipzig', 'Bravura', 'Gootville', 'Leland', 'Petaluma'];
 
+// Text fonts (for headers, lyrics, tempo, directives, ...) selectable through
+// Verovio's fontText option, which requires Verovio 6.5.0 or later; all under
+// the SIL Open Font License (see app/static/fonts/README.md). Tinos comes
+// with Verovio; the others are registered at runtime from the files listed,
+// in the order regular, italic, bold, bold italic (a missing style falls back
+// to regular). Keep in sync with textFontList in verovio-worker.js.
+export const textFontMinVerovioVersion = 6.05; // 6.5.0, see toolkitVersionToDecimal()
+export const defaultTextFont = 'Tinos';
+export const textFonts = {
+  Tinos: {},
+  Edwin: { dir: 'Edwin', files: ['Edwin-Roman.otf', 'Edwin-Italic.otf', 'Edwin-Bold.otf', 'Edwin-BdIta.otf'] },
+  Arimo: { dir: 'Arimo', files: ['Arimo-Regular.ttf', 'Arimo-Italic.ttf', 'Arimo-Bold.ttf', 'Arimo-BoldItalic.ttf'] },
+  'Libertinus Serif': {
+    dir: 'LibertinusSerif',
+    files: [
+      'LibertinusSerif-Regular.ttf',
+      'LibertinusSerif-Italic.ttf',
+      'LibertinusSerif-Bold.ttf',
+      'LibertinusSerif-BoldItalic.ttf',
+    ],
+  },
+  'Petaluma Script': { dir: 'PetalumaScript', files: ['PetalumaScript.otf'] },
+};
+
 // const defaultMeiFileName = `${root}Beethoven_WoOAnh5_Nr1_1-Breitkopf.mei`;
 //export const defaultMeiFileName = `${root}Beethoven_WoO70-Breitkopf.mei`;
 export const defaultMeiFileURL =
@@ -1191,7 +1215,8 @@ export const codeMirrorSettingsOptions = {
   },
   showLinkedElements: {
     title: 'Show linked elements',
-    description: 'Highlight elements referenced by the selected element (i.e., through @startid/@endid/@plist) in the editor and notation',
+    description:
+      'Highlight elements referenced by the selected element (i.e., through @startid/@endid/@plist) in the editor and notation',
     type: 'bool',
     default: true,
   },

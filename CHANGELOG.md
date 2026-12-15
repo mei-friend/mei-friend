@@ -1,5 +1,8 @@
 # mei-friend-online CHANGELOG.md
 
+### 1.7.3 patch: text font choice in Verovio settings
+* New `Text font` choice in the Verovio settings (Tinos, Edwin, Arimo, Libertinus Serif, Petaluma Script; all under the SIL Open Font License) for headers, lyrics and other text, also in PDF and SVG export; requires Verovio 6.5.0 or later
+
 ### 1.7.2 patch: diff view
 * New diff view for encodings opened from GitHub: shows the differences to the last commit side by side, with the current encoding editable and single changes revertible (CODE menu, `*` in the file status display, or `Show changes` in the GitHub menu)
 * Diff view omits whitespace-only changes by default, with a toggle to show them (remembered across sessions)

@@ -46,12 +46,15 @@ import {
   defaultNotationProportion,
   defaultNotationUpdateDelay,
   defaultSpeedMode,
+  defaultTextFont,
   defaultViewerTimeoutDelay,
   fontList,
   isSafari,
   meiFriendSettingsOptions,
   platform,
   supportedVerovioVersions,
+  textFontMinVerovioVersion,
+  textFonts,
 } from './defaults.js';
 import * as icon from './../css/icons.js';
 
@@ -123,7 +126,12 @@ export default class Viewer {
     if (this.speedMode && xmlId) {
       const breaksOption = this.breaksSelect.value;
       speed.getPageWithElement(this.xmlDoc, this.breaksValue(), xmlId, breaksOption).then((p) => {
-        this.changeCurrentPage(p);
+        // not changeCurrentPage(): pageCount may still be that of the previous
+        // breaks option and would reject a valid page; speedFilter() recounts
+        if (p > 0 && p !== this.currentPage) {
+          this.currentPage = p;
+          if (storage && storage.supported) storage.page = this.currentPage;
+        }
         this.postUpdateAllMessage(xmlId, p, computePageBreaks);
       });
     } else {
@@ -133,10 +141,15 @@ export default class Viewer {
 
   // helper function to send a message to the worker
   postUpdateAllMessage(xmlId, p, computePageBreaks) {
+    const mei = this.speedFilter(cm.getValue());
+    // speedFilter() recounts the pages and resets currentPage when it is out of
+    // range (e.g., after changing the breaks option); request the page the
+    // excerpt was made for, or the result is dropped as belonging to another page
+    if (this.speedMode && !computePageBreaks) p = this.currentPage;
     let message = {
       cmd: 'updateAll',
       options: this.vrvOptions,
-      mei: this.speedFilter(cm.getValue()),
+      mei: mei,
       pageNo: p,
       xmlId: xmlId,
       speedMode: this.speedMode,
@@ -2474,6 +2487,13 @@ export default class Viewer {
             if (restoreFromLocalStorage) value = storage['vrv-' + opt];
             else delete storage['vrv-' + opt];
           }
+          if (opt === 'fontText') {
+            // choice of text fonts only with toolkits that support it
+            if (tkVersionNumber < textFontMinVerovioVersion) return;
+            if (!(value in textFonts)) value = defaultTextFont;
+            this.vrvOptions.fontText = value;
+            utils.loadTextFont(value);
+          }
           if (!skipList.includes(opt)) {
             let div = this.createOptionsItem('vrv-' + opt, o, value);
             if (div) details.appendChild(div);
@@ -2518,6 +2538,8 @@ export default class Viewer {
         }
         if (opt === 'vrv-font') {
           document.getElementById('engravingFontSelect').value = value;
+        } else if (opt === 'vrv-fontText') {
+          utils.loadTextFont(value);
         } else if (opt.startsWith('vrv-midi')) {
           if (document.getElementById('showMidiPlaybackControlBar').checked) {
             startMidiTimeout(true);
@@ -2719,6 +2741,11 @@ export default class Viewer {
           fontList.forEach((str, i) =>
             input.add(new Option(str, str, fontList.indexOf(optDefault) === i ? true : false))
           );
+        } else if (opt === 'vrv-fontText') {
+          input = document.createElement('select');
+          input.setAttribute('name', opt);
+          input.setAttribute('id', opt);
+          Object.keys(textFonts).forEach((str) => input.add(new Option(str, str, str === optDefault)));
         }
         break;
       case 'select':
