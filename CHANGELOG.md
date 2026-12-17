@@ -1,5 +1,12 @@
 # mei-friend-online CHANGELOG.md
 
+### 1.8.0 Lyrics editing
+* Lyrics can be typed directly into the notation (INSERT menu or `Cmd/Ctrl-L`, or a double-click on a syllable), with the keys known from MuseScore: space for the next note, `-` for a hyphen, `_` for an extender line, up/down for other verses
+* Syllables can be pushed to the next note or pulled to the previous one, with `Alt` and the arrow keys or by dragging the tabs beside the syllable
+* New **Lyrics** tab in the MEI toolbox: shows a verse of a staff as plain text, follows changes in the encoding, and writes the edited text back to the notes
+* New `Split into syllables` button in the Lyrics tab: puts hyphens between the syllables of English, French, German, Italian, and Latin text, and can detect the language
+* `Cmd/Ctrl-L` now starts lyrics entry, replacing the `Generate mei-friend URL` function previously associated with this shortcut. The previous function is still available through the File menu.
+
 ### 1.7.3 patch: text font choice in Verovio settings
 * New `Text font` choice in the Verovio settings (Tinos, Edwin, Arimo, Libertinus Serif, Petaluma Script; all under the SIL Open Font License) for headers, lyrics and other text, also in PDF and SVG export; requires Verovio 6.5.0 or later
 

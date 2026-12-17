@@ -456,7 +456,7 @@ export const lang = {
     description: 'Drops the changes in the text field and shows the lyrics as the encoding has them.',
   },
   meiToolboxLyricsHyphenate: {
-    text: 'Hyphenate',
+    text: 'Split into syllables',
     description:
       'Puts hyphens between the syllables of the words, by the hyphenation rules of the chosen language: in the selected text, or in all of it. Words that already have a hyphen stay as they are, so a second run keeps your corrections. Only the text changes; Apply writes it to the notes. Do check the result: the rules are made for printed text, and now and then miss a syllable.',
   },
