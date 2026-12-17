@@ -482,7 +482,7 @@ export const lang = {
     description:
       'A slur, tie or other element with @startid and @endid that leads from one part into another is pointed to the copy played next, or removed where it belongs to another pass. A tie coming into a second ending (@tstamp="0") is linked to the note played before and moved to its measure; a tie leaving a first ending (@startid and @tstamp2) is linked to the note played next.',
   },
-  meiToolboxExpandCleanupNone: { text: 'Lyrics, repeat barlines, endings and directives stay as they are.' },
+  meiToolboxExpandCleanupNone: { text: 'Repeat barlines, endings, directives and lyrics stay as they are.' },
   meiToolboxExpandCleanupSome: { text: 'Afterwards: {list}.' },
   meiToolboxExpandVersesDistributed: { text: 'verses {verses} distributed over {passes} passes' },
   meiToolboxExpandVersesMismatch: {

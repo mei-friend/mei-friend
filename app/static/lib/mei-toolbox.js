@@ -151,7 +151,7 @@ const expandTargets = {
 const expansionParts = ['section', 'ending', 'lem', 'rdg'];
 // what is tidied in an expanded encoding (see expansion-cleanup.js); the language
 // key of each is 'meiToolboxExpand' + the capitalized name
-const expandCleanups = ['verses', 'repeats', 'directives', 'spanners'];
+const expandCleanups = ['repeats', 'directives', 'spanners', 'verses'];
 const expandCleanupKey = (name) => 'expand' + name[0].toUpperCase() + name.slice(1);
 
 const BUDGET_MS = 30; // work per time slice before yielding to the GUI
@@ -960,18 +960,6 @@ function cleanupEntries(report) {
   const measure = (n) =>
     n ? ' &middot; ' + esc(t('meiToolboxExpandMeasureRange', 'm. {range}').replace('{range}', n)) : '';
   const head = (name, id) => '<b>' + esc(name) + '</b>' + (id ? ' <code>#' + esc(id) + '</code>' : '');
-  for (const part of report.verses) {
-    const values = { verses: part.numbers.join(', '), count: part.numbers.length, passes: part.passes };
-    entries.push({
-      xmlId: part.id,
-      className: part.distributed ? '' : 'mtWarning',
-      html:
-        (part.distributed ? '' : '&#9888; ') +
-        head(part.name, part.id) +
-        ': ' +
-        esc(fill(part.distributed ? 'meiToolboxExpandVersesDistributed' : 'meiToolboxExpandVersesMismatch', values)),
-    });
-  }
   for (const spanner of report.spanners) {
     const removed = spanner.action === 'removed';
     const key = {
@@ -1004,6 +992,18 @@ function cleanupEntries(report) {
     entries.push({ html: esc(fill('meiToolboxExpandRepeatSignsRemoved', { count: report.repeatSigns })) });
   }
   if (report.endings) entries.push({ html: esc(fill('meiToolboxExpandEndingsChanged', { count: report.endings })) });
+  for (const part of report.verses) {
+    const values = { verses: part.numbers.join(', '), count: part.numbers.length, passes: part.passes };
+    entries.push({
+      xmlId: part.id,
+      className: part.distributed ? '' : 'mtWarning',
+      html:
+        (part.distributed ? '' : '&#9888; ') +
+        head(part.name, part.id) +
+        ': ' +
+        esc(fill(part.distributed ? 'meiToolboxExpandVersesDistributed' : 'meiToolboxExpandVersesMismatch', values)),
+    });
+  }
   return entries;
 } // cleanupEntries()
 
