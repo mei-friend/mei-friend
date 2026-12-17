@@ -2976,7 +2976,7 @@ function buildLyricsOptions(content, p) {
 
   p.text = el('textarea', 'mtLyricsText');
   p.text.id = 'mtLyricsText';
-  p.text.rows = 4;
+  p.text.rows = 8;
   p.text.spellcheck = false;
   p.text.dataset.langPlaceholder = 'meiToolboxLyricsPlaceholder';
   p.text.dataset.langTitle = 'meiToolboxLyricsInfo'; // the syntax; the list says it, too, until a start note is set
