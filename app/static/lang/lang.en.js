@@ -302,6 +302,11 @@ export const lang = {
     description:
       'Transposes the notation to another key or by an interval. Only the notation is transposed; the encoding stays as it is.',
   },
+  meiToolboxTabExpand: {
+    text: 'Expand',
+    description:
+      'Writes repeats out in the order an <expansion> element lists them, in the notation only or in the encoding too. Without such an element, the one Verovio generates for plain repeats is used.',
+  },
   meiToolboxCheckButton: { text: 'Check' },
   meiToolboxTestButton: { text: 'Test', description: 'List what would be changed, without changing the encoding' },
   meiToolboxRenumberButton: { text: 'Renumber' },
@@ -401,6 +406,208 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Transposed: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'The transposition directive was written into the pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'The transposition directive was removed from the pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Lyrics',
+    description:
+      'The lyrics of one verse of a staff as plain text. The text field shows the lyrics from the start note on; edit, type or paste them there, and Apply writes them to the notes.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'One syllable per note, such as: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. A hyphen joins the syllables of a word, an underscore holds a syllable for a further note, an asterisk leaves a note without a syllable. Syllables in braces hold markup or an elision and stay as they are.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Start at selected note',
+    description:
+      'Takes the note, chord or syllable selected in the notation as the place where the text begins, and shows the lyrics from there to the end of the staff. With several notes of a staff selected, the text stands for the stretch from the first to the last of them.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'No start note yet: select a note in the notation, then click “Start at selected note”.',
+  },
+  meiToolboxLyricsStartLost: { text: 'The start note {id} is no longer in the encoding; please set it again.' },
+  meiToolboxLyricsEndLost: {
+    text: 'The note that the stretch ends with is no longer on this staff; please set the start note again.',
+  },
+  meiToolboxLyricsMeasure: { text: 'm. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Staff {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'layer {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'verse {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'from {note}' },
+  meiToolboxLyricsScopeTo: { text: 'to {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'to the end of the staff' },
+  meiToolboxLyricsVerse: {
+    text: 'Verse',
+    description: 'The number of the verse that is shown and written.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'One syllable per slur',
+    description:
+      'Notes under a slur take one syllable together, so that a melisma marked by a slur needs no underscores. Switching this lays the text under the notes anew: if that puts syllables on other notes, Apply writes them; “Reload from encoding” shows the lyrics as the option reads them. Syllables that the encoding has on notes under a slur are shown in the text; with the option on, Apply moves the lyrics to one syllable per slur.',
+  },
+  meiToolboxLyricsCountText: { text: 'Text: {syllables} syllables on {notes} notes' },
+  meiToolboxLyricsCountNotes: { text: 'encoding: {notes} notes that can take a syllable' },
+  meiToolboxLyricsInSync: { text: 'in sync with the encoding' },
+  meiToolboxLyricsNotApplied: { text: '{n} changes not applied' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 change not applied' },
+  meiToolboxLyricsNotWritten: { text: 'not in the encoding yet: set a start note, then apply' },
+  meiToolboxLyricsTabDirty: { text: 'The text in this tab has changes that are not applied to the encoding.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Apply',
+    description:
+      'Writes the text to the notes, from the start note on, as one step that can be undone. The text is all there is in its stretch: notes that it leaves without a syllable lose theirs.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Reload from encoding',
+    description: 'Drops the changes in the text field and shows the lyrics as the encoding has them.',
+  },
+  meiToolboxLyricsHyphenate: {
+    text: 'Split into syllables',
+    description:
+      'Puts hyphens between the syllables of the words, by the hyphenation rules of the chosen language: in the selected text, or in all of it. Words that already have a hyphen stay as they are, so a second run keeps your corrections. Only the text changes; Apply writes it to the notes. Do check the result: the rules are made for printed text, and now and then miss a syllable.',
+  },
+  meiToolboxLyricsLanguage: {
+    // no language, "Detect language", then the languages in their order in hyphenation.js
+    labels: ['Language…', 'Detect language', 'English', 'French', 'German', 'Italian', 'Latin'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'The language whose hyphenation rules divide the words. It is set from xml:lang where the encoding has it on the lyrics, else it is the language chosen last. “Detect language” tells the language from the small words of the text and needs a line or two of it; where it finds none, or the wrong one, choose the language yourself.',
+  },
+  meiToolboxLyricsLanguageDetected: { text: 'Detected: {language}' },
+  meiToolboxLyricsHyphenated: { text: '{n} words divided' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 word divided' },
+  meiToolboxLyricsHyphenatedNone: { text: 'no word divided' },
+  meiToolboxLyricsHyphenatedKept: { text: 'already hyphenated: {n}' },
+  meiToolboxLyricsHyphenateFailed: { text: 'The hyphenation rules for {language} could not be loaded.' },
+  meiToolboxLyricsApplied: { text: 'applied' },
+  meiToolboxLyricsUnderneath: {
+    text: 'The lyrics in the encoding have changed since the text field was edited; Apply would overwrite them as listed.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: '{n} syllables are written in braces: they hold markup or an elision, cannot be edited here, and have to stay on their notes.',
+  },
+  meiToolboxLyricsNothing: {
+    text: 'The lyrics above currently match those in the encoding. If you make changes, their effects on the encoding will be listed here.',
+  },
+  meiToolboxLyricsMore: { text: '… and {n} more' },
+  meiToolboxLyricsSummary: { text: '{syllables} syllables' },
+  meiToolboxLyricsUnchanged: { text: '{n} unchanged' },
+  meiToolboxLyricsAdded: { text: '{n} new' },
+  meiToolboxLyricsChanged: { text: '{n} changed' },
+  meiToolboxLyricsRemoved: { text: '{n} removed' },
+  meiToolboxLyricsExtenders: { text: 'extenders: {added} added, {dropped} dropped' },
+  meiToolboxLyricsProblemsTest: { text: '{n} problems: Apply would write nothing' },
+  meiToolboxLyricsProblems: { text: '{n} problems: nothing was written' },
+  meiToolboxLyricsLeftOver: { text: '{n} syllables without a note' },
+  meiToolboxLyricsDropped: { text: '{n} syllables dropped for lack of notes' },
+  meiToolboxLyricsSurplus: { text: '{n} syllables have no note and would be dropped: {text}' },
+  meiToolboxLyricsSurplusDropped: { text: '{n} syllables dropped for lack of notes: {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'carries {syllable}, which cannot be edited here; the text has to keep it, in braces, on this note.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} is not what this note carries; a syllable in braces cannot be changed or moved here.',
+  },
+  meiToolboxLyricsNoId: { text: 'has no xml:id and cannot be written to; add xml:ids in the Ids tab first.' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Notes under a slur that carry a syllable: {n}. With “One syllable per slur” on, Apply lays the lyrics out anew, one syllable per slur; switch the option off to keep them where they are.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'under a slur' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '“One syllable per slur” is switched off for this encoding, as it has syllables on notes under slurs ({n}). Switch it on to lay the lyrics out anew, one syllable per slur.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: '{n} slurs have no start and end note (@startid, @endid) and were not read as melismas.',
+  },
+
+  // MEI TOOLBOX: Expand tab
+  meiToolboxExpandInfo: {
+    text: 'Writes repeats out in the order an <expansion> element lists its sections and endings.',
+  },
+  meiToolboxExpandSelect: {
+    text: 'Expansion',
+    description: 'The <expansion> element to expand with; its parts are shown below in the order they are played.',
+  },
+  meiToolboxExpandGenerated: { text: 'Generated by Verovio' },
+  meiToolboxExpandGeneratedNote: {
+    text: 'This encoding has no <expansion> element; Verovio derives one from the repeat barlines. It does so for plain repeats in a single section only, not for first and second endings.',
+  },
+  meiToolboxExpandNoGenerated: {
+    text: 'This encoding has no <expansion> element, and Verovio cannot generate one for it. It does so for plain repeat barlines in a single section only, not for first and second endings.',
+  },
+  meiToolboxExpandWaiting: { text: 'Verovio is working out the expansion …' },
+  meiToolboxExpandNotation: {
+    text: 'Notation only',
+    description: 'Verovio draws the expanded score; the encoding stays as it is. Reset shows it as encoded again.',
+  },
+  meiToolboxExpandEncoding: {
+    text: 'Notation and encoding',
+    description:
+      'Replaces the encoding by the expanded one as Verovio writes it: repeated parts are copied, the <expansion> elements are removed, and the result is tidied as chosen below.',
+  },
+  meiToolboxExpandButton: { text: 'Expand' },
+  meiToolboxExpandReset: { text: 'Reset', description: 'Shows the notation as encoded again.' },
+  meiToolboxExpandAdd: {
+    text: 'Add expansion to encoding',
+    description:
+      'Writes the <expansion> element Verovio generates, and the sections it points to, into the encoding without repeating anything.',
+  },
+  meiToolboxExpandMeasures: { text: '{before} → {after} measures' },
+  meiToolboxExpandMeasureRange: { text: 'm. {range}' },
+  meiToolboxExpandRepeated: { text: 'repeated' },
+  meiToolboxExpandNeedsVerovio6: { text: 'Expanding needs Verovio 6.0.0 or later.' },
+  meiToolboxExpandRemoved: { text: 'The notation is shown as encoded again.' },
+  meiToolboxExpandNotExpanded: { text: 'Nothing to do: the notation is not expanded.' },
+  meiToolboxExpandSpeedMode: { text: 'Switch off speed mode to expand the notation.' },
+  meiToolboxExpandFailed: { text: 'Verovio could not expand the encoding; it is unchanged.' },
+  meiToolboxExpandEncodingDone: { text: 'The encoding is expanded.' },
+  meiToolboxExpandAdded: { text: 'The expansion is written into the encoding.' },
+  meiToolboxExpandAddNeedsIds: {
+    text: 'The measures to be wrapped in sections need xml:ids; add them in the Ids tab first.',
+  },
+  meiToolboxExpandAddFailed: {
+    text: 'The generated expansion could not be matched to the encoding; it is unchanged.',
+  },
+  meiToolboxExpandConfirmation: {
+    text: 'Expand the encoding with {expansion}?\n\nVerovio writes the whole encoding anew, with {after} measures instead of {before}. Repeated parts are copied, and the copies get new xml:ids ending in -rend2, -rend3 and so on. Parts the expansion does not list are removed, and so are the <expansion> elements. {cleanup} Measure numbers stay as they are.\n\nYou can take it back with Undo.',
+  },
+  meiToolboxExpandCleanup: {
+    text: 'In the expanded encoding',
+    description: 'What is tidied once the repeated parts are written out. Applies to the encoding only.',
+  },
+  meiToolboxExpandVerses: {
+    text: 'Distribute verses over the repeats',
+    description:
+      'A part played as many times as it has verses (by @n) keeps the first verse the first time, the second verse the second time and so on; an ending keeps the verse of its round. Parts where verses and passes do not line up are left as they are and reported.',
+  },
+  meiToolboxExpandRepeats: {
+    text: 'Remove repeat barlines and endings',
+    description:
+      'Removes repeat barlines (@left and @right of measures, <barLine>) and turns each <ending> into a <section>.',
+  },
+  meiToolboxExpandDirectives: {
+    text: 'Remove repeat directives',
+    description:
+      'Removes every <repeatMark>, and each <dir> that says nothing but D.C., D.S., Fine, Coda and the like, or shows a segno or coda sign.',
+  },
+  meiToolboxExpandSpanners: {
+    text: 'Adjust slurs and ties between parts',
+    description:
+      'A slur, tie or other element with @startid and @endid that leads from one part into another is pointed to the copy played next, or removed where it belongs to another pass. A tie coming into a second ending (@tstamp="0") is linked to the note played before and moved to its measure; a tie leaving a first ending (@startid and @tstamp2) is linked to the note played next.',
+  },
+  meiToolboxExpandCleanupNone: { text: 'Repeat barlines, endings, directives and lyrics stay as they are.' },
+  meiToolboxExpandCleanupSome: { text: 'Afterwards: {list}.' },
+  meiToolboxExpandVersesDistributed: { text: 'verses {verses} distributed over {passes} passes' },
+  meiToolboxExpandVersesMismatch: {
+    text: '{count} verses ({verses}) do not line up with {passes} pass(es); left as encoded',
+  },
+  meiToolboxExpandSpannerAdjusted: { text: 'now leads to the copy played next' },
+  meiToolboxExpandSpannerRemoved: { text: 'removed, it belongs to another pass' },
+  meiToolboxExpandTieLinked: { text: 'linked to the note played before, and moved to its measure' },
+  meiToolboxExpandTieLinkedNext: { text: 'linked to the note played next' },
+  meiToolboxExpandDirectiveRemoved: { text: 'removed' },
+  meiToolboxExpandRepeatSignsRemoved: { text: '{count} repeat barline(s) removed' },
+  meiToolboxExpandEndingsChanged: { text: '{count} ending(s) turned into sections' },
+  meiToolboxExpandConfirm: { text: 'Expand encoding' },
 
   codeCheckerFixShown: { text: 'Fix {n} shown' },
   codeCheckerIgnoreShown: { text: 'Ignore {n} shown' },
@@ -486,6 +693,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Directive' },
   addDynamicsText: { text: 'Dynamics' },
+  addLyricsText: { text: 'Lyrics' },
   addSlurText: { text: 'Slur' },
   addTieText: { text: 'Tie' },
   addCrescendoHairpinText: { text: 'Crescendo hairpin' },
@@ -1615,6 +1823,23 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— target not found in encoding' },
   codeCheckerLinkingAttrEmpty: { text: '— linking attribute has no value' },
   codeCheckerPlistMultipleBlanks: { text: '— contains multiple or surrounding spaces between items' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Select a note, a chord, or a syllable to enter lyrics.' },
+  lyricsEntryMarkup: { text: 'This syllable contains markup; please edit it in the encoding.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'This note carries several syllables in one verse; please edit them in the encoding.',
+  },
+  lyricsEntryEndOfLine: { text: 'The last note has been reached; {n} pasted syllables are left over.' },
+  lyricsEntryNotWritten: { text: 'The syllable could not be written to the encoding.' },
+  lyricsEntryNotShown: { text: 'Lyrics entry ended, because its note could not be shown in the notation.' },
+  lyricsEntryPull: { text: 'Pull: click or drag to move this syllable and those after it to an earlier note' },
+  lyricsEntryPush: { text: 'Push: click or drag to move this syllable and those after it to a later note' },
+  lyricsEntryNoPull: { text: 'Lyrics can only be pulled to a note without a syllable directly before them.' },
+  lyricsEntryNoPush: {
+    text: 'Lyrics can only be pushed where a note without a syllable follows before the next rest.',
+  },
+  lyricsEntryNothingToMove: { text: 'There is no syllable here to push or pull.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

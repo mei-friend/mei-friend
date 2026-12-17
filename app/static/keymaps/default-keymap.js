@@ -75,6 +75,7 @@ export const keymap = {
     'shift-f': 'addFClefChangeBefore',
 
     escape: 'escapeKeyPressed',
+    enter: 'editLyrics',
 
     'shift-alt-f': 'indentSelection',
   },
@@ -139,7 +140,7 @@ export const keymap = {
     'cmd-s': 'downloadMei',
     'cmd-shift-b': 'downloadMeiBasic',
     'cmd-shift-s': 'downloadSpeedMei',
-    'cmd-l': 'generateUrl',
+    'cmd-l': 'addLyrics',
     'cmd-i': 'ingestFacsimile',
     'ctrl-shift-c': 'correctAccid',
     // 'shift-r': 'renumberMeasuresTest',
@@ -198,7 +199,7 @@ export const keymap = {
     'ctrl-s': 'downloadMei',
     'ctrl-shift-b': 'downloadMeiBasic',
     'ctrl-shift-s': 'downloadSpeedMei',
-    'ctrl-l': 'generateUrl',
+    'ctrl-l': 'addLyrics',
     'ctrl-i': 'ingestFacsimile',
     'ctrl-shift-c': 'correctAccid',
     // 'shift-r': 'renumberMeasuresTest',

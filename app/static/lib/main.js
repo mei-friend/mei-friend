@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.7.3'; // version number
-export const versionDate = '14 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.8.0'; // version number
+export const versionDate = '17 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -106,6 +106,7 @@ import { setCursorToId, getChangelogUrl, textFontFaceCss, toolkitVersionToDecima
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
+import * as lyricsEntry from './lyrics-entry.js';
 import * as searchPanel from './search-panel.js';
 import * as compareView from './compare-view.js';
 import {
@@ -1486,6 +1487,9 @@ async function vrvWorkerEventsHandler(ev) {
         v.busy(false);
       }
       break;
+    case 'expandedMei': // the encoding as Verovio expands it, asked for by the MEI toolbox
+      meiToolbox.receiveExpandedMei(ev.data);
+      break;
     case 'navigatePage': // resolve navigation with page turning
       pageInfoToStatusBar();
       setProgressBar(0);
@@ -2240,6 +2244,8 @@ export let cmd = {
   addDirectiveBelow: () => e.addControlElement(v, cm, 'dir', 'below', 'dolce'),
   addDynamics: () => e.addControlElement(v, cm, 'dynam', '', 'mf'),
   addDynamicsBelow: () => e.addControlElement(v, cm, 'dynam', 'below', 'mf'),
+  addLyrics: () => lyricsEntry.startLyricsEntry(),
+  editLyrics: () => lyricsEntry.editSelectedLyrics(),
   addTempo: () => e.addControlElement(v, cm, 'tempo', '', 'Allegro'),
   addArpeggio: () => e.addControlElement(v, cm, 'arpeg', 'up'),
   addArpeggioDown: () => e.addControlElement(v, cm, 'arpeg', 'down'),
@@ -2694,6 +2700,8 @@ function addEventListeners(v, cm) {
   document.getElementById('addTempo').addEventListener('click', cmd.addTempo);
   document.getElementById('addDirective').addEventListener('click', cmd.addDirective);
   document.getElementById('addDynamics').addEventListener('click', cmd.addDynamics);
+  document.getElementById('addLyrics').addEventListener('click', cmd.addLyrics);
+  lyricsEntry.addLyricsEntryListeners();
   document.getElementById('addSlur').addEventListener('click', cmd.addSlur);
   document.getElementById('addTie').addEventListener('click', cmd.addTie);
   document.getElementById('addCresHairpin').addEventListener('click', cmd.addCresHairpin);

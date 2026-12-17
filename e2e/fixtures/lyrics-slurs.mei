@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt>
+        <title>Lyrics with slurs test</title>
+      </titleStmt>
+      <pubStmt/>
+      <notesStmt>
+        <annot>Test encoding for the lyrics text panel (e2e/lyricsPanel.spec.ts): one vocal staff with a label. Its line holds a melisma under a slur element, with a second verse (m1); a note without a syllable after the end of a word, and an extender (m2); a slur as attributes (m3); a slur from a grace note to its main note, a slur without start and end note, and a rest (m4).</annot>
+      </notesStmt>
+    </fileDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef xml:id="sd">
+            <meterSig xml:id="ms0" count="4" unit="4"/>
+            <staffGrp xml:id="sg">
+              <staffDef xml:id="s1" n="1" lines="5">
+                <label xml:id="lb1">Canto</label>
+                <clef xml:id="cl1" shape="G" line="2"/>
+              </staffDef>
+            </staffGrp>
+          </scoreDef>
+          <section xml:id="sec">
+            <measure xml:id="m1" n="1">
+              <staff xml:id="m1s1" n="1">
+                <layer xml:id="m1s1l1" n="1">
+                  <note xml:id="a1" dur="4" oct="4" pname="g">
+                    <verse xml:id="va1" n="1">
+                      <syl xml:id="sa1" con="d" wordpos="i">A</syl>
+                    </verse>
+                    <verse xml:id="va1b" n="2">
+                      <syl xml:id="sa1b">O</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="a2" dur="4" oct="4" pname="a"/>
+                  <note xml:id="a3" dur="4" oct="4" pname="b"/>
+                  <note xml:id="a4" dur="4" oct="5" pname="c">
+                    <verse xml:id="va4" n="1">
+                      <syl xml:id="sa4" wordpos="t">men</syl>
+                    </verse>
+                  </note>
+                </layer>
+              </staff>
+              <slur xml:id="sl1" startid="#a1" endid="#a3"/>
+            </measure>
+            <measure xml:id="m2" n="2">
+              <staff xml:id="m2s1" n="1">
+                <layer xml:id="m2s1l1" n="1">
+                  <note xml:id="b1" dur="4" oct="5" pname="c">
+                    <verse xml:id="vb1" n="1">
+                      <syl xml:id="sb1">la</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="b2" dur="4" oct="4" pname="b"/>
+                  <note xml:id="b3" dur="4" oct="4" pname="a">
+                    <verse xml:id="vb3" n="1">
+                      <syl xml:id="sb3" con="u">la</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="b4" dur="4" oct="4" pname="g"/>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="m3" n="3">
+              <staff xml:id="m3s1" n="1">
+                <layer xml:id="m3s1l1" n="1">
+                  <note xml:id="c1" dur="4" oct="4" pname="g" slur="i1">
+                    <verse xml:id="vc1" n="1">
+                      <syl xml:id="sc1" con="d" wordpos="i">Glo</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="c2" dur="4" oct="4" pname="a" slur="t1"/>
+                  <note xml:id="c3" dur="4" oct="4" pname="b">
+                    <verse xml:id="vc3" n="1">
+                      <syl xml:id="sc3" con="d" wordpos="m">ri</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="c4" dur="4" oct="5" pname="c">
+                    <verse xml:id="vc4" n="1">
+                      <syl xml:id="sc4" wordpos="t">a</syl>
+                    </verse>
+                  </note>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="m4" n="4" right="end">
+              <staff xml:id="m4s1" n="1">
+                <layer xml:id="m4s1l1" n="1">
+                  <note xml:id="g1" dur="8" oct="5" pname="d" grace="unacc"/>
+                  <note xml:id="d1" dur="4" oct="5" pname="c">
+                    <verse xml:id="vd1" n="1">
+                      <syl xml:id="sd1">Do</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="d2" dur="8" oct="4" pname="b"/>
+                  <rest xml:id="r1" dur="8"/>
+                  <note xml:id="d3" dur="4" oct="4" pname="a">
+                    <verse xml:id="vd3" n="1">
+                      <syl xml:id="sd3" con="d" wordpos="i">mi</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="d4" dur="4" oct="4" pname="g">
+                    <verse xml:id="vd4" n="1">
+                      <syl xml:id="sd4" wordpos="t">ne</syl>
+                    </verse>
+                  </note>
+                </layer>
+              </staff>
+              <slur xml:id="sl2" startid="#g1" endid="#d1"/>
+              <slur xml:id="sl3" staff="1" tstamp="3" tstamp2="0m+4"/>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

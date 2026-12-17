@@ -378,6 +378,121 @@ export const lang = {
   meiToolboxTransposeDirectiveUnknown: { text: 'Trasposto: {what}' },
   meiToolboxTransposeDirectiveAdded: { text: 'L’indicazione di trasposizione è stata scritta nel pgHead.' },
   meiToolboxTransposeDirectiveRemoved: { text: 'L’indicazione di trasposizione è stata rimossa dal pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Testo cantato',
+    description:
+      'Il testo cantato di una strofa di un pentagramma, come testo semplice. Il campo di testo mostra il testo cantato a partire dalla nota iniziale; modificalo, digitalo o incollalo lì, e «Applica» lo scrive sulle note.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Una sillaba per nota, ad esempio: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un trattino unisce le sillabe di una parola, un trattino basso prolunga una sillaba su una nota in più, un asterisco lascia una nota senza sillaba. Le sillabe tra parentesi graffe contengono markup o un’elisione e restano come sono.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Inizia dalla nota selezionata',
+    description:
+      'Prende la nota, l’accordo o la sillaba selezionati nella notazione come punto in cui inizia il testo e mostra il testo cantato da lì fino alla fine del pentagramma. Se sono selezionate più note di un pentagramma, il testo vale per il tratto dalla prima all’ultima.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Ancora nessuna nota iniziale: seleziona una nota nella notazione, poi fai clic su «Inizia dalla nota selezionata».',
+  },
+  meiToolboxLyricsStartLost: { text: 'La nota iniziale {id} non è più nella codifica; impostala di nuovo.' },
+  meiToolboxLyricsEndLost: {
+    text: 'La nota con cui termina il tratto non è più in questo pentagramma; imposta di nuovo la nota iniziale.',
+  },
+  meiToolboxLyricsMeasure: { text: 'mis. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Pentagramma {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'livello {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'strofa {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'da {note}' },
+  meiToolboxLyricsScopeTo: { text: 'fino a {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'fino alla fine del pentagramma' },
+  meiToolboxLyricsVerse: {
+    text: 'Strofa',
+    description: 'Il numero della strofa mostrata e scritta.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Una sillaba per legatura di portamento',
+    description:
+      'Le note sotto una legatura di portamento ricevono insieme una sola sillaba, così che un melisma indicato da una legatura non richieda trattini bassi. Cambiando questa opzione il testo viene disposto di nuovo sotto le note: se così delle sillabe finiscono su altre note, «Applica» le scrive; «Ricarica dalla codifica» mostra il testo cantato come lo legge l’opzione. Le sillabe che la codifica ha su note sotto una legatura di portamento sono mostrate nel testo; con l’opzione attiva, «Applica» riporta il testo cantato a una sillaba per legatura.',
+  },
+  meiToolboxLyricsCountText: { text: 'Testo: {syllables} sillabe su {notes} note' },
+  meiToolboxLyricsCountNotes: { text: 'codifica: {notes} note che possono portare una sillaba' },
+  meiToolboxLyricsInSync: { text: 'sincronizzato con la codifica' },
+  meiToolboxLyricsNotApplied: { text: '{n} modifiche non applicate' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 modifica non applicata' },
+  meiToolboxLyricsNotWritten: { text: 'non ancora nella codifica: imposta una nota iniziale, poi applica' },
+  meiToolboxLyricsTabDirty: { text: 'Il testo in questa scheda contiene modifiche non applicate alla codifica.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Applica',
+    description:
+      'Scrive il testo sulle note, a partire dalla nota iniziale, in un unico passaggio annullabile. Il testo vale per tutto il suo tratto: le note che lascia senza sillaba perdono la loro.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Ricarica dalla codifica',
+    description: 'Scarta le modifiche nel campo di testo e mostra il testo cantato così com’è nella codifica.',
+  },
+  meiToolboxLyricsHyphenate: {
+    text: 'Dividi in sillabe',
+    description:
+      'Inserisce trattini tra le sillabe delle parole, secondo le regole di sillabazione della lingua scelta: nel testo selezionato, oppure in tutto il testo. Le parole che hanno già un trattino restano come sono, così un secondo passaggio conserva le tue correzioni. Cambia solo il testo; «Applica» lo scrive sulle note. Controlla il risultato: le regole sono fatte per il testo stampato e ogni tanto non colgono una sillaba.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Lingua…', 'Rileva lingua', 'Inglese', 'Francese', 'Tedesco', 'Italiano', 'Latino'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'La lingua le cui regole di sillabazione dividono le parole. È impostata da xml:lang dove la codifica lo indica sul testo cantato, altrimenti è l’ultima lingua scelta. «Rileva lingua» riconosce la lingua dalle parole brevi del testo e ha bisogno di una riga o due; se non ne trova nessuna, o trova quella sbagliata, scegli tu la lingua.',
+  },
+  meiToolboxLyricsLanguageDetected: { text: 'Rilevata: {language}' },
+  meiToolboxLyricsHyphenated: { text: '{n} parole divise' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 parola divisa' },
+  meiToolboxLyricsHyphenatedNone: { text: 'nessuna parola divisa' },
+  meiToolboxLyricsHyphenatedKept: { text: 'già divise: {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'Non è stato possibile caricare le regole di sillabazione per la lingua «{language}».',
+  },
+  meiToolboxLyricsApplied: { text: 'applicato' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Il testo cantato nella codifica è cambiato da quando il campo di testo è stato modificato; «Applica» lo sovrascriverebbe come indicato nell’elenco.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Sillabe scritte tra parentesi graffe: {n}. Contengono markup o un’elisione, non possono essere modificate qui e devono restare sulle loro note.',
+  },
+  meiToolboxLyricsNothing: {
+    text: 'Il testo cantato qui sopra corrisponde attualmente a quello della codifica. Se lo modifichi, gli effetti sulla codifica saranno elencati qui.',
+  },
+  meiToolboxLyricsMore: { text: '… e altri {n}' },
+  meiToolboxLyricsSummary: { text: '{syllables} sillabe' },
+  meiToolboxLyricsUnchanged: { text: '{n} invariate' },
+  meiToolboxLyricsAdded: { text: '{n} nuove' },
+  meiToolboxLyricsChanged: { text: '{n} modificate' },
+  meiToolboxLyricsRemoved: { text: '{n} rimosse' },
+  meiToolboxLyricsExtenders: { text: 'linee di estensione: {added} aggiunte, {dropped} eliminate' },
+  meiToolboxLyricsProblemsTest: { text: '{n} problemi: «Applica» non scriverebbe nulla' },
+  meiToolboxLyricsProblems: { text: '{n} problemi: non è stato scritto nulla' },
+  meiToolboxLyricsLeftOver: { text: '{n} sillabe senza nota' },
+  meiToolboxLyricsDropped: { text: '{n} sillabe scartate per mancanza di note' },
+  meiToolboxLyricsSurplus: { text: '{n} sillabe senza nota, che verrebbero scartate: {text}' },
+  meiToolboxLyricsSurplusDropped: { text: '{n} sillabe scartate per mancanza di note: {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'porta {syllable}, non modificabile qui; il testo deve mantenere questa sillaba, tra parentesi graffe, su questa nota.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} non è ciò che porta questa nota; una sillaba tra parentesi graffe non può essere modificata né spostata qui.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'non ha un xml:id e non vi si può scrivere; aggiungi prima gli xml:id nella scheda Id.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Note sotto una legatura di portamento che portano una sillaba: {n}. Con «Una sillaba per legatura di portamento» attiva, «Applica» dispone di nuovo il testo cantato, una sillaba per legatura; disattiva l’opzione per lasciarlo dov’è.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'sotto una legatura di portamento' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '«Una sillaba per legatura di portamento» è disattivata per questa codifica, perché ha sillabe su note sotto legature di portamento ({n}). Attivala per disporre di nuovo il testo cantato, una sillaba per legatura.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Legature di portamento senza nota di inizio e di fine (@startid, @endid), non lette come melismi: {n}.',
+  },
 
   codeCheckerFixShown: { text: 'Correggi {n} mostrati' },
   codeCheckerIgnoreShown: { text: 'Ignora {n} mostrati' },
@@ -465,6 +580,7 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Direttiva' },
   addDynamicsText: { text: 'Dinamica' },
+  addLyricsText: { text: 'Testo cantato' },
   addSlurText: { text: 'Legatura di portamento' },
   addTieText: { text: 'Legatura di valore' },
   addCrescendoHairpinText: { text: 'Crescendo' },
@@ -1628,6 +1744,31 @@ export const lang = {
   codeCheckerLinkedElementNotFound: { text: '— destinazione non trovata nella codifica' },
   codeCheckerLinkingAttrEmpty: { text: '— attributo di collegamento senza valore' },
   codeCheckerPlistMultipleBlanks: { text: '— contiene spazi multipli o superflui tra le voci' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Seleziona una nota, un accordo o una sillaba per inserire il testo cantato.' },
+  lyricsEntryMarkup: { text: 'Questa sillaba contiene markup; modificala nella codifica.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Questa nota porta più sillabe in una stessa strofa; modificale nella codifica.',
+  },
+  lyricsEntryEndOfLine: { text: 'È stata raggiunta l’ultima nota; sillabe incollate rimaste: {n}.' },
+  lyricsEntryNotWritten: { text: 'Non è stato possibile scrivere la sillaba nella codifica.' },
+  lyricsEntryNotShown: {
+    text: 'L’inserimento del testo cantato è terminato, perché non è stato possibile mostrare la sua nota nella notazione.',
+  },
+  lyricsEntryPull: {
+    text: 'Tira: fai clic o trascina per spostare questa sillaba e le successive su una nota precedente',
+  },
+  lyricsEntryPush: {
+    text: 'Spingi: fai clic o trascina per spostare questa sillaba e le successive su una nota successiva',
+  },
+  lyricsEntryNoPull: {
+    text: 'Il testo cantato può essere tirato solo su una nota senza sillaba che lo precede direttamente.',
+  },
+  lyricsEntryNoPush: {
+    text: 'Il testo cantato può essere spinto solo dove segue una nota senza sillaba prima della pausa successiva.',
+  },
+  lyricsEntryNothingToMove: { text: 'Qui non c’è nessuna sillaba da spingere o tirare.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {
