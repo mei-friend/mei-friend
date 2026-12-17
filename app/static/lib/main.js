@@ -1487,6 +1487,9 @@ async function vrvWorkerEventsHandler(ev) {
         v.busy(false);
       }
       break;
+    case 'expandedMei': // the encoding as Verovio expands it, asked for by the MEI toolbox
+      meiToolbox.receiveExpandedMei(ev.data);
+      break;
     case 'navigatePage': // resolve navigation with page turning
       pageInfoToStatusBar();
       setProgressBar(0);

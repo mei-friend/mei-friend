@@ -1,5 +1,5 @@
 /**
- * MEI toolbox panel beside the encoding, with nine tabs:
+ * MEI toolbox panel beside the encoding, with ten tabs:
  *   Validate:  validation against the schema and its Schematron rules: the options
  *              (mirrored from the settings panel) and the validation report
  *   Check:     accid.ges, metcon and linked-element checks (mei-checker.js)
@@ -12,6 +12,8 @@
  *   Transpose: transposing the notation through the Verovio transpose option
  *   Lyrics:    the lyrics of a staff as plain text: read from the encoding, and
  *              written to it (lyrics.js)
+ *   Expand:    writing repeats out as an <expansion> element lists them, in the
+ *              notation only or in the encoding too
  * Each tab has an options section with the buttons running its action, and a
  * result list with a text filter. Each tab keeps its results; results are marked
  * as outdated when the encoding changes afterwards. In a narrow panel, the
@@ -30,6 +32,7 @@ import { ingestFacsimile } from './facsimile.js';
 import * as hyphenation from './hyphenation.js';
 import * as lyrics from './lyrics.js';
 import { addModifyerKeys, adjustCtrlMenuOverflow, hideAllOverflowContents, wrapControlMenu } from './control-menu.js';
+import { cleanUpExpanded } from './expansion-cleanup.js';
 import {
   cm,
   cmd,
@@ -37,7 +40,7 @@ import {
   handleEditorChanges,
   meiFileLocation,
   meiFileName,
-  shortcutForCommand,
+  shortcutForCommand, tkVersionNumber,
   translator,
   v,
 } from './main.js';
@@ -46,7 +49,7 @@ import { meiToolboxVisible, setOrientation } from './resizer.js';
 import * as utils from './utils.js';
 import * as icon from '../css/icons.js';
 
-const tabs = ['validate', 'check', 'convert', 'renumber', 'ids', 'facsimile', 'reformat', 'transpose', 'lyrics'];
+const tabs = ['validate', 'check', 'convert', 'renumber', 'ids', 'facsimile', 'reformat', 'transpose', 'expand', 'lyrics'];
 
 // the validation options of the settings panel (ids of their controls there, which
 // are their language keys as well) that the Validate tab mirrors
@@ -149,7 +152,24 @@ const storageKey = {
   lyricsPerSlur: 'mf-meiToolboxLyricsPerSlur',
   lyricsPerSlurKept: 'mf-meiToolboxLyricsPerSlurKept', // the encodings for which the user switched it on, see lyricsSlurKept()
   lyricsLanguage: 'mf-meiToolboxLyricsLanguage', // the language last chosen for Hyphenate
+  expandTarget: 'mf-meiToolboxExpandTarget',
+  expandVerses: 'mf-meiToolboxExpandVerses',
+  expandRepeats: 'mf-meiToolboxExpandRepeats',
+  expandDirectives: 'mf-meiToolboxExpandDirectives',
+  expandSpanners: 'mf-meiToolboxExpandSpanners',
 };
+
+// what the Expand tab changes, and the language keys of the labels
+const expandTargets = {
+  notation: 'meiToolboxExpandNotation',
+  encoding: 'meiToolboxExpandEncoding',
+};
+// elements an expansion can list, and that Verovio removes when it does not list them
+const expansionParts = ['section', 'ending', 'lem', 'rdg'];
+// what is tidied in an expanded encoding (see expansion-cleanup.js); the language
+// key of each is 'meiToolboxExpand' + the capitalized name
+const expandCleanups = ['repeats', 'directives', 'spanners', 'verses'];
+const expandCleanupKey = (name) => 'expand' + name[0].toUpperCase() + name.slice(1);
 
 const BUDGET_MS = 30; // work per time slice before yielding to the GUI
 
@@ -162,6 +182,10 @@ let ownChangeTab = null; // tab whose fix is currently changing the encoding
 let validationReport = null; // last report of showValidation(), also from before the panel was built
 let validationTimer = null; // counts the seconds of a validation under way
 const panes = {}; // tab -> pane object, see buildPane()
+// Expand tab: what Verovio makes of an encoding without <expansion> element, see requestGenerated()
+let generated = null; // {text, pending, doc, expansion}
+let expandCallback = null; // takes the next answer of the Verovio worker to 'expandMei'
+let expandRefreshTimer = null;
 
 // Lyrics tab: where its text belongs, and how it stands to the encoding. startId is the
 // xml:id of the note or chord that takes the first syllable; endId that of the last one of
@@ -338,6 +362,10 @@ function showPanel(show) {
 export function resetToolbox() {
   if (!panel) return;
   if (v) v.toolboxAbort = true; // stop a check in progress
+  // the expansion chosen for the notation belongs to the encoding before
+  if (v?.vrvOptions?.expand) delete v.vrvOptions.expand;
+  generated = null;
+  scheduleExpandRefresh();
   tabs.forEach((tab) => {
     const p = panes[tab];
     clearResults(p);
@@ -757,6 +785,520 @@ export function runTranspose(reset = false) {
         : t('meiToolboxReformatUnchanged', 'The encoding is unchanged.');
   finishRun(message + ' ' + aboutEncoding, option ? '<code>' + esc(option) + '</code>' : '');
 } // runTranspose()
+
+/**
+ * Expands the notation, or the notation and the encoding, with the expansion chosen
+ * in the Expand tab, or shows the notation as encoded again. Expanding the notation
+ * sets Verovio's expandAlways and expand options; expanding the encoding replaces it
+ * by the MEI Verovio writes for the expanded score, without its <expansion> elements
+ * (they would expand it once more), after a warning.
+ * @param {boolean} reset show the notation as encoded again
+ * @param {boolean} confirmed the change of the encoding is confirmed by the user
+ */
+export function runExpand(reset = false, confirmed = false) {
+  openToolbox('expand');
+  const p = panes.expand;
+  p.lastAction = () => runExpand(reset);
+  refreshExpandOptions();
+  const title = () => t(reset ? 'meiToolboxExpandReset' : 'meiToolboxExpandButton', reset ? 'Reset' : 'Expand');
+  const stop = (message) => {
+    startRun('expand', title);
+    finishRun(message, '');
+  };
+  if (tkVersionNumber < 6.0) {
+    stop(t('meiToolboxExpandNeedsVerovio6', 'Expanding needs Verovio 6.0.0 or later.'));
+    return;
+  }
+  if (reset) {
+    const wasExpanded = v.getExpansionMode() === 'always';
+    delete v.vrvOptions.expand;
+    v.toolkitDataOutdated = true; // Verovio expands on loading the encoding, not on laying it out
+    if (wasExpanded) v.setExpansionMode('default');
+    stop(
+      wasExpanded
+        ? t('meiToolboxExpandRemoved', 'The notation is shown as encoded again.')
+        : t('meiToolboxExpandNotExpanded', 'Nothing to do: the notation is not expanded.')
+    );
+    return;
+  }
+  const id = p.select.value;
+  const plan = expansionPlan(id);
+  if (!plan) {
+    stop(
+      generated?.pending
+        ? t('meiToolboxExpandWaiting', 'Verovio is still working out the expansion; try again in a moment.')
+        : t('meiToolboxExpandNoGenerated')
+    );
+    return;
+  }
+  const target = expandTarget();
+  const what = id ? '<code>#' + esc(id) + '</code>' : esc(t('meiToolboxExpandGenerated', 'Generated by Verovio'));
+  const summary = t('meiToolboxExpandMeasures', '{before} → {after} measures')
+    .replace('{before}', plan.before)
+    .replace('{after}', plan.after);
+
+  if (target === 'notation') {
+    if (v.speedMode) {
+      stop(t('meiToolboxExpandSpeedMode', 'Switch off speed mode to expand the notation.'));
+      return;
+    }
+    startRun('expand', () => title() + ' (' + t(expandTargets.notation) + ') &middot; ' + what);
+    if (id) {
+      // the notation and the MIDI playback follow the same expansion
+      v.vrvOptions.expand = id;
+      v.expansionId = id;
+      for (const selectId of ['selectMidiExpansion', 'controlbar-midi-expansion-selector']) {
+        const select = document.getElementById(selectId);
+        if (select) select.value = id;
+      }
+    } else {
+      delete v.vrvOptions.expand;
+    }
+    v.toolkitDataOutdated = true; // Verovio expands on loading the encoding, not on laying it out
+    v.setExpansionMode('always');
+    addEntriesSliced('expand', planEntries(plan), () =>
+      finishRun(
+        '',
+        summary + '. ' + t('meiToolboxReformatUnchanged', 'The encoding is unchanged.')
+      )
+    );
+    return;
+  }
+
+  // the encoding
+  if (!confirmed) {
+    confirmExpandEncoding(id, plan, () => runExpand(false, true));
+    return;
+  }
+  startRun('expand', () => title() + ' (' + t(expandTargets.encoding) + ') &middot; ' + what);
+  const entries = planEntries(plan);
+  const cleanups = expandCleanupOptions();
+  requestExpandedMei(id, (mei) => {
+    const { text: expanded, report } = tidyExpandedMei(mei, id, cleanups);
+    entries.push(...cleanupEntries(report));
+    if (!expanded || expanded === cm.getValue()) {
+      finishRun(t('meiToolboxExpandFailed', 'Verovio could not expand the encoding; it is unchanged.'), '');
+      return;
+    }
+    // the notation is drawn from the expanded encoding, so it is not expanded any more
+    delete v.vrvOptions.expand;
+    v.setExpansionMode('default', { reRender: false });
+    ownChangeTab = 'expand';
+    try {
+      e.withSingleUndoStep(cm, () => {
+        v.allowCursorActivity = false;
+        cm.blockChanges = true;
+        cm.setValue(expanded);
+        cm.blockChanges = false;
+        v.allowCursorActivity = true;
+      });
+    } finally {
+      ownChangeTab = null;
+    }
+    handleEditorChanges();
+    generated = null;
+    refreshExpandOptions();
+    addEntriesSliced('expand', entries, () =>
+      finishRun('', summary + '. ' + t('meiToolboxExpandEncodingDone', 'The encoding is expanded.'))
+    );
+  });
+} // runExpand()
+
+/**
+ * Writes the expansion Verovio generates into an encoding that has none, without
+ * repeating anything (editor.addGeneratedExpansion()).
+ */
+export function runAddExpansion() {
+  openToolbox('expand');
+  const p = panes.expand;
+  p.lastAction = () => runAddExpansion();
+  startRun('expand', () => t('meiToolboxExpandAdd', 'Add expansion to encoding'));
+  refreshExpandOptions();
+  if (generated?.pending) {
+    finishRun(t('meiToolboxExpandWaiting', 'Verovio is still working out the expansion; try again in a moment.'), '');
+    return;
+  }
+  if (encodedExpansions().length > 0 || !generated?.expansion) {
+    finishRun(t('meiToolboxExpandNoGenerated'), '');
+    return;
+  }
+  ownChangeTab = 'expand';
+  let result;
+  try {
+    result = e.addGeneratedExpansion(v, cm, generated.doc);
+  } finally {
+    ownChangeTab = null;
+  }
+  if (result.error) {
+    finishRun(
+      result.error === 'ids'
+        ? t('meiToolboxExpandAddNeedsIds')
+        : t('meiToolboxExpandAddFailed', 'The generated expansion could not be matched to the encoding; it is unchanged.'),
+      ''
+    );
+    return;
+  }
+  v.loadXml(cm.getValue(), true);
+  refreshExpandOptions();
+  const entries = [
+    { xmlId: result.expansionId, html: '<b>expansion</b> <code>#' + esc(result.expansionId) + '</code>' },
+    ...result.sections.map((id) => ({ xmlId: id, html: '<b>section</b> <code>#' + esc(id) + '</code>' })),
+  ];
+  addEntriesSliced('expand', entries, () =>
+    finishRun('', t('meiToolboxExpandAdded', 'The expansion is written into the encoding.'))
+  );
+} // runAddExpansion()
+
+/**
+ * Takes the answer of the Verovio worker to 'expandMei' (through main.js)
+ * @param {Object} data {mei, log}; mei is empty when Verovio could not load the encoding
+ */
+export function receiveExpandedMei(data) {
+  const callback = expandCallback;
+  expandCallback = null;
+  if (data.log) console.info('Verovio on expanding: ' + data.log);
+  if (callback) callback(data.mei || '');
+} // receiveExpandedMei()
+
+/**
+ * Asks the Verovio worker for the encoding as it expands it
+ * @param {string} id xml:id of the expansion; empty for the first or a generated one
+ * @param {Function} callback called with the expanded MEI (empty when it failed)
+ */
+function requestExpandedMei(id, callback) {
+  const waiting = expandCallback; // an answer still due is taken as failed
+  expandCallback = callback;
+  if (waiting) waiting('');
+  v.vrvWorker.postMessage({ cmd: 'expandMei', mei: cm.getValue(), expand: id });
+} // requestExpandedMei()
+
+/**
+ * The expanded encoding as it goes into the editor: tidied as chosen in the tab
+ * (expansion-cleanup.js), and without its <expansion> elements, which would expand
+ * it once more.
+ * @param {string} mei the encoding as Verovio expanded it
+ * @param {string} id xml:id of the expansion; empty for the first or a generated one
+ * @param {Object} cleanups see expandCleanupOptions()
+ * @returns {{text: string, report: Object|null}} report: see cleanUpExpanded()
+ */
+function tidyExpandedMei(mei, id, cleanups) {
+  const doc = mei ? new DOMParser().parseFromString(mei, 'text/xml') : null;
+  if (!doc || doc.querySelector('parsererror')) return { text: removeExpansionElements(mei), report: null };
+  const report = cleanUpExpanded(doc, id, cleanups);
+  for (const expansion of Array.from(doc.querySelectorAll('expansion'))) {
+    const before = expansion.previousSibling;
+    if (before?.nodeType === Node.TEXT_NODE && !before.textContent.trim()) before.remove();
+    expansion.remove();
+  }
+  return { text: e.serializeXmlDocument(doc, mei), report };
+} // tidyExpandedMei()
+
+// the encoding without its <expansion> elements, as text (when it cannot be parsed)
+function removeExpansionElements(mei) {
+  return mei.replace(/[ \t]*<expansion\b[^>]*?(?:\/>|>[\s\S]*?<\/expansion\s*>)[ \t]*\r?\n?/g, '');
+} // removeExpansionElements()
+
+// what is to be tidied in the expanded encoding, as chosen in the Expand tab
+function expandCleanupOptions() {
+  const options = {};
+  for (const name of expandCleanups) options[name] = !!panes.expand.cleanups?.[name]?.checked;
+  return options;
+} // expandCleanupOptions()
+
+/**
+ * What tidying the expanded encoding did, as entries of the result list
+ * @param {Object|null} report see cleanUpExpanded()
+ * @returns {Object[]}
+ */
+function cleanupEntries(report) {
+  if (!report) return [];
+  const entries = [];
+  const fill = (key, values) =>
+    Object.entries(values).reduce((text, [name, value]) => text.replace('{' + name + '}', value), t(key));
+  const measure = (n) =>
+    n ? ' &middot; ' + esc(t('meiToolboxExpandMeasureRange', 'm. {range}').replace('{range}', n)) : '';
+  const head = (name, id) => '<b>' + esc(name) + '</b>' + (id ? ' <code>#' + esc(id) + '</code>' : '');
+  for (const spanner of report.spanners) {
+    const removed = spanner.action === 'removed';
+    const key = {
+      adjusted: 'meiToolboxExpandSpannerAdjusted',
+      linked: 'meiToolboxExpandTieLinked',
+      linkedNext: 'meiToolboxExpandTieLinkedNext',
+    }[spanner.action];
+    entries.push({
+      xmlId: removed ? '' : spanner.id,
+      className: removed ? 'mtMuted' : '',
+      html:
+        head(spanner.name, spanner.id) +
+        ': ' +
+        esc(t(key || 'meiToolboxExpandSpannerRemoved')) +
+        measure(spanner.measure),
+    });
+  }
+  for (const directive of report.directives) {
+    entries.push({
+      className: 'mtMuted',
+      html:
+        head(directive.name) +
+        (directive.text ? ' “' + esc(directive.text) + '”' : '') +
+        ': ' +
+        esc(t('meiToolboxExpandDirectiveRemoved')) +
+        measure(directive.measure),
+    });
+  }
+  if (report.repeatSigns) {
+    entries.push({ html: esc(fill('meiToolboxExpandRepeatSignsRemoved', { count: report.repeatSigns })) });
+  }
+  if (report.endings) entries.push({ html: esc(fill('meiToolboxExpandEndingsChanged', { count: report.endings })) });
+  for (const part of report.verses) {
+    const values = { verses: part.numbers.join(', '), count: part.numbers.length, passes: part.passes };
+    entries.push({
+      xmlId: part.id,
+      className: part.distributed ? '' : 'mtWarning',
+      html:
+        (part.distributed ? '' : '&#9888; ') +
+        head(part.name, part.id) +
+        ': ' +
+        esc(fill(part.distributed ? 'meiToolboxExpandVersesDistributed' : 'meiToolboxExpandVersesMismatch', values)),
+    });
+  }
+  return entries;
+} // cleanupEntries()
+
+// the <expansion> elements of the encoding
+function encodedExpansions() {
+  return v.xmlDoc ? Array.from(v.xmlDoc.querySelectorAll('music expansion')) : [];
+} // encodedExpansions()
+
+// the target chosen in the Expand tab: 'notation' or 'encoding'
+function expandTarget() {
+  return panes.expand.content.querySelector('input[name="mtExpandTarget"]:checked')?.value || 'notation';
+} // expandTarget()
+
+/**
+ * The elements an expansion lists, in the order it lists them; an expansion listed
+ * in turn is replaced by what it lists.
+ * @param {Element} expansion
+ * @param {Set} seen expansions on the way here (an expansion listing itself is skipped)
+ * @returns {Element[]}
+ */
+function listedElements(expansion, seen = new Set()) {
+  if (seen.has(expansion)) return [];
+  seen.add(expansion);
+  const elements = [];
+  for (const ref of (expansion.getAttribute('plist') || '').split(/\s+/).filter(Boolean)) {
+    const element = expansion.ownerDocument.querySelector('[*|id="' + utils.rmHash(ref) + '"]');
+    if (!element) continue;
+    if (element.nodeName === 'expansion') elements.push(...listedElements(element, new Set(seen)));
+    else elements.push(element);
+  }
+  return elements;
+} // listedElements()
+
+/**
+ * What expanding with an expansion does: the parts in the order they are played,
+ * and the number of measures before and after.
+ * @param {string} id xml:id of an expansion of the encoding; empty for the one
+ * Verovio generates (known once the worker has answered, see requestGenerated())
+ * @returns {{parts: Object[], before: number, after: number} | null} null when
+ * there is no such expansion; a part is {id, name, label, repeated}
+ */
+function expansionPlan(id) {
+  const measures = (element) => element.querySelectorAll('measure').length;
+  const range = (element) => {
+    const ns = Array.from(element.querySelectorAll('measure')).map((m) => m.getAttribute('n') || '?');
+    if (ns.length === 0) return '';
+    return ns.length === 1 ? ns[0] : ns[0] + '–' + ns[ns.length - 1];
+  };
+  const seen = new Set();
+  const part = (element, partId) => {
+    const repeated = seen.has(partId);
+    seen.add(partId);
+    return { id: partId, name: element.nodeName, label: range(element), repeated };
+  };
+  if (id) {
+    const expansion = encodedExpansions().find((x) => x.getAttribute('xml:id') === id);
+    if (!expansion) return null;
+    const listed = listedElements(expansion);
+    const score = expansion.closest('score') || v.xmlDoc;
+    // Verovio removes the parts beside the expansion that it does not list
+    const beside = Array.from(expansion.parentElement.children).filter((c) => expansionParts.includes(c.nodeName));
+    const sum = (elements) => elements.reduce((n, element) => n + measures(element), 0);
+    const before = measures(score);
+    return {
+      parts: listed.map((element) => part(element, element.getAttribute('xml:id') || '')),
+      before,
+      after: before - sum(beside) + sum(listed),
+    };
+  }
+  if (!generated?.expansion || generated.text !== cm.getValue()) return null;
+  // the copies Verovio made carry xml:ids ending in -rendN; they stand in the
+  // expanded encoding in the order played
+  const parts = (generated.expansion.getAttribute('plist') || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((ref) => generated.doc.querySelector('[*|id="' + utils.rmHash(ref) + '"]'))
+    .filter(Boolean)
+    .map((element) => {
+      const first = element.querySelector('measure');
+      return part(element, first?.getAttribute('xml:id') || '');
+    });
+  return { parts, before: measures(v.xmlDoc), after: measures(generated.doc) };
+} // expansionPlan()
+
+// the parts of an expansion plan as entries of the result list
+function planEntries(plan) {
+  return plan.parts.map((part) => ({
+    xmlId: part.id,
+    html:
+      '<b>' +
+      esc(part.name) +
+      '</b>' +
+      (part.id ? ' <code>#' + esc(part.id) + '</code>' : '') +
+      (part.label ? ' &middot; ' + esc(t('meiToolboxExpandMeasureRange', 'm. {range}').replace('{range}', part.label)) : '') +
+      (part.repeated ? ' &middot; ' + esc(t('meiToolboxExpandRepeated', 'repeated')) : ''),
+  }));
+} // planEntries()
+
+/**
+ * Asks Verovio what it makes of an encoding without <expansion> element: it
+ * generates one for plain repeats. The answer is kept in `generated` for the text
+ * of the encoding it was asked for.
+ */
+function requestGenerated() {
+  const text = cm.getValue();
+  if (generated?.text === text || tkVersionNumber < 6.0) return;
+  generated = { text, pending: true, doc: null, expansion: null };
+  requestExpandedMei('', (mei) => {
+    if (generated?.text !== text) return; // the encoding has changed in the meantime
+    generated.pending = false;
+    if (mei) {
+      const doc = new DOMParser().parseFromString(mei, 'text/xml');
+      if (!doc.querySelector('parsererror')) {
+        generated.doc = doc;
+        generated.expansion = doc.querySelector('music expansion');
+      }
+    }
+    refreshExpandOptions();
+  });
+} // requestGenerated()
+
+// refreshes the Expand tab shortly, when it is the tab shown
+function scheduleExpandRefresh() {
+  clearTimeout(expandRefreshTimer);
+  expandRefreshTimer = setTimeout(() => {
+    if (panel && meiToolboxVisible() && activeTab === 'expand') refreshExpandOptions();
+  }, 600);
+} // scheduleExpandRefresh()
+
+/**
+ * Brings the Expand tab in line with the encoding: the expansions to choose from
+ * (or the one Verovio generates when the encoding has none), the order of the
+ * parts of the one chosen, and what can be done.
+ */
+function refreshExpandOptions() {
+  const p = panes.expand;
+  if (!p?.select) return;
+  v.loadXml(cm.getValue());
+  const expansions = dutils.generateExpansionList(v.xmlDoc, 'music', '').slice(1);
+  const encoded = expansions.length > 0;
+  // an expansion the notation is still expanded with, but that the encoding has lost
+  if (v.vrvOptions.expand && !expansions.some((x) => x[1] === v.vrvOptions.expand)) delete v.vrvOptions.expand;
+
+  const previous = p.select.value;
+  p.select.innerHTML = '';
+  if (encoded) {
+    expansions.forEach(([text, id]) => p.select.add(new Option(text, id)));
+    const wanted = [previous, v.vrvOptions.expand, v.expansionId].find((id) => id && expansions.some((x) => x[1] === id));
+    if (wanted) p.select.value = wanted;
+  } else {
+    p.select.add(new Option(t('meiToolboxExpandGenerated', 'Generated by Verovio'), ''));
+    requestGenerated();
+  }
+  p.select.disabled = !encoded;
+
+  const supported = tkVersionNumber >= 6.0;
+  const plan = supported ? expansionPlan(p.select.value) : null;
+  // the order of the parts, each a button leading to it in the encoding
+  p.order.innerHTML = '';
+  if (plan) {
+    plan.parts.forEach((part, i) => {
+      if (i > 0) p.order.append(el('span', 'mtExpandArrow', '→'));
+      const chip = el('button', 'mtExpandPart' + (part.repeated ? ' repeated' : ''), encoded ? part.id : part.label);
+      chip.title = part.name + (part.label ? ' · ' + t('meiToolboxExpandMeasureRange', 'm. {range}').replace('{range}', part.label) : '');
+      chip.addEventListener('click', () => {
+        utils.setCursorToId(cm, part.id);
+        cm.focus();
+      });
+      p.order.append(chip);
+    });
+    p.order.append(
+      el(
+        'span',
+        'mtExpandCount',
+        t('meiToolboxExpandMeasures', '{before} → {after} measures').replace('{before}', plan.before).replace('{after}', plan.after)
+      )
+    );
+  }
+  // what stands in the way, or what to know about a generated expansion
+  let note = '';
+  if (!supported) note = t('meiToolboxExpandNeedsVerovio6', 'Expanding needs Verovio 6.0.0 or later.');
+  else if (!encoded && generated?.pending) note = t('meiToolboxExpandWaiting');
+  else if (!encoded && !plan) note = t('meiToolboxExpandNoGenerated');
+  else if (!encoded) note = t('meiToolboxExpandGeneratedNote');
+  p.note.textContent = note;
+  p.note.style.display = note ? '' : 'none';
+  p.note.classList.toggle('mtWarningNote', supported && !encoded && !generated?.pending);
+
+  p.expandButton.disabled = !plan;
+  p.resetButton.disabled = !supported;
+  p.addButton.style.display = encoded ? 'none' : '';
+  p.addButton.disabled = !plan;
+  updateOptionsSummary('expand');
+} // refreshExpandOptions()
+
+/**
+ * Expanding rewrites the encoding as a whole, so the user confirms it in a prompt
+ * saying what will happen to it.
+ * @param {string} id xml:id of the expansion; empty for the one Verovio generates
+ * @param {Object} plan see expansionPlan()
+ * @param {Function} proceed called when confirmed
+ */
+function confirmExpandEncoding(id, plan, proceed) {
+  const what = id ? '<code>#' + esc(id) + '</code>' : esc(t('meiToolboxExpandGenerated', 'Generated by Verovio'));
+  const message = t('meiToolboxExpandConfirmation')
+    .replace('{expansion}', what)
+    .replace('{before}', plan.before)
+    .replace('{after}', plan.after)
+    .replace('{cleanup}', expandCleanupSummary())
+    .split('\n\n')
+    .map((paragraph) => '<p>' + paragraph + '</p>')
+    .join('');
+  v.showUserPrompt(
+    message,
+    [
+      { label: t('elementsToAttributesCancel', 'Cancel'), cancel: true, event: () => v.hideUserPrompt() },
+      {
+        label: t('meiToolboxExpandConfirm', 'Expand encoding'),
+        event: () => {
+          v.hideUserPrompt();
+          proceed();
+        },
+      },
+    ],
+    'warning'
+  );
+} // confirmExpandEncoding()
+
+// what will be tidied in the expanded encoding, as a sentence of the warning
+function expandCleanupSummary() {
+  const chosen = expandCleanups.filter((name) => panes.expand.cleanups?.[name]?.checked);
+  if (chosen.length === 0) return t('meiToolboxExpandCleanupNone');
+  return t('meiToolboxExpandCleanupSome').replace(
+    '{list}',
+    chosen.map((name) => t(langKeyOf(storageKey[expandCleanupKey(name)]))).join('; ')
+  );
+} // expandCleanupSummary()
 
 /**
  * Lyrics tab: takes the note, chord or syllable selected in the notation (or
@@ -1595,6 +2137,7 @@ function build() {
   buildPane('facsimile', buildFacsimileOptions);
   buildPane('reformat', buildReformatOptions);
   buildPane('transpose', buildTransposeOptions);
+  buildPane('expand', buildExpandOptions);
   buildPane('lyrics', buildLyricsOptions);
   applyAttributeOrder();
 
@@ -2239,6 +2782,92 @@ function buildTransposeOptions(content, p) {
 } // buildTransposeOptions()
 
 /**
+ * The Expand tab: the expansion to expand with, the order of its parts, whether the
+ * notation alone or the encoding too is expanded, and the buttons. What the select
+ * and the order show is filled in by refreshExpandOptions().
+ */
+function buildExpandOptions(content, p) {
+  const info = el('div', 'mtMethodNote');
+  info.dataset.lang = 'meiToolboxExpandInfo';
+  content.appendChild(info);
+
+  const group = el('div', 'mtOptionGroup mtStriped');
+  const row = el('label', 'mtOption mtRow');
+  const text = el('span');
+  text.dataset.lang = 'meiToolboxExpandSelect';
+  p.select = el('select');
+  p.select.id = 'mtExpandSelect';
+  p.select.addEventListener('change', refreshExpandOptions);
+  row.append(text, p.select);
+  p.order = el('div', 'mtOption mtExpandOrder');
+  group.append(row, p.order);
+  content.appendChild(group);
+
+  p.note = el('div', 'mtMethodNote');
+  content.appendChild(p.note);
+
+  // what is expanded: the notation alone, or the encoding too
+  const stored = load(storageKey.expandTarget, 'notation');
+  const targets = el('div', 'mtOptionGroup');
+  for (const [target, langKey] of Object.entries(expandTargets)) {
+    const label = el('label', 'mtOption mtChoice');
+    const radio = el('input');
+    radio.type = 'radio';
+    radio.name = 'mtExpandTarget';
+    radio.value = target;
+    radio.checked = target === (stored in expandTargets ? stored : 'notation');
+    radio.addEventListener('change', () => {
+      save(storageKey.expandTarget, target);
+      updateCleanups();
+      updateOptionsSummary('expand');
+    });
+    const name = el('span');
+    name.dataset.lang = langKey;
+    label.append(radio, name);
+    targets.appendChild(label);
+  }
+  content.appendChild(targets);
+
+  // what is tidied in the expanded encoding (expansion-cleanup.js)
+  const { body } = methodBlock(content, 'meiToolboxExpandCleanup');
+  const cleanupGroup = el('div', 'mtOptionGroup mtStriped');
+  p.cleanups = {};
+  for (const name of expandCleanups) {
+    const key = storageKey[expandCleanupKey(name)];
+    const label = el('label', 'mtOption mtRow');
+    const labelText = el('span');
+    labelText.dataset.lang = langKeyOf(key);
+    const checkbox = el('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = 'mtExpand-' + name;
+    checkbox.checked = load(key, 'true') === 'true';
+    checkbox.addEventListener('change', () => save(key, checkbox.checked));
+    label.append(labelText, checkbox);
+    cleanupGroup.appendChild(label);
+    p.cleanups[name] = checkbox;
+  }
+  body.appendChild(cleanupGroup);
+  // they apply to the encoding only: Verovio draws an expanded notation as it copies it
+  const updateCleanups = () => {
+    const off = expandTarget() !== 'encoding';
+    Object.values(p.cleanups).forEach((checkbox) => {
+      checkbox.disabled = off;
+      checkbox.parentElement.classList.toggle('disabled', off);
+    });
+  };
+  updateCleanups();
+
+  const buttons = actions([
+    { lang: 'meiToolboxExpandAdd', action: () => runAddExpansion() },
+    { lang: 'meiToolboxExpandReset', action: () => runExpand(true) },
+    { lang: 'meiToolboxExpandButton', action: () => runExpand(false) },
+  ]);
+  [p.addButton, p.resetButton, p.expandButton] = buttons.querySelectorAll('button');
+  content.appendChild(buttons);
+  p.lastAction = () => runExpand(false);
+} // buildExpandOptions()
+
+/**
  * The Lyrics tab: a text field for the lyrics of one verse of a staff, in the
  * plain-text syntax of lyrics.parseLyricsText(). Where the text belongs is said by
  * the scope line: it is set from the selection in the notation with a button, and
@@ -2531,6 +3160,7 @@ function selectTab(tab) {
   activeTab = tab;
   panel.querySelectorAll('.mtTab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   tabs.forEach((tb) => panes[tb].pane.classList.toggle('active', tb === tab));
+  if (tab === 'expand') refreshExpandOptions();
   hideAllOverflowContents(); // the tab may have been chosen from the overflow menu
   if (tab === 'lyrics') refreshLyrics('tab'); // the encoding may have changed meanwhile
   adjustTabOverflow(); // the active tab stays in the row, and is bold, thereby wider
@@ -2719,6 +3349,7 @@ function onEditorChanges() {
     if (!p.hasResults || tab === ownChangeTab || (running && tab === runTab)) continue;
     p.pane.classList.add('stale');
   }
+  scheduleExpandRefresh();
 } // onEditorChanges()
 
 // one-line description of the options, shown when the options are folded away
@@ -2764,6 +3395,11 @@ function updateOptionsSummary(tab) {
     case 'transpose':
       text = transposeSummary();
       break;
+    case 'expand': {
+      const option = p.select?.selectedOptions[0];
+      text = (option ? option.textContent.replace(/^[\u2502 ]+/, '') + ' \u00b7 ' : '') + t(expandTargets[expandTarget()]);
+      break;
+    }
     case 'lyrics':
       text = p.scope?.textContent || '';
       break;
@@ -3016,6 +3652,7 @@ function applyTexts() {
   panes.convert?.updateScope?.();
   panes.ids?.updateScope?.();
   panes.reformat?.updatePreview?.();
+  if (panes.expand?.select && activeTab === 'expand') refreshExpandOptions();
   if (panes.lyrics?.showScope) refreshLyrics('tab');
 } // applyTexts()
 

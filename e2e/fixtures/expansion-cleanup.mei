@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt>
+        <title>Expansion with verses, endings and a dal segno</title>
+      </titleStmt>
+      <pubStmt/>
+    </fileDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv xml:id="md">
+        <score xml:id="sc">
+          <scoreDef xml:id="sd">
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" meter.count="4" meter.unit="4"/>
+            </staffGrp>
+          </scoreDef>
+          <section xml:id="s0">
+            <expansion xml:id="exp" plist="#sA #e1 #sA #e2 #sB #sA #e2"/>
+            <section xml:id="sA">
+              <measure xml:id="m1" n="1" left="rptstart">
+                <staff n="1">
+                  <layer n="1">
+                    <note xml:id="n1" dur="1" pname="c" oct="4">
+                      <verse n="1">
+                        <syl>one</syl>
+                      </verse>
+                      <verse n="2">
+                        <syl>two</syl>
+                      </verse>
+                      <verse n="3">
+                        <syl>three</syl>
+                      </verse>
+                    </note>
+                  </layer>
+                </staff>
+                <repeatMark xml:id="rm1" func="segno" tstamp="1"/>
+              </measure>
+              <measure xml:id="m2" n="2">
+                <staff n="1">
+                  <layer n="1">
+                    <note xml:id="n2a" dur="2" pname="d" oct="4"/>
+                    <note xml:id="n2b" dur="2" pname="d" oct="4"/>
+                  </layer>
+                </staff>
+                <slur xml:id="sl1" startid="#n2b" endid="#n3"/>
+                <slur xml:id="sl2" startid="#n2b" endid="#n4"/>
+              </measure>
+            </section>
+            <ending xml:id="e1" n="1">
+              <measure xml:id="m3" n="3" right="rptend">
+                <staff n="1">
+                  <layer n="1">
+                    <note xml:id="n3" dur="1" pname="c" oct="4">
+                      <verse n="1">
+                        <syl>eins</syl>
+                      </verse>
+                    </note>
+                  </layer>
+                </staff>
+                <tie xml:id="t3" startid="#n3" tstamp2="0m+5"/>
+              </measure>
+            </ending>
+            <ending xml:id="e2" n="2">
+              <measure xml:id="m4" n="4">
+                <staff n="1">
+                  <layer n="1">
+                    <note xml:id="n4" dur="1" pname="d" oct="4">
+                      <verse n="2">
+                        <syl>zwei</syl>
+                      </verse>
+                      <verse n="3">
+                        <syl>drei</syl>
+                      </verse>
+                    </note>
+                  </layer>
+                </staff>
+                <tie xml:id="t4" tstamp="0" endid="#n4" staff="1"/>
+                <dir xml:id="d4" tstamp="1" place="above">Fine</dir>
+              </measure>
+            </ending>
+            <section xml:id="sB">
+              <measure xml:id="m5" n="5" right="end">
+                <staff n="1">
+                  <layer n="1">
+                    <note xml:id="n5" dur="1" pname="g" oct="4">
+                      <verse n="1">
+                        <syl>la</syl>
+                      </verse>
+                      <verse n="2">
+                        <syl>lu</syl>
+                      </verse>
+                    </note>
+                  </layer>
+                </staff>
+                <dir xml:id="d5a" tstamp="4" place="above">D.S. al Fine</dir>
+                <dir xml:id="d5b" tstamp="1" place="below">dolce</dir>
+              </measure>
+            </section>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

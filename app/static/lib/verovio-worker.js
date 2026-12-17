@@ -372,6 +372,36 @@ addEventListener(
           postError(result, 'reRenderMei', err);
         }
         break;
+      case 'expandMei': // the encoding as Verovio expands it, for the Expand tab of the MEI toolbox
+        // Loads the encoding with expandAlways (and the expansion asked for; without
+        // one, Verovio takes the first or generates one) and returns it as MEI. The
+        // toolkit is left with its own options and marked outdated, so that the next
+        // update loads the encoding as it is shown again.
+        try {
+          tk.setOptions({ ...tkOptions, expandAlways: true, expandNever: false, expand: result.expand || '' });
+          result.mei = tk.loadData(result.mei) ? tk.getMEI() : '';
+        } catch (err) {
+          console.info('VerovioWorker expandMei: ' + err);
+          result.mei = '';
+        }
+        try {
+          tk.setOptions({
+            ...tkOptions,
+            expandAlways: !!tkOptions.expandAlways,
+            expandNever: !!tkOptions.expandNever,
+            expand: tkOptions.expand || '',
+          });
+        } catch (err) {
+          console.info('VerovioWorker expandMei: ' + err);
+        }
+        // what Verovio logged belongs to this side load, not to the notation shown
+        result.log = [...pendingVerovioErrors, ...pendingVerovioWarnings].join('\n');
+        pendingVerovioErrors = [];
+        pendingVerovioWarnings = [];
+        loadDataInvoked = false;
+        result.toolkitDataOutdated = true;
+        result.cmd = 'expandedMei';
+        break;
       case 'navigatePage': // for a page turn during navigation
         try {
           // returns original message plus svg
