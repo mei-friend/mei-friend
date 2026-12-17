@@ -227,6 +227,10 @@ def proxy(url):
     # default to https if no protocol is provided
     if not url.startswith('http'):
         url = 'https://' + url
+    # https only: the user's token is attached below and must never be sent
+    # over an unencrypted connection
+    if not url.startswith('https://'):
+        return jsonify({'error': 'Only https URLs are allowed'}), 400
     if not is_allowed_domain(url):
         return jsonify({'error': 'Domain not allowed'}), 400
     if request.query_string:
