@@ -1,5 +1,6 @@
 import * as e from './editor.js';
 import * as dutils from './dom-utils.js';
+import { textFonts } from './defaults.js';
 
 const xmlIdString = /(?:xml:id=)(?:['"])(\S+?)(?:['"])/;
 const numberLikeString = /(?:n=)(?:['"])(\d+?)(?:['"])/;
@@ -980,3 +981,58 @@ export function isEmptyObject(obj) {
   }
   return true;
 } // isEmptyObject()
+
+// CSS descriptors of the text font style files, in the order of textFonts[].files
+const textFontStyles = [
+  { weight: 'normal', style: 'normal' },
+  { weight: 'normal', style: 'italic' },
+  { weight: 'bold', style: 'normal' },
+  { weight: 'bold', style: 'italic' },
+];
+const loadedTextFonts = new Set(); // text fonts made known to the page
+
+/**
+ * Makes a text font of the textFonts list known to the page, so that the
+ * browser draws the text of the notation in the font Verovio has laid it out
+ * with. Fonts that come with Verovio (no files) are left to the browser. The
+ * font files are fetched here on first use only.
+ * @param {string} fontName (e.g., 'Edwin')
+ */
+export function loadTextFont(fontName) {
+  const font = textFonts[fontName];
+  if (!font || !font.files || loadedTextFonts.has(fontName)) return;
+  loadedTextFonts.add(fontName);
+  font.files.forEach((file, i) => {
+    const url = encodeURI(`${root}fonts/text/${font.dir}/${file}`);
+    const face = new FontFace(fontName, `url("${url}")`, textFontStyles[i]);
+    document.fonts.add(face);
+    face.load().catch((err) => console.warn('Could not load text font ' + fontName + ': ', err));
+  });
+} // loadTextFont()
+
+/**
+ * Returns the @font-face rules of a text font with the font files embedded as
+ * data URLs, to make a downloaded SVG independent of mei-friend.
+ * @param {string} fontName (e.g., 'Edwin')
+ * @returns {Promise<string>} CSS, empty for fonts without files
+ */
+export async function textFontFaceCss(fontName) {
+  const font = textFonts[fontName];
+  if (!font || !font.files) return '';
+  let css = '';
+  for (let i = 0; i < font.files.length; i++) {
+    const file = font.files[i];
+    const response = await fetch(`${root}fonts/text/${font.dir}/${file}`);
+    if (!response.ok) throw new Error(file + ': HTTP ' + response.status);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = '';
+    for (let j = 0; j < bytes.length; j += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(j, j + 0x8000));
+    }
+    const format = file.endsWith('.otf') ? 'opentype' : 'truetype';
+    css +=
+      `@font-face {font-family: '${fontName}'; src: url(data:font/${file.split('.').pop()};base64,${btoa(binary)}) ` +
+      `format('${format}'); font-weight: ${textFontStyles[i].weight}; font-style: ${textFontStyles[i].style};}\n`;
+  }
+  return css;
+} // textFontFaceCss()

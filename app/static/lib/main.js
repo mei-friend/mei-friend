@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.7.2'; // version number
-export const versionDate = '4 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.7.3'; // version number
+export const versionDate = '14 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -102,7 +102,7 @@ import {
 } from './control-menu.js';
 import { arrowDown, arrowUp, clock, unverified, xCircleFill } from '../css/icons.js';
 import { keymap } from '../keymaps/default-keymap.js';
-import { setCursorToId, getChangelogUrl, toolkitVersionToDecimal } from './utils.js';
+import { setCursorToId, getChangelogUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
@@ -168,6 +168,7 @@ import {
   isSafari,
   supportedLanguages,
   supportedVerovioVersions,
+  textFontMinVerovioVersion,
   defaultValidatorEngine,
   schematronCompiledSchemas,
   schematronDelay,
@@ -1947,8 +1948,24 @@ export function requestMidiFromVrvWorker(requestTimemap = false) {
   vrvWorker.postMessage(message);
 } // requestMidiFromVrvWorker()
 
-function downloadSvg() {
-  let svg = document.getElementById('verovio-panel').innerHTML;
+async function downloadSvg() {
+  let panel = document.getElementById('verovio-panel');
+  // embed a selected text font that the reader of the SVG is unlikely to have
+  if (tkVersionNumber >= textFontMinVerovioVersion && v.vrvOptions.fontText) {
+    try {
+      const css = await textFontFaceCss(v.vrvOptions.fontText);
+      if (css) {
+        panel = panel.cloneNode(true);
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.setAttribute('type', 'text/css');
+        style.textContent = css;
+        panel.querySelector('svg')?.prepend(style);
+      }
+    } catch (err) {
+      console.warn('downloadSvg(): text font not embedded: ', err);
+    }
+  }
+  let svg = panel.innerHTML;
   let blob = new Blob([svg], {
     type: 'image/svg+xml',
   });
