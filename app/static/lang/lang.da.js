@@ -382,9 +382,9 @@ export const lang = {
       'Sangteksten til ét vers i et nodesystem som almindelig tekst. Tekstfeltet viser sangteksten fra startnoden; redigér, skriv eller indsæt den dér, så skriver »Anvend« den til noderne.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Én stavelse pr. node, for eksempel: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. En bindestreg forbinder stavelserne i et ord, et understregningstegn holder en stavelse over endnu en node, en stjerne lader en node stå uden stavelse. Stavelser i krøllede parenteser indeholder markup eller en elision og forbliver, som de er.',
+    text: 'Én stavelse pr. node, for eksempel: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. En bindestreg forbinder stavelserne i et ord, et understregningstegn sætter en forlængelsesstreg efter et ord; hver yderligere bindestreg eller understregningstegn holder stavelsen over endnu en node, med eller uden mellemrum imellem. En stjerne lader en node stå uden stavelse. Stavelser i krøllede parenteser indeholder markup eller en elision og forbliver, som de er.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Start ved den valgte node',
     description:

@@ -376,9 +376,9 @@ export const lang = {
       'Вокальний текст однієї строфи нотного стану у вигляді звичайного тексту. Текстове поле показує вокальний текст від початкової ноти; редагуйте, вводьте або вставляйте його там, а «Застосувати» запише його до нот.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Один склад на ноту, наприклад: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Дефіс з’єднує склади слова, знак підкреслення продовжує склад ще на одну ноту, зірочка залишає ноту без складу. Склади у фігурних дужках містять розмітку або елізію й залишаються без змін.',
+    text: 'Один склад на ноту, наприклад: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Дефіс з’єднує склади слова, знак підкреслення ставить лінію продовження після слова; кожен наступний дефіс чи знак підкреслення продовжує склад ще на одну ноту, з пробілами між ними чи без. Зірочка залишає ноту без складу. Склади у фігурних дужках містять розмітку або елізію й залишаються без змін.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Почати з вибраної ноти',
     description:

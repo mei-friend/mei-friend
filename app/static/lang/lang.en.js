@@ -408,9 +408,9 @@ export const lang = {
       'The lyrics of one verse of a staff as plain text. The text field shows the lyrics from the start note on; edit, type or paste them there, and Apply writes them to the notes.',
   },
   meiToolboxLyricsInfo: {
-    text: 'One syllable per note, such as: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. A hyphen joins the syllables of a word, an underscore holds a syllable for a further note, an asterisk leaves a note without a syllable. Syllables in braces hold markup or an elision and stay as they are.',
+    text: 'One syllable per note, such as: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. A hyphen joins the syllables of a word, an underscore draws an extender line after a word; each further hyphen or underscore holds the syllable over one more note, with or without spaces between them. An asterisk leaves a note without a syllable. Syllables in braces hold markup or an elision and stay as they are.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Start at selected note',
     description:

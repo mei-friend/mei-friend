@@ -383,9 +383,9 @@ export const lang = {
       'Der Liedtext einer Strophe einer Notenzeile als einfacher Text. Das Textfeld zeigt den Liedtext ab der Startnote; dort lässt er sich bearbeiten, eintippen oder einfügen, und „Anwenden“ schreibt ihn an die Noten.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Eine Silbe je Note, zum Beispiel: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Ein Bindestrich verbindet die Silben eines Wortes, ein Unterstrich hält eine Silbe über eine weitere Note, ein Sternchen lässt eine Note ohne Silbe. Silben in geschweiften Klammern enthalten Markup oder eine Elision und bleiben, wie sie sind.',
+    text: 'Eine Silbe je Note, zum Beispiel: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Ein Bindestrich verbindet die Silben eines Wortes, ein Unterstrich setzt nach einem Wort einen Verlängerungsstrich; jeder weitere Bindestrich oder Unterstrich hält die Silbe über eine weitere Note, mit oder ohne Leerzeichen dazwischen. Ein Sternchen lässt eine Note ohne Silbe. Silben in geschweiften Klammern enthalten Markup oder eine Elision und bleiben, wie sie sind.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Bei ausgewählter Note beginnen',
     description:

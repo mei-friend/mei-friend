@@ -378,9 +378,9 @@ export const lang = {
       'De liedtekst van één couplet van een notenbalk als platte tekst. Het tekstveld toont de liedtekst vanaf de beginnoot; bewerk, typ of plak de tekst daar, en “Toepassen” schrijft hem naar de noten.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Eén lettergreep per noot, bijvoorbeeld: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Een koppelteken verbindt de lettergrepen van een woord, een onderstrepingsteken houdt een lettergreep aan voor een volgende noot, een sterretje laat een noot zonder lettergreep. Lettergrepen tussen accolades bevatten markup of een elisie en blijven zoals ze zijn.',
+    text: 'Eén lettergreep per noot, bijvoorbeeld: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Een koppelteken verbindt de lettergrepen van een woord, een onderstrepingsteken zet een verlengingslijn na een woord; elk verder koppelteken of onderstrepingsteken houdt de lettergreep een noot langer aan, met of zonder spaties ertussen. Een sterretje laat een noot zonder lettergreep. Lettergrepen tussen accolades bevatten markup of een elisie en blijven zoals ze zijn.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Beginnen bij geselecteerde noot',
     description:

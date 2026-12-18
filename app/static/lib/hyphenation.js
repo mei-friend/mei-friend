@@ -329,7 +329,7 @@ const followingWord = /^[ \t]+([\p{L}\p{M}]+)/u;
  * Puts hyphens between the syllables of the words of a lyrics text, in the
  * plain-text syntax of lyrics.parseLyricsText(). It only ever adds hyphens:
  *  - a word that already has a hyphen is left as it is, also where it goes on
- *    after an underscore or an asterisk (fro- _ her), so that what the user
+ *    after further hyphens, underscores or an asterisk (fro - - her), so that what the user
  *    has divided or corrected stays, and a second run changes nothing;
  *  - underscores, asterisks, syllables in braces and words with a backslash
  *    are not touched;
@@ -388,13 +388,14 @@ export function hyphenateLyricsText(text, p, language = {}, from = 0, to = 0) {
     const stretch = text.slice(i, j);
     const inRange = all || (i < to && j > from);
     if (!/\p{L}/u.test(stretch)) {
-      // connectors and notes without a syllable, on their own: a hyphen leads on, the others
-      // leave things as they are (fro- _ her)
-      if (/^-+$/.test(stretch)) continuing = true;
+      // connectors and notes without a syllable, on their own: a run of connectors with a hyphen
+      // leads on, the others leave things as they are (fro - - her, fro- _ her)
+      if (/^[-_]*-[-_]*$/.test(stretch)) continuing = true;
       result.text += stretch;
     } else if (escaped || stretch.includes('-') || continuing) {
       if (inRange && !escaped && !continuing) result.kept++;
-      continuing = stretch.endsWith('-');
+      // a run of connectors at the end leads on where it has a hyphen (fro-_ her)
+      continuing = /-[-_]*$/.test(stretch);
       result.text += stretch;
     } else if (!inRange) {
       continuing = false;

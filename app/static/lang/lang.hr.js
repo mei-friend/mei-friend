@@ -377,9 +377,9 @@ export const lang = {
       'Pjevani tekst jedne kitice jednog crtovlja kao običan tekst. Tekstno polje prikazuje pjevani tekst od početne note nadalje; ondje ga uređujte, upisujte ili zalijepite, a „Primijeni“ ga upisuje na note.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Jedan slog po noti, na primjer: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Spojnica spaja slogove jedne riječi, donja crta produžuje slog na još jednu notu, zvjezdica ostavlja notu bez sloga. Slogovi u vitičastim zagradama sadrže oznake ili eliziju i ostaju kakvi jesu.',
+    text: 'Jedan slog po noti, na primjer: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Spojnica spaja slogove jedne riječi, donja crta iza riječi dodaje produžnu crtu; svaka daljnja spojnica ili donja crta zadržava slog još jednu notu, s razmacima između njih ili bez njih. Zvjezdica ostavlja notu bez sloga. Slogovi u vitičastim zagradama sadrže oznake ili eliziju i ostaju kakvi jesu.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Počni od odabrane note',
     description:

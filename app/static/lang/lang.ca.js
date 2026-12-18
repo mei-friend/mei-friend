@@ -384,9 +384,9 @@ export const lang = {
       'La lletra d’una estrofa d’un pentagrama com a text pla. El camp de text mostra la lletra a partir de la nota inicial; editeu-la, escriviu-la o enganxeu-la allà, i «Aplica» l’escriu a les notes.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Una síl·laba per nota, per exemple: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un guionet uneix les síl·labes d’una paraula, un guió baix manté una síl·laba durant una nota més, un asterisc deixa una nota sense síl·laba. Les síl·labes entre claus contenen marcatge o una elisió i es queden tal com són.',
+    text: 'Una síl·laba per nota, per exemple: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un guionet uneix les síl·labes d’una paraula, un guió baix traça una línia d’extensió després d’una paraula; cada guionet o guió baix addicional manté la síl·laba una nota més, amb espais entre ells o sense. Un asterisc deixa una nota sense síl·laba. Les síl·labes entre claus contenen marcatge o una elisió i es queden tal com són.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Comença a la nota seleccionada',
     description:

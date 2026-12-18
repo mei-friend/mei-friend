@@ -365,9 +365,9 @@ export const lang = {
       '以纯文本呈现一个谱表的一段歌词。文本框显示从起始音符开始的歌词；可在其中编辑、输入或粘贴，“应用”会将其写入音符。',
   },
   meiToolboxLyricsInfo: {
-    text: '每个音符一个音节，例如：In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil。连字符连接同一个词的各个音节，下划线让音节延续到下一个音符，星号让音符不带音节。花括号中的音节含有标记或省音，保持原样。',
+    text: '每个音符一个音节，例如：In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil。连字符连接同一个词的各个音节，下划线在词后画一条延长线；每多一个连字符或下划线，音节就再延续一个音符，中间有无空格均可。星号让音符不带音节。花括号中的音节含有标记或省音，保持原样。',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: '从所选音符开始',
     description:

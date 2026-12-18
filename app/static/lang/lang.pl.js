@@ -385,9 +385,9 @@ export const lang = {
       'Tekst słowny jednej zwrotki na jednej pięciolinii jako zwykły tekst. Pole tekstowe pokazuje tekst słowny od nuty początkowej; edytuj go, wpisz lub wklej tam, a „Zastosuj” zapisze go przy nutach.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Jedna sylaba na nutę, na przykład: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Łącznik łączy sylaby wyrazu, podkreślnik przedłuża sylabę na kolejną nutę, gwiazdka pozostawia nutę bez sylaby. Sylaby w nawiasach klamrowych zawierają znaczniki lub elizję i pozostają bez zmian.',
+    text: 'Jedna sylaba na nutę, na przykład: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Łącznik łączy sylaby wyrazu, podkreślnik dodaje linię przedłużającą po wyrazie; każdy kolejny łącznik lub podkreślnik przedłuża sylabę o jeszcze jedną nutę, ze spacjami między nimi lub bez. Gwiazdka pozostawia nutę bez sylaby. Sylaby w nawiasach klamrowych zawierają znaczniki lub elizję i pozostają bez zmian.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Zacznij od zaznaczonej nuty',
     description:

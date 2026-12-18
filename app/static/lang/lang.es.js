@@ -381,9 +381,9 @@ export const lang = {
       'La letra de una estrofa de un pentagrama, como texto sin formato. El campo de texto muestra la letra a partir de la nota inicial; edítela, escríbala o péguela allí, y «Aplicar» la escribe en las notas.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Una sílaba por nota, por ejemplo: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un guion une las sílabas de una palabra, un guion bajo prolonga una sílaba una nota más, un asterisco deja una nota sin sílaba. Las sílabas entre llaves contienen marcado o una sinalefa y se quedan como están.',
+    text: 'Una sílaba por nota, por ejemplo: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un guion une las sílabas de una palabra, un guion bajo traza una línea de extensión tras una palabra; cada guion o guion bajo adicional prolonga la sílaba una nota más, con o sin espacios entre ellos. Un asterisco deja una nota sin sílaba. Las sílabas entre llaves contienen marcado o una sinalefa y se quedan como están.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Empezar en la nota seleccionada',
     description:

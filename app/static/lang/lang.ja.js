@@ -366,9 +366,9 @@ export const lang = {
       '1 つの譜表の、歌詞 1 番分をプレーンテキストで表します。テキスト欄には開始音符以降の歌詞が表示されます。そこで編集、入力、または貼り付けを行い、「適用」で音符に書き込みます。',
   },
   meiToolboxLyricsInfo: {
-    text: '音符 1 つにつき 1 音節で書きます（例: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil）。ハイフンは単語の音節をつなぎ、アンダースコアは音節を次の音符まで延ばし、アスタリスクは音符を音節なしにします。波括弧内の音節はマークアップまたはエリジオンを含み、そのまま保たれます。',
+    text: '音符 1 つにつき 1 音節で書きます（例: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil）。ハイフンは単語の音節をつなぎ、アンダースコアは単語の後に延長線を引きます。ハイフンまたはアンダースコアを 1 つ増やすごとに、音節がさらに 1 つの音符に延びます（間のスペースの有無は問いません）。アスタリスクは音符を音節なしにします。波括弧内の音節はマークアップまたはエリジオンを含み、そのまま保たれます。',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: '選択した音符から開始',
     description:

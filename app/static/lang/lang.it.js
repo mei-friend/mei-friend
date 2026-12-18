@@ -385,9 +385,9 @@ export const lang = {
       'Il testo cantato di una strofa di un pentagramma, come testo semplice. Il campo di testo mostra il testo cantato a partire dalla nota iniziale; modificalo, digitalo o incollalo lì, e «Applica» lo scrive sulle note.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Una sillaba per nota, ad esempio: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un trattino unisce le sillabe di una parola, un trattino basso prolunga una sillaba su una nota in più, un asterisco lascia una nota senza sillaba. Le sillabe tra parentesi graffe contengono markup o un’elisione e restano come sono.',
+    text: 'Una sillaba per nota, ad esempio: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un trattino unisce le sillabe di una parola, un trattino basso traccia una linea di estensione dopo una parola; ogni trattino o trattino basso in più prolunga la sillaba su un’altra nota, con o senza spazi tra loro. Un asterisco lascia una nota senza sillaba. Le sillabe tra parentesi graffe contengono markup o un’elisione e restano come sono.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Inizia dalla nota selezionata',
     description:

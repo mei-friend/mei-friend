@@ -384,9 +384,9 @@ export const lang = {
       'Les paroles d’une strophe d’une portée, sous forme de texte brut. Le champ de texte affiche les paroles à partir de la note de départ ; modifiez-les, saisissez-les ou collez-les dans ce champ, et « Appliquer » les écrit sur les notes.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Une syllabe par note, par exemple : In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un trait d’union relie les syllabes d’un mot, un tiret bas prolonge une syllabe sur une note de plus, un astérisque laisse une note sans syllabe. Les syllabes entre accolades contiennent du balisage ou une élision et restent telles quelles.',
+    text: 'Une syllabe par note, par exemple : In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un trait d’union relie les syllabes d’un mot, un tiret bas trace une ligne d’extension après un mot ; chaque trait d’union ou tiret bas supplémentaire prolonge la syllabe sur une note de plus, avec ou sans espaces entre eux. Un astérisque laisse une note sans syllabe. Les syllabes entre accolades contiennent du balisage ou une élision et restent telles quelles.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Commencer à la note sélectionnée',
     description:
