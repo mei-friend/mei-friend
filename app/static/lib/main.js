@@ -102,7 +102,7 @@ import {
 } from './control-menu.js';
 import { arrowDown, arrowUp, clock, unverified, xCircleFill } from '../css/icons.js';
 import { keymap } from '../keymaps/default-keymap.js';
-import { setCursorToId, getChangelogUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
+import { setCursorToId, getChangelogUrl, getDocsUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
@@ -776,6 +776,10 @@ async function completeInitialLoad() {
   const changeLogUrl = getChangelogUrl();
   const showChangeLogLink = document.getElementById('showChangelog');
   if (showChangeLogLink) showChangeLogLink.setAttribute('href', changeLogUrl);
+
+  // links to the documentation pages of the same environment
+  document.getElementById('goToHelpPage')?.setAttribute('href', getDocsUrl());
+  document.getElementById('goToCheatSheet')?.setAttribute('href', getDocsUrl('cheatsheet/'));
 
   cm = CodeMirror.fromTextArea(document.getElementById('editor'), defaultCodeMirrorOptions);
   CodeMirror.normalizeKeyMap();
@@ -2338,7 +2342,7 @@ export let cmd = {
     // now modify last slash to navigate to /logout
     window.location.replace(url.substring(0, url.lastIndexOf('/')) + '/logout');
   },
-  openHelp: () => window.open(`https://mei-friend.github.io/`, '_blank'),
+  openHelp: () => window.open(getDocsUrl(), '_blank'),
   consultGuidelines: () => consultGuidelines(),
   escapeKeyPressed: () => {
     // hide any control bar overflow content menus
