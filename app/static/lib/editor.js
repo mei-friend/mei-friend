@@ -2986,6 +2986,97 @@ function findElementRange(cm, nodeName, xmlIdCheck, from = null) {
   return { from: tag.from, to: closeTag.to() };
 } // findElementRange()
 
+/**
+ * Writes the expansion Verovio generates for an encoding without one into the
+ * encoding, without repeating anything: the <expansion> element, and the sections
+ * Verovio wraps the repeated measures in, as its @plist points to them. Only these
+ * tags are inserted; the rest of the encoding stays as it is written.
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @param {Document} expandedDoc the encoding as Verovio expands it (expandAlways)
+ * @returns {{expansionId: string, plist: string[], sections: string[]} | {error: string}}
+ * error is 'none' (Verovio generated no expansion), 'mismatch' (its sections cannot
+ * be told apart in the encoding) or 'ids' (an element needed to place them has no xml:id)
+ */
+export function addGeneratedExpansion(v, cm, expandedDoc) {
+  const byId = (doc, id) => (id ? doc.querySelector('[*|id="' + id + '"]') : null);
+  const idOf = (element) => element?.getAttribute('xml:id') || '';
+  const expansion = expandedDoc.querySelector('music expansion');
+  if (!expansion) return { error: 'none' };
+  const parent = byId(v.xmlDoc, idOf(expansion.parentElement));
+  if (!parent) return { error: 'mismatch' };
+
+  // Walk the children of the expanded parent alongside those of the encoded one:
+  // a section the encoding does not know wraps as many of the encoded children as
+  // it has itself, its copies (xml:id ending in -rendN) stand for none of them.
+  const children = Array.from(parent.children);
+  const wrappers = []; // {verovioId, first, last, next}
+  let i = 0;
+  for (const child of expansion.parentElement.children) {
+    if (child.nodeName === 'expansion') continue;
+    const id = idOf(child);
+    if (id && idOf(children[i]) === id) {
+      i++;
+    } else if (/-rend\d+$/.test(id) && !byId(v.xmlDoc, id)) {
+      continue;
+    } else if (child.nodeName === 'section' && !byId(v.xmlDoc, id)) {
+      const count = child.children.length;
+      if (count === 0 || i + count > children.length) return { error: 'mismatch' };
+      wrappers.push({ verovioId: id, first: children[i], last: children[i + count - 1], next: children[i + count] });
+      i += count;
+    } else {
+      i++; // an element without xml:id, which Verovio gave one
+    }
+  }
+  if (i !== children.length || wrappers.length === 0) return { error: 'mismatch' };
+
+  // where the tags go in the editor, found before anything is changed
+  const idCheck = (id) => `(\\s+?)([^>]*?)(?:xml:id=["']` + id + `['"])`;
+  const startTag = (element) =>
+    idOf(element) ? findStartTagRange(cm, element.nodeName, idCheck(idOf(element))) : null;
+  const parentTag = startTag(parent);
+  if (!parentTag || parentTag.selfClosing) return { error: 'ids' };
+  const newIds = new Map(); // xml:id Verovio gave a section -> the one it gets in the encoding
+  const insertions = []; // {pos, text}
+  for (const w of wrappers) {
+    const first = startTag(w.first);
+    // the section ends before the element following it, or after its last element
+    const next = w.next ? startTag(w.next) : null;
+    const last =
+      next || !idOf(w.last) ? null : findElementRange(cm, w.last.nodeName, idCheck(idOf(w.last)), first?.from);
+    if (!first || (!next && !last)) return { error: 'ids' };
+    const id = utils.generateXmlId('section', v.xmlIdStyle);
+    newIds.set(w.verovioId, id);
+    insertions.push({ pos: first.from, text: '<section xml:id="' + id + '">\n' });
+    insertions.push(next ? { pos: next.from, text: '</section>\n' } : { pos: last.to, text: '\n</section>' });
+  }
+  const plist = (expansion.getAttribute('plist') || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((ref) => newIds.get(utils.rmHash(ref)) || utils.rmHash(ref));
+  const expansionId = utils.generateXmlId('expansion', v.xmlIdStyle);
+  insertions.push({
+    pos: parentTag.to,
+    text: '\n<expansion xml:id="' + expansionId + '" plist="' + plist.map((id) => '#' + id).join(' ') + '"/>',
+  });
+
+  withSingleUndoStep(cm, () => {
+    v.allowCursorActivity = false;
+    cm.blockChanges = true;
+    // from the end of the encoding backwards, so that the positions found stay valid
+    insertions.sort((a, b) => b.pos.line - a.pos.line || b.pos.ch - a.pos.ch);
+    const lastLine = insertions[0].pos.line + insertions.length;
+    cm.operation(() => {
+      insertions.forEach((insertion) => cm.replaceRange(insertion.text, insertion.pos));
+      for (let l = parentTag.from.line; l <= Math.min(lastLine, cm.lastLine()); l++) cm.indentLine(l, 'smart');
+    });
+    cm.blockChanges = false;
+    v.allowCursorActivity = true;
+  });
+  handleEditorChanges();
+  return { expansionId, plist, sections: Array.from(newIds.values()) };
+} // addGeneratedExpansion()
+
 // ############################################################################
 // # (mostly) private functions                                               #
 // ############################################################################
