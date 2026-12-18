@@ -884,6 +884,19 @@ export function flattenArrayToUniques(inputArray) {
 }
 
 /**
+ * Returns the URL of a page of the documentation at mei-friend.github.io that
+ * belongs to the current environment: the pages of develop, staging and testing
+ * are in a sub-folder of that name, those of production at the root.
+ * @param {string} [path] page below the root of the documentation, e.g. 'about/'
+ * @returns {string} URL of the documentation page
+ */
+export function getDocsUrl(path = '') {
+  const root = 'https://mei-friend.github.io/';
+  const folder = ['develop', 'staging', 'testing'].includes(env) ? env + '/' : '';
+  return root + folder + path;
+} // getDocsUrl()
+
+/**
  * Returns the URL of the current environment's changelog
  * @returns {string} URL of the current environment's changelog
  */

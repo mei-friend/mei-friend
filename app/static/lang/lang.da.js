@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -23,7 +23,7 @@ export const lang = {
       <p>
         mei-friend er en editor for <a href="https://music-encoding.org" target="_blank">musik kodninger</a>, hostet på
         <a href="https://mdw.ac.at" target="_blank">mdw &ndash; Universität für Musik und darstellende Kunst Wien</a>.
-        Se venligst vores <a href="https://mei-friend.github.io" target="_blank">omfattende dokumentation</a> for
+        Se venligst vores <a href="${getDocsUrl()}" target="_blank">omfattende dokumentation</a> for
         yderligere information.
       </p>
       <p>
@@ -66,7 +66,7 @@ export const lang = {
         &ndash; Wiener Klangstil på mdw &ndash; Universität für Musik und darstellende Kunst Wien, og er licenseret under
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank">GNU Affero General Public License v3.0</a>.
         Se venligst vores
-        <a href="https://mei-friend.github.io/about/" target="_blank">anerkendelsesside</a> for yderligere
+        <a href="${getDocsUrl('about/')}" target="_blank">anerkendelsesside</a> for yderligere
         information om bidragsydere og de open-source komponenter, der genbruges inden for vores projekt. Vi takker vores
         kolleger for deres bidrag og vejledning.
       </p>
@@ -382,9 +382,9 @@ export const lang = {
       'Sangteksten til ét vers i et nodesystem som almindelig tekst. Tekstfeltet viser sangteksten fra startnoden; redigér, skriv eller indsæt den dér, så skriver »Anvend« den til noderne.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Én stavelse pr. node, for eksempel: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. En bindestreg forbinder stavelserne i et ord, et understregningstegn holder en stavelse over endnu en node, en stjerne lader en node stå uden stavelse. Stavelser i krøllede parenteser indeholder markup eller en elision og forbliver, som de er.',
+    text: 'Én stavelse pr. node, for eksempel: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. En bindestreg forbinder stavelserne i et ord, et understregningstegn sætter en forlængelsesstreg efter et ord; hver yderligere bindestreg eller understregningstegn holder stavelsen over endnu en node, med eller uden mellemrum imellem. En stjerne lader en node stå uden stavelse. Stavelser i krøllede parenteser indeholder markup eller en elision og forbliver, som de er.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Start ved den valgte node',
     description:

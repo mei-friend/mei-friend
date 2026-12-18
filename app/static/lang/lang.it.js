@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Schermata iniziale
@@ -23,7 +23,7 @@ export const lang = {
       <p>
         mei-friend è un editor per le <a href="https://music-encoding.org" target="_blank">codifiche musicali</a>, ospitato presso
         l'<a href="https://mdw.ac.at" target="_blank">Università di Musica e Arti dello Spettacolo di Vienna</a>. Si prega
-        di consultare la nostra <a href="https://mei-friend.github.io" target="_blank">documentazione completa</a> per ulteriori
+        di consultare la nostra <a href="${getDocsUrl()}" target="_blank">documentazione completa</a> per ulteriori
         informazioni.
       </p>
       <p>
@@ -68,7 +68,7 @@ export const lang = {
         Musicale - Wiener Klangstil dell'Università di Musica e Arti dello Spettacolo di Vienna ed è distribuito con licenza
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >GNU Affero General Public License v3.0</a
-        >. Si prega di consultare la nostra <a href="https://mei-friend.github.io/about/" target="_blank">pagina di
+        >. Si prega di consultare la nostra <a href="${getDocsUrl('about/')}" target="_blank">pagina di
         riconoscimenti</a> per ulteriori informazioni sui contributori e sui componenti open source riutilizzati nel nostro
         progetto. Ringraziamo i nostri colleghi per il loro contributo e la loro guida.
       </p>
@@ -385,9 +385,9 @@ export const lang = {
       'Il testo cantato di una strofa di un pentagramma, come testo semplice. Il campo di testo mostra il testo cantato a partire dalla nota iniziale; modificalo, digitalo o incollalo lì, e «Applica» lo scrive sulle note.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Una sillaba per nota, ad esempio: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un trattino unisce le sillabe di una parola, un trattino basso prolunga una sillaba su una nota in più, un asterisco lascia una nota senza sillaba. Le sillabe tra parentesi graffe contengono markup o un’elisione e restano come sono.',
+    text: 'Una sillaba per nota, ad esempio: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un trattino unisce le sillabe di una parola, un trattino basso traccia una linea di estensione dopo una parola; ogni trattino o trattino basso in più prolunga la sillaba su un’altra nota, con o senza spazi tra loro. Un asterisco lascia una nota senza sillaba. Le sillabe tra parentesi graffe contengono markup o un’elisione e restano come sono.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Inizia dalla nota selezionata',
     description:

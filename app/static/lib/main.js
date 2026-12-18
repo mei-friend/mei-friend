@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.8.0'; // version number
-export const versionDate = '17 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.8.1'; // version number
+export const versionDate = '18 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -102,7 +102,7 @@ import {
 } from './control-menu.js';
 import { arrowDown, arrowUp, clock, unverified, xCircleFill } from '../css/icons.js';
 import { keymap } from '../keymaps/default-keymap.js';
-import { setCursorToId, getChangelogUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
+import { setCursorToId, getChangelogUrl, getDocsUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
@@ -776,6 +776,10 @@ async function completeInitialLoad() {
   const changeLogUrl = getChangelogUrl();
   const showChangeLogLink = document.getElementById('showChangelog');
   if (showChangeLogLink) showChangeLogLink.setAttribute('href', changeLogUrl);
+
+  // links to the documentation pages of the same environment
+  document.getElementById('goToHelpPage')?.setAttribute('href', getDocsUrl());
+  document.getElementById('goToCheatSheet')?.setAttribute('href', getDocsUrl('cheatsheet/'));
 
   cm = CodeMirror.fromTextArea(document.getElementById('editor'), defaultCodeMirrorOptions);
   CodeMirror.normalizeKeyMap();
@@ -2338,7 +2342,7 @@ export let cmd = {
     // now modify last slash to navigate to /logout
     window.location.replace(url.substring(0, url.lastIndexOf('/')) + '/logout');
   },
-  openHelp: () => window.open(`https://mei-friend.github.io/`, '_blank'),
+  openHelp: () => window.open(getDocsUrl(), '_blank'),
   consultGuidelines: () => consultGuidelines(),
   escapeKeyPressed: () => {
     // hide any control bar overflow content menus

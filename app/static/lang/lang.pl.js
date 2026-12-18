@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Ekran powitalny
@@ -24,7 +24,7 @@ export const lang = {
       <p>
         mei-friend to edytor dla <a href="https://music-encoding.org" target="_blank">kodowań muzycznych</a>, hostowany na
         <a href="https://mdw.ac.at" target="_blank">Uniwersytecie Muzycznym i Sztuk Widowiskowych w Wiedniu</a>. 
-        Prosimy o zapoznanie się z naszą <a href="https://mei-friend.github.io" target="_blank">rozszerzoną dokumentacją</a> 
+        Prosimy o zapoznanie się z naszą <a href="${getDocsUrl()}" target="_blank">rozszerzoną dokumentacją</a> 
         dla dalszych informacji.
       </p>
       <p>
@@ -68,7 +68,7 @@ export const lang = {
         Wiener Klangstil na Uniwersytecie Muzycznym i Sztuk Widowiskowych w Wiedniu i jest licencjonowany na
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >licencji GNU Affero General Public License v3.0</a
-        >. Proszę o konsultację naszej <a href="https://mei-friend.github.io/about/" target="_blank">strony podziękowań</a>
+        >. Proszę o konsultację naszej <a href="${getDocsUrl('about/')}" target="_blank">strony podziękowań</a>
         dla dalszych informacji o współtwórcach i komponentach open source używanych w naszym projekcie. Dziękujemy naszym
         kolegom za ich wkład i wsparcie.
       </p>
@@ -385,9 +385,9 @@ export const lang = {
       'Tekst słowny jednej zwrotki na jednej pięciolinii jako zwykły tekst. Pole tekstowe pokazuje tekst słowny od nuty początkowej; edytuj go, wpisz lub wklej tam, a „Zastosuj” zapisze go przy nutach.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Jedna sylaba na nutę, na przykład: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Łącznik łączy sylaby wyrazu, podkreślnik przedłuża sylabę na kolejną nutę, gwiazdka pozostawia nutę bez sylaby. Sylaby w nawiasach klamrowych zawierają znaczniki lub elizję i pozostają bez zmian.',
+    text: 'Jedna sylaba na nutę, na przykład: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Łącznik łączy sylaby wyrazu, podkreślnik dodaje linię przedłużającą po wyrazie; każdy kolejny łącznik lub podkreślnik przedłuża sylabę o jeszcze jedną nutę, ze spacjami między nimi lub bez. Gwiazdka pozostawia nutę bez sylaby. Sylaby w nawiasach klamrowych zawierają znaczniki lub elizję i pozostają bez zmian.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Zacznij od zaznaczonej nuty',
     description:

@@ -274,19 +274,21 @@ function adjacentSyllable(host, n, dir) {
  * Parses plain-text lyrics into tokens, one per host: syllables
  * ({text, connector}) and skipped hosts ({skip: true}).
  *
- *   Ky-ri-e_ _ e-le-i-son
+ *   Ky-ri-e__ e--le-i-son
  *
  * - Whitespace separates words; a hyphen separates the syllables of a word.
- * - An underscore after a syllable gives it an extender; every further
- *   underscore, attached or on its own, is a host without a syllable.
- * - A hyphen on its own continues the word across a host without a syllable.
- * - LilyPond's ' -- ' (hyphen) and ' __ ' (extender) are accepted; they stand
- *   for the connector alone and not for a host.
+ * - An underscore after a syllable gives it an extender.
+ * - Hyphens and underscores count: the first is the connector, every further
+ *   one a host without a syllable, a skipped note within a word (glo--ri-a) or
+ *   a held note at its end (e__). Whitespace among them does not matter:
+ *   'glo - - ri-a' is 'glo--ri-a'. A run of both is a hyphen where it has one.
+ * - Hyphens and underscores that follow no syllable (at the start, or after an
+ *   asterisk) are each a host without a syllable.
  * - An asterisk is a host without a syllable that leaves the syllable before it
- *   as it is (an underscore on its own would give that one an extender).
+ *   as it is.
  * - Braces hold a syllable that cannot be written as plain text (one with
  *   markup, an elision of several syl elements, an empty syl), as
- *   lyricsToText() writes it: '{glo ria}', with a hyphen or underscore after
+ *   lyricsToText() writes it: '{glo ria}', with hyphens or underscores after
  *   the closing brace for its connector. The token is marked as protected.
  * - A backslash takes the next character literally: '\-', '\_', '\*', '\{',
  *   '\ ', '\\'. Non-breaking spaces stay inside a syllable.
@@ -303,10 +305,7 @@ export function parseLyricsText(text, options = {}) {
     tokens.push(token);
   };
   const isSpace = (c) => c === ' ' || c === '\t' || c === '\n' || c === '\r';
-  const lastSyllable = () => {
-    for (let k = tokens.length - 1; k >= 0; k--) if (!tokens[k].skip) return tokens[k];
-    return null;
-  };
+  const isConnector = (c) => c === '-' || c === '_';
   // the index of the brace that closes the one at `from`, or -1
   const closingBrace = (from) => {
     for (let k = from + 1; k < text.length; k++) {
@@ -338,27 +337,24 @@ export function parseLyricsText(text, options = {}) {
     } else if (c === '{' && !buffer && closingBrace(i) > 0) {
       const close = closingBrace(i);
       const token = { text: text.slice(i + 1, close).replace(/\\(.)/gs, '$1'), connector: 'none', protected: true };
-      const at = i;
+      add(token, i);
       i = close + 1;
-      if (text[i] === '-' || text[i] === '_') token.connector = text[i++] === '-' ? 'hyphen' : 'extender';
-      add(token, at);
-    } else if ((c === '-' || c === '_') && buffer) {
-      flush(c === '-' ? 'hyphen' : 'extender');
-      i++;
-    } else if (c === '-' || c === '_') {
-      // a run of connector characters that does not follow syllable text directly
+    } else if (isConnector(c)) {
+      // a run of hyphens and underscores, whitespace among them included
+      flush('none');
+      const run = []; // where each of its characters is
       let j = i;
-      while (j < text.length && text[j] === c) j++;
-      const standalone = (i === 0 || isSpace(text[i - 1])) && (j === text.length || isSpace(text[j]));
-      const lilyPond = standalone && j - i === 2;
-      const last = lastSyllable();
-      if (c === '-') {
-        if (last) last.connector = 'hyphen';
-        if (standalone && !lilyPond) add({ skip: true }, i);
-      } else {
-        if (last && last.connector === 'none') last.connector = 'extender';
-        if (!lilyPond) for (let k = i; k < j; k++) add({ skip: true }, k);
+      while (j < text.length && (isConnector(text[j]) || isSpace(text[j]))) {
+        if (isConnector(text[j])) run.push(j);
+        j++;
       }
+      const last = tokens[tokens.length - 1];
+      let first = 0; // the first character that stands for a host
+      if (last && !last.skip) {
+        last.connector = run.some((k) => text[k] === '-') ? 'hyphen' : 'extender';
+        first = 1;
+      }
+      for (let k = first; k < run.length; k++) add({ skip: true }, run[k]);
       i = j;
     } else {
       if (!buffer) bufferAt = i;
@@ -870,10 +866,11 @@ export function lyricSlots(xmlDoc, hostId, n = '1', options = {}) {
 /**
  * Reads the lyrics of a stretch of a lyric line out as plain text, in the
  * syntax of parseLyricsText(), with a new line of text after every rest.
- * A host without a syllable is written as '_' where a hyphen or an extender
- * leads to it, and as '*' elsewhere: an underscore would give a syllable
- * without connector an extender when the text is written back. Hosts without
- * a syllable at the end of the stretch are left out.
+ * A host without a syllable is written as a further '-' or '_' of the syllable
+ * whose hyphen or extender leads to it (glo--ri-a, e__), and as '*'
+ * elsewhere: an underscore would give a syllable without connector an
+ * extender when the text is written back. Hosts without a syllable at the end
+ * of the stretch are left out.
  * @param {Document} xmlDoc
  * @param {string} hostId xml:id of the start host
  * @param {string} n verse number
@@ -903,9 +900,11 @@ export function lyricsToText(xmlDoc, hostId, n = '1', options = {}) {
     if (slot.afterRest) leading = null;
     const syllable = readSyllable(slot.host, n);
     let part;
+    let joined = false; // a further hyphen or underscore of the syllable before
     if (!syllable.exists) {
-      part = leading === 'hyphen' || leading === 'extender' ? '_' : '*';
-      if (part === '*') leading = null;
+      joined = leading === 'hyphen' || leading === 'extender';
+      part = joined ? connectorCharacter[leading] : '*';
+      if (!joined) leading = null;
     } else {
       if (isProtected(syllable)) {
         part = '{' + syllable.text.replace(/[\\}]/g, '\\$&') + '}';
@@ -920,15 +919,18 @@ export function lyricsToText(xmlDoc, hostId, n = '1', options = {}) {
     parts.push({
       part: part,
       blank: !syllable.exists,
+      joined: joined,
       newLine: slot.afterRest,
-      hyphen: syllable.exists && syllable.connector === 'hyphen',
+      hyphen: leading === 'hyphen',
     });
   }
   while (parts.length > 0 && parts[parts.length - 1].blank) parts.pop();
-  // the syllables of a word are written together, as in 'Ky-ri-e'
+  // the syllables of a word are written together, as in 'Ky-ri-e' or 'glo--ri-a', and a syllable
+  // with the hyphens or underscores that hold it, as in 'e__'
   const separator = (p, i) => {
     if (i === 0) return '';
     if (p.newLine) return '\n';
+    if (p.joined) return '';
     return parts[i - 1].hyphen && !p.blank ? '' : ' ';
   };
   result.text = parts.map((p, i) => separator(p, i) + p.part).join('');

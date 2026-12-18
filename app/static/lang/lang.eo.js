@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -23,7 +23,7 @@ export const lang = {
     <p>
       mei-friend estas redaktanto por <a href="https://music-encoding.org" target="_blank">muzikaj kodadoj</a>, gastigita ĉe
       <a href="https://mdw.ac.at" target="_blank">mdw &ndash; Universitato de Muziko kaj Prezentartoj de Vieno</a>. 
-      Bonvolu konsulti nian <a href="https://mei-friend.github.io" target="_blank">ampleksan dokumentadon</a> por 
+      Bonvolu konsulti nian <a href="${getDocsUrl()}" target="_blank">ampleksan dokumentadon</a> por 
       pliaj informoj.
     </p>
     <p>
@@ -65,7 +65,7 @@ export const lang = {
       <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
         >GNU Affero General Public License v3.0</a
       >. Bonvolu konsulti nian
-      <a href="https://mei-friend.github.io/about/" target="_blank">rekonaĵopaĝon</a> por pliaj
+      <a href="${getDocsUrl('about/')}" target="_blank">rekonaĵopaĝon</a> por pliaj
       informoj pri kontribuantoj kaj la malfermfontaj komponentoj kiuj estas reuzitaj en nia projekto. Ni dankas
       niajn kunlaborantojn pro iliaj kontribuoj kaj gvidado.
     </p>
@@ -380,9 +380,9 @@ export const lang = {
       'La kantoteksto de unu strofo de notliniaro kiel simpla teksto. La tekstkampo montras la kantotekston ekde la komenca noto; redaktu, tajpu aŭ algluu ĝin tie, kaj „Apliki“ skribas ĝin al la notoj.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Po unu silabo por noto, ekzemple: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Dividstreko kunigas la silabojn de vorto, substreko tenas silabon por plia noto, asterisko lasas noton sen silabo. Silaboj en kunigaj krampoj enhavas markadon aŭ elizion kaj restas kiaj ili estas.',
+    text: 'Po unu silabo por noto, ekzemple: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Dividstreko kunigas la silabojn de vorto, substreko metas plilongigan strekon post vorto; ĉiu plia dividstreko aŭ substreko tenas la silabon por plia noto, kun aŭ sen spacetoj inter ili. Asterisko lasas noton sen silabo. Silaboj en kunigaj krampoj enhavas markadon aŭ elizion kaj restas kiaj ili estas.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Komenci ĉe la elektita noto',
     description:

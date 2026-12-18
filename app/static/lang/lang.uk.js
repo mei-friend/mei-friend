@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -23,7 +23,7 @@ export const lang = {
     <p>
       mei-friend - це редактор для <a href="https://music-encoding.org" target="_blank">музичних кодувань</a>, розміщений на
       <a href="https://mdw.ac.at" target="_blank">mdw &ndash; Університеті музики та виконавських мистецтв у Відні</a>. 
-      Будь ласка, ознайомтеся з нашою <a href="https://mei-friend.github.io" target="_blank">розширеною документацією</a> для 
+      Будь ласка, ознайомтеся з нашою <a href="${getDocsUrl()}" target="_blank">розширеною документацією</a> для 
       отримання додаткової інформації.
     </p>
     <p>
@@ -62,7 +62,7 @@ export const lang = {
       <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
         >GNU Affero General Public License версія 3.0</a
       >. Будь ласка, ознайомтеся з нашою
-      <a href="https://mei-friend.github.io/about/" target="_blank">сторінкою подяк</a> за додатковою
+      <a href="${getDocsUrl('about/')}" target="_blank">сторінкою подяк</a> за додатковою
       інформацією про учасників та відкриті компоненти, що використовуються в нашому проекті. Ми вдячні нашим колегам за їх внесок і керівництво.
     </p>
     <p>
@@ -376,9 +376,9 @@ export const lang = {
       'Вокальний текст однієї строфи нотного стану у вигляді звичайного тексту. Текстове поле показує вокальний текст від початкової ноти; редагуйте, вводьте або вставляйте його там, а «Застосувати» запише його до нот.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Один склад на ноту, наприклад: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Дефіс з’єднує склади слова, знак підкреслення продовжує склад ще на одну ноту, зірочка залишає ноту без складу. Склади у фігурних дужках містять розмітку або елізію й залишаються без змін.',
+    text: 'Один склад на ноту, наприклад: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Дефіс з’єднує склади слова, знак підкреслення ставить лінію продовження після слова; кожен наступний дефіс чи знак підкреслення продовжує склад ще на одну ноту, з пробілами між ними чи без. Зірочка залишає ноту без складу. Склади у фігурних дужках містять розмітку або елізію й залишаються без змін.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Почати з вибраної ноти',
     description:

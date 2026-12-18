@@ -5,7 +5,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -24,7 +24,7 @@ export const lang = {
       <p>
         mei-friend 是一个 <a href="https://music-encoding.org" target="_blank">音乐编码</a> 编辑器，托管在
         <a href="https://mdw.ac.at" target="_blank">维也纳音乐与表演艺术大学</a>。
-        请查阅我们的<a href="https://mei-friend.github.io" target="_blank">详细文档</a>以获取更多信息。
+        请查阅我们的<a href="${getDocsUrl()}" target="_blank">详细文档</a>以获取更多信息。
       </p>
       <p>
         尽管 mei-friend 是一个基于浏览器的应用程序，但您的个人数据（包括您正在编辑的编码和应用程序设置）存储在您浏览器的<a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" target="_blank">本地存储</a>中，并未存储在我们的服务器上。为保护您的 GitHub 访问凭据，您的 GitHub 登录会话（包括您的访问令牌）保存在 mei-friend 服务器上，而不是您的浏览器中；您的浏览器仅保存一个不透明的会话标识符。
@@ -62,7 +62,7 @@ export const lang = {
         并根据
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank">GNU Affero 通用公共许可证第3版</a>
         许可。请查阅我们的
-        <a href="https://mei-friend.github.io/about/" target="_blank">致谢页面</a>以获取有关贡献者和我们项目中重用的开源组件的更多信息。感谢我们的同事们的贡献和指导。
+        <a href="${getDocsUrl('about/')}" target="_blank">致谢页面</a>以获取有关贡献者和我们项目中重用的开源组件的更多信息。感谢我们的同事们的贡献和指导。
       </p>
       <p>
         mei-friend Web 应用程序的开发由
@@ -365,9 +365,9 @@ export const lang = {
       '以纯文本呈现一个谱表的一段歌词。文本框显示从起始音符开始的歌词；可在其中编辑、输入或粘贴，“应用”会将其写入音符。',
   },
   meiToolboxLyricsInfo: {
-    text: '每个音符一个音节，例如：In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil。连字符连接同一个词的各个音节，下划线让音节延续到下一个音符，星号让音符不带音节。花括号中的音节含有标记或省音，保持原样。',
+    text: '每个音符一个音节，例如：In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil。连字符连接同一个词的各个音节，下划线在词后画一条延长线；每多一个连字符或下划线，音节就再延续一个音符，中间有无空格均可。星号让音符不带音节。花括号中的音节含有标记或省音，保持原样。',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: '从所选音符开始',
     description:

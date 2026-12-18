@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -23,7 +23,7 @@ export const lang = {
       <p>
         mei-friend is een editor voor <a href="https://music-encoding.org" target="_blank">muziekcoderingen</a>, gehost bij de
         <a href="https://mdw.ac.at" target="_blank">mdw – Universiteit voor Muziek en Podiumkunsten Wenen</a>.
-        Raadpleeg onze <a href="https://mei-friend.github.io" target="_blank">uitgebreide documentatie</a> voor
+        Raadpleeg onze <a href="${getDocsUrl()}" target="_blank">uitgebreide documentatie</a> voor
         meer informatie.
       </p>
       <p>
@@ -63,7 +63,7 @@ export const lang = {
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >GNU Affero General Public License v3.0</a>.
         Raadpleeg onze
-        <a href="https://mei-friend.github.io/about/" target="_blank">erkenningspagina</a> voor meer informatie
+        <a href="${getDocsUrl('about/')}" target="_blank">erkenningspagina</a> voor meer informatie
         over bijdragers en de open-sourcecomponenten die in ons project worden hergebruikt. We danken onze
         collega's voor hun bijdragen en begeleiding.
       </p>
@@ -378,9 +378,9 @@ export const lang = {
       'De liedtekst van één couplet van een notenbalk als platte tekst. Het tekstveld toont de liedtekst vanaf de beginnoot; bewerk, typ of plak de tekst daar, en “Toepassen” schrijft hem naar de noten.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Eén lettergreep per noot, bijvoorbeeld: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Een koppelteken verbindt de lettergrepen van een woord, een onderstrepingsteken houdt een lettergreep aan voor een volgende noot, een sterretje laat een noot zonder lettergreep. Lettergrepen tussen accolades bevatten markup of een elisie en blijven zoals ze zijn.',
+    text: 'Eén lettergreep per noot, bijvoorbeeld: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Een koppelteken verbindt de lettergrepen van een woord, een onderstrepingsteken zet een verlengingslijn na een woord; elk verder koppelteken of onderstrepingsteken houdt de lettergreep een noot langer aan, met of zonder spaties ertussen. Een sterretje laat een noot zonder lettergreep. Lettergrepen tussen accolades bevatten markup of een elisie en blijven zoals ze zijn.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Beginnen bij geselecteerde noot',
     description:

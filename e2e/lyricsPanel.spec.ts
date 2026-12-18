@@ -21,8 +21,8 @@ const slursUnderMei = slursMei
 
 // the lines of the fixtures as text
 const lyricsText = 'Ky-ri-e * * * * *\n{Ah} la {glo ria}';
-const slursTextPerSlur = 'A-men la * la_ _ Glo-ri-a Do *\nmi-ne';
-const slursTextPerNote = 'A- _ _ men la * la_ _ Glo- _ ri-a Do *\nmi-ne';
+const slursTextPerSlur = 'A-men la * la__ Glo-ri-a Do *\nmi-ne';
+const slursTextPerNote = 'A---men la * la__ Glo--ri-a Do *\nmi-ne';
 
 type Options = { perSlur?: boolean; endId?: string; skipTied?: boolean; clearRest?: boolean };
 type SylState = { n: string; text: string; wordpos: string | null; con: string | null };
@@ -177,7 +177,8 @@ test.describe('1 A lyric line as text', () => {
     const skip = { skip: true };
     // unlike an underscore, an asterisk leaves the syllable before it as it is
     expect(await parse(page, 'a * b')).toEqual([s('a'), skip, s('b')]);
-    expect(await parse(page, 'a _ b')).toEqual([s('a', 'extender'), skip, s('b')]);
+    expect(await parse(page, 'a _ b')).toEqual([s('a', 'extender'), s('b')]);
+    expect(await parse(page, 'a__ b')).toEqual([s('a', 'extender'), skip, s('b')]);
     expect(await parse(page, 'a* *b glo- * ri-a')).toEqual([
       s('a'),
       skip,
@@ -208,6 +209,8 @@ test.describe('1 A lyric line as text', () => {
       { text: '-x', connector: 'none', at: 11 },
       { text: 'a b', connector: 'hyphen', protected: true, at: 15 },
       { skip: true, at: 22 },
+      { skip: true, at: 24 },
+      { skip: true, at: 25 },
     ]);
     // literal characters; a brace that is not closed, or not at the start of a syllable, is text
     expect(await parse(page, 'a\\*b \\{c} x{y} {ab')).toEqual([s('a*b'), s('{c}'), s('x{y}'), s('{ab')]);
@@ -275,8 +278,17 @@ test.describe('1 A lyric line as text', () => {
         []
       );
     }
-    // the same text with underscores for the notes without a syllable would add extenders
-    const planned = await plan(page, slursMei, 'a1', slursTextPerSlur.replace(/\*/g, '_'), { perSlur: true });
+    // an extender directly before the next syllable is one underscore, and holds no note
+    const extended = slursMei.replace('<syl xml:id="sa4" wordpos="t">', '<syl xml:id="sa4" wordpos="t" con="u">');
+    for (const [text, options] of [
+      [slursTextPerSlur.replace('A-men', 'A-men_'), { perSlur: true }],
+      [slursTextPerNote.replace('A---men', 'A---men_'), {}],
+    ] as [string, Options][]) {
+      expect((await toText(page, extended, 'a1', '1', options)).text).toBe(text);
+      expect(await plan(page, extended, 'a1', text, options)).toMatchObject({ ok: true, problems: 0, untouched: true });
+    }
+    // the same text with two underscores for each note without a syllable would add extenders
+    const planned = await plan(page, slursMei, 'a1', slursTextPerSlur.replace(/ \*/g, '__'), { perSlur: true });
     expect(planned.counts).toMatchObject({ changed: 2, extendersAdded: 2 });
     expect(actions(planned)).toMatchObject({ b1: 'change', d1: 'change', b3: 'unchanged' });
   });
@@ -344,7 +356,7 @@ test.describe('1 A lyric line as text', () => {
   });
 
   test('1.6 Syllables without a note are left over, and none is planned past the end', async ({ page }) => {
-    let planned = await plan(page, slursMei, 'd3', 'mi-ne-ra-lis _ est');
+    let planned = await plan(page, slursMei, 'd3', 'mi-ne-ra-lis__ est');
     expect(planned).toMatchObject({ ok: true, syllables: 5, slots: 2, used: 2 });
     expect(planned.surplus).toEqual([
       { text: 'ra', connector: 'hyphen' },
@@ -570,7 +582,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await expect(applyButton(page)).toBeDisabled();
     await startAt(page, 'b1');
     await expect(scope(page)).toHaveText('Staff 1 (Canto) · layer 1 · verse 1 · from m. 2 #b1 · to the end of the staff');
-    await expect(textField(page)).toHaveValue('la * la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('la * la__ Glo-ri-a Do *\nmi-ne');
     await expect(count(page)).toHaveText('Text: 8 syllables on 11 notes · encoding: 11 notes that can take a syllable');
     await expect(state(page)).toHaveText('in sync with the encoding');
     await expect(results(page)).toHaveText(/The lyrics above currently match those in the encoding/);
@@ -619,7 +631,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     const steps = await undoSteps(page);
 
     // a change in the text is listed while it is typed; nothing is written
-    await textField(page).fill('A-men lu-ja la_ _ Glo-ri-a Do *\nmi-ne');
+    await textField(page).fill('A-men lu-ja la__ Glo-ri-a Do *\nmi-ne');
     await expect(summary(page)).toHaveText('11 syllables: 9 unchanged, 1 new, 1 changed');
     await expect(results(page).locator('.mtEntry')).toHaveText([
       'm. 2 note #b1: “la” → “lu-”',
@@ -652,7 +664,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await expect(pane(page)).not.toHaveClass(/mtLyricsDirty/);
     await expect(tab(page)).not.toHaveClass(/mtTabDirty/);
     // the text is as it was typed, and stays in view
-    await expect(textField(page)).toHaveValue('A-men lu-ja la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('A-men lu-ja la__ Glo-ri-a Do *\nmi-ne');
     await expect(pane(page).locator('.mtOptions')).not.toHaveClass(/collapsed/);
 
     // undone in the editor, the text field follows the encoding back
@@ -668,20 +680,20 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await expect(textField(page)).toHaveValue(slursTextPerSlur);
     // a syllable entered elsewhere appears in the text
     expect(await setSyllable(page, 'b2', 'li')).toMatchObject({ ok: true, changed: true });
-    await expect(textField(page)).toHaveValue('A-men la li la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('A-men la li la__ Glo-ri-a Do *\nmi-ne');
     await expect(state(page)).toContainText('in sync with the encoding');
     // an edited text stays when the encoding changes, and the list says what Apply would do to it
-    await textField(page).fill('A-men la li la_ _ Glo-ri-a Deo *\nmi-ne');
+    await textField(page).fill('A-men la li la__ Glo-ri-a Deo *\nmi-ne');
     await expect(state(page)).toHaveText('1 change not applied');
     expect(await setSyllable(page, 'b2', 'lo')).toMatchObject({ ok: true, changed: true });
     await expect(results(page).locator('.mtWarning')).toHaveText(
       '⚠ The lyrics in the encoding have changed since the text field was edited; Apply would overwrite them as listed.'
     );
-    await expect(textField(page)).toHaveValue('A-men la li la_ _ Glo-ri-a Deo *\nmi-ne');
+    await expect(textField(page)).toHaveValue('A-men la li la__ Glo-ri-a Deo *\nmi-ne');
     await expect(results(page).locator('.mtEntry')).toContainText(['m. 2 note #b2: “lo” → “li”', 'm. 4 note #d1: “Do” → “Deo”']);
     // Reload drops the edit
     await reloadButton(page).click();
-    await expect(textField(page)).toHaveValue('A-men la lo la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('A-men la lo la__ Glo-ri-a Do *\nmi-ne');
     await expect(state(page)).toContainText('in sync with the encoding');
     await expect(reloadButton(page)).toBeHidden();
   });
@@ -792,7 +804,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await notationSettled(page);
     await openTab(page);
     await expect(scope(page)).toContainText('from m. 1 #a4 · to the end of the staff');
-    await expect(textField(page)).toHaveValue('men la * la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('men la * la__ Glo-ri-a Do *\nmi-ne');
     // a syllable entered on an earlier note (or moved there) is not left out
     expect(await setSyllable(page, 'a1', 'A', 'hyphen')).toMatchObject({ ok: true, changed: true });
     await expect(scope(page)).toContainText('from m. 1 #a1 · to the end of the staff');
@@ -801,14 +813,14 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     // the first syllable removed: the text begins at the next one
     expect(await setSyllable(page, 'a1', '')).toMatchObject({ ok: true, changed: true });
     await expect(scope(page)).toContainText('from m. 1 #a4');
-    await expect(textField(page)).toHaveValue('men la * la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('men la * la__ Glo-ri-a Do *\nmi-ne');
     // a start note that was set by hand stays where it is
     await startAt(page, 'b1');
-    await expect(textField(page)).toHaveValue('la * la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('la * la__ Glo-ri-a Do *\nmi-ne');
     expect(await setSyllable(page, 'a1', 'A', 'hyphen')).toMatchObject({ ok: true, changed: true });
     await page.waitForTimeout(700); // longer than the tab waits before it compares
     await expect(scope(page)).toContainText('from m. 2 #b1');
-    await expect(textField(page)).toHaveValue('la * la_ _ Glo-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('la * la__ Glo-ri-a Do *\nmi-ne');
   });
 
   test('3.11 Syllables on notes under slurs: the option switches itself off, unless the user has switched it on', async ({ page }) => {
@@ -837,7 +849,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
       return lyrics.setSyllable(main.v, main.cm, 'c2', '1', 'o', 'hyphen');
     });
     await expect(slurOption).not.toBeChecked();
-    await expect(textField(page)).toHaveValue('A- _ _ men la * la_ _ Glo-o-ri-a Do *\nmi-ne');
+    await expect(textField(page)).toHaveValue('A---men la * la__ Glo-o-ri-a Do *\nmi-ne');
     await expect(state(page)).toHaveText('in sync with the encoding');
 
     // switched on by the user: both notes of the slur have a syllable, so there is something to apply
@@ -880,7 +892,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await expect(results(page).locator('.mtWarning').first()).toContainText('Notes under a slur that carry a syllable: 1.');
     await expect(applyButton(page)).toBeEnabled();
     // a text for one syllable per slur, applied: the note under the slur has none any more
-    const text = 'A-men la * la_ _ Glo-ri-a Do\nmi-ne';
+    const text = 'A-men la * la__ Glo-ri-a Do\nmi-ne';
     await textField(page).fill(text);
     await expect(state(page)).toHaveText('4 changes not applied');
     await applyButton(page).click();
@@ -900,10 +912,10 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await openTab(page);
     await expect(scope(page)).toContainText('No start note yet');
     await expect(results(page)).toContainText(
-      'One syllable per note, such as: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil.'
+      'One syllable per note, such as: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil.'
     );
     // the text field shows four lines of the same song while it is empty
-    await expect(textField(page)).toHaveAttribute('placeholder', /^In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\n/);
+    await expect(textField(page)).toHaveAttribute('placeholder', /^In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\n/);
     await expect(applyButton(page)).toBeDisabled();
     // text may be typed first, and the start note set after
     await textField(page).fill('A-men');
@@ -1040,7 +1052,7 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await expect(hyphenateButton(page)).toBeEnabled();
     // Text read out of an encoding has its hyphens and underscores: they are looked through. The
     // guess is made from all of the text; a selection only says which words are divided.
-    const german = 'In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil die launische Forelle';
+    const german = 'In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil die launische Forelle';
     await textField(page).fill(german);
     await expect(chosen()).toHaveText('Detected: German');
     await textField(page).evaluate((field: HTMLTextAreaElement) => {
@@ -1212,6 +1224,9 @@ test.describe('4 Dividing words into syllables', () => {
     const again = await divideText(page, 'de', marked.text);
     expect(again.text).toBe(marked.text);
     expect(again).toMatchObject({ divided: 0, kept: 4 });
+    // a word goes on after further hyphens, spaced or not, and after a run of both
+    const spaced = await divideText(page, 'de', 'fro - - herlich, fro-_ herlich, fro_ - herlich, herlich_ _ Knospen');
+    expect(spaced.text).toBe('fro - - herlich, fro-_ herlich, fro_ - herlich, her-lich_ _ Knos-pen');
     // only the words that the selection touches
     const text = 'Knospen sprangen wunderschönen';
     expect((await divideText(page, 'de', text, 10, 12)).text).toBe('Knospen spran-gen wunderschönen');

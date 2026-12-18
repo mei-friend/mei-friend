@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -23,7 +23,7 @@ export const lang = {
     <p>
       mei-friend je uređivač za <a href="https://music-encoding.org" target="_blank">muzičke kodove</a>, hostiran na
       <a href="https://mdw.ac.at" target="_blank">mdw &ndash; Univerzitetu muzike i izvođačkih umetnosti u Beču</a>. 
-      Molimo vas da pogledate našu <a href="https://mei-friend.github.io" target="_blank">obimnu dokumentaciju</a> za 
+      Molimo vas da pogledate našu <a href="${getDocsUrl()}" target="_blank">obimnu dokumentaciju</a> za 
       dodatne informacije.
     </p>
     <p>
@@ -61,7 +61,7 @@ export const lang = {
       <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
         >GNU Affero General Public License v3.0</a
       >. Molimo vas da pogledate našu
-      <a href="https://mei-friend.github.io/about/" target="_blank">stranicu zahvalnosti</a> za dodatne
+      <a href="${getDocsUrl('about/')}" target="_blank">stranicu zahvalnosti</a> za dodatne
       informacije o saradnicima i open-source komponentama koje su ponovo korišćene u našem projektu. Zahvaljujemo
       se našim kolegama na njihovim doprinosima i vođstvu.
     </p>
@@ -377,9 +377,9 @@ export const lang = {
       'Pjevani tekst jedne strofe jednog notnog sistema kao običan tekst. Tekstualno polje prikazuje pjevani tekst od početne note nadalje; tu ga uređujte, upisujte ili zalijepite, a „Primijeni“ ga upisuje na note.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Jedan slog po noti, na primjer: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Crtica spaja slogove jedne riječi, donja crta produžava slog na još jednu notu, zvjezdica ostavlja notu bez sloga. Slogovi u vitičastim zagradama sadrže oznake ili eliziju i ostaju kakvi jesu.',
+    text: 'Jedan slog po noti, na primjer: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Crtica spaja slogove jedne riječi, donja crta iza riječi dodaje produžnu liniju; svaka daljnja crtica ili donja crta zadržava slog još jednu notu, s razmacima između njih ili bez njih. Zvjezdica ostavlja notu bez sloga. Slogovi u vitičastim zagradama sadrže oznake ili eliziju i ostaju kakvi jesu.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Počni od odabrane note',
     description:

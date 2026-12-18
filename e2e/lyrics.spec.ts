@@ -166,30 +166,37 @@ test.describe('1 Reading lyrics', () => {
   test('1.1 Plain-text lyrics are parsed into one token per note', async ({ page }) => {
     const s = (text: string, connector = 'none') => ({ text, connector });
     const skip = { skip: true };
-    expect(await parse(page, 'Ky-ri-e_ _ e-le-i-son')).toEqual([
+    expect(await parse(page, 'Ky-ri-e__ e--le-i-son')).toEqual([
       s('Ky', 'hyphen'),
       s('ri', 'hyphen'),
       s('e', 'extender'),
       skip,
       s('e', 'hyphen'),
+      skip,
       s('le', 'hyphen'),
       s('i', 'hyphen'),
       s('son'),
     ]);
-    // an underscore on its own gives the syllable before it its extender
-    expect(await parse(page, 'a _ _ b')).toEqual([s('a', 'extender'), skip, skip, s('b')]);
-    expect(await parse(page, 'a__ b')).toEqual([s('a', 'extender'), skip, s('b')]);
-    // a word that continues across a note without a syllable keeps its hyphen
+    // one hyphen or underscore is the connector alone, every further one a note without a syllable
+    expect(await parse(page, 'a_ b')).toEqual([s('a', 'extender'), s('b')]);
+    expect(await parse(page, 'a___ b')).toEqual([s('a', 'extender'), skip, skip, s('b')]);
+    expect(await parse(page, 'glo-ri-a')).toEqual([s('glo', 'hyphen'), s('ri', 'hyphen'), s('a')]);
+    expect(await parse(page, 'glo---ri-a')).toEqual([s('glo', 'hyphen'), skip, skip, s('ri', 'hyphen'), s('a')]);
+    // whitespace among them does not matter
+    for (const text of ['glo--ri-a', 'glo- -ri-a', 'glo - - ri-a', 'glo -- ri-a', 'glo-\n-ri-a']) {
+      expect(await parse(page, text), text).toEqual([s('glo', 'hyphen'), skip, s('ri', 'hyphen'), s('a')]);
+    }
+    for (const text of ['a__ b', 'a _ _ b', 'a_ _b', 'a\n__b']) {
+      expect(await parse(page, text), text).toEqual([s('a', 'extender'), skip, s('b')]);
+    }
+    for (const text of ['a-b', 'a - b', 'a -b']) {
+      expect(await parse(page, text), text).toEqual([s('a', 'hyphen'), s('b')]);
+    }
+    // a run of both is a hyphen
     expect(await parse(page, 'glo- _ ri-a')).toEqual([s('glo', 'hyphen'), skip, s('ri', 'hyphen'), s('a')]);
-    expect(await parse(page, 'glo - ri-a')).toEqual([s('glo', 'hyphen'), skip, s('ri', 'hyphen'), s('a')]);
-    // LilyPond's connectors stand for no note
-    expect(await parse(page, 'Ky -- ri -- e __ _ _')).toEqual([
-      s('Ky', 'hyphen'),
-      s('ri', 'hyphen'),
-      s('e', 'extender'),
-      skip,
-      skip,
-    ]);
+    expect(await parse(page, 'a_- b')).toEqual([s('a', 'hyphen'), skip, s('b')]);
+    // with no syllable before them, each is a note without a syllable
+    expect(await parse(page, '_ - a * _')).toEqual([skip, skip, s('a'), skip, skip]);
     // literal characters, and whitespace of any kind between words
     expect(await parse(page, 'Jean\\-Paul  a\\_b\n c\\ d  e')).toEqual([
       s('Jean-Paul'),
@@ -299,7 +306,7 @@ test.describe('2 Writing lyrics', () => {
     const before = await editorValue(page);
     const steps = await undoSteps(page);
     // n5 keeps no syllable, n6 continues its tie, the chord takes the verse itself, g1 is a grace note
-    const tokens = await parse(page, 'glo- _ ri-a');
+    const tokens = await parse(page, 'glo--ri-a');
     expect(await edit(page, 'setSyllables', 'n4', '1', tokens)).toEqual({
       ok: true,
       changed: true,
@@ -724,7 +731,7 @@ test.describe('3 Entering lyrics in the notation', () => {
     const steps = await undoSteps(page);
     await enterLyricsAt(page, 'n4');
     expect(await paste(page, 'word')).toBe(false);
-    expect(await paste(page, 'glo- _ ri-a')).toBe(true);
+    expect(await paste(page, 'glo--ri-a')).toBe(true);
     expect(await versesOf(page, 'n4')).toEqual([syl('glo', 'i', 'd')]);
     expect(await versesOf(page, 'n5')).toEqual([]);
     expect(await versesOf(page, 'c1')).toEqual([syl('ri', 'm', 'd')]);

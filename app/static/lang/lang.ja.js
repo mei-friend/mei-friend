@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // スプラッシュ画面
@@ -22,7 +22,7 @@ export const lang = {
     html: `
    <p>
       mei-friendは、<a href="https://music-encoding.org" target="_blank">Music Encoding Initiative</a>で記述された楽譜ファイルの編集を目的に開発された楽譜データエディタです。現在、<a href="https://mdw.ac.at" target="_blank">ウィーン国立音楽大学</a>がホストしています。
-      詳細な情報は<a href="https://mei-friend.github.io" target="_blank">こちら</a>をご覧ください。
+      詳細な情報は<a href="${getDocsUrl()}" target="_blank">こちら</a>をご覧ください。
       </p>
       <p>
         mei-friendはブラウザベースのアプリケーションですが、個人データ（編集しているエンコーディングやアプリケーション設定など）はブラウザの<a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" target="_blank">ローカルストレージ</a>に保存され、ホストのサーバーには保存されません。GitHubアクセス資格情報を保護するため、GitHubログインセッション（アクセストークンを含む）はブラウザではなくmei-friendサーバー上に保持され、ブラウザには不透明なセッション識別子のみが保存されます。
@@ -60,7 +60,7 @@ export const lang = {
 
         mei-friendは、ウィーン国立音楽大学音楽音響学部 Wiener Klangstil (IWK)で<a href="https://iwk.mdw.ac.at/werner-goebl" target="_blank">Werner Goebl</a>および
         <a href="https://iwk.mdw.ac.at/david-weigl" target="_blank">David M. Weigl</a>によって開発され、<a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank">GNU Affero General Public License v3.0</a>
-        の下でライセンスされています。貢献者やプロジェクト内で再利用されているオープンソースコンポーネントの詳細については、<a href="https://mei-friend.github.io/about/" target="_blank">謝辞</a>をご覧ください。
+        の下でライセンスされています。貢献者やプロジェクト内で再利用されているオープンソースコンポーネントの詳細については、<a href="${getDocsUrl('about/')}" target="_blank">謝辞</a>をご覧ください。
         コミュニティから寄せられる大いなる貢献と助言に感謝します。
       </p>
       <p>
@@ -366,9 +366,9 @@ export const lang = {
       '1 つの譜表の、歌詞 1 番分をプレーンテキストで表します。テキスト欄には開始音符以降の歌詞が表示されます。そこで編集、入力、または貼り付けを行い、「適用」で音符に書き込みます。',
   },
   meiToolboxLyricsInfo: {
-    text: '音符 1 つにつき 1 音節で書きます（例: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil）。ハイフンは単語の音節をつなぎ、アンダースコアは音節を次の音符まで延ばし、アスタリスクは音符を音節なしにします。波括弧内の音節はマークアップまたはエリジオンを含み、そのまま保たれます。',
+    text: '音符 1 つにつき 1 音節で書きます（例: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil）。ハイフンは単語の音節をつなぎ、アンダースコアは単語の後に延長線を引きます。ハイフンまたはアンダースコアを 1 つ増やすごとに、音節がさらに 1 つの音符に延びます（間のスペースの有無は問いません）。アスタリスクは音符を音節なしにします。波括弧内の音節はマークアップまたはエリジオンを含み、そのまま保たれます。',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: '選択した音符から開始',
     description:

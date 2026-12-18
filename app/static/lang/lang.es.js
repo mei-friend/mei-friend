@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Pantalla de bienvenida
@@ -23,7 +23,7 @@ export const lang = {
       <p>
         mei-friend es un editor de <a href="https://music-encoding.org" target="_blank">codificaciones musicales</a>, alojado en la
         <a href="https://mdw.ac.at" target="_blank">mdw &ndash; Universidad de Música y Artes Escénicas de Viena</a>. 
-        Consulta nuestra <a href="https://mei-friend.github.io" target="_blank">documentación extensa</a> para obtener
+        Consulta nuestra <a href="${getDocsUrl()}" target="_blank">documentación extensa</a> para obtener
         más información.
       </p>
       <p>
@@ -67,7 +67,7 @@ export const lang = {
         &ndash; Wiener Klangstil de la mdw &ndash; Universidad de Música y Artes Escénicas de Viena y está bajo licencia de la
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >Licencia Pública General Affero de GNU versión 3.0 (GNU AGPLv3)</a
-        >. Consulta nuestra <a href="https://mei-friend.github.io/about/" target="_blank">página de agradecimientos</a> para
+        >. Consulta nuestra <a href="${getDocsUrl('about/')}" target="_blank">página de agradecimientos</a> para
         obtener más información sobre los colaboradores y los componentes de código abierto reutilizados en nuestro proyecto.
         Agradecemos a nuestros colegas por sus contribuciones y orientación.
       </p>
@@ -381,9 +381,9 @@ export const lang = {
       'La letra de una estrofa de un pentagrama, como texto sin formato. El campo de texto muestra la letra a partir de la nota inicial; edítela, escríbala o péguela allí, y «Aplicar» la escribe en las notas.',
   },
   meiToolboxLyricsInfo: {
-    text: 'Una sílaba por nota, por ejemplo: In ei-nem Bäch-lein hel-le, da schoss in fro- _ her _ Eil. Un guion une las sílabas de una palabra, un guion bajo prolonga una sílaba una nota más, un asterisco deja una nota sin sílaba. Las sílabas entre llaves contienen marcado o una sinalefa y se quedan como están.',
+    text: 'Una sílaba por nota, por ejemplo: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un guion une las sílabas de una palabra, un guion bajo traza una línea de extensión tras una palabra; cada guion o guion bajo adicional prolonga la sílaba una nota más, con o sin espacios entre ellos. Un asterisco deja una nota sin sílaba. Las sílabas entre llaves contienen marcado o una sinalefa y se quedan como están.',
   },
-  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro- _ her _ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber _ wie ein Pfeil.' },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
   meiToolboxLyricsSetStart: {
     text: 'Empezar en la nota seleccionada',
     description:
