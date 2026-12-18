@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -23,7 +23,7 @@ export const lang = {
     <p>
       mei-friend estas redaktanto por <a href="https://music-encoding.org" target="_blank">muzikaj kodadoj</a>, gastigita ĉe
       <a href="https://mdw.ac.at" target="_blank">mdw &ndash; Universitato de Muziko kaj Prezentartoj de Vieno</a>. 
-      Bonvolu konsulti nian <a href="https://mei-friend.github.io" target="_blank">ampleksan dokumentadon</a> por 
+      Bonvolu konsulti nian <a href="${getDocsUrl()}" target="_blank">ampleksan dokumentadon</a> por 
       pliaj informoj.
     </p>
     <p>
@@ -65,7 +65,7 @@ export const lang = {
       <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
         >GNU Affero General Public License v3.0</a
       >. Bonvolu konsulti nian
-      <a href="https://mei-friend.github.io/about/" target="_blank">rekonaĵopaĝon</a> por pliaj
+      <a href="${getDocsUrl('about/')}" target="_blank">rekonaĵopaĝon</a> por pliaj
       informoj pri kontribuantoj kaj la malfermfontaj komponentoj kiuj estas reuzitaj en nia projekto. Ni dankas
       niajn kunlaborantojn pro iliaj kontribuoj kaj gvidado.
     </p>

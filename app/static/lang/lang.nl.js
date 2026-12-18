@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -23,7 +23,7 @@ export const lang = {
       <p>
         mei-friend is een editor voor <a href="https://music-encoding.org" target="_blank">muziekcoderingen</a>, gehost bij de
         <a href="https://mdw.ac.at" target="_blank">mdw – Universiteit voor Muziek en Podiumkunsten Wenen</a>.
-        Raadpleeg onze <a href="https://mei-friend.github.io" target="_blank">uitgebreide documentatie</a> voor
+        Raadpleeg onze <a href="${getDocsUrl()}" target="_blank">uitgebreide documentatie</a> voor
         meer informatie.
       </p>
       <p>
@@ -63,7 +63,7 @@ export const lang = {
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >GNU Affero General Public License v3.0</a>.
         Raadpleeg onze
-        <a href="https://mei-friend.github.io/about/" target="_blank">erkenningspagina</a> voor meer informatie
+        <a href="${getDocsUrl('about/')}" target="_blank">erkenningspagina</a> voor meer informatie
         over bijdragers en de open-sourcecomponenten die in ons project worden hergebruikt. We danken onze
         collega's voor hun bijdragen en begeleiding.
       </p>

@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Schermata iniziale
@@ -23,7 +23,7 @@ export const lang = {
       <p>
         mei-friend è un editor per le <a href="https://music-encoding.org" target="_blank">codifiche musicali</a>, ospitato presso
         l'<a href="https://mdw.ac.at" target="_blank">Università di Musica e Arti dello Spettacolo di Vienna</a>. Si prega
-        di consultare la nostra <a href="https://mei-friend.github.io" target="_blank">documentazione completa</a> per ulteriori
+        di consultare la nostra <a href="${getDocsUrl()}" target="_blank">documentazione completa</a> per ulteriori
         informazioni.
       </p>
       <p>
@@ -68,7 +68,7 @@ export const lang = {
         Musicale - Wiener Klangstil dell'Università di Musica e Arti dello Spettacolo di Vienna ed è distribuito con licenza
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >GNU Affero General Public License v3.0</a
-        >. Si prega di consultare la nostra <a href="https://mei-friend.github.io/about/" target="_blank">pagina di
+        >. Si prega di consultare la nostra <a href="${getDocsUrl('about/')}" target="_blank">pagina di
         riconoscimenti</a> per ulteriori informazioni sui contributori e sui componenti open source riutilizzati nel nostro
         progetto. Ringraziamo i nostri colleghi per il loro contributo e la loro guida.
       </p>
