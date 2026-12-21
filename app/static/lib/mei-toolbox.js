@@ -38,6 +38,7 @@ import {
   cmd,
   fileLocationType,
   handleEditorChanges,
+  isCtrlOrCmd,
   meiFileLocation,
   meiFileName,
   shortcutForCommand,
@@ -3230,8 +3231,19 @@ function buildLyricsOptions(content, p) {
     showLyricsSelection(); // the marked syllables have moved with the text
     caretMoved(true);
   });
-  // the editor and the notation have keyboard shortcuts of their own
-  p.text.addEventListener('keydown', (ev) => ev.stopPropagation());
+  // The editor and the notation have keyboard shortcuts of their own. The field has one: Enter
+  // with Ctrl (Cmd on the Mac) is a click on Apply, so that the text need not be left to write it.
+  p.text.addEventListener('keydown', (ev) => {
+    ev.stopPropagation();
+    if (ev.key !== 'Enter' || !isCtrlOrCmd(ev) || ev.shiftKey || ev.altKey || ev.isComposing) return;
+    ev.preventDefault(); // no line break
+    // the comparison follows typing with a delay: Apply must know the text as it is now
+    if (p.text.value !== lyricsScope.fieldText) {
+      clearTimeout(textTimeout);
+      refreshLyrics('text');
+    }
+    if (!p.apply.disabled) applyLyricsText();
+  });
   // A text field cannot mark a part of its text without selecting it, and shows no selection
   // while the focus is elsewhere. So the field is see-through and lies on a layer that repeats
   // its text, line for line, and marks the syllables of the selected notes
@@ -3265,6 +3277,7 @@ function buildLyricsOptions(content, p) {
   const buttons = actions([{ lang: 'meiToolboxLyricsApplyButton', action: () => applyLyricsText() }]);
   p.apply = buttons.querySelector('button');
   p.apply.id = 'mtLyricsApply';
+  p.apply.appendChild(el('span', 'keyShortCut cmdKey', '\u21B5')); // Ctrl/Cmd + Enter in the text field
   // Dividing the words into syllables comes before applying them: a language and a button. The
   // labels of the languages are in the order of hyphenation.languages, after "no language" and
   // "Detect language".

@@ -1486,6 +1486,73 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await expect(page.locator('#meiToolbox')).toBeVisible();
     await expect.poll(kept).toBe(false);
   });
+
+  test('3.23 Ctrl+Enter in the text field is a click on Apply, and leaves focus and caret where they are', async ({
+    page,
+  }) => {
+    const caret = () => textField(page).evaluate((field) => (field as HTMLTextAreaElement).selectionStart);
+    await openTab(page);
+    await startAt(page, 'a1');
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    // Cmd where the browser says it runs on a Mac, Ctrl elsewhere, as the app tells them apart
+    const isMac = await page.evaluate(() =>
+      ((navigator as any).userAgentData?.platform || navigator.platform || '').toLowerCase().startsWith('mac')
+    );
+    const modifier = isMac ? 'Meta' : 'Control';
+    // the button names the key
+    await expect(applyButton(page).locator('.keyShortCut')).toHaveText((isMac ? '\u2318' : 'Ctrl') + '\u21B5');
+    const before = await editorValue(page);
+    const steps = await undoSteps(page);
+
+    // nothing to write: the key does nothing, and makes no line break either
+    await caretAt(page, 5);
+    await page.keyboard.press(modifier + '+Enter');
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    expect(await editorValue(page)).toBe(before);
+    expect(await undoSteps(page)).toBe(steps);
+
+    // a changed text is written, in one step; the field keeps the focus and the caret
+    const text = 'A-men lu-ja la__ Glo-ri-a Do *\nmi-ne';
+    await textField(page).fill(text);
+    await expect(state(page)).toHaveText('2 changes not applied');
+    await caretAt(page, 8);
+    await page.keyboard.press(modifier + '+Enter');
+    await expect(pane(page).locator('.mtRunTitle')).toHaveText('Lyrics: applied');
+    expect(await versesOf(page, 'b1')).toEqual([syl('lu', 'i', 'd')]);
+    expect(await versesOf(page, 'b2')).toEqual([syl('ja', 't')]);
+    expect(await undoSteps(page)).toBe(steps + 1);
+    await expect(state(page)).toContainText('in sync with the encoding');
+    await expect(textField(page)).toHaveValue(text);
+    await expect(textField(page)).toBeFocused();
+    expect(await caret()).toBe(8);
+
+    // typed and pressed at once, before the comparison has followed the typing: the text as it
+    // is then is what is written
+    const prevented = await textField(page).evaluate((field, [text, isMac]) => {
+      const f = field as HTMLTextAreaElement;
+      f.select();
+      document.execCommand('insertText', false, text);
+      const key = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        ctrlKey: !isMac,
+        metaKey: isMac,
+        bubbles: true,
+        cancelable: true,
+      });
+      return !f.dispatchEvent(key);
+    }, [slursTextPerSlur, isMac] as [string, boolean]);
+    expect(prevented).toBe(true);
+    expect(await versesOf(page, 'b1')).toEqual([syl('la')]);
+    await expect(page.locator('g#b2 g.syl')).toHaveCount(0);
+    expect(await undoSteps(page)).toBe(steps + 2);
+    await expect(state(page)).toContainText('in sync with the encoding');
+
+    // Enter alone is a line break, and writes nothing
+    await caretAt(page, 5);
+    await page.keyboard.press('Enter');
+    await expect(textField(page)).toHaveValue(slursTextPerSlur.slice(0, 5) + '\n' + slursTextPerSlur.slice(5));
+    expect(await undoSteps(page)).toBe(steps + 2);
+  });
 });
 
 test.describe('5 The text and its notes on a score of several pages', () => {

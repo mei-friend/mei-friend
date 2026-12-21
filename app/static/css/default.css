@@ -1973,6 +1973,16 @@ input.urlResolves {
   font-weight: bold;
 }
 
+/* the keys of its shortcut in the colour of the label: the colour of the menu bar's shortcuts
+   is made for the bright ground of a button, not for this one */
+#meiToolbox .mtLyricsDirty #mtLyricsApply:not(:disabled) .keyShortCut {
+  color: inherit;
+}
+
+#meiToolbox .mtLyricsDirty #mtLyricsApply:not(:disabled) .keyShortCut > .keyIcon {
+  border-color: currentColor;
+}
+
 .mtTab.mtTabDirty::after {
   content: '\00a0\25cf';
   color: var(--fileStatusChangedColor);
