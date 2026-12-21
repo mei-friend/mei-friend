@@ -6,7 +6,6 @@
 * Text font selector in the notation control bar during PDF preview, next to the notation font selector; requires Verovio 6.5.0 or later
 * PDF preview scales the notation to show the full page and returns to the previous scale when closed
 * MANIPULATE menu offers the horizontal and vertical offset of elements (`Alt` and the arrow keys); the items are greyed out for selected elements that take no such offset
-* Support for saving as MusicXML (Verovio 6.5.0 or later); the export is logged in the console and any warnings are shown in a popup
 
 ### 1.8.1 environments for documentation pages
 * User documentation at mei-friend.github.io now mirrors the same environment states as mei-friend: develop for the latest changes, staging for the first beta releases, testing for special new testing releases, and production for the stable releases. The are available at https://mei-friend.github.io/develop/, https://mei-friend.github.io/staging/, and https://mei-friend.github.io/testing/; the main documentation page at https://mei-friend.github.io/ always redirects to the production version.
