@@ -604,7 +604,7 @@ export const lang = {
   helpMenuTitle: { text: 'ヘルプ' },
   goToHelpPageText: { text: 'mei-friendヘルプページ' },
   goToCheatSheet: { text: 'mei-friendチートシート' },
-  showChangelog: { text: 'mei-friend変更履歴' },
+  showWhatsNew: { text: 'mei-friendの新機能' },
   goToGuidelines: { text: 'MEIガイドライン' },
   consultGuidelinesForElementText: { text: '現在の要素に対するガイドラインの項目' },
   provideFeedback: { text: 'フィードバックを提供' },

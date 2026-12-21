@@ -737,7 +737,7 @@ export const lang = {
   helpMenuTitle: { text: 'Help' },
   goToHelpPageText: { text: 'mei-friend help pages' },
   goToCheatSheet: { text: 'mei-friend cheat sheet' },
-  showChangelog: { text: 'mei-friend changelog' },
+  showWhatsNew: { text: "What's new in mei-friend" },
   goToGuidelines: { text: 'MEI Guidelines' },
   consultGuidelinesForElementText: { text: "Guidelines' entry for current element" },
   provideFeedback: { text: 'Provide feedback' },

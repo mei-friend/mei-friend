@@ -594,7 +594,7 @@ export const lang = {
   helpMenuTitle: { text: '帮助' },
   goToHelpPageText: { text: 'mei-friend 帮助页面' },
   goToCheatSheet: { text: 'mei-friend 备忘单' },
-  showChangelog: { text: 'mei-friend 更新日志' },
+  showWhatsNew: { text: 'mei-friend 新功能' },
   goToGuidelines: { text: 'MEI 指南' },
   consultGuidelinesForElementText: { text: '当前元素的指南条目' },
   provideFeedback: { text: '提供反馈' },

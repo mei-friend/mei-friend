@@ -620,7 +620,7 @@ export const lang = {
   helpMenuTitle: { text: 'Hilfe' },
   goToHelpPageText: { text: 'mei-friend Hilfeseiten' },
   goToCheatSheet: { text: 'mei-friend Spickzettel' },
-  showChangelog: { text: 'mei-friend Änderungsliste (changelog)' },
+  showWhatsNew: { text: 'Neues in mei-friend' },
   goToGuidelines: { text: 'MEI Guidelines' },
   consultGuidelinesForElementText: { text: 'Guideline-Eintrag für aktuelles Element' },
   provideFeedback: { text: 'Feedback geben' },

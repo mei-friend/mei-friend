@@ -628,7 +628,7 @@ export const lang = {
   helpMenuTitle: { text: 'Aide' },
   goToHelpPageText: { text: "Pages d'aide de mei-friend" },
   goToCheatSheet: { text: 'Antisèche de mei-friend' },
-  showChangelog: { text: 'Journal des modifications de mei-friend' },
+  showWhatsNew: { text: 'Nouveautés de mei-friend' },
   goToGuidelines: { text: 'Lignes directrices MEI' },
   consultGuidelinesForElementText: { text: "Lignes directrices pour l'élément actuel" },
   provideFeedback: { text: 'Fournir des commentaires' },

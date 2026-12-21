@@ -622,7 +622,7 @@ export const lang = {
   helpMenuTitle: { text: 'Pomoc' },
   goToHelpPageText: { text: 'Strony pomocy mei-friend' },
   goToCheatSheet: { text: 'Ściągawka mei-friend' },
-  showChangelog: { text: 'Pokaż dziennik zmian mei-friend' },
+  showWhatsNew: { text: 'Co nowego w mei-friend' },
   goToGuidelines: { text: 'Pokaż Wytyczne MEI' },
   consultGuidelinesForElementText: { text: 'Sprawdź Wytyczne dla bieżącego elementu' },
   provideFeedback: { text: 'Daj opinię' },

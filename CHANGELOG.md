@@ -9,6 +9,7 @@
 
 ### 1.8.1 environments for documentation pages
 * User documentation at mei-friend.github.io now mirrors the same environment states as mei-friend: develop for the latest changes, staging for the first beta releases, testing for special new testing releases, and production for the stable releases. The are available at https://mei-friend.github.io/develop/, https://mei-friend.github.io/staging/, and https://mei-friend.github.io/testing/; the main documentation page at https://mei-friend.github.io/ always redirects to the production version.
+* New `What's new in mei-friend` item in the Help menu, opening a page of the documentation with the highlights of recent versions; it replaces the changelog item (the page links to the changelog).
 
 ### 1.8.0 Lyrics editing
 * Lyrics can be typed directly into the notation (INSERT menu or `Cmd/Ctrl-L`, or a double-click on a syllable), with the keys known from MuseScore: space for the next note, `-` for a hyphen, `_` for an extender line, up/down for other verses
