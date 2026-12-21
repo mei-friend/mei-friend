@@ -1440,6 +1440,8 @@ export default class Viewer {
     }
     // show/hide jump-to-linked-element buttons and (de)activate Up/Down shortcuts
     this.updateLinkedElementNav(cm);
+    // the Lyrics tab of the MEI toolbox marks the syllables of the selected notes in its text
+    meiToolbox.showLyricsSelection();
   } // updateHighlight()
 
   setNotationColors(matchTheme = false, alwaysBW = false) {

@@ -1,7 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { setupPage, openLocalMei, waitForNotation } from './setup';
+import { setupPage, openLocalMei, waitForNotation, currentPage, pageCount } from './setup';
 
 /**
  * Tests for lyrics as plain text: the part of the lyrics core that reads a
@@ -84,6 +84,18 @@ async function plan(page: Page, xml: string, hostId: string, text: string, optio
       return { ...planned, untouched: new XMLSerializer().serializeToString(doc) === before };
     },
     { xml, hostId, n, text, options }
+  );
+}
+
+// which note each token of a text belongs to, on a fixture
+async function links(page: Page, xml: string, hostId: string, options: Options = {}, n = '1') {
+  return page.evaluate(
+    async ({ xml, hostId, n, options }) => {
+      const { lyrics } = await (window as any).lyricsModules();
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      return lyrics.lyricsLinks(doc, hostId, n, options) as { hostId: string; sylId: string; ids: string[] }[];
+    },
+    { xml, hostId, n, options }
   );
 }
 
@@ -200,17 +212,17 @@ test.describe('1 A lyric line as text', () => {
       kept(''),
     ]);
     expect(await parse(page, '{a\\}b}')).toEqual([kept('a}b')]);
-    // on request, every token says where in the text it begins
+    // on request, every token says where in the text it begins and ends: a syllable with its connector
     expect(await parse(page, 'Ky-ri-e_ _\n\\-x {a b}- * --', { positions: true })).toEqual([
-      { text: 'Ky', connector: 'hyphen', at: 0 },
-      { text: 'ri', connector: 'hyphen', at: 3 },
-      { text: 'e', connector: 'extender', at: 6 },
-      { skip: true, at: 9 },
-      { text: '-x', connector: 'none', at: 11 },
-      { text: 'a b', connector: 'hyphen', protected: true, at: 15 },
-      { skip: true, at: 22 },
-      { skip: true, at: 24 },
-      { skip: true, at: 25 },
+      { text: 'Ky', connector: 'hyphen', at: 0, to: 3 },
+      { text: 'ri', connector: 'hyphen', at: 3, to: 6 },
+      { text: 'e', connector: 'extender', at: 6, to: 8 },
+      { skip: true, at: 9, to: 10 },
+      { text: '-x', connector: 'none', at: 11, to: 14 },
+      { text: 'a b', connector: 'hyphen', protected: true, at: 15, to: 21 },
+      { skip: true, at: 22, to: 23 },
+      { skip: true, at: 24, to: 25 },
+      { skip: true, at: 25, to: 26 },
     ]);
     // literal characters; a brace that is not closed, or not at the start of a syllable, is text
     expect(await parse(page, 'a\\*b \\{c} x{y} {ab')).toEqual([s('a*b'), s('{c}'), s('x{y}'), s('{ab')]);
@@ -353,6 +365,39 @@ test.describe('1 A lyric line as text', () => {
     planned = await plan(page, slursUnderMei, 'c1', 'Glo', { perSlur: true });
     expect(actions(planned)).toEqual({ c1: 'change' });
     expect(planned).toMatchObject({ following: 5, lastHostId: 'c1' });
+  });
+
+  test('1.9 Every token of a text has its note, and the notes that sound its syllable go with it', async ({ page }) => {
+    // one syllable per slur: the tokens of 'A-men la * la__ Glo-ri-a Do * / mi-ne', one after the other
+    const perSlur = await links(page, slursMei, 'a1', { perSlur: true });
+    expect(perSlur.map((link) => link.hostId)).toEqual(
+      ['a1', 'a4', 'b1', 'b2', 'b3', 'b4', 'c1', 'c3', 'c4', 'd1', 'd2', 'd3', 'd4'] // as slots() has them
+    );
+    expect(perSlur.map((link) => link.sylId)).toEqual(
+      ['sa1', 'sa4', 'sb1', '', 'sb3', '', 'sc1', 'sc3', 'sc4', 'sd1', '', 'sd3', 'sd4'] // none: the note itself
+    );
+    // the notes under a slur go with the note the slur begins at, with all that is in them (the second verse, too)
+    expect(perSlur[0].ids).toEqual(expect.arrayContaining(['a1', 'sa1', 'sa1b', 'a2', 'a3']));
+    expect(perSlur[0].ids).not.toContain('a4');
+    expect(perSlur[6].ids).toEqual(expect.arrayContaining(['c1', 'sc1', 'c2']));
+    // a grace note goes with its main note
+    expect(perSlur[9].ids).toEqual(expect.arrayContaining(['g1', 'd1', 'sd1']));
+    // no note is listed twice, and rests not at all
+    const all = perSlur.flatMap((link) => link.ids);
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).not.toContain('r1');
+    // every note its own syllable: each note stands for itself, the grace note still goes with its main note
+    const perNote = await links(page, slursMei, 'a1');
+    expect(perNote).toHaveLength(16);
+    expect(perNote[0].ids).not.toContain('a2');
+    expect(perNote[12].ids).toEqual(expect.arrayContaining(['g1', 'd1']));
+    // a note under a slur that carries a syllable takes no token with one syllable per slur: it goes
+    // with the note before it
+    const under = await links(page, slursUnderMei, 'a1', { perSlur: true });
+    expect(under.map((link) => link.hostId)).toEqual(['a1', 'a4', 'b1', 'b2', 'b3', 'b4', 'c1', 'c4', 'd1', 'd2', 'd3', 'd4']);
+    expect(under[6].ids).toEqual(expect.arrayContaining(['c1', 'c2', 'c3', 'sc3']));
+    // without a start note there is nothing
+    expect(await links(page, slursMei, 'nothing')).toEqual([]);
   });
 
   test('1.6 Syllables without a note are left over, and none is planned past the end', async ({ page }) => {
@@ -1085,6 +1130,383 @@ test.describe('3 The Lyrics tab of the MEI toolbox', () => {
     await open('spanish.mei', 'es');
     await expect(languageSelect(page)).toHaveValue('');
     await expect(hyphenateButton(page)).toBeDisabled();
+  });
+
+  // ---- the syllables of the text and their notes, shown in each other ----
+
+  const layer = (page: Page) => page.locator('.mtLyricsBackdrop');
+  const marked = (page: Page) => layer(page).locator('mark');
+  const selected = (page: Page): Promise<string[]> =>
+    page.evaluate(async () => (await (window as any).lyricsModules()).main.v.selectedElements);
+  const editorLine = (page: Page): Promise<string> =>
+    page.evaluate(() => {
+      const cm = (document.querySelector('.CodeMirror') as any).CodeMirror;
+      return cm.getLine(cm.getCursor().line);
+    });
+  // puts the caret, or a selection, into the text field
+  async function caretAt(page: Page, from: number, to = from) {
+    await textField(page).focus();
+    await textField(page).evaluate((field, [from, to]) => (field as HTMLTextAreaElement).setSelectionRange(from, to), [
+      from,
+      to,
+    ]);
+  }
+  // selects elements as a click with the modifier key on each of them would
+  async function select(page: Page, ids: string[]) {
+    await page.evaluate(async (ids) => {
+      const { main } = await (window as any).lyricsModules();
+      main.v.selectedElements = ids;
+      main.v.updateHighlight(main.cm);
+    }, ids);
+  }
+  // how the layer under the text field lies to the field: all 0 where it covers the text exactly
+  const fit = (page: Page) =>
+    page.evaluate(() => {
+      const field = document.getElementById('mtLyricsText') as HTMLTextAreaElement;
+      const under = document.querySelector('.mtLyricsBackdrop') as HTMLElement;
+      const f = field.getBoundingClientRect();
+      const u = under.getBoundingClientRect();
+      return {
+        left: Math.round(u.left - f.left - field.clientLeft),
+        top: Math.round(u.top - f.top - field.clientTop),
+        width: Math.round(u.width - field.clientWidth),
+        height: Math.round(u.height - field.clientHeight),
+        lines: Math.abs(under.scrollHeight - field.scrollHeight) > 1 ? under.scrollHeight - field.scrollHeight : 0,
+        scrolled: under.scrollTop - field.scrollTop,
+      };
+    });
+  const fits = { left: 0, top: 0, width: 0, height: 0, lines: 0, scrolled: 0 };
+
+  test('3.17 A note selected in the notation or in the editor marks its syllable in the text', async ({ page }) => {
+    await openTab(page);
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    // the layer under the field repeats its text, and lies where the text is
+    // (a zero-width space ends it, which gives a line break at the end of the text its line)
+    expect(await layer(page).evaluate((under) => under.textContent)).toBe(slursTextPerSlur + String.fromCharCode(0x200b));
+    expect(await fit(page)).toEqual(fits);
+    const caret = await textField(page).evaluate((field) => (field as HTMLTextAreaElement).selectionStart);
+
+    await page.locator('g#a4 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['men']);
+    // a note under the slur takes no syllable: it marks the one that is sung on it
+    await page.locator('g#a2 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['A-']);
+    // notes without a syllable: the asterisk, and the further underscore of 'la__'
+    await page.locator('g#b2 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['*']);
+    await page.locator('g#b4 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['_']);
+    // the grace note before a note
+    await select(page, ['g1']);
+    await expect(marked(page)).toHaveText(['Do']);
+    // several notes; a rest and a measure have no syllable
+    await select(page, ['c4', 'c1', 'r1']);
+    await expect(marked(page)).toHaveText(['Glo-', 'a']);
+    await select(page, ['m2']);
+    await expect(marked(page)).toHaveCount(0);
+    // the cursor of the editor on a syllable
+    await page.evaluate(() => {
+      const cm = (document.querySelector('.CodeMirror') as any).CodeMirror;
+      cm.focus();
+      const found = cm.getSearchCursor('xml:id="sc3"');
+      found.findNext();
+      cm.setCursor(found.from());
+    });
+    await expect(marked(page)).toHaveText(['ri-']);
+    // none of this has touched the field: it has no focus, and its caret is where it was
+    await expect(textField(page)).not.toBeFocused();
+    expect(await textField(page).evaluate((field) => (field as HTMLTextAreaElement).selectionStart)).toBe(caret);
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+
+    // a long text breaks its lines in the layer as in the field, beside the scroll bar, and a mark
+    // out of view is scrolled to in both
+    const verse = 'In ei-nem Bäch-lein hel-le, da schoss in fro--her_ Eil die lau-ni-sche Fo-rel-le vor-ü-ber_ wie ein Pfeil. ';
+    await textField(page).fill(verse.repeat(12) + '\n'.repeat(12) + 'A-men\n');
+    await textField(page).blur();
+    await select(page, ['b1']); // the third token
+    await expect(marked(page)).toHaveText(['nem']);
+    expect(await fit(page)).toEqual(fits);
+    await textField(page).evaluate((field) => (field.scrollTop = field.scrollHeight));
+    await select(page, ['a4']);
+    await expect(marked(page)).toHaveText(['ei-']);
+    expect(await textField(page).evaluate((field) => field.scrollTop)).toBe(0);
+    expect(await fit(page)).toEqual(fits);
+  });
+
+  test('3.18 The caret in the text selects the note of its syllable, in the notation and in the editor', async ({ page }) => {
+    await openTab(page);
+    await expect(textField(page)).toHaveValue(slursTextPerSlur); // 'A-men la * la__ Glo-ri-a Do *\nmi-ne'
+    await caretAt(page, 3); // in 'men'
+    await expect.poll(() => selected(page)).toEqual(['sa4']);
+    await expect(page.locator('g#sa4')).toHaveClass(/highlighted/);
+    expect(await editorLine(page)).toContain('xml:id="sa4"');
+    await expect(marked(page)).toHaveText(['men']);
+    // the field keeps the keyboard, and no lyrics box opens in the notation
+    await expect(textField(page)).toBeFocused();
+    await expect(page.locator('#lyricsEntry')).toBeHidden();
+    // the arrow keys move on: six to the right is the asterisk, a note without a syllable
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
+    await expect.poll(() => selected(page)).toEqual(['b2']);
+    await expect(page.locator('g#b2')).toHaveClass(/highlighted/);
+    expect(await editorLine(page)).toContain('xml:id="b2"');
+    await expect(marked(page)).toHaveText(['*']);
+    // 'la__': the first underscore is the syllable's extender, the second a note of its own
+    await caretAt(page, 13);
+    await expect.poll(() => selected(page)).toEqual(['sb3']);
+    await expect(marked(page)).toHaveText(['la_']);
+    await caretAt(page, 14);
+    await expect.poll(() => selected(page)).toEqual(['b4']);
+    await expect(marked(page)).toHaveText(['_']);
+    // a selection takes all the notes it touches
+    await caretAt(page, 17, 24); // 'lo-ri-a'
+    await expect.poll(() => selected(page)).toEqual(['sc1', 'sc3', 'sc4']);
+    await expect(marked(page)).toHaveText(['Glo-', 'ri-', 'a']);
+    expect(await editorLine(page)).toContain('xml:id="sc1"');
+    await expect(textField(page)).toBeFocused();
+    expect(
+      await textField(page).evaluate((field) => [
+        (field as HTMLTextAreaElement).selectionStart,
+        (field as HTMLTextAreaElement).selectionEnd,
+      ])
+    ).toEqual([17, 24]);
+    await expect(state(page)).toContainText('in sync with the encoding');
+  });
+
+  test('3.19 Text that is not applied is shown on the notes it would be written to; a click on the notation stands', async ({
+    page,
+  }) => {
+    await openTab(page);
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    // one syllable more before the first 'la': it would go to the note that carries 'la' now
+    const text = 'A-men new la * la__ Glo-ri-a Do *\nmi-ne';
+    await textField(page).fill(text);
+    await expect(state(page)).toContainText('not applied');
+    await caretAt(page, 8); // in 'new', before its last letter
+    await expect.poll(() => selected(page)).toEqual(['sb1']);
+    await expect(marked(page)).toHaveText(['new']);
+    await expect(page.locator('g#sb1')).toHaveClass(/highlighted/);
+    // typing goes on where the caret is, and the syllable keeps its note
+    await page.keyboard.type('x');
+    await expect(textField(page)).toHaveValue(text.replace('new', 'nexw'));
+    await expect(marked(page)).toHaveText(['nexw']);
+    await page.keyboard.press('Backspace');
+    await expect(textField(page)).toHaveValue(text);
+    await expect(marked(page)).toHaveText(['new']);
+    await expect(textField(page)).toBeFocused();
+    // the last syllable finds no note: the selection stays, and the mark with it, which says what
+    // is selected in the notation
+    await caretAt(page, text.length);
+    await page.waitForTimeout(500);
+    expect(await selected(page)).toEqual(['sb1']);
+    await expect(marked(page)).toHaveText(['new']);
+    // a note clicked in the notation marks the syllable that would go there, and the caret of the
+    // field, which has not moved, does not take the selection back
+    await page.locator('g#b2 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['la']);
+    await page.waitForTimeout(500);
+    await expect(marked(page)).toHaveText(['la']);
+    expect(await selected(page)).toEqual(['b2']);
+    await expect(textField(page)).toHaveValue(text);
+    // lyrics entry in the notation opens as ever, and the text shows where it is
+    await page.locator('g#sa4 text').dblclick();
+    await expect(page.locator('#lyricsEntry')).toBeFocused();
+    await expect(marked(page)).toHaveText(['men']);
+    await page.keyboard.press('Escape');
+    await expect(textField(page)).toHaveValue(text);
+  });
+
+  test('3.20 A syllable of another verse that is selected takes the tab to its verse', async ({ page }) => {
+    const verse = page.locator('#mtLyricsVerse');
+    const setVerse = async (n: string) => {
+      await verse.fill(n);
+      await verse.dispatchEvent('change');
+    };
+    await openTab(page);
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    await expect(verse).toHaveValue('1');
+    // a click on the syllable of verse 2 in the notation
+    await page.locator('g#sa1b text').click();
+    await expect(verse).toHaveValue('2');
+    await expect(scope(page)).toContainText('verse 2 · from m. 1 #a1');
+    await expect(textField(page)).toHaveValue('O');
+    await expect(marked(page)).toHaveText(['O']);
+    await expect(state(page)).toContainText('in sync with the encoding');
+    await expect(textField(page)).not.toBeFocused();
+    // the verse can still be set by hand. Where it has no text, the selection has nowhere to go
+    // along to: the syllable, selected as before, does not take the tab back to its verse
+    await setVerse('3');
+    await expect(textField(page)).toHaveValue('');
+    await select(page, ['sa1b']); // the notation shown anew, with the same selection
+    await page.waitForTimeout(500);
+    await expect(verse).toHaveValue('3');
+    expect(await selected(page)).toEqual(['sa1b']);
+    await setVerse('1');
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    await expect(marked(page)).toHaveText(['A-']);
+    // selected anew, it does; and a syllable of verse 1 leads back
+    await page.locator('g#b1 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['la']);
+    await page.locator('g#sa1b text').click();
+    await expect(verse).toHaveValue('2');
+    await page.locator('g#sa4 text').click();
+    await expect(verse).toHaveValue('1');
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    await expect(marked(page)).toHaveText(['men']);
+    // the cursor of the editor in a syllable of the other verse
+    await page.evaluate(() => {
+      const cm = (document.querySelector('.CodeMirror') as any).CodeMirror;
+      cm.focus();
+      const found = cm.getSearchCursor('xml:id="sa1b"');
+      found.findNext();
+      cm.setCursor(found.from());
+    });
+    await expect(verse).toHaveValue('2');
+    await expect(marked(page)).toHaveText(['O']);
+    // a note says no verse: the tab stays in the one it shows
+    await page.locator('g#a1 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['O']);
+    await expect(verse).toHaveValue('2');
+    await setVerse('1');
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+
+    // text that is not applied stays, with its verse
+    const text = 'A-men new la';
+    await textField(page).fill(text);
+    await expect(state(page)).toContainText('not applied');
+    await textField(page).blur();
+    await page.locator('g#sa1b text').click();
+    await expect(marked(page)).toHaveText(['A-']);
+    await page.waitForTimeout(500);
+    await expect(verse).toHaveValue('1');
+    await expect(textField(page)).toHaveValue(text);
+    await reloadButton(page).click();
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+
+    // a stretch that the user has set: a syllable outside it does not change the verse
+    await page.locator('g#b1 .notehead').first().click();
+    await page.locator('#mtLyricsSetStart').click();
+    await expect(scope(page)).toContainText('verse 1 · from m. 2 #b1');
+    await page.locator('g#sa1b text').click();
+    await page.waitForTimeout(500);
+    expect(await selected(page)).toEqual(['sa1b']);
+    await expect(verse).toHaveValue('1');
+    await expect(scope(page)).toContainText('verse 1 · from m. 2 #b1');
+    await expect(marked(page)).toHaveCount(0);
+  });
+
+  test('3.21 A change of verse by hand keeps the place: the syllable on the same note, or the nearest', async ({ page }) => {
+    const verse = page.locator('#mtLyricsVerse');
+    const setVerse = async (n: string) => {
+      await verse.fill(n);
+      await verse.dispatchEvent('change');
+    };
+    const caret = () => textField(page).evaluate((field) => (field as HTMLTextAreaElement).selectionStart);
+    // verse 2 reaches the note b3, and has no syllable on the notes between
+    await apply(page, 'a1', 'O * * * so', { perSlur: true }, '2');
+    await openTab(page);
+    await expect(textField(page)).toHaveValue(slursTextPerSlur); // 'A-men la * la__ Glo-ri-a Do *\nmi-ne'
+
+    // the syllable of the other verse on the same note, in the notation, the editor and the text
+    await caretAt(page, 12); // in 'la_', on b3
+    await expect.poll(() => selected(page)).toEqual(['sb3']);
+    await setVerse('2');
+    await expect(textField(page)).toHaveValue('O * * * so');
+    await expect(marked(page)).toHaveText(['so']);
+    expect(await editorLine(page)).toContain('>so<');
+    expect(await selected(page)).toHaveLength(1);
+    expect(await caret()).toBe(8);
+    // the field takes the focus again (by the keyboard, past the checkbox): caret and selection
+    // are where they were, not at the end of the text
+    await verse.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(textField(page)).toBeFocused();
+    await page.waitForTimeout(500);
+    await expect(marked(page)).toHaveText(['so']);
+    expect(await caret()).toBe(8);
+    await setVerse('1');
+    await expect(textField(page)).toHaveValue(slursTextPerSlur);
+    await expect(marked(page)).toHaveText(['la_']);
+    expect(await selected(page)).toEqual(['sb3']);
+    expect(await caret()).toBe(11);
+
+    // a note without a syllable in the other verse: the note itself, at its asterisk
+    await caretAt(page, 7); // in 'la', on b1
+    await expect.poll(() => selected(page)).toEqual(['sb1']);
+    await setVerse('2');
+    await expect(marked(page)).toHaveText(['*']);
+    expect(await selected(page)).toEqual(['b1']);
+    expect(await caret()).toBe(4);
+    await setVerse('1');
+    await expect(marked(page)).toHaveText(['la']);
+    expect(await selected(page)).toEqual(['sb1']);
+
+    // a note that the text of the other verse does not reach: its nearest syllable, the last
+    await caretAt(page, 21); // in 'ri-', on c3
+    await expect.poll(() => selected(page)).toEqual(['sc3']);
+    await setVerse('2');
+    await expect(marked(page)).toHaveText(['so']);
+    expect(await caret()).toBe(8);
+    await setVerse('1');
+    await expect(marked(page)).toHaveText(['la_']);
+    expect(await selected(page)).toEqual(['sb3']);
+  });
+
+  test('3.22 A button of the open toolbox leaves the notation as it is drawn; closing the toolbox draws it anew', async ({
+    page,
+  }) => {
+    // Notation that is drawn anew while a mouse button is down on it loses that click: the
+    // element that was pressed is gone. Each action of the toolbox once laid the panels out
+    // again, which draws the notation anew, also where the toolbox was open already.
+    const keep = () =>
+      page.evaluate(() => ((document.querySelector('#verovio-panel svg') as any).kept = true));
+    const kept = () => page.evaluate(() => (document.querySelector('#verovio-panel svg') as any).kept === true);
+    await openTab(page);
+    await notationSettled(page);
+    await page.waitForTimeout(500); // the layout that opening the toolbox asks for
+    await page.locator('g#b1 .notehead').first().click();
+    await keep();
+    await page.locator('#mtLyricsSetStart').click();
+    await expect(scope(page)).toContainText('verse 1 · from m. 2 #b1');
+    // a click on the notation right after the button is taken
+    await page.locator('g#c1 .notehead').first().click();
+    await expect(marked(page)).toHaveText(['Glo-']);
+    expect(await selected(page)).toEqual(['c1']);
+    await page.locator('#mtLyricsSetStart').click();
+    await expect(scope(page)).toContainText('verse 1 · from m. 3 #c1');
+    await page.waitForTimeout(500);
+    expect(await kept()).toBe(true);
+    // the toolbox closed and opened again: the panels change their size, the notation is drawn anew
+    await page.locator('#showMeiToolboxButton').click();
+    await expect(page.locator('#meiToolbox')).toBeHidden();
+    await expect.poll(kept).toBe(false);
+    await notationSettled(page);
+    await keep();
+    await page.locator('#showMeiToolboxButton').click();
+    await expect(page.locator('#meiToolbox')).toBeVisible();
+    await expect.poll(kept).toBe(false);
+  });
+});
+
+test.describe('5 The text and its notes on a score of several pages', () => {
+  test('5.1 A syllable on another page: the notation turns to it, and the caret stays in the text', async ({ page }) => {
+    await notationSettled(page);
+    expect(await pageCount(page)).toBeGreaterThan(1);
+    expect(await currentPage(page)).toBe(1);
+    await page.locator('#showMeiToolboxButton').click();
+    await page.evaluate(() => (document.querySelector('.mtTab[data-tab="lyrics"]') as HTMLElement).click());
+    const field = page.locator('#mtLyricsText');
+    await expect(field).toHaveValue(/\S/);
+    // the caret in the last syllable of the verse
+    const end = (await field.inputValue()).trimEnd().length - 1;
+    await field.focus();
+    await field.evaluate((f, end) => (f as HTMLTextAreaElement).setSelectionRange(end, end), end);
+    await expect.poll(() => currentPage(page)).toBeGreaterThan(1);
+    await expect(page.locator('#verovio-panel g.highlighted').first()).toBeVisible();
+    await expect(page.locator('.mtLyricsBackdrop mark')).toHaveCount(1);
+    // the page was turned under the field: it still has the keyboard, and its caret
+    await expect(field).toBeFocused();
+    expect(await field.evaluate((f) => (f as HTMLTextAreaElement).selectionStart)).toBe(end);
   });
 });
 

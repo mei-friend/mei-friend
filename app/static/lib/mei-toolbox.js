@@ -215,6 +215,14 @@ let expandRefreshTimer = null;
 // see updateLyricsLanguage(); note is what Hyphenate has to say about its last run, shown
 // while the field holds the text that run left (noteText); detected is the language that the
 // text of the field was found to be in, while "Detect language" is chosen ('' for none).
+// links says which note each syllable of the text belongs to (lyrics.lyricsLinks(), read with
+// the encoding), linkIndex the same from the xml:ids of the notes and of what is in them;
+// linkTokens are the syllables of the text linkText with their places in it; marked says what
+// the text field marks at the moment (see showLyricsSelection()). verseOf says the verse of
+// each xml:id inside a verse of the staff and layer (null until asked for, see
+// lyricsVerseToShow()), and selection what was selected when the tab last looked; caret is
+// where the caret of the text field was last seen (only one that has moved selects notes), and
+// verse the verse that was last read.
 const detectLanguageValue = 'detect'; // the entry of the language list that guesses the language
 const lyricsScope = {
   languageFor: null,
@@ -230,6 +238,15 @@ const lyricsScope = {
   inSync: true,
   underneath: false,
   applying: false,
+  links: [],
+  linkIndex: new Map(),
+  linkText: null,
+  linkTokens: [],
+  marked: '',
+  verseOf: null,
+  selection: '',
+  caret: '',
+  verse: '1',
 };
 
 // ############################################################################
@@ -357,14 +374,19 @@ export function syncValidationOptions() {
 /**
  * Shows or hides the panel. Like the facsimile panel, the settings checkbox is the
  * single source of truth for the visibility; setOrientation() reads it and lays the
- * encoding panel out accordingly.
+ * encoding panel out accordingly. Where the panel is as asked for already, nothing is
+ * laid out: setOrientation() draws the notation anew, and each action of the toolbox
+ * comes through here. (Drawn anew under a mouse button that is down, the notation
+ * loses that click.)
  * @param {boolean} show
  */
 function showPanel(show) {
   if (show && !panel) build();
   const checkbox = document.getElementById('showMeiToolbox');
+  const shown = document.getElementById('meiToolbox')?.style.display === 'flex';
+  const asAsked = !!checkbox && checkbox.checked === show && shown === show;
   if (checkbox) checkbox.checked = show;
-  setOrientation(cm, '', '', v);
+  if (!asAsked) setOrientation(cm, '', '', v);
 } // showPanel()
 
 /**
@@ -1683,11 +1705,12 @@ function lyricsOptions() {
  * @param {Object} applied what lyrics.applyLyrics() returned, after an Apply:
  * the list then shows what was written
  */
-function refreshLyrics(reason = 'encoding', applied = null) {
+function refreshLyrics(reason = 'encoding', applied = null, keepPlace = false) {
   const p = panes.lyrics;
   if (!p) return;
   let options = null;
   let plan = null;
+  let replaced = false; // the text of the field has given way to another
   // the lyrics of the stretch as the encoding has them; null without a start note, or if it is gone
   const readOut = () => {
     if (!lyricsScope.startId) return null;
@@ -1740,6 +1763,7 @@ function refreshLyrics(reason = 'encoding', applied = null) {
       (lyricsFieldInSync() &&
         (reason === 'place' || reason === 'option' || ((reason === 'encoding' || reason === 'tab') && changed)));
     if (follow) {
+      replaced = p.text.value !== read.text;
       p.text.value = read.text;
     } else if (changed && lyricsScope.encodingText !== null && (reason === 'encoding' || reason === 'tab')) {
       lyricsScope.underneath = true;
@@ -1757,6 +1781,14 @@ function refreshLyrics(reason = 'encoding', applied = null) {
   }
 
   lyricsScope.fieldText = p.text.value;
+  // which note each syllable of the text belongs to, to show the one where the other is selected
+  lyricsScope.links = read ? lyrics.lyricsLinks(v.xmlDoc, lyricsScope.startId, p.verse.value, options) : [];
+  lyricsScope.linkIndex = new Map();
+  lyricsScope.verseOf = null;
+  lyricsScope.links.forEach((link, i) => link.ids.forEach((id) => lyricsScope.linkIndex.set(id, i)));
+  lyricsScope.verse = p.verse.value;
+  if (replaced || keepPlace) keepLyricsPlace(replaced, keepPlace);
+  showLyricsSelection();
 
   p.showScope();
   updateLyricsLanguage();
@@ -1888,6 +1920,214 @@ function refreshLyrics(reason = 'encoding', applied = null) {
   updateCounts(p);
   updateOptionsSummary('lyrics');
 } // refreshLyrics()
+
+// ---- Lyrics tab: the syllables of the text and the notes they belong to, shown in each other ----
+//
+// A syllable of the text and a note belong together as Apply lays the text under the notes
+// (lyrics.lyricsLinks()): the n-th syllable, asterisk, or further hyphen or underscore of the text
+// goes to the n-th note that takes one. That holds for text that is not applied, too: it is
+// then the note the syllable would be written to. The two directions cannot call each other in
+// a circle: the caret of the text field selects notes (selectLyricsNotes()), and selected notes
+// are only ever marked in the text (showLyricsSelection()), which moves no caret.
+
+// the syllables of the text in the field, with their places in it
+function lyricsLinkTokens() {
+  const text = panes.lyrics.text.value;
+  if (text !== lyricsScope.linkText) {
+    lyricsScope.linkText = text;
+    lyricsScope.linkTokens = lyrics.parseLyricsText(text, { positions: true });
+  }
+  return lyricsScope.linkTokens;
+} // lyricsLinkTokens()
+
+// the layer under the text field covers what the field shows of its text, beside its scroll bar
+function fitLyricsBackdrop() {
+  const p = panes.lyrics;
+  if (!p?.backdrop) return;
+  const style = p.backdrop.style;
+  style.left = p.text.clientLeft + 'px';
+  style.top = p.text.clientTop + 'px';
+  style.width = p.text.clientWidth + 'px';
+  style.height = p.text.clientHeight + 'px';
+  p.backdrop.scrollTop = p.text.scrollTop;
+} // fitLyricsBackdrop()
+
+// marks the syllables with these indices in the text field (none: no mark)
+function markLyricsTokens(indices) {
+  const p = panes.lyrics;
+  const text = p.text.value;
+  const tokens = lyricsLinkTokens();
+  const ranges = indices
+    .map((i) => tokens[i])
+    .filter(Boolean)
+    .sort((a, b) => a.at - b.at);
+  const places = ranges.map((range) => range.at + '-' + range.to).join(' ');
+  const moved = places !== lyricsScope.marked;
+  lyricsScope.marked = places;
+  p.backdrop.textContent = '';
+  let done = 0;
+  let first = null;
+  for (const range of ranges) {
+    const mark = el('mark', '', text.slice(range.at, range.to));
+    p.backdrop.append(text.slice(done, range.at), mark);
+    first = first || mark;
+    done = range.to;
+  }
+  // (a line break at the very end shows no line of its own, unless something follows it)
+  p.backdrop.append(text.slice(done) + String.fromCharCode(0x200b));
+  fitLyricsBackdrop();
+  // a mark set from elsewhere is brought into view; the field is not scrolled under who types in it
+  if (first && moved && document.activeElement !== p.text) {
+    const top = first.offsetTop;
+    const bottom = top + first.offsetHeight;
+    if (top < p.text.scrollTop || bottom > p.text.scrollTop + p.text.clientHeight) {
+      p.text.scrollTop = Math.max(0, top - (p.text.clientHeight - first.offsetHeight) / 2);
+      p.backdrop.scrollTop = p.text.scrollTop;
+    }
+  }
+} // markLyricsTokens()
+
+/**
+ * Lyrics tab: marks in the text field the syllables of the notes that are
+ * selected (in the notation, or by the cursor of the editor), wherever their
+ * staff, layer and stretch are the ones the text is for. A note that takes no
+ * syllable of its own (it continues a tie, or a slur reaches it) marks the
+ * syllable that is sung on it. Called whenever the selection is shown anew
+ * (Viewer.updateHighlight()); does nothing while the tab is not in view.
+ */
+export function showLyricsSelection() {
+  const p = panes.lyrics;
+  if (!p?.backdrop || activeTab !== 'lyrics' || !meiToolboxVisible()) return;
+  const indices = new Set();
+  if (lyricsScope.links.length > 0) {
+    const ids = v.selectedElements.length > 0 ? v.selectedElements : [utils.getElementIdAtCursor(cm)];
+    // a syllable of another verse takes the tab there when it is selected, not for as long as it
+    // is: the verse can still be set by hand after that
+    const selection = ids.join(' ');
+    const verse = selection !== lyricsScope.selection ? lyricsVerseToShow(ids) : '';
+    lyricsScope.selection = selection;
+    if (verse) {
+      p.verse.value = verse;
+      refreshLyrics('option'); // reads the other verse, and comes back here to mark the syllable
+      return;
+    }
+    ids.forEach((id) => {
+      if (lyricsScope.linkIndex.has(id)) indices.add(lyricsScope.linkIndex.get(id));
+    });
+  }
+  markLyricsTokens(Array.from(indices));
+} // showLyricsSelection()
+
+// The verse that the tab has to change to for a selection: the one of a selected syllable (or of
+// what else is in a verse element) on the staff and layer of the text, where nothing of the
+// verse that the tab shows is selected with it. '' if the tab stays: also while the field holds
+// text that is not applied, which would then stand for the other verse, and for a syllable
+// outside a stretch that the user has set.
+function lyricsVerseToShow(ids) {
+  if (!lyricsFieldInSync()) return '';
+  if (!lyricsScope.verseOf) {
+    // read with the encoding (refreshLyrics()), at the first selection after it
+    lyricsScope.verseOf = new Map();
+    const start = lyrics.findHost(v.xmlDoc, lyricsScope.startId);
+    if (!start) return '';
+    v.xmlDoc.querySelectorAll('verse, note > syl, chord > syl').forEach((element) => {
+      const host = element.closest('chord') || element.closest('note');
+      if (!host || !lyrics.onSameLine(start, host)) return;
+      const n = element.closest('verse')?.getAttribute('n') || '1';
+      [element, ...element.querySelectorAll('*')].forEach((inside) => {
+        const id = inside.getAttribute('xml:id');
+        if (id) lyricsScope.verseOf.set(id, n);
+      });
+    });
+  }
+  const current = panes.lyrics.verse.value;
+  let verse = '';
+  for (const id of ids) {
+    const n = lyricsScope.verseOf.get(id);
+    if (n === current) return '';
+    if (n && !verse && /^[1-9]\d*$/.test(n) && (lyricsScope.auto || lyricsScope.linkIndex.has(id))) verse = n;
+  }
+  return verse;
+} // lyricsVerseToShow()
+
+// Selects the notes of the syllables that the caret or the selection of the text field touches,
+// in the notation and in the encoding: the syl element where the note carries one in the verse,
+// else the note. The focus stays in the text field.
+function selectLyricsNotes() {
+  const p = panes.lyrics;
+  if (document.activeElement !== p.text || lyricsScope.links.length === 0) return;
+  const from = p.text.selectionStart;
+  const to = p.text.selectionEnd;
+  const tokens = lyricsLinkTokens();
+  let touched = [];
+  if (from === to) {
+    // the syllable that begins at the caret, else the one the caret is in or at the end of
+    let i = tokens.findIndex((token) => token.at === from);
+    if (i < 0) i = tokens.findIndex((token) => token.at < from && from <= token.to);
+    if (i >= 0) touched = [i];
+  } else {
+    tokens.forEach((token, i) => {
+      if (token.at < to && token.to > from) touched.push(i);
+    });
+  }
+  selectLyricsLinks(touched);
+} // selectLyricsNotes()
+
+// Selects the notes of the syllables with these indices, in the notation and in the encoding.
+function selectLyricsLinks(indices) {
+  const links = indices.map((i) => lyricsScope.links[i]).filter((link) => link && (link.sylId || link.hostId));
+  // A syllable without a note, or no syllable at all: the selection stays as it is, and so does
+  // the mark in the text, which always says what is selected in the notation.
+  if (links.length === 0) return;
+  const ids = links.map((link) => link.sylId || link.hostId);
+  v.allowCursorActivity = false; // the notation is shown here, not from the cursor of the editor
+  utils.setCursorToId(cm, ids[0]);
+  v.allowCursorActivity = true;
+  v.selectedElements = ids;
+  v.lastNoteId = links[0].hostId;
+  const onPage = document.querySelector('#verovio-panel g#' + utils.escapeXmlId(ids[0]));
+  if (!onPage && document.getElementById('flipCheckbox')?.checked) {
+    v.updatePage(cm, '', ids[0], false); // as for the cursor of the editor
+    showLyricsSelection(); // the text need not wait for the page
+  } else {
+    v.scrollSvgTo(ids[0]);
+    v.updateHighlight(cm);
+  }
+} // selectLyricsLinks()
+
+// Keeps the place in a text that the tab has put into the field in place of another, which
+// leaves the caret at its end: the caret goes to the syllable of what is selected (to the
+// beginning of the text without one), and counts as seen there, so that the field does not
+// select its last syllable when it next takes the focus. After a change of verse by hand
+// (select), the selection goes along: to the syllable of the other verse on the same note, or
+// to that note where it has none; where the text of the verse does not reach the note, to its
+// nearest syllable, the first or the last.
+function keepLyricsPlace(moveCaret, select) {
+  const p = panes.lyrics;
+  const tokens = lyricsLinkTokens();
+  const ids = v.selectedElements.length > 0 ? v.selectedElements : [utils.getElementIdAtCursor(cm)];
+  let indices = ids.map((id) => lyricsScope.linkIndex.get(id)).filter((index) => index !== undefined);
+  if (select && indices.length === 0) {
+    // a note of the staff and layer outside the stretch that is read: before it, or after it
+    const start = lyrics.findHost(v.xmlDoc, lyricsScope.startId);
+    const host = ids.map((id) => lyrics.findHost(v.xmlDoc, id)).find(Boolean);
+    if (start && host && lyrics.onSameLine(start, host)) {
+      indices = [host.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING ? 0 : lyricsScope.links.length - 1];
+    }
+  }
+  // the notes that the text reaches; if it reaches none of them, its last syllable
+  const reached = Array.from(new Set(indices.filter((index) => index < tokens.length))).sort((a, b) => a - b);
+  if (select && reached.length === 0 && indices.length > 0 && tokens.length > 0) reached.push(tokens.length - 1);
+  if (moveCaret) {
+    const at = reached.length > 0 ? tokens[reached[0]].at : 0;
+    p.text.setSelectionRange(at, at);
+    lyricsScope.caret = at + ':' + at;
+  }
+  if (select && reached.length > 0) {
+    const there = reached.map((index) => lyricsScope.links[index].sylId || lyricsScope.links[index].hostId);
+    if (there.join(' ') !== v.selectedElements.join(' ')) selectLyricsLinks(reached);
+  }
+} // keepLyricsPlace()
 
 // Whether the text field says what the encoding has: it did when the two were last compared, and
 // has not been edited since. (The comparison follows an edit with a delay, so the flag alone
@@ -2947,7 +3187,8 @@ function buildLyricsOptions(content, p) {
   p.verse.value = '1';
   p.verse.addEventListener('change', () => {
     if (!/^[1-9]\d*$/.test(p.verse.value)) p.verse.value = '1';
-    refreshLyrics('option');
+    // the selection goes along to another verse (the event also comes for the verse that is shown)
+    refreshLyrics('option', null, p.verse.value !== lyricsScope.verse);
   });
   verseRow.append(verseText, p.verse);
 
@@ -2986,10 +3227,40 @@ function buildLyricsOptions(content, p) {
     updateLyricsHyphenate();
     clearTimeout(textTimeout);
     textTimeout = setTimeout(() => refreshLyrics('text'), 200);
+    showLyricsSelection(); // the marked syllables have moved with the text
+    caretMoved(true);
   });
   // the editor and the notation have keyboard shortcuts of their own
   p.text.addEventListener('keydown', (ev) => ev.stopPropagation());
-  content.appendChild(p.text);
+  // A text field cannot mark a part of its text without selecting it, and shows no selection
+  // while the focus is elsewhere. So the field is see-through and lies on a layer that repeats
+  // its text, line for line, and marks the syllables of the selected notes
+  // (showLyricsSelection()); the layer is never touched or read by anything else.
+  const field = el('div', 'mtLyricsField');
+  p.backdrop = el('div', 'mtLyricsBackdrop');
+  p.backdrop.setAttribute('aria-hidden', 'true');
+  field.append(p.backdrop, p.text);
+  content.appendChild(field);
+  p.text.addEventListener('scroll', () => (p.backdrop.scrollTop = p.text.scrollTop));
+  new ResizeObserver(() => fitLyricsBackdrop()).observe(p.text);
+  // The syllable the caret is in is shown in the notation and in the encoding, once the caret
+  // rests. Only a caret that has moved counts (or a click into the field, or typing): a change of
+  // selection elsewhere in the document, as by a click on the notation, is no reason to take the
+  // selection back to where the caret stands.
+  let caretTimeout = null;
+  const caretMoved = (anyway = false) => {
+    const at = p.text.selectionStart + ':' + p.text.selectionEnd;
+    if (!anyway && at === lyricsScope.caret) return;
+    lyricsScope.caret = at;
+    clearTimeout(caretTimeout);
+    caretTimeout = setTimeout(selectLyricsNotes, 150);
+  };
+  p.text.addEventListener('mouseup', () => caretMoved(true));
+  p.text.addEventListener('keyup', () => caretMoved());
+  p.text.addEventListener('select', () => caretMoved());
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement === p.text) caretMoved();
+  });
 
   const buttons = actions([{ lang: 'meiToolboxLyricsApplyButton', action: () => applyLyricsText() }]);
   p.apply = buttons.querySelector('button');
