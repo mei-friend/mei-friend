@@ -216,6 +216,10 @@ export const lang = {
   increaseDurText: { text: 'Povećaj trajanje' },
   decreaseDurText: { text: 'Smanji trajanje' },
   toggleDotsText: { text: 'Uključi/isključi tačku' }, // TODO: translate
+  increaseHorizontalOffsetText: { text: 'Povećaj vodoravni pomak' },
+  decreaseHorizontalOffsetText: { text: 'Smanji vodoravni pomak' },
+  increaseVerticalOffsetText: { text: 'Povećaj okomiti pomak' },
+  decreaseVerticalOffsetText: { text: 'Smanji okomiti pomak' },
   cleanAccidText: { text: 'Proveri @accid.ges' },
   meterConformanceText: { text: 'Proveri @metcon' },
   checkLinkedElementsText: { text: 'Provjeri povezane elemente' },
@@ -676,6 +680,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Automatski ažuriraj notaciju nakon promjena u kodiranju' },
   codeManualUpdateButton: { description: 'Ručno ažuriraj notaciju' },
   engravingFontSelect: { description: 'Odabir graviranog fonta' },
+  textFontSelect: { description: 'Odabir fonta za tekst' },
   backwardsButton: { description: 'Navigacija u lijevo u notaciji' },
   forwardsButton: { description: 'Navigacija u desno u notaciji' },
   upwardsButton: { description: 'Navigacija prema gore u notaciji' },

@@ -827,6 +827,11 @@ a:active {
   pointer-events: none;
 }
 
+/* menu items that do nothing for the selected elements */
+#Manipulate a.disabled > span {
+  opacity: 0.4;
+}
+
 .actionsContainer.notAllowed {
   cursor: not-allowed;
 }
@@ -1851,21 +1856,60 @@ input.urlResolves {
   }
 }
 
-.mtLyricsText {
-  display: block;
-  box-sizing: border-box;
-  width: calc(100% - 4px);
-  min-height: 4em;
+/* The text field lies on a layer that repeats its text and marks the syllables of the selected
+   notes (showLyricsSelection() in mei-toolbox.js). The two must break their lines alike, so
+   whatever sets the text is declared for both at once. */
+.mtLyricsField {
+  position: relative;
   margin: 4px 2px 2px;
+}
+
+.mtLyricsText,
+.mtLyricsBackdrop {
+  box-sizing: border-box;
   padding: 4px 6px 4px 10px; /* room for the bar that marks text that is not applied */
-  resize: vertical;
-  border: 1px solid var(--dropdownBorderColor);
-  border-radius: 4px;
-  background-color: var(--backgroundColor);
-  color: var(--textColor);
   font-family: inherit;
   font-size: 1.05em;
   line-height: 1.4;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: start;
+  text-indent: 0;
+  text-transform: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.mtLyricsText {
+  display: block;
+  position: relative; /* above the layer */
+  width: 100%;
+  min-height: 4em;
+  margin: 0;
+  resize: vertical;
+  border: 1px solid var(--dropdownBorderColor);
+  border-radius: 4px;
+  background-color: transparent; /* the layer has the background */
+  color: var(--textColor);
+}
+
+.mtLyricsBackdrop {
+  position: absolute; /* placed and sized by fitLyricsBackdrop() */
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--backgroundColor);
+  color: transparent; /* the text is the field's; here it only gives the marks their place */
+  pointer-events: none;
+  user-select: none;
+}
+
+.mtLyricsBackdrop mark {
+  border-radius: 2px;
+  /* A tint alone is faint on a dark ground, and a stronger one costs the text its contrast: the
+     line under the syllable has the full colour, and is seen in every theme. */
+  background-color: color-mix(in srgb, var(--highlightColor) 30%, transparent);
+  box-shadow: inset 0 -2px 0 var(--highlightColor);
+  color: transparent;
 }
 
 .mtLyricsCount,
@@ -1932,6 +1976,16 @@ input.urlResolves {
   background-color: var(--fileStatusChangedColor) !important;
   color: var(--backgroundColor);
   font-weight: bold;
+}
+
+/* the keys of its shortcut in the colour of the label: the colour of the menu bar's shortcuts
+   is made for the bright ground of a button, not for this one */
+#meiToolbox .mtLyricsDirty #mtLyricsApply:not(:disabled) .keyShortCut {
+  color: inherit;
+}
+
+#meiToolbox .mtLyricsDirty #mtLyricsApply:not(:disabled) .keyShortCut > .keyIcon {
+  border-color: currentColor;
 }
 
 .mtTab.mtTabDirty::after {

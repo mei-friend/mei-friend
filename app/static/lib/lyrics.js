@@ -295,13 +295,18 @@ function adjacentSyllable(host, n, dir) {
  * @param {string} text
  * @param {Object} options
  * @param {boolean} options.positions give each token the index in the text at
- * which it begins, as `at` (default false)
+ * which it begins, as `at`, and the index after its last character, as `to`: a
+ * syllable reaches to the end of the hyphen or underscore that is its connector
+ * (default false)
  * @returns {Array<{text: string, connector: string, protected?: boolean}|{skip: boolean}>}
  */
 export function parseLyricsText(text, options = {}) {
   const tokens = [];
-  const add = (token, at) => {
-    if (options.positions) token.at = at;
+  const add = (token, at, to) => {
+    if (options.positions) {
+      token.at = at;
+      token.to = to;
+    }
     tokens.push(token);
   };
   const isSpace = (c) => c === ' ' || c === '\t' || c === '\n' || c === '\r';
@@ -316,8 +321,8 @@ export function parseLyricsText(text, options = {}) {
   };
   let buffer = '';
   let bufferAt = 0; // where the syllable in the buffer begins
-  const flush = (connector) => {
-    if (buffer) add({ text: buffer, connector: connector }, bufferAt);
+  const flush = (connector, to) => {
+    if (buffer) add({ text: buffer, connector: connector }, bufferAt, to);
     buffer = '';
   };
   let i = 0;
@@ -328,20 +333,20 @@ export function parseLyricsText(text, options = {}) {
       buffer += text[i + 1];
       i += 2;
     } else if (isSpace(c)) {
-      flush('none');
+      flush('none', i);
       i++;
     } else if (c === '*') {
-      flush('none');
-      add({ skip: true }, i);
+      flush('none', i);
+      add({ skip: true }, i, i + 1);
       i++;
     } else if (c === '{' && !buffer && closingBrace(i) > 0) {
       const close = closingBrace(i);
       const token = { text: text.slice(i + 1, close).replace(/\\(.)/gs, '$1'), connector: 'none', protected: true };
-      add(token, i);
+      add(token, i, close + 1);
       i = close + 1;
     } else if (isConnector(c)) {
       // a run of hyphens and underscores, whitespace among them included
-      flush('none');
+      flush('none', i);
       const run = []; // where each of its characters is
       let j = i;
       while (j < text.length && (isConnector(text[j]) || isSpace(text[j]))) {
@@ -352,9 +357,10 @@ export function parseLyricsText(text, options = {}) {
       let first = 0; // the first character that stands for a host
       if (last && !last.skip) {
         last.connector = run.some((k) => text[k] === '-') ? 'hyphen' : 'extender';
+        if (options.positions) last.to = run[0] + 1;
         first = 1;
       }
-      for (let k = first; k < run.length; k++) add({ skip: true }, run[k]);
+      for (let k = first; k < run.length; k++) add({ skip: true }, run[k], run[k] + 1);
       i = j;
     } else {
       if (!buffer) bufferAt = i;
@@ -362,7 +368,7 @@ export function parseLyricsText(text, options = {}) {
       i++;
     }
   }
-  flush('none');
+  flush('none', text.length);
   return tokens;
 } // parseLyricsText()
 
@@ -812,6 +818,9 @@ function hostsUnderSlurs(items, root, staffN) {
  * continue a tie and, with options.perSlur, notes that a slur reaches. A host
  * that a slur reaches and that is only there for the syllable it carries is
  * marked `under`: it is read out, but takes no syllable of a text (planLyrics()).
+ * Each slot lists as `members` the hosts that are passed over and sound its
+ * syllable: grace notes before it, and after it the notes that continue a tie
+ * or that a slur reaches, up to the next slot or rest.
  * @param {Document} xmlDoc
  * @param {string} hostId xml:id of the start host (or of anything inside it)
  * @param {string} n verse number
@@ -820,7 +829,7 @@ function hostsUnderSlurs(items, root, staffN) {
  * @param {boolean} options.perSlur one syllable per slur (default false)
  * @param {string} options.endId xml:id of the host the stretch ends with; by
  * default it runs to the end of the line
- * @returns {{slots: Array<{host: Element, afterRest: boolean, under: boolean}>,
+ * @returns {{slots: Array<{host: Element, afterRest: boolean, under: boolean, members: Array<Element>}>,
  * reason: string, endFound: boolean, slursNotRead: number}} afterRest: a rest
  * lies between the slot and the one before; reason: 'noHost' if there is no
  * start host
@@ -844,16 +853,25 @@ export function lyricSlots(xmlDoc, hostId, n = '1', options = {}) {
     result.slursNotRead = slurs.notRead;
   }
   let afterRest = false;
+  let graces = []; // grace notes that wait for their main note
+  let slot = null; // the slot that passed-over notes belong to; none after a rest
   for (let i = before.length; i < items.length; i++) {
     const item = items[i];
     if (isRest(item)) {
       afterRest = true;
+      slot = null;
       continue;
     }
     const passedOver = isGrace(item) || (skipTied && isTiedTo(item, tieEnds)) || covered.has(item);
     if (item === start || !passedOver || readSyllable(item, n).exists) {
-      result.slots.push({ host: item, afterRest: afterRest, under: item !== start && covered.has(item) });
+      slot = { host: item, afterRest: afterRest, under: item !== start && covered.has(item), members: graces };
+      graces = [];
+      result.slots.push(slot);
       afterRest = false;
+    } else if (isGrace(item)) {
+      graces.push(item);
+    } else if (slot) {
+      slot.members.push(item);
     }
     if (item === end) {
       result.endFound = true;
@@ -938,6 +956,42 @@ export function lyricsToText(xmlDoc, hostId, n = '1', options = {}) {
   result.endId = line.slots[line.slots.length - 1].host.getAttribute('xml:id') || '';
   return result;
 } // lyricsToText()
+
+/**
+ * Tells which note each token of a text belongs to: one entry per host of the
+ * stretch that takes a token, in the order of the tokens, as planLyrics() lays
+ * them (the token at index i of parseLyricsText() goes to entry i). Used to
+ * show the syllable of a text in the notation and in the encoding, and the
+ * syllable of a selected note in the text.
+ * @param {Document} xmlDoc
+ * @param {string} hostId xml:id of the start host
+ * @param {string} n verse number
+ * @param {Object} options as for lyricSlots()
+ * @returns {Array<{hostId: string, sylId: string, ids: Array<string>}>} hostId:
+ * the host; sylId: the syl element it carries in the verse ('' if it has none,
+ * or one without xml:id); ids: the xml:ids of the host and of the hosts that
+ * sound its syllable without taking one (see lyricSlots(), and hosts under a
+ * slur that carry a syllable which one syllable per slur passes over), and of
+ * all that is inside them (the notes of a chord, verses, syllables, accidentals).
+ * Empty without a start host
+ */
+export function lyricsLinks(xmlDoc, hostId, n = '1', options = {}) {
+  n = String(n);
+  const line = lyricSlots(xmlDoc, hostId, n, options);
+  const links = [];
+  if (line.reason) return links;
+  const idOf = (element) => element?.getAttribute('xml:id') || '';
+  const idsIn = (element) => [element, ...element.querySelectorAll('*')].map(idOf).filter(Boolean);
+  for (const slot of line.slots) {
+    const ids = [slot.host, ...slot.members].flatMap(idsIn);
+    if (slot.under && links.length > 0) {
+      links[links.length - 1].ids.push(...ids); // it takes no token: it goes with the one before
+      continue;
+    }
+    links.push({ hostId: idOf(slot.host), sylId: idOf(readSyllable(slot.host, n).syl), ids: ids });
+  }
+  return links;
+} // lyricsLinks()
 
 // what applying tokens to a stretch of a lyric line would do; see planLyrics(),
 // which returns the same without the host elements
