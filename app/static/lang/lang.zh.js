@@ -5,7 +5,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -24,7 +24,7 @@ export const lang = {
       <p>
         mei-friend 是一个 <a href="https://music-encoding.org" target="_blank">音乐编码</a> 编辑器，托管在
         <a href="https://mdw.ac.at" target="_blank">维也纳音乐与表演艺术大学</a>。
-        请查阅我们的<a href="https://mei-friend.github.io" target="_blank">详细文档</a>以获取更多信息。
+        请查阅我们的<a href="${getDocsUrl()}" target="_blank">详细文档</a>以获取更多信息。
       </p>
       <p>
         尽管 mei-friend 是一个基于浏览器的应用程序，但您的个人数据（包括您正在编辑的编码和应用程序设置）存储在您浏览器的<a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" target="_blank">本地存储</a>中，并未存储在我们的服务器上。为保护您的 GitHub 访问凭据，您的 GitHub 登录会话（包括您的访问令牌）保存在 mei-friend 服务器上，而不是您的浏览器中；您的浏览器仅保存一个不透明的会话标识符。
@@ -62,7 +62,7 @@ export const lang = {
         并根据
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank">GNU Affero 通用公共许可证第3版</a>
         许可。请查阅我们的
-        <a href="https://mei-friend.github.io/about/" target="_blank">致谢页面</a>以获取有关贡献者和我们项目中重用的开源组件的更多信息。感谢我们的同事们的贡献和指导。
+        <a href="${getDocsUrl('about/')}" target="_blank">致谢页面</a>以获取有关贡献者和我们项目中重用的开源组件的更多信息。感谢我们的同事们的贡献和指导。
       </p>
       <p>
         mei-friend Web 应用程序的开发由

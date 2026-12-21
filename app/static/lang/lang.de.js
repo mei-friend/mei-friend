@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Splash screen
@@ -24,7 +24,7 @@ export const lang = {
       mei-friend ist ein Online-Editor für <a href="https://music-encoding.org" target="_blank">Musik-Kodierungen</a>, gehostet an der
       <a href="https://mdw.ac.at" target="_blank">mdw &ndash; Universität für Musik und darstellende Kunst Wien</a>. 
       Bitte besuchen Sie für weitere Informationen unsere
-      <a href="https://mei-friend.github.io" target="_blank">umfangreiche Dokumentationswebseite</a>.
+      <a href="${getDocsUrl()}" target="_blank">umfangreiche Dokumentationswebseite</a>.
     </p>
     <p>
       Obwohl mei-friend eine browserbasierte Anwendung ist, werden Ihre persönlichen Daten (einschließlich der Kodierung, die Sie bearbeiten, und Ihrer Anwendungseinstellungen) im <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" target="_blank">lokalen Speicher</a> Ihres Browsers und nicht auf unseren Servern gespeichert. Zum Schutz Ihrer GitHub-Zugangsdaten wird Ihre GitHub-Anmeldesitzung (einschließlich Ihres Zugriffstokens) auf dem mei-friend-Server und nicht in Ihrem Browser aufbewahrt; Ihr Browser speichert lediglich eine nicht interpretierbare Sitzungskennung.
@@ -70,7 +70,7 @@ export const lang = {
       <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
         >GNU Affero General Public License v3.0</a
       >. Bitte konsultieren Sie unsere
-      <a href="https://mei-friend.github.io/about/" target="_blank">Seite mit Danksagungen</a> für weitere
+      <a href="${getDocsUrl('about/')}" target="_blank">Seite mit Danksagungen</a> für weitere
       Informationen zu Mitwirkenden und den im Rahmen unseres Projekts wiederverwendeten Open-Source-Komponenten. 
       Wir danken all unseren Kolleg:innen für ihre Beiträge und Unterstützung.
     </p>
