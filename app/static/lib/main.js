@@ -2127,6 +2127,9 @@ export let cmd = {
   pageModeOn: () => v.pageModeOn(),
   pageModeOff: () => {
     v.pageModeOff();
+    // the scale before PDF mode is back; a scale chosen in PDF mode is not kept
+    let zoomCtrl = document.getElementById('verovioZoom');
+    if (zoomCtrl && storage && storage.supported) storage.scale = zoomCtrl.value;
     // page mode hides the encoding and thus takes the focus from the compare view;
     // give it back, so that Escape closes the compare view again
     compareView.focusCompareView();

@@ -1720,6 +1720,13 @@ export default class Viewer {
     this.allowNotationInteraction = false;
     document.getElementById('friendContainer')?.classList.add('pdfMode');
 
+    // show the full page; the scale before is set again by pageModeOff()
+    let zoomCtrl = document.getElementById('verovioZoom');
+    if (zoomCtrl) {
+      if (!this.scaleBeforePdfMode) this.scaleBeforePdfMode = zoomCtrl.value; // not if in pdfMode already
+      zoomCtrl.value = this.fullPageScale();
+    }
+
     // turn off markup coloring when not to be exported to PDF
     let markupToPDF = document.getElementById('markupToPDF').checked;
     att.modelTranscriptionLike.forEach((element) => {
@@ -1762,6 +1769,10 @@ export default class Viewer {
       });
 
       document.getElementById('friendContainer')?.classList.remove('pdfMode');
+      // back to the scale before pdfMode (read by setVerovioOptions())
+      let zoomCtrl = document.getElementById('verovioZoom');
+      if (zoomCtrl && this.scaleBeforePdfMode) zoomCtrl.value = this.scaleBeforePdfMode;
+      this.scaleBeforePdfMode = null;
       setOrientation(cm, '', '', this);
       this.allowNotationInteraction = true;
     }
@@ -1769,6 +1780,23 @@ export default class Viewer {
     this.updateTextFontSelect();
     adjustCtrlMenuOverflow();
   } // pageModeOff()
+
+  // Returns the scale at which a full page of the Verovio page settings fits
+  // into the notation panel in pdfMode, where Verovio's mmOutput gives the
+  // SVG its size in mm (page size in tenths of mm, times scale).
+  fullPageScale() {
+    let zoomCtrl = document.getElementById('verovioZoom');
+    let vp = document.getElementById('verovio-panel');
+    let width = parseFloat(document.getElementById('vrv-pageWidth')?.value);
+    let height = parseFloat(document.getElementById('vrv-pageHeight')?.value);
+    if (!zoomCtrl || !vp || !(width > 0) || !(height > 0)) return zoomCtrl ? zoomCtrl.value : 100;
+    if (document.getElementById('vrv-landscape')?.checked) [width, height] = [height, width];
+    const pxPerTenthMm = 96 / 254; // CSS pixels per tenth of a millimetre
+    let scale = Math.floor(
+      Math.min(vp.clientHeight / (height * pxPerTenthMm), vp.clientWidth / (width * pxPerTenthMm)) * 100
+    );
+    return Math.min(Math.max(scale, parseInt(zoomCtrl.min)), parseInt(zoomCtrl.max));
+  } // fullPageScale()
 
   // Shows the text font selector of the notation control menu in pdfMode,
   // if the toolkit offers a choice of text fonts, and sets it to the text
@@ -2556,6 +2584,9 @@ export default class Viewer {
         } else if (opt === 'vrv-fontText') {
           utils.loadTextFont(value);
           this.updateTextFontSelect();
+        } else if (this.pdfMode && ['vrv-pageHeight', 'vrv-pageWidth', 'vrv-landscape'].includes(opt)) {
+          // keep the full page in view when its format changes
+          document.getElementById('verovioZoom').value = this.fullPageScale();
         } else if (opt.startsWith('vrv-midi')) {
           if (document.getElementById('showMidiPlaybackControlBar').checked) {
             startMidiTimeout(true);
