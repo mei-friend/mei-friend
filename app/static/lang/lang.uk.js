@@ -609,7 +609,7 @@ export const lang = {
   helpMenuTitle: { text: 'Допомога' },
   goToHelpPageText: { text: 'Сторінка довідки mei-friend' },
   goToCheatSheet: { text: 'Шпаргалка mei-friend' },
-  showChangelog: { text: 'Журнал змін mei-friend' },
+  showWhatsNew: { text: 'Що нового в mei-friend' },
   goToGuidelines: { text: 'МЕІ-посібник' },
   consultGuidelinesForElementText: { text: 'Посібник для поточного елемента' },
   provideFeedback: { text: 'Залишити відгук' },

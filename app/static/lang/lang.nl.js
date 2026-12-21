@@ -615,7 +615,7 @@ export const lang = {
   helpMenuTitle: { text: 'Hulp' },
   goToHelpPageText: { text: "mei-friend helppagina's" },
   goToCheatSheet: { text: 'mei-friend spiekbriefje' },
-  showChangelog: { text: 'mei-friend changelog' },
+  showWhatsNew: { text: 'Nieuw in mei-friend' },
   goToGuidelines: { text: 'MEI-richtlijnen' },
   consultGuidelinesForElementText: { text: 'Richtlijnen voor huidige element' },
   provideFeedback: { text: 'Feedback geven' },

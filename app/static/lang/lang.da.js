@@ -617,7 +617,7 @@ export const lang = {
   helpMenuTitle: { text: 'Hjælp' },
   goToHelpPageText: { text: 'mei-friend hjælp sider' },
   goToCheatSheet: { text: 'mei-friend snydeark' },
-  showChangelog: { text: 'mei-friend ændringslog' },
+  showWhatsNew: { text: 'Nyt i mei-friend' },
   goToGuidelines: { text: 'MEI Retningslinjer' },
   consultGuidelinesForElementText: { text: 'Retningslinjens indgang for nuværende element' },
   provideFeedback: { text: 'Giv feedback' },

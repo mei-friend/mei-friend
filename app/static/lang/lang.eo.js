@@ -623,7 +623,7 @@ export const lang = {
   helpMenuTitle: { text: 'Helpo' },
   goToHelpPageText: { text: 'mei-friend helpaj paĝoj' },
   goToCheatSheet: { text: 'mei-friend furora folio' },
-  showChangelog: { text: 'mei-friend ŝanĝoprotokolo' },
+  showWhatsNew: { text: 'Novaĵoj en mei-friend' },
   goToGuidelines: { text: 'MEI Orientlinioj' },
   consultGuidelinesForElementText: { text: 'Orientlinioj por nuna elemento' },
   provideFeedback: { text: 'Proponi reenigojn' },

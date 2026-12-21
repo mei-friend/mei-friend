@@ -102,7 +102,7 @@ import {
 } from './control-menu.js';
 import { arrowDown, arrowUp, clock, unverified, xCircleFill } from '../css/icons.js';
 import { keymap } from '../keymaps/default-keymap.js';
-import { setCursorToId, getChangelogUrl, getDocsUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
+import { setCursorToId, getDocsUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
 import * as meiToolbox from './mei-toolbox.js';
@@ -773,14 +773,10 @@ function onLanguageLoaded() {
 async function completeInitialLoad() {
   splashInitialLoad = false; // avoid re-initialising app from splash screen button
 
-  // link to changelog page according to env settings (develop/staging/production)
-  const changeLogUrl = getChangelogUrl();
-  const showChangeLogLink = document.getElementById('showChangelog');
-  if (showChangeLogLink) showChangeLogLink.setAttribute('href', changeLogUrl);
-
   // links to the documentation pages of the same environment
   document.getElementById('goToHelpPage')?.setAttribute('href', getDocsUrl());
   document.getElementById('goToCheatSheet')?.setAttribute('href', getDocsUrl('cheatsheet/'));
+  document.getElementById('showWhatsNew')?.setAttribute('href', getDocsUrl('whatsnew/'));
 
   cm = CodeMirror.fromTextArea(document.getElementById('editor'), defaultCodeMirrorOptions);
   CodeMirror.normalizeKeyMap();
