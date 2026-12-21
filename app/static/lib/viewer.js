@@ -1716,6 +1716,7 @@ export default class Viewer {
     this.showVerovioTabInSettingsPanel(); // make vrv settings visible
 
     showPdfButtons(true);
+    this.updateTextFontSelect();
     this.allowNotationInteraction = false;
     document.getElementById('friendContainer')?.classList.add('pdfMode');
 
@@ -1765,8 +1766,21 @@ export default class Viewer {
       this.allowNotationInteraction = true;
     }
     this.pdfMode = false;
+    this.updateTextFontSelect();
     adjustCtrlMenuOverflow();
   } // pageModeOff()
+
+  // Shows the text font selector of the notation control menu in pdfMode,
+  // if the toolkit offers a choice of text fonts, and sets it to the text
+  // font of the Verovio settings.
+  updateTextFontSelect() {
+    let ctrls = document.getElementById('textFontControls');
+    let select = document.getElementById('textFontSelect');
+    if (!ctrls || !select) return;
+    let setting = document.getElementById('vrv-fontText'); // absent with toolkits before 6.5.0
+    if (setting) select.value = setting.value;
+    ctrls.style.display = this.pdfMode && setting ? 'inherit' : 'none';
+  } // updateTextFontSelect()
 
   saveAsPdf() {
     this.vrvWorker.postMessage({
@@ -2510,6 +2524,7 @@ export default class Viewer {
 
     vsp.innerHTML +=
       '<input type="button" title="Reset to mei-friend defaults" id="vrvReset" class="resetButton" value="Default" />';
+    this.updateTextFontSelect(); // toolkit or settings may have changed
     if (addListeners) {
       // add change listeners
       vsp.addEventListener('input', (ev) => {
@@ -2540,6 +2555,7 @@ export default class Viewer {
           document.getElementById('engravingFontSelect').value = value;
         } else if (opt === 'vrv-fontText') {
           utils.loadTextFont(value);
+          this.updateTextFontSelect();
         } else if (opt.startsWith('vrv-midi')) {
           if (document.getElementById('showMidiPlaybackControlBar').checked) {
             startMidiTimeout(true);

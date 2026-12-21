@@ -683,6 +683,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Opdater automatisk notation efter ændringer i kodning' },
   codeManualUpdateButton: { description: 'Opdater notation manuelt' },
   engravingFontSelect: { description: 'Vælg gravering skrifttype' },
+  textFontSelect: { description: 'Vælg tekstskrifttype' },
   backwardsButton: { description: 'Naviger til venstre i notation' },
   forwardsButton: { description: 'Naviger til højre i notation' },
   upwardsButton: { description: 'Naviger opad i notation' },

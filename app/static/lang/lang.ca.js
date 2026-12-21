@@ -693,6 +693,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Actualitza automàticament la notació després de canvis en la codificació' },
   codeManualUpdateButton: { description: 'Actualitza la notació manualment' },
   engravingFontSelect: { description: 'Selecciona la font de gravat' },
+  textFontSelect: { description: 'Selecciona la font del text' },
   backwardsButton: { description: "Navega a l'esquerra en la notació" },
   forwardsButton: { description: 'Navega a la dreta en la notació' },
   upwardsButton: { description: 'Navega cap amunt en la notació' },

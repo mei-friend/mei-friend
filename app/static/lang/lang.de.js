@@ -686,6 +686,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Automatische Aktualisierung der Notation nach Änderungen in der Kodierung' },
   codeManualUpdateButton: { description: 'Manuelle Aktualisierung der Notation' },
   engravingFontSelect: { description: 'Musikfont auswählen' },
+  textFontSelect: { description: 'Textfont auswählen' },
   backwardsButton: { description: 'In der Notation nach links navigieren' },
   forwardsButton: { description: 'In der Notation nach rechts navigieren' },
   upwardsButton: { description: 'In der Notation nach oben navigieren' },

@@ -674,6 +674,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Автоматичне оновлення нотації після змін в кодуванні' },
   codeManualUpdateButton: { description: 'Ручне оновлення нотації' },
   engravingFontSelect: { description: 'Вибір шрифту для гравіювання' },
+  textFontSelect: { description: 'Вибір шрифту для тексту' },
   backwardsButton: { description: 'Перейти вліво в нотації' },
   forwardsButton: { description: 'Перейти вправо в нотації' },
   upwardsButton: { description: 'Перейти вгору в нотації' },

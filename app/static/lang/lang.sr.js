@@ -675,6 +675,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Аутоматски ажурирај нотацију након промена у кодирању' },
   codeManualUpdateButton: { description: 'Ручно ажурирај нотацију' },
   engravingFontSelect: { description: 'Одабир гравирани фонт' },
+  textFontSelect: { description: 'Одабир фонта за текст' },
   backwardsButton: { description: 'Навигација у лево у нотацији' },
   forwardsButton: { description: 'Навигација у десно у нотацији' },
   upwardsButton: { description: 'Навигација према горе у нотацији' },

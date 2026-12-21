@@ -1,5 +1,5 @@
 import * as icon from './../css/icons.js';
-import { fontList, platform } from './defaults.js';
+import { fontList, platform, textFonts } from './defaults.js';
 import { svgNameSpace } from './dom-utils.js';
 import { translator } from './main.js';
 import { createPageRangeSelector } from './page-range-selector.js';
@@ -600,6 +600,22 @@ export function createNotationControlMenu(parentElement, scale) {
   fontSelector.classList.add('input-select');
   fontList.forEach((font) => fontSelector.add(new Option(font)));
   fontCtrls.appendChild(fontSelector);
+
+  // text font selector, shown in PDF mode with toolkits that offer a choice
+  // of text fonts (see Viewer.updateTextFontSelect())
+  let textFontCtrls = document.createElement('div');
+  textFontCtrls.id = 'textFontControls';
+  textFontCtrls.classList.add('controls');
+  textFontCtrls.style.display = 'none';
+  vrvCtrlMenu.appendChild(textFontCtrls);
+
+  let textFontSelector = document.createElement('select');
+  textFontSelector.id = 'textFontSelect';
+  textFontSelector.classList.add('btn');
+  textFontSelector.title = 'Select text font';
+  textFontSelector.classList.add('input-select');
+  Object.keys(textFonts).forEach((font) => textFontSelector.add(new Option(font)));
+  textFontCtrls.appendChild(textFontSelector);
 
   // navigation controls
   let navigateCtrls = document.createElement('div');

@@ -698,6 +698,7 @@ export const lang = {
   },
   codeManualUpdateButton: { description: 'Mettre manuellement à jour la notation' },
   engravingFontSelect: { description: 'Sélectionnez la police de gravure' },
+  textFontSelect: { description: 'Sélectionnez la police de texte' },
   backwardsButton: { description: 'Naviguer vers la gauche dans la notation' },
   forwardsButton: { description: 'Naviguer vers la droite dans la notation' },
   upwardsButton: { description: 'Naviguer vers le haut dans la notation' },

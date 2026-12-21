@@ -2629,6 +2629,13 @@ function addEventListeners(v, cm) {
     document.getElementById('vrv-font').value = document.getElementById('engravingFontSelect').value;
     v.updateLayout();
   });
+  // text font selector (PDF mode): goes through the Verovio settings
+  document.getElementById('textFontSelect').addEventListener('change', (ev) => {
+    let setting = document.getElementById('vrv-fontText');
+    if (!setting) return;
+    setting.value = ev.target.value;
+    setting.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   // breaks selector
   document.getElementById('breaksSelect').addEventListener('change', (ev) => {
     if (storage && storage.supported) storage.breaks = ev.srcElement.value;

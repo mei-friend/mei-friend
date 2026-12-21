@@ -683,6 +683,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Notatie automatisch bijwerken na wijzigingen in codering' },
   codeManualUpdateButton: { description: 'Notatie handmatig bijwerken' },
   engravingFontSelect: { description: 'Selecteer graveerlettertype' },
+  textFontSelect: { description: 'Selecteer tekstlettertype' },
   backwardsButton: { description: 'Navigeren naar links in notatie' },
   forwardsButton: { description: 'Navigeren naar rechts in notatie' },
   upwardsButton: { description: 'Navigeren naar boven in notatie' },

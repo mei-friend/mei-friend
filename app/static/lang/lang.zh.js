@@ -657,6 +657,7 @@ export const lang = {
   liveUpdateCheckbox: { description: '在编码变化后自动更新乐谱' },
   codeManualUpdateButton: { description: '手动更新乐谱' },
   engravingFontSelect: { description: '选择雕刻字体' },
+  textFontSelect: { description: '选择文本字体' },
   backwardsButton: { description: '在乐谱中向左导航' },
   forwardsButton: { description: '在乐谱中向右导航' },
   upwardsButton: { description: '在乐谱中向上导航' },

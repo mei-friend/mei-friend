@@ -27,6 +27,10 @@ async function textFontFamily(page: Page) {
     .evaluate((el) => el.getAttribute('font-family'));
 }
 
+// wide enough for the font selectors to stay out of the overflow menu of the
+// notation control menu in PDF mode, where the settings panel takes its share
+const wideViewport = { width: 1600, height: 800 };
+
 async function selectToolkit(page: Page, version: string) {
   await forceSelectOption(page, '#selectToolkitVersion', version);
   await page.locator('#selectToolkitVersion').dispatchEvent('input');
@@ -63,6 +67,12 @@ test.describe('Text fonts', () => {
     await expect(page.locator('#vrv-font')).toBeAttached();
     await expect(page.locator('#vrv-fontText')).toHaveCount(0);
     expect(await textFontFamily(page)).toContain('Times');
+    // no text font selector in the notation control menu, in PDF mode either
+    await page.setViewportSize(wideViewport);
+    await page.locator('#printPreview').dispatchEvent('click');
+    await expect(page.locator('#pdfSaveButton')).toBeVisible();
+    await expect(page.locator('#engravingFontSelect')).toBeVisible();
+    await expect(page.locator('#textFontSelect')).toBeHidden();
   });
 
   test.describe('with the Verovio develop toolkit', () => {
@@ -104,6 +114,32 @@ test.describe('Text fonts', () => {
       await page.locator('#saveSvg').dispatchEvent('click');
       const svg = fs.readFileSync(await (await downloadPromise).path(), 'utf8');
       expect(svg.match(/@font-face \{font-family: 'Edwin'; src: url\(data:font\/otf;base64,/g)).toHaveLength(4);
+    });
+
+    test('PDF mode shows a text font selector in the notation control menu', async ({ page }) => {
+      await expect(page.locator('#textFontSelect')).toBeHidden();
+      await forceSelectOption(page, '#vrv-fontText', 'Arimo');
+      await page.locator('#vrv-fontText').dispatchEvent('input');
+      await page.setViewportSize(wideViewport);
+      await page.locator('#printPreview').dispatchEvent('click');
+      // shown with the font of the Verovio settings
+      await expect(page.locator('#textFontSelect')).toBeVisible();
+      await expect(page.locator('#textFontSelect')).toHaveValue('Arimo');
+      // a choice there changes the notation and the Verovio settings
+      await page.locator('#textFontSelect').selectOption('Edwin');
+      await expect(page.locator('#vrv-fontText')).toHaveValue('Edwin');
+      await expect.poll(() => textFontFamily(page), { timeout: 30000 }).toContain('Edwin');
+      expect(await page.evaluate(() => window.localStorage['vrv-fontText'])).toBe('Edwin');
+      // and a choice in the Verovio settings changes the selector
+      await forceSelectOption(page, '#vrv-fontText', 'Libertinus Serif');
+      await page.locator('#vrv-fontText').dispatchEvent('input');
+      await expect(page.locator('#textFontSelect')).toHaveValue('Libertinus Serif');
+      // the reset button of the Verovio settings sets both back
+      await page.locator('#vrvReset').dispatchEvent('click');
+      await expect(page.locator('#textFontSelect')).toHaveValue('Tinos');
+      // hidden again outside PDF mode
+      await page.locator('#pdfCloseButton').dispatchEvent('click');
+      await expect(page.locator('#textFontSelect')).toBeHidden();
     });
 
     test('PDF export embeds the selected text font', async ({ page }) => {
