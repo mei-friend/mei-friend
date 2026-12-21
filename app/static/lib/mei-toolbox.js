@@ -3053,7 +3053,7 @@ function buildTransposeOptions(content, p) {
   const directive = el('input');
   directive.type = 'checkbox';
   directive.id = 'mtTransposeDirective';
-  directive.checked = load(storageKey.transposeDirective, 'false') === 'true';
+  directive.checked = load(storageKey.transposeDirective, 'true') === 'true';
   directive.addEventListener('change', () => save(storageKey.transposeDirective, directive.checked));
   directiveRow.append(directiveText, directive);
   directionGroup.appendChild(directiveRow);
