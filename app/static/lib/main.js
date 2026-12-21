@@ -168,6 +168,7 @@ import {
   isSafari,
   supportedLanguages,
   supportedVerovioVersions,
+  musicXmlExportMinVerovioVersion,
   textFontMinVerovioVersion,
   defaultValidatorEngine,
   schematronCompiledSchemas,
@@ -1361,6 +1362,7 @@ async function vrvWorkerEventsHandler(ev) {
       v.clearVrvOptionsSettingsPanel();
       v.addVrvOptionsToSettingsPanel(tkAvailableOptions, defaultVerovioOptions);
       v.applyExpansionModeVisibility();
+      updateMusicXmlExportMenuItem();
 
       translator.translateGui();
       translateLanguageSelection(translator.langCode);
@@ -1530,6 +1532,23 @@ async function vrvWorkerEventsHandler(ev) {
         a.setAttribute('download', fileName);
         a.click();
       }, 0);
+      break;
+    case 'musicXmlExported':
+      v.busy(false);
+      if (!ev.data.musicXml) {
+        // with what Verovio logged, e.g., an element its export does not support
+        const reason = (ev.data.log || [])
+          .map((line) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;'))
+          .join('<br/>');
+        v.showAlert(translator.lang.musicXmlExportFailed.text + (reason ? ':<br/>' + reason : '.'), 'warning');
+        break;
+      }
+      if (ev.data.log?.length > 0) console.warn('MusicXML export: ' + ev.data.log.join('\n'));
+      downloadTextFile(
+        ev.data.musicXml,
+        meiFileName.substring(meiFileName.lastIndexOf('/') + 1).replace(/\.[^/.]+$/, '') + '.musicxml',
+        'application/vnd.recordare.musicxml+xml'
+      );
       break;
     case 'downloadMidiFile': // export MIDI file
       blob = midiDataToBlob(ev.data.midi);
@@ -1865,6 +1884,35 @@ function downloadMeiBasic() {
   };
   vrvWorker.postMessage(message);
 } // downloadMeiBasic()
+
+// Exports the encoding as MusicXML through Verovio (6.5.0 or later)
+function downloadMusicXml() {
+  if (tkVersionNumber < musicXmlExportMinVerovioVersion) return;
+  v.busy();
+  vrvWorker.postMessage({
+    cmd: 'exportMusicXml',
+    options: v.vrvOptions,
+    mei: cm.getValue(),
+  });
+} // downloadMusicXml()
+
+// Shows the Save as MusicXML item of the File menu, if the loaded toolkit can export it
+function updateMusicXmlExportMenuItem() {
+  const item = document.getElementById('saveMusicXml');
+  if (item) item.style.display = tkVersionNumber >= musicXmlExportMinVerovioVersion ? '' : 'none';
+} // updateMusicXmlExportMenuItem()
+
+// Offers text as a file download
+function downloadTextFile(text, fileName, mimeType = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
+  // buxfix for Safari (#33, 31. Aug 2023)
+  setTimeout(() => {
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', fileName);
+    a.click();
+  }, 0);
+} // downloadTextFile()
 
 function downloadSpeedMei() {
   let blob = new Blob([speed.getPageFromDom(v.xmlDoc, v.currentPage, v.breaksValue(), v.pageSpanners)], {
@@ -2533,6 +2581,7 @@ function addEventListeners(v, cm) {
   document.getElementById('importPae').addEventListener('click', cmd.openPae);
   document.getElementById('saveMei').addEventListener('click', cmd.downloadMei);
   document.getElementById('saveMeiBasic').addEventListener('click', cmd.downloadMeiBasic);
+  document.getElementById('saveMusicXml').addEventListener('click', downloadMusicXml);
   document.getElementById('saveSvg').addEventListener('click', downloadSvg);
   document.getElementById('saveMidi').addEventListener('click', () => requestMidiFromVrvWorker());
   document.getElementById('printPreview').addEventListener('click', cmd.pageModeOn);

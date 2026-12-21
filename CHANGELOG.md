@@ -1,6 +1,7 @@
 # mei-friend-online CHANGELOG.md
 
 ### 1.8.2 patch: Bug fixes and improvements
+* New `Save as MusicXML` item in the File menu, using Verovio's first implementation of a MusicXML export; elements it does not support yet are reported; requires Verovio 6.5.0 or later
 * New keyboard shortcut: Press Ctrl-Enter (Cmd-Enter on Mac) while in lyrics panel to 'Apply' changes
 * Text font selector in the notation control bar during PDF preview, next to the notation font selector; requires Verovio 6.5.0 or later
 * PDF preview scales the notation to show the full page and returns to the previous scale when closed

@@ -112,6 +112,8 @@ export const lang = {
   importPae: { text: '导入 PAE，ABC' },
   saveMeiText: { text: '保存 MEI' },
   saveMeiBasicText: { text: '另存为 MEI 基本版' },
+  saveMusicXml: { text: '另存为 MusicXML' },
+  musicXmlExportFailed: { text: 'MusicXML 导出失败' },
   saveSvg: { text: '保存 SVG' },
   saveMidi: { text: '保存 MIDI' },
   printPreviewText: { text: '预览 PDF' },

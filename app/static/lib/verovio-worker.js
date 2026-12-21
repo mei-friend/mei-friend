@@ -500,6 +500,30 @@ addEventListener(
         result.cmd = 'meiBasicExported';
         result.toolkitDataOutdated = true;
         break;
+      case 'exportMusicXml': // Verovio 6.5.0 or later
+        result.musicXml = '';
+        try {
+          if (typeof tk.exportToMusicXML !== 'function') throw new Error('not supported by this Verovio version');
+          tk.setOptions(result.options);
+          tk.setOptions({ breaks: 'none' });
+          tk.loadData(result.mei);
+          result.toolkitDataOutdated = true;
+          tk.setOptions({ breaks: result.options.breaks });
+          // an encoding Verovio cannot load is reported as for the notation
+          if (pendingVerovioErrors.length === 0) {
+            const warnings = pendingVerovioWarnings.length;
+            result.musicXml = tk.exportToMusicXML(); // empty string on failure
+            // what the export logs concerns the exported file, not the notation
+            result.log = pendingVerovioErrors.concat(pendingVerovioWarnings.splice(warnings));
+            pendingVerovioErrors = [];
+          }
+        } catch (err) {
+          console.error('VerovioWorker: exportMusicXml: ' + err);
+          result.log = [String(err)];
+        }
+        delete result.mei; // no need to send the encoding back
+        result.cmd = 'musicXmlExported';
+        break;
       case 'renderPdf':
         if (typeof PDFDocument === 'undefined') {
           // importScripts('https://github.com/foliojs/pdfkit/releases/download/v0.12.1/pdfkit.standalone.js');

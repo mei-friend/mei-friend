@@ -586,6 +586,9 @@ export const fontList = ['Leipzig', 'Bravura', 'Gootville', 'Leland', 'Petaluma'
 // in the order regular, italic, bold, bold italic (a missing style falls back
 // to regular). Keep in sync with textFontList in verovio-worker.js.
 export const textFontMinVerovioVersion = 6.05; // 6.5.0, see toolkitVersionToDecimal()
+
+// Verovio exports MusicXML (exportToMusicXML()) from 6.5.0 on
+export const musicXmlExportMinVerovioVersion = 6.05; // 6.5.0, see toolkitVersionToDecimal()
 export const defaultTextFont = 'Tinos';
 export const textFonts = {
   Tinos: {},
