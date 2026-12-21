@@ -115,6 +115,8 @@ export const lang = {
   importPae: { text: 'Увези ПАЕ, АБЦ' },
   saveMeiText: { text: 'Сачувај МЕИ' },
   saveMeiBasicText: { text: 'Сачувај као МЕИ основни' },
+  saveMusicXml: { text: 'Сачувај као МузиксМЛ' },
+  musicXmlExportFailed: { text: 'Извоз у МузиксМЛ није успео' },
   saveSvg: { text: 'Сачувај СВГ' },
   saveMidi: { text: 'Сачувај МИДИ' },
   printPreviewText: { text: 'Прегледај ПДФ' },

@@ -124,6 +124,8 @@ export const lang = {
   importPae: { text: 'Importuj PAE, ABC' },
   saveMeiText: { text: 'Zapisz MEI' },
   saveMeiBasicText: { text: 'Zapisz jako MEI Basic' },
+  saveMusicXml: { text: 'Zapisz jako MusicXML' },
+  musicXmlExportFailed: { text: 'Eksport do MusicXML nie powiódł się' },
   saveSvg: { text: 'Zapisz SVG' },
   saveMidi: { text: 'Zapisz MIDI' },
   printPreviewText: { text: 'Podgląd PDF' },

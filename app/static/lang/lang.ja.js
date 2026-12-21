@@ -111,6 +111,8 @@ export const lang = {
   importPae: { text: 'PAE、ABCをインポート' },
   saveMeiText: { text: 'MEIを保存' },
   saveMeiBasicText: { text: 'MEI Basicで保存' },
+  saveMusicXml: { text: 'MusicXMLで保存' },
+  musicXmlExportFailed: { text: 'MusicXMLのエクスポートに失敗しました' },
   saveSvg: { text: 'SVGを保存' },
   saveMidi: { text: 'MIDIを保存' },
   printPreviewText: { text: 'PDFプレビュー' },
