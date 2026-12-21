@@ -45,14 +45,44 @@ console.error = function () {
   _origConsoleError.apply(console, arguments);
 };
 
-// music font list for PDF export
+// music font list: otf for PDF export; fonts with SMuFL metadata are those
+// Verovio no longer bundles (toolkits with registerMusicFont() ship only
+// Leipzig and Bravura), registered at runtime from mei-friend's own copies
 let fontList = {
-  Leipzig: 'https://raw.githubusercontent.com/rism-digital/leipzig/main/Leipzig.otf',
-  Bravura: 'https://raw.githubusercontent.com/steinbergmedia/bravura/master/redist/otf/Bravura.otf',
-  Gootville: 'https://raw.githubusercontent.com/musescore/MuseScore/master/fonts/gootville/Gootville.otf',
-  Leland: 'https://raw.githubusercontent.com/musescore/MuseScore/master/fonts/leland/Leland.otf',
-  Petaluma: 'https://raw.githubusercontent.com/steinbergmedia/petaluma/master/redist/otf/Petaluma.otf',
+  Leipzig: { otf: 'https://raw.githubusercontent.com/rism-digital/leipzig/main/Leipzig.otf' },
+  Bravura: { otf: 'https://raw.githubusercontent.com/steinbergmedia/bravura/master/redist/otf/Bravura.otf' },
+  Gootville: { otf: '../fonts/Gootville/Gootville.otf', metadata: '../fonts/Gootville/gootville_metadata.json' },
+  Leland: { otf: '../fonts/Leland/Leland.otf', metadata: '../fonts/Leland/leland_metadata.json' },
+  Petaluma: { otf: '../fonts/Petaluma/Petaluma.otf', metadata: '../fonts/Petaluma/petaluma_metadata.json' },
 };
+let registeredFonts = new Set(); // music fonts registration was attempted for, per toolkit instance
+
+// text font list: fonts for Verovio's fontText option (Verovio 6.5.0 or
+// later), registered at runtime from mei-friend's own copies; files in the
+// order regular, italic, bold, bold italic. Tinos comes with Verovio.
+// Keep in sync with textFonts in defaults.js.
+const textFontPath = '../fonts/text/';
+const defaultTextFont = 'Tinos';
+const textFontStyles = ['Roman', 'Italic', 'Bold', 'BoldItalic']; // suffixes of the PDF font names
+let textFontList = {
+  Edwin: { dir: 'Edwin', files: ['Edwin-Roman.otf', 'Edwin-Italic.otf', 'Edwin-Bold.otf', 'Edwin-BdIta.otf'] },
+  Arimo: { dir: 'Arimo', files: ['Arimo-Regular.ttf', 'Arimo-Italic.ttf', 'Arimo-Bold.ttf', 'Arimo-BoldItalic.ttf'] },
+  'Libertinus Serif': {
+    dir: 'LibertinusSerif',
+    files: [
+      'LibertinusSerif-Regular.ttf',
+      'LibertinusSerif-Italic.ttf',
+      'LibertinusSerif-Bold.ttf',
+      'LibertinusSerif-BoldItalic.ttf',
+    ],
+  },
+  'Petaluma Script': { dir: 'PetalumaScript', files: ['PetalumaScript.otf'] },
+};
+let textFontsSupported = false; // whether the loaded toolkit offers a choice of text fonts
+let registeredTextFonts = new Set(); // text fonts registered successfully, per toolkit instance
+let failedTextFonts = new Set(); // text fonts that could not be registered, per toolkit instance
+let currentTextFont = defaultTextFont; // text font the toolkit instance is set to
+let textFontBuffers = {}; // font files by text font name, kept for the PDF export
 
 loadVerovio = () => {
   /* create the worker toolkit instance */
@@ -65,6 +95,28 @@ loadVerovio = () => {
     tk.loadData = function (...args) {
       loadDataInvoked = true;
       return _origLoadData(...args);
+    };
+    // Wrap setOptions so that a music font the toolkit does not bundle is
+    // registered before it is selected (otherwise Verovio falls back to
+    // Leipzig), and likewise a text font. Toolkits without a choice of text
+    // fonts never get to see the fontText option.
+    registeredFonts = new Set();
+    registeredTextFonts = new Set();
+    failedTextFonts = new Set();
+    currentTextFont = defaultTextFont;
+    textFontsSupported = toolkitSupportsTextFonts();
+    const musicFontsRegistrable = typeof tk.registerMusicFont === 'function';
+    const _origSetOptions = tk.setOptions.bind(tk);
+    tk.setOptions = function (options) {
+      if (options && musicFontsRegistrable && options.font) registerMusicFont(options.font);
+      if (options && 'fontText' in options) {
+        options = { ...options };
+        if (textFontsSupported && !registerTextFont(options.fontText)) options.fontText = defaultTextFont;
+        // leave the option out when unsupported, or when unchanged (setting it makes Verovio redo the layout)
+        if (!textFontsSupported || options.fontText === currentTextFont) delete options.fontText;
+        else currentTextFont = options.fontText;
+      }
+      return _origSetOptions(options);
     };
     tkOptions = {};
     let message = {
@@ -132,11 +184,12 @@ addEventListener(
           }
           if (!result.speedMode) {
             result.pageCount = tk.getPageCount();
-            if (result.pageNo > result.pageCount) result.pageNo = result.pageCount;
-          }
-          if (!result.speedMode && result.pageNo > tk.getPageCount()) {
-            result.pageNo = Math.min(result.pageNo, tk.getPageCount());
-            result.forceUpdate = true;
+            if (result.pageNo > result.pageCount) {
+              // fewer pages than before (e.g., after changing the breaks option):
+              // the viewer has to adopt the new page number, or it drops the result
+              result.pageNo = result.pageCount;
+              result.forceUpdate = true;
+            }
           }
           let pg = result.speedMode && result.pageNo > 1 ? 2 : result.pageNo;
           result.svg = tk.renderToSVG(pg);
@@ -319,6 +372,36 @@ addEventListener(
           postError(result, 'reRenderMei', err);
         }
         break;
+      case 'expandMei': // the encoding as Verovio expands it, for the Expand tab of the MEI toolbox
+        // Loads the encoding with expandAlways (and the expansion asked for; without
+        // one, Verovio takes the first or generates one) and returns it as MEI. The
+        // toolkit is left with its own options and marked outdated, so that the next
+        // update loads the encoding as it is shown again.
+        try {
+          tk.setOptions({ ...tkOptions, expandAlways: true, expandNever: false, expand: result.expand || '' });
+          result.mei = tk.loadData(result.mei) ? tk.getMEI() : '';
+        } catch (err) {
+          console.info('VerovioWorker expandMei: ' + err);
+          result.mei = '';
+        }
+        try {
+          tk.setOptions({
+            ...tkOptions,
+            expandAlways: !!tkOptions.expandAlways,
+            expandNever: !!tkOptions.expandNever,
+            expand: tkOptions.expand || '',
+          });
+        } catch (err) {
+          console.info('VerovioWorker expandMei: ' + err);
+        }
+        // what Verovio logged belongs to this side load, not to the notation shown
+        result.log = [...pendingVerovioErrors, ...pendingVerovioWarnings].join('\n');
+        pendingVerovioErrors = [];
+        pendingVerovioWarnings = [];
+        loadDataInvoked = false;
+        result.toolkitDataOutdated = true;
+        result.cmd = 'expandedMei';
+        break;
       case 'navigatePage': // for a page turn during navigation
         try {
           // returns original message plus svg
@@ -417,6 +500,30 @@ addEventListener(
         result.cmd = 'meiBasicExported';
         result.toolkitDataOutdated = true;
         break;
+      case 'exportMusicXml': // Verovio 6.5.0 or later
+        result.musicXml = '';
+        try {
+          if (typeof tk.exportToMusicXML !== 'function') throw new Error('not supported by this Verovio version');
+          tk.setOptions(result.options);
+          tk.setOptions({ breaks: 'none' });
+          tk.loadData(result.mei);
+          result.toolkitDataOutdated = true;
+          tk.setOptions({ breaks: result.options.breaks });
+          // an encoding Verovio cannot load is reported as for the notation
+          if (pendingVerovioErrors.length === 0) {
+            const warnings = pendingVerovioWarnings.length;
+            result.musicXml = tk.exportToMusicXML(); // empty string on failure
+            // what the export logs concerns the exported file, not the notation
+            result.log = pendingVerovioErrors.concat(pendingVerovioWarnings.splice(warnings));
+            pendingVerovioErrors = [];
+          }
+        } catch (err) {
+          console.error('VerovioWorker: exportMusicXml: ' + err);
+          result.log = [String(err)];
+        }
+        delete result.mei; // no need to send the encoding back
+        result.cmd = 'musicXmlExported';
+        break;
       case 'renderPdf':
         if (typeof PDFDocument === 'undefined') {
           // importScripts('https://github.com/foliojs/pdfkit/releases/download/v0.12.1/pdfkit.standalone.js');
@@ -461,11 +568,23 @@ addEventListener(
           CreationDate: new Date(),
         };
 
+        // text font for the PDF: the selected one, if the toolkit could register it
+        let pdfTextFont = '';
+        if (textFontsSupported && tkOptions.fontText in textFontList && registerTextFont(tkOptions.fontText)) {
+          pdfTextFont = tkOptions.fontText;
+        }
+
         // fetch font into a font buffer and await registration
-        fetch(fontList[tkOptions.font])
+        fetch(fontList[tkOptions.font].otf)
           .then((response) => response.arrayBuffer())
           .then((fontBuffer) => {
             doc.registerFont(tkOptions.font, fontBuffer);
+            if (pdfTextFont) {
+              const buffers = textFontBuffers[pdfTextFont];
+              textFontStyles.forEach((style, i) =>
+                doc.registerFont(pdfTextFont + '-' + style, buffers[i] || buffers[0])
+              );
+            }
 
             // create stream
             const stream = doc.pipe(blobStream());
@@ -483,7 +602,13 @@ addEventListener(
                 return family;
               }
               if (family.match(/(?:^|,)\s*sans-serif\s*$/) || true) {
-                let font = 'Times'; // 'Edwin'; does not work, because pdfkit is using the fs package available in node.js only
+                // Times, unless the text is set in the selected text font (first family in the list)
+                let font = 'Times';
+                const firstFamily = String(family || '')
+                  .split(',')[0]
+                  .trim()
+                  .replace(/^['"]|['"]$/g, '');
+                if (pdfTextFont && firstFamily === pdfTextFont) font = pdfTextFont;
                 if (bold && italic) {
                   return font + '-BoldItalic';
                 }
@@ -616,6 +741,81 @@ addEventListener(
   },
   false
 );
+
+/**
+ * Registers a music font that the toolkit does not bundle, once per toolkit
+ * instance. Loads synchronously (allowed in workers), as the message handler
+ * calls setOptions synchronously.
+ * @param {string} fontName (e.g., 'Leland')
+ */
+function registerMusicFont(fontName) {
+  const font = fontList[fontName];
+  if (!font || !font.metadata || registeredFonts.has(fontName)) return;
+  registeredFonts.add(fontName);
+  try {
+    const family = tk.registerMusicFont(fetchSync(font.otf, 'arraybuffer'), fetchSync(font.metadata));
+    if (!family) throw new Error('rejected by Verovio');
+    console.info('VerovioWorker: Registered music font ' + family + '.');
+  } catch (err) {
+    // console.warn surfaces to the user with Verovio's own warnings
+    console.warn('Could not load music font ' + fontName + ' (' + err.message + '); using Leipzig instead.');
+  }
+} // registerMusicFont()
+
+/**
+ * Whether the loaded toolkit offers a choice of text fonts: Verovio 6.5.0 or
+ * later (registerTextFont() and the fontText option).
+ * @returns {boolean}
+ */
+function toolkitSupportsTextFonts() {
+  const [major, minor] = String(tk.getVersion())
+    .split('.')
+    .map((n) => parseInt(n, 10));
+  return (major > 6 || (major === 6 && minor >= 5)) && typeof tk.registerTextFont === 'function';
+} // toolkitSupportsTextFonts()
+
+/**
+ * Registers the style files of a text font with the toolkit, once per
+ * toolkit instance, under the name of the font in textFontList. Loads
+ * synchronously, as registerMusicFont() does.
+ * @param {string} fontName (e.g., 'Edwin')
+ * @returns {boolean} false if the font is unknown or could not be registered
+ */
+function registerTextFont(fontName) {
+  if (fontName === defaultTextFont || registeredTextFonts.has(fontName)) return true;
+  if (failedTextFonts.has(fontName)) return false; // warned already
+  const font = textFontList[fontName];
+  try {
+    if (!font) throw new Error('unknown font');
+    if (!textFontBuffers[fontName]) {
+      textFontBuffers[fontName] = font.files.map((file) =>
+        fetchSync(textFontPath + font.dir + '/' + file, 'arraybuffer')
+      );
+    }
+    textFontBuffers[fontName].forEach((buffer) => {
+      if (!tk.registerTextFont(buffer, fontName)) throw new Error('rejected by Verovio');
+    });
+    registeredTextFonts.add(fontName);
+    console.info('VerovioWorker: Registered text font ' + fontName + '.');
+    return true;
+  } catch (err) {
+    failedTextFonts.add(fontName);
+    // console.warn surfaces to the user with Verovio's own warnings
+    console.warn(
+      'Could not load text font ' + fontName + ' (' + err.message + '); using ' + defaultTextFont + ' instead.'
+    );
+    return false;
+  }
+} // registerTextFont()
+
+function fetchSync(url, responseType = '') {
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', url, false);
+  xhr.responseType = responseType;
+  xhr.send();
+  if (xhr.status !== 200) throw new Error(url + ': HTTP ' + xhr.status);
+  return xhr.response;
+} // fetchSync()
 
 function postError(result, context, err) {
   const msg = context + ': ' + err;

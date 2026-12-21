@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Schermata iniziale
@@ -21,9 +21,9 @@ export const lang = {
   splashBody: {
     html: `
       <p>
-        mei-friend è un editor per le <a href="https://music-encoding.org">codifiche musicali</a>, ospitato presso
+        mei-friend è un editor per le <a href="https://music-encoding.org" target="_blank">codifiche musicali</a>, ospitato presso
         l'<a href="https://mdw.ac.at" target="_blank">Università di Musica e Arti dello Spettacolo di Vienna</a>. Si prega
-        di consultare la nostra <a href="https://mei-friend.github.io" target="_blank">documentazione completa</a> per ulteriori
+        di consultare la nostra <a href="${getDocsUrl()}" target="_blank">documentazione completa</a> per ulteriori
         informazioni.
       </p>
       <p>
@@ -68,7 +68,7 @@ export const lang = {
         Musicale - Wiener Klangstil dell'Università di Musica e Arti dello Spettacolo di Vienna ed è distribuito con licenza
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >GNU Affero General Public License v3.0</a
-        >. Si prega di consultare la nostra <a href="https://mei-friend.github.io/about/" target="_blank">pagina di
+        >. Si prega di consultare la nostra <a href="${getDocsUrl('about/')}" target="_blank">pagina di
         riconoscimenti</a> per ulteriori informazioni sui contributori e sui componenti open source riutilizzati nel nostro
         progetto. Ringraziamo i nostri colleghi per il loro contributo e la loro guida.
       </p>
@@ -77,8 +77,8 @@ export const lang = {
         <a href="https://fwf.ac.at" target="_blank">Fondo austriaco per la scienza (FWF)</a> nei progetti
         <a href="https://iwk.mdw.ac.at/signature-sound-vienna/" target="_blank"
           >P 34664-G (Signature Sound Vienna)</a
-        >
-        e <a href="https://e-laute.info">I 6019 (E-LAUTE)</a>.
+        >,
+        <a href="https://e-laute.info" target="_blank">I 6019 (E-LAUTE)</a> e <a href="https://lets-encode.mdw.ac.at" target="_blank">PAT 2277625 (Let's\u00a0Encode!)</a>.
       </p>
     `,
   },
@@ -124,6 +124,8 @@ export const lang = {
   importPae: { text: 'Importa PAE, ABC' },
   saveMeiText: { text: 'Salva MEI' },
   saveMeiBasicText: { text: 'Salva come MEI Basic' },
+  saveMusicXml: { text: 'Salva come MusicXML' },
+  musicXmlExportFailed: { text: 'Esportazione MusicXML non riuscita' },
   saveSvg: { text: 'Salva SVG' },
   saveMidi: { text: 'Salva MIDI' },
   printPreviewText: { text: 'Anteprima PDF' },
@@ -137,8 +139,50 @@ export const lang = {
   findNextText: { text: 'Trova successivo' },
   findPreviousText: { text: 'Trova precedente' },
   replaceMenuText: { text: 'Sostituisci' },
-  replaceAllMenuText: { text: 'Sostituisci tutto' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Trova' },
+  searchPanelReplace: { text: 'Sostituisci' },
+  searchPanelMatchCase: { text: 'Maiuscole/minuscole' },
+  searchPanelWholeWord: { text: 'Parola intera' },
+  searchPanelRegex: { text: 'Usa espressione regolare' },
+  searchPanelPrevious: { text: 'Risultato precedente (Maiusc+Invio)' },
+  searchPanelNext: { text: 'Risultato successivo (Invio)' },
+  searchPanelClose: { text: 'Chiudi (Esc)' },
+  searchPanelToggleReplace: { text: 'Mostra o nascondi sostituzione' },
+  searchPanelReplaceOne: { text: 'Sostituisci' },
+  searchPanelReplaceAll: { text: 'Sostituisci tutto' },
+  searchPanelNoResults: { text: 'Nessun risultato' },
+  searchPanelOf: { text: 'di' },
+  searchPanelInvalidRegex: { text: 'Espressione non valida' },
+
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Confronta con l’ultimo commit' },
+  githubCompareButton: { value: 'Mostra modifiche' },
+  compareViewLastCommit: { text: 'Ultimo commit' },
+  compareViewCurrent: { text: 'Codifica attuale' },
+  compareViewChanges: { text: 'Modifiche' },
+  compareViewNoChanges: { text: 'Nessuna modifica' },
+  compareViewPrevious: { text: 'Modifica precedente' },
+  compareViewNext: { text: 'Modifica successiva' },
+  compareViewIgnoreWhitespace: { text: 'Ignora le modifiche di spazi e tabulazioni (ad es. il rientro)' },
+  compareViewMaximize: { text: 'Ingrandisci o ripristina la vista di confronto' },
+  compareViewClose: { text: 'Chiudi (Esc)' },
+  compareViewRevert: { text: 'Ripristina questa modifica all’ultimo commit' },
+  compareViewCollapsed: { text: 'Testo identico compresso. Clicca per espandere.' },
+  compareViewNotAvailable: { text: 'Questo file non ha una versione nell’ultimo commit con cui confrontarlo.' },
+  compareViewShowChanges: { text: 'Mostra le modifiche dall’ultimo commit' },
+  compareViewUnchanged: { text: 'Non disponibile: la codifica non ha modifiche dall’ultimo commit.' },
+  compareViewNotFromGithub: { text: 'Non disponibile: solo per codifiche aperte da GitHub.' },
+
   indentSelectionText: { text: 'Indenta selezione' },
+  reformatEncodingText: {
+    text: 'Riformatta tramite parser XML',
+    description:
+      'Riformatta l\'intera codifica tramite il parser XML: attributi ordinati (prima xml:id, poi in ordine alfabetico), serializzazione XML normalizzata (ad es. virgolette doppie, elementi vuoti come tag autochiudenti, riferimenti di carattere come caratteri), tutte le righe indentate.',
+  },
+  reformatEncodingDone: { text: 'Codifica riformattata tramite il parser XML ({lines} righe).' },
+  reformatEncodingParseError: { text: 'Impossibile riformattare: la codifica non è XML ben formato.' },
   surroundWithTagsText: { text: 'Circonda con tags' },
   surroundWithLastTagText: { text: 'Circonda con' },
   jumpToLineText: { text: 'Vai alla riga' },
@@ -155,10 +199,15 @@ export const lang = {
   showAnnotationMenuText: { text: 'Finestra di annotazioni' },
   showFacsimileMenuText: { text: 'Finestra di facsimili' },
   showPlaybackControlsText: { text: 'Controlli di riproduzione' },
+  showMeiToolboxMenuText: { text: 'Cassetta degli attrezzi MEI' },
   facsimileTop: { text: 'Facsimile in alto' },
   facsimileBottom: { text: 'Facsimile in basso' },
   facsimileLeft: { text: 'Facsimile a sinistra' },
   facsimileRight: { text: 'Facsimile a destra' },
+  meiToolboxTop: { text: 'Cassetta MEI in alto' },
+  meiToolboxBottom: { text: 'Cassetta MEI in basso' },
+  meiToolboxLeft: { text: 'Cassetta MEI a sinistra' },
+  meiToolboxRight: { text: 'Cassetta MEI a destra' },
 
   // MANIPULATE MENU ITEM/ MENU MODIFICA
   manipulateMenuTitle: { text: 'Modifica' },
@@ -176,16 +225,353 @@ export const lang = {
   staffDownText: { text: 'Abbassa di un rigo' },
   increaseDurText: { text: 'Aumenta durata' },
   decreaseDurText: { text: 'Riduci durata' },
-  toggleDotsText: { text: 'Alterna la punteggiatura' },
+  toggleDotsText: { text: 'Attiva/disattiva il punto di valore' },
+  increaseHorizontalOffsetText: { text: 'Aumenta lo spostamento orizzontale' },
+  decreaseHorizontalOffsetText: { text: 'Riduci lo spostamento orizzontale' },
+  increaseVerticalOffsetText: { text: 'Aumenta lo spostamento verticale' },
+  decreaseVerticalOffsetText: { text: 'Riduci lo spostamento verticale' },
   cleanAccidText: { text: 'Verificare @accid.ges' },
   meterConformanceText: { text: 'Verificare @metcon' },
+  checkLinkedElementsText: { text: 'Verifica elementi collegati' },
   renumberMeasuresTestText: { text: 'Rinumera misure (test)' },
   renumberMeasuresExecText: { text: 'Rinumera misure (esegui)' },
+  convertAttributesToElementsText: {
+    text: 'Converti attributi in elementi',
+    description:
+      'Converte gli attributi che possono essere espressi anche come elementi in tali elementi, ad es. @accid, @artic, @syl, @fermata, @tie, @slur, @gliss su note e accordi, o gli attributi di chiave, armatura e tempo su staffDef e scoreDef.',
+  },
+  convertAttributesToElementsSummary: { text: 'Attributi convertiti in {list}.' },
+  convertAttributesToElementsNone: { text: 'Nessun attributo trovato che possa essere convertito in elementi.' },
+  convertAttributesToElementsProblems: { text: 'Non è stato possibile convertire {count} attributi.' },
+  // CHECKER PANEL
+  meiToolboxTabCheck: {
+    text: 'Verifica',
+    description:
+      'Verifica nella codifica le alterazioni effettive (@accid.ges), le durate delle battute (@metcon) e i collegamenti tra elementi (@startid, @endid, @plist, …). Elenca ogni problema trovato, con una correzione quando possibile.',
+  },
+  meiToolboxTabConvert: {
+    text: 'Converti',
+    description:
+      'Converte gli attributi selezionati in elementi equivalenti (ad esempio @accid in <accid>), oppure gli elementi di nuovo in attributi quando non si perde alcuna informazione.',
+  },
+  meiToolboxTabRenumber: {
+    text: 'Rinumera',
+    description:
+      'Rinumera le battute (@n) in modo consecutivo, con suffissi configurabili per le battute che ne continuano una precedente e per le battute nei finali di ripetizione.',
+  },
+  meiToolboxCheckButton: { text: 'Verifica' },
+  meiToolboxTestButton: { text: 'Prova', description: 'Elenca ciò che verrebbe modificato, senza modificare la codifica' },
+  meiToolboxRenumberButton: { text: 'Rinumera' },
+  meiToolboxAttrToElButton: { text: 'Attributi → elementi' },
+  meiToolboxElToAttrButton: { text: 'Elementi → attributi', description: 'Converte gli elementi in attributi quando non si perde alcuna informazione; gli altri elementi vengono mantenuti ed elencati.' },
+  meiToolboxAll: { text: 'tutti' },
+  meiToolboxNone: { text: 'nessuno' },
+  meiToolboxFilter: { text: 'Filtra i risultati' },
+  meiToolboxRunAgain: { text: 'Esegui di nuovo' },
+  meiToolboxHideOptions: { text: 'Nascondi opzioni' },
+  meiToolboxOutdated: { text: '(la codifica è cambiata nel frattempo, i risultati potrebbero non essere aggiornati)' },
+  meiToolboxNoResults: { text: 'Ancora nessun risultato. Scegli le opzioni ed esegui.' },
+  meiToolboxGroupsSelected: { text: '{n} di {total} gruppi di attributi' },
+  meiToolboxCheckAccidGes: { text: 'Alterazioni (@accid.ges)' },
+  meiToolboxCheckMetcon: { text: 'Durate delle misure (@metcon)' },
+  meiToolboxCheckLinked: { text: 'Elementi collegati (@startid, @endid, @plist, …)' },
+  meiToolboxClose: { text: 'Chiudi la cassetta degli attrezzi MEI' },
+  meiToolboxMoreTabs: { text: 'Altre schede' },
+  meiToolboxTabValidate: {
+    text: 'Valida',
+    description:
+      "Valida la codifica in due passaggi: rispetto al suo schema (RelaxNG), che definisce gli elementi e gli attributi consentiti, e rispetto alle regole Schematron incorporate nello schema, che pongono ulteriori condizioni (per esempio, che una legatura di portamento abbia una fine). I messaggi sono segnalati nell'editor; fai clic su un messaggio per andare alla sua riga. L'icona dello stato di validazione nell'angolo dell'editor mostra il risultato e apre questa scheda.",
+  },
+  meiToolboxValidateButton: {
+    text: 'Valida',
+    description:
+      'Valida la codifica ora, secondo le opzioni qui sotto. Non necessario finché la validazione automatica è attiva.',
+  },
+  meiToolboxValidateLine: { text: 'Riga' },
+  meiToolboxValidateNothing: { text: 'Validazione disattivata' },
+  meiToolboxValidateAutomatic: { text: 'automatica' },
+  meiToolboxValidateOnDemand: { text: 'su richiesta' },
+  meiToolboxTabIds: {
+    text: 'Id',
+    description:
+      'Aggiunge xml:id agli elementi che non ne hanno, ne assegna uno nuovo a ogni elemento o li rimuove, tranne quelli a cui si fa riferimento. I riferimenti nella codifica vengono aggiornati.',
+  },
+  meiToolboxTabFacsimile: {
+    text: 'Facsimile',
+    description:
+      'Collega la codifica alle immagini delle pagine: importa un facsimile da un altro file o aggiunge le surfaces mancanti, una per ogni interruzione di pagina.',
+  },
+  meiToolboxTabReformat: {
+    text: 'Riformatta',
+    description:
+      'Riscrive l’intera codifica, tramite Verovio o il parser XML, e stabilisce l’ordine degli attributi che mei-friend usa quando riscrive gli elementi.',
+  },
+  meiToolboxTabTranspose: {
+    text: 'Trasponi',
+    description:
+      'Traspone la notazione in un’altra tonalità o di un intervallo. Viene trasposta solo la notazione; la codifica resta com’è.',
+  },
+  meiToolboxIdsAdd: { text: 'Aggiungi xml:id (agli elementi che non ne hanno)' },
+  meiToolboxIdsChange: {
+    text: 'Cambia gli xml:id (uno nuovo per ogni elemento)',
+    description: 'Assegna un nuovo xml:id a ogni elemento. I riferimenti all’interno di questa codifica vengono aggiornati, ma i collegamenti da altri file, annotazioni, strumenti di facsimile o URL che puntano ai vecchi xml:id non funzioneranno più.',
+  },
+  meiToolboxIdsRemove: { text: 'Rimuovi gli xml:id (tranne quelli referenziati)' },
+  meiToolboxIdsButton: { text: 'Applica' },
+  meiToolboxIdsAdded: { text: '{n} aggiunti' },
+  meiToolboxIdsChanged: { text: '{n} modificati' },
+  meiToolboxIdsRemoved: { text: '{n} rimossi' },
+  meiToolboxIdsKept: { text: '{n} mantenuti' },
+  meiToolboxIdsReferences: { text: '{n} riferimenti aggiornati' },
+  meiToolboxIdsKeptReason: { text: 'referenziato all’interno della codifica' },
+  meiToolboxIdsNothing: { text: 'Niente da fare: nessun xml:id è stato aggiunto, modificato o rimosso.' },
+  meiToolboxIdsCancelled: { text: 'Annullato, la codifica è invariata.' },
+  meiToolboxFacsimileInfo: {
+    text: 'Collega la codifica alle immagini delle pagine: importa un facsimile da un altro file o aggiungi le surface che ancora mancano, una per ogni interruzione di pagina.',
+  },
+  meiToolboxFacsimileIngest: { text: 'Importa facsimile…' },
+  meiToolboxFacsimileAddMissing: {
+    text: 'Aggiungi le surface mancanti',
+    description: 'Aggiunge ciò che manca: un facsimile se non c’è, una surface con un graphic segnaposto per ogni pagina che non ne ha ancora una, e pb@facs che vi punta. Le pagine vengono associate alle surface già presenti, che restano invariate.',
+  },
+  meiToolboxFacsimileAdded: { text: 'Surface aggiunte: {n}' },
+  meiToolboxFacsimileLinked: { text: 'Pagine collegate a una surface già presente: {n}' },
+  meiToolboxFacsimileCreated: { text: 'Facsimile aggiunto.' },
+  meiToolboxFacsimileUpToDate: { text: 'Ogni pagina ha già la sua surface; non è stato aggiunto nulla.' },
+  meiToolboxFacsimileZones: { text: '{n} zone' },
+  meiToolboxFacsimileSummary: { text: '{surfaces} surface, {zones} zone' },
+  meiToolboxFacsimileNone: { text: 'Questa codifica non ha un facsimile.' },
+  meiToolboxReformatVerovio: {
+    text: 'Tramite Verovio',
+    description: 'Lascia che Verovio riscriva la codifica dalla propria rappresentazione.',
+  },
+  meiToolboxReformatVerovioNote: {
+    text: 'Verovio scrive la codifica dalla propria rappresentazione, con la propria formattazione e il proprio ordine degli attributi.',
+  },
+  meiToolboxReformatXml: {
+    text: 'Tramite il parser XML',
+    description: 'Riformatta la codifica tramite il parser XML: il contenuto resta invariato, cambiano solo la formattazione e l’ordine degli attributi. Come Codice → Riformatta tramite il parser XML.',
+  },
+  meiToolboxReformatUnchanged: { text: 'La codifica è invariata.' },
+  meiToolboxReformatDone: { text: '{lines} righe' },
+  meiToolboxAttributeOrder: {
+    text: 'Ordine degli attributi',
+    description: 'L’ordine in cui gli attributi vengono scritti ogni volta che mei-friend riscrive un elemento.',
+    labels: ['come codificato', 'alfabeticamente', 'xml:id per primo, poi alfabeticamente', 'personalizzato…'],
+  },
+  meiToolboxAttributeOrderPattern: {
+    text: 'Schema dell’ordine',
+    description: 'Nomi di attributo separati da spazi o virgole, nell’ordine desiderato, ad es. «xml:id n label *». Un nome che termina con * corrisponde a tutti gli attributi con quel prefisso (clef.*). Un singolo * rappresenta tutti gli attributi non nominati, in ordine alfabetico; senza di esso mantengono il loro ordine alla fine. Le dichiarazioni di namespace vengono sempre per prime.',
+  },
+
+  // MEI TOOLBOX: Transpose tab
+  meiToolboxTransposeInfo: {
+    text: 'Traspone solo la notazione; la codifica resta com’è, tranne l’indicazione qui sotto. Per trasporre anche la codifica, trasponi qui e poi riscrivila con «Tramite Verovio» nella scheda Riformatta.',
+  },
+  meiToolboxTransposeReset: {
+    text: 'Reimposta',
+    description: 'Rimuove la trasposizione, così che la notazione torni all’altezza codificata.',
+  },
+  meiToolboxTransposeDone: { text: 'La notazione è trasposta ({what}).' },
+  meiToolboxTransposeRemoved: { text: 'La trasposizione è stata rimossa.' },
+  meiToolboxTransposeNone: { text: 'Nulla da fare: nessuna trasposizione è applicata.' },
+  meiToolboxTransposeAddDirective: {
+    text: 'Aggiungi indicazione di trasposizione',
+    description:
+      'Scrive nel pgHead della partitura una riga che indica la tonalità in cui si traspone e la tonalità della codifica. Viene rimossa quando la trasposizione è reimpostata.',
+  },
+  meiToolboxTransposeDirectiveText: { text: 'Trasposto in {new}\nOriginale: {original}' },
+  meiToolboxTransposeDirectiveUnknown: { text: 'Trasposto: {what}' },
+  meiToolboxTransposeDirectiveAdded: { text: 'L’indicazione di trasposizione è stata scritta nel pgHead.' },
+  meiToolboxTransposeDirectiveRemoved: { text: 'L’indicazione di trasposizione è stata rimossa dal pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Testo cantato',
+    description:
+      'Il testo cantato di una strofa di un pentagramma, come testo semplice. Il campo di testo mostra il testo cantato a partire dalla nota iniziale; modificalo, digitalo o incollalo lì, e «Applica» lo scrive sulle note.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Una sillaba per nota, ad esempio: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un trattino unisce le sillabe di una parola, un trattino basso traccia una linea di estensione dopo una parola; ogni trattino o trattino basso in più prolunga la sillaba su un’altra nota, con o senza spazi tra loro. Un asterisco lascia una nota senza sillaba. Le sillabe tra parentesi graffe contengono markup o un’elisione e restano come sono.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Inizia dalla nota selezionata',
+    description:
+      'Prende la nota, l’accordo o la sillaba selezionati nella notazione come punto in cui inizia il testo e mostra il testo cantato da lì fino alla fine del pentagramma. Se sono selezionate più note di un pentagramma, il testo vale per il tratto dalla prima all’ultima.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Ancora nessuna nota iniziale: seleziona una nota nella notazione, poi fai clic su «Inizia dalla nota selezionata».',
+  },
+  meiToolboxLyricsStartLost: { text: 'La nota iniziale {id} non è più nella codifica; impostala di nuovo.' },
+  meiToolboxLyricsEndLost: {
+    text: 'La nota con cui termina il tratto non è più in questo pentagramma; imposta di nuovo la nota iniziale.',
+  },
+  meiToolboxLyricsMeasure: { text: 'mis. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Pentagramma {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'livello {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'strofa {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'da {note}' },
+  meiToolboxLyricsScopeTo: { text: 'fino a {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'fino alla fine del pentagramma' },
+  meiToolboxLyricsVerse: {
+    text: 'Strofa',
+    description: 'Il numero della strofa mostrata e scritta.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Una sillaba per legatura di portamento',
+    description:
+      'Le note sotto una legatura di portamento ricevono insieme una sola sillaba, così che un melisma indicato da una legatura non richieda trattini bassi. Cambiando questa opzione il testo viene disposto di nuovo sotto le note: se così delle sillabe finiscono su altre note, «Applica» le scrive; «Ricarica dalla codifica» mostra il testo cantato come lo legge l’opzione. Le sillabe che la codifica ha su note sotto una legatura di portamento sono mostrate nel testo; con l’opzione attiva, «Applica» riporta il testo cantato a una sillaba per legatura.',
+  },
+  meiToolboxLyricsCountText: { text: 'Testo: {syllables} sillabe su {notes} note' },
+  meiToolboxLyricsCountNotes: { text: 'codifica: {notes} note che possono portare una sillaba' },
+  meiToolboxLyricsInSync: { text: 'sincronizzato con la codifica' },
+  meiToolboxLyricsNotApplied: { text: '{n} modifiche non applicate' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 modifica non applicata' },
+  meiToolboxLyricsNotWritten: { text: 'non ancora nella codifica: imposta una nota iniziale, poi applica' },
+  meiToolboxLyricsTabDirty: { text: 'Il testo in questa scheda contiene modifiche non applicate alla codifica.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Applica',
+    description:
+      'Scrive il testo sulle note, a partire dalla nota iniziale, in un unico passaggio annullabile. Il testo vale per tutto il suo tratto: le note che lascia senza sillaba perdono la loro.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Ricarica dalla codifica',
+    description: 'Scarta le modifiche nel campo di testo e mostra il testo cantato così com’è nella codifica.',
+  },
+  meiToolboxLyricsHyphenate: {
+    text: 'Dividi in sillabe',
+    description:
+      'Inserisce trattini tra le sillabe delle parole, secondo le regole di sillabazione della lingua scelta: nel testo selezionato, oppure in tutto il testo. Le parole che hanno già un trattino restano come sono, così un secondo passaggio conserva le tue correzioni. Cambia solo il testo; «Applica» lo scrive sulle note. Controlla il risultato: le regole sono fatte per il testo stampato e ogni tanto non colgono una sillaba.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Lingua…', 'Rileva lingua', 'Inglese', 'Francese', 'Tedesco', 'Italiano', 'Latino'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'La lingua le cui regole di sillabazione dividono le parole. È impostata da xml:lang dove la codifica lo indica sul testo cantato, altrimenti è l’ultima lingua scelta. «Rileva lingua» riconosce la lingua dalle parole brevi del testo e ha bisogno di una riga o due; se non ne trova nessuna, o trova quella sbagliata, scegli tu la lingua.',
+  },
+  meiToolboxLyricsLanguageDetected: { text: 'Rilevata: {language}' },
+  meiToolboxLyricsHyphenated: { text: '{n} parole divise' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 parola divisa' },
+  meiToolboxLyricsHyphenatedNone: { text: 'nessuna parola divisa' },
+  meiToolboxLyricsHyphenatedKept: { text: 'già divise: {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'Non è stato possibile caricare le regole di sillabazione per la lingua «{language}».',
+  },
+  meiToolboxLyricsApplied: { text: 'applicato' },
+  meiToolboxLyricsUnderneath: {
+    text: 'Il testo cantato nella codifica è cambiato da quando il campo di testo è stato modificato; «Applica» lo sovrascriverebbe come indicato nell’elenco.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Sillabe scritte tra parentesi graffe: {n}. Contengono markup o un’elisione, non possono essere modificate qui e devono restare sulle loro note.',
+  },
+  meiToolboxLyricsNothing: {
+    text: 'Il testo cantato qui sopra corrisponde attualmente a quello della codifica. Se lo modifichi, gli effetti sulla codifica saranno elencati qui.',
+  },
+  meiToolboxLyricsMore: { text: '… e altri {n}' },
+  meiToolboxLyricsSummary: { text: '{syllables} sillabe' },
+  meiToolboxLyricsUnchanged: { text: '{n} invariate' },
+  meiToolboxLyricsAdded: { text: '{n} nuove' },
+  meiToolboxLyricsChanged: { text: '{n} modificate' },
+  meiToolboxLyricsRemoved: { text: '{n} rimosse' },
+  meiToolboxLyricsExtenders: { text: 'linee di estensione: {added} aggiunte, {dropped} eliminate' },
+  meiToolboxLyricsProblemsTest: { text: '{n} problemi: «Applica» non scriverebbe nulla' },
+  meiToolboxLyricsProblems: { text: '{n} problemi: non è stato scritto nulla' },
+  meiToolboxLyricsLeftOver: { text: '{n} sillabe senza nota' },
+  meiToolboxLyricsDropped: { text: '{n} sillabe scartate per mancanza di note' },
+  meiToolboxLyricsSurplus: { text: '{n} sillabe senza nota, che verrebbero scartate: {text}' },
+  meiToolboxLyricsSurplusDropped: { text: '{n} sillabe scartate per mancanza di note: {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'porta {syllable}, non modificabile qui; il testo deve mantenere questa sillaba, tra parentesi graffe, su questa nota.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} non è ciò che porta questa nota; una sillaba tra parentesi graffe non può essere modificata né spostata qui.',
+  },
+  meiToolboxLyricsNoId: {
+    text: 'non ha un xml:id e non vi si può scrivere; aggiungi prima gli xml:id nella scheda Id.',
+  },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Note sotto una legatura di portamento che portano una sillaba: {n}. Con «Una sillaba per legatura di portamento» attiva, «Applica» dispone di nuovo il testo cantato, una sillaba per legatura; disattiva l’opzione per lasciarlo dov’è.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'sotto una legatura di portamento' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '«Una sillaba per legatura di portamento» è disattivata per questa codifica, perché ha sillabe su note sotto legature di portamento ({n}). Attivala per disporre di nuovo il testo cantato, una sillaba per legatura.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Legature di portamento senza nota di inizio e di fine (@startid, @endid), non lette come melismi: {n}.',
+  },
+
+  codeCheckerFixShown: { text: 'Correggi {n} mostrati' },
+  codeCheckerIgnoreShown: { text: 'Ignora {n} mostrati' },
+  convertGroupAccid: { text: 'Alterazioni scritte (@accid)' },
+  convertGroupAccidGes: { text: 'Alterazioni sonore (@accid.ges)' },
+  convertGroupArtic: { text: 'Articolazioni (@artic, @artic.ges)' },
+  convertGroupSyl: { text: 'Testo (@syl)' },
+  convertGroupFermata: { text: 'Corone (@fermata)' },
+  convertGroupTie: { text: 'Legature di valore (@tie)' },
+  convertGroupSlur: { text: 'Legature di portamento (@slur)' },
+  convertGroupGliss: { text: 'Glissandi (@gliss)' },
+  convertGroupDefinitions: { text: 'Chiave, armatura, indicazione di tempo, mensura (staffDef, scoreDef)' },
+  convertGroupLabels: { text: 'Simboli di gruppo ed etichette (staffGrp, staffDef)' },
+  convertAttributesToElementsTestSummary: { text: 'Gli attributi verrebbero convertiti in {list}.' },
+  convertElementsToAttributesSummary: { text: 'Elementi convertiti in attributi: {list}.' },
+  convertElementsToAttributesTestSummary: { text: 'Gli elementi verrebbero convertiti in attributi: {list}.' },
+  convertElementsToAttributesProblems: { text: 'Non è stato possibile convertire {count} elementi.' },
+  convertElementsToAttributesNone: { text: 'Nessun elemento trovato che possa essere convertito in attributi.' },
+  elementsToAttributesConfirmation: { text: '<b>Elementi → attributi</b>\n\nAttenzione: questa operazione può interrompere i link esterni.\n\n{count} degli elementi da convertire hanno un xml:id, che viene rimosso insieme all\'elemento. Gli elementi referenziati all\'interno di questo file non vengono convertiti.\n\nI link da altri file, le annotazioni salvate al di fuori di questo file, gli strumenti per facsimili o gli URL che puntano a questi xml:id non funzioneranno più.' },
+  elementsToAttributesProceed: { text: 'Converti' },
+  elementsToAttributesCancel: { text: 'Annulla' },
+  convertScopeAll: { text: 'Ambito: intera codifica (seleziona del testo nell\'editor per limitare la conversione)' },
+  convertScopeSelection: { text: 'Ambito: selezione, righe {from}–{to}' },
+  convertSelectionSuffix: { text: 'selezione' },
+  renumberMeasuresStartNumber: {
+    text: 'Numero iniziale',
+    description:
+      'Numero della prima battuta completa; tutte le battute successive sono numerate a partire da esso. Una prima battuta incompleta (@metcon="false", ad es. un’anacrusi) riceve un numero in meno, quindi con numero iniziale 1 riceve 0 (a meno che ‘Continua tra le misure incomplete’ sia attivo).',
+  },
+  renumberMeasuresRestartAtMdiv: {
+    text: 'Ricomincia a ogni mdiv',
+    description:
+      'Ricomincia la numerazione dal numero iniziale a ogni mdiv (movimento), invece di proseguire il conteggio in tutta la codifica.',
+  },
+  renumberMeasuresUnchanged: { text: 'invariato' },
+  renumberMeasuresSummary: { text: '{total} misure, {changed} rinumerate.' },
+  renumberMeasuresSummaryTest: { text: '{total} misure, {changed} verrebbero rinumerate.' },
+  renumberMeasuresNoMeasures: { text: 'Nessuna misura trovata.' },
   addIdsText: { text: 'Aggiungi ids a MEI' },
   removeIdsText: { text: 'Rimuovi ids da MEI' },
+  changeIdsText: {
+    text: 'Cambia ids in MEI (interrompe i collegamenti esterni)',
+    description:
+      'Assegna un nuovo xml:id a ogni elemento (o agli elementi selezionati). I riferimenti all’interno di questo file vengono aggiornati, ma i collegamenti da altri file, annotazioni, strumenti per facsimili o URL che puntano ai vecchi xml:id non funzioneranno più.',
+  },
+  changeIdsConfirmation: {
+    text: '<b>Cambia ids in MEI</b>\n\nAttenzione: questa operazione interrompe i collegamenti esterni.\n\n{changed} xml:id verranno modificati e {added} nuovi xml:id aggiunti; {references} riferimenti all’interno di questo file verranno aggiornati.\n\nI collegamenti da altri file, annotazioni, strumenti per facsimili o URL che puntano ai vecchi xml:id non funzioneranno più.',
+  },
+  changeIdsProceed: { text: 'Cambia ids' },
+  changeIdsCancel: { text: 'Annulla' },
   reRenderMeiVerovio: { text: 'Ridisegna tramite Verovio' },
   addFacsimile: { text: 'Aggiungi elemento facsimile' },
   ingestFacsimileText: { text: 'Incorpora facsimile' },
+  ingestFacsimileTitle: { text: 'Incorporazione del facsimile' },
+  ingestFacsimileProgress: { text: '{file}: {done} di {total} zone elaborate.' },
+  ingestFacsimileDoneTitle: { text: 'Facsimile incorporato' },
+  ingestFacsimileStoppedTitle: { text: 'Incorporazione del facsimile interrotta' },
+  ingestFacsimileSummary: {
+    text: 'Facsimile da {file} con {surfaces} superfici (surface) e {zones} zone inserito prima di body; attributi @facs aggiunti a {added} elementi.',
+  },
+  ingestFacsimileStopped: {
+    text: 'Interrotto dopo {done} di {total} zone. Le modifiche fatte finora possono essere annullate in un solo passaggio.',
+  },
+  ingestFacsimileProblems: { text: 'Sono stati riscontrati {count} problemi:' },
+  ingestFacsimileNotFound: { text: '{type} con n="{n}" non trovato.' },
+  ingestFacsimileNotUnique: { text: '{type} con n="{n}" non univoco.' },
+  ingestFacsimileNoId: { text: '{type} con n="{n}" senza xml:id, @facs non aggiunto.' },
+  ingestFacsimileNotInEditor: { text: '{type} con n="{n}" non trovato nell\'editor, @facs non aggiunto.' },
+  ingestFacsimileNoFacsimile: {
+    text: 'Incorporazione del facsimile fallita: nessun elemento facsimile trovato in {file}.',
+  },
+  ingestFacsimileNoBody: { text: 'Incorporazione del facsimile fallita: nessun elemento body trovato nella codifica.' },
+  ingestFacsimileNoBodyInEditor: { text: "Nessun elemento body trovato nell'editor, elemento facsimile non inserito." },
 
   // INSERT MENU ITEM / INSERISCI VOCE DI MENU
   insertMenuTitle: { text: 'Inserisci' },
@@ -200,15 +586,16 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Direttiva' },
   addDynamicsText: { text: 'Dinamica' },
-  addSlurText: { text: 'Fraseggio' },
-  addTieText: { text: 'Legatura' },
+  addLyricsText: { text: 'Testo cantato' },
+  addSlurText: { text: 'Legatura di portamento' },
+  addTieText: { text: 'Legatura di valore' },
   addCrescendoHairpinText: { text: 'Crescendo' },
   addDiminuendoHairpinText: { text: 'Diminuendo' },
-  addBeamText: { text: 'Raggruppa note' },
-  addBeamSpanText: { text: 'Raggruppa note su più battute' },
+  addBeamText: { text: 'Travatura' },
+  addBeamSpanText: { text: 'Travatura su più battute' },
   addArpeggioText: { text: 'Arpeggio' },
-  addFermataText: { text: 'Fermata' },
-  addGlissandoText: { text: 'Glissato' },
+  addFermataText: { text: 'Corona' },
+  addGlissandoText: { text: 'Glissando' },
   addPedalDownText: { text: 'Pedale giù' },
   addPedalUpText: { text: 'Pedale su' },
   addTrillText: { text: 'Trillo' },
@@ -223,9 +610,9 @@ export const lang = {
   addGClefChangeBeforeText: { text: 'Cambio di chiave di violino prima' },
   addGClefChangeAfterText: { text: 'Cambio di chiave di violino dopo' },
   addFClefChangeBeforeText: { text: 'Cambio di chiave di basso prima' },
-  addFClefChangeAfterText: { text: 'Chiave di basso dopo' },
-  addCClefChangeBeforeText: { text: 'Chiave di violino prima' },
-  addCClefChangeAfterText: { text: 'Chiave di violino dopo' },
+  addFClefChangeAfterText: { text: 'Cambio di chiave di basso dopo' },
+  addCClefChangeBeforeText: { text: 'Cambio di chiave di do prima' },
+  addCClefChangeAfterText: { text: 'Cambio di chiave di do dopo' },
   toggleStaccText: { text: 'Staccato' },
   toggleAccentText: { text: 'Accento' },
   toggleTenutoText: { text: 'Tenuto' },
@@ -237,7 +624,7 @@ export const lang = {
   helpMenuTitle: { text: 'Aiuto' },
   goToHelpPageText: { text: 'Pagina di aiuto di mei-friend' },
   goToCheatSheet: { text: 'Documentatione di mei-friend' },
-  showChangelog: { text: 'Registro delle modifiche di mei-friend' },
+  showWhatsNew: { text: 'Novità di mei-friend' },
   goToGuidelines: { text: 'Linee guida MEI' },
   consultGuidelinesForElementText: { text: "Informazioni dell'elemento corrente" },
   provideFeedback: { text: 'Fornisci un feedback' },
@@ -252,16 +639,23 @@ export const lang = {
   // Footer texts/ Testi di piè di pagina
   leftFooter: {
     html:
-      'Ospitato da <a href="https://iwk.mdw.ac.at">IWK</a> ' +
-      'a <a href="https://mdw.ac.at">mdw</a>, con ' +
+      'Ospitato da <a href="https://iwk.mdw.ac.at" target="_blank">IWK</a> ' +
+      'a <a href="https://mdw.ac.at" target="_blank">mdw</a>, con ' +
       heart +
       ' da Vienna. ' +
-      '<a href="https://iwk.mdw.ac.at/impressum">Imprint</a>.',
+      '<a href="https://iwk.mdw.ac.at/impressum" target="_blank">Imprint</a>.',
   },
   loadingVerovio: { text: 'Caricamento Verovio' },
   verovioLoaded: { text: 'Caricato' },
   convertedToPdf: { text: 'Convertito in PDF' },
   statusBarCompute: { text: 'Calcola' },
+  notationStaleXmlInvalid: { text: 'Visualizzazione sospesa: in attesa di XML valido' },
+  notationErrorBadgeLabel: { text: 'Errore di Verovio:' },
+  notationErrorBadgeLabelPlural: { text: 'Errori di Verovio:' },
+  notationWarningBadgeLabel: { text: 'Avviso di Verovio:' },
+  notationWarningBadgeLabelPlural: { text: 'Avvisi di Verovio:' },
+  notationBadgeClickToExpand: { text: 'clicca per espandere' },
+  notationBadgeClickToContract: { text: 'clicca per comprimere' },
   middleFooterPage: { text: 'Pagina' },
   middleFooterOf: { text: 'Di' },
   middleFooterLoaded: { text: 'Caricato' },
@@ -291,8 +685,8 @@ export const lang = {
   breaksSelectNone: { text: 'Nessuno' },
   breaksSelectAuto: { text: 'Automatico' },
   breaksSelectMeasure: { text: 'Misura' },
-  breaksSelectLine: { text: 'Rigo' },
-  breaksSelectEncoded: { text: 'Rigo e pagina' },
+  breaksSelectLine: { text: 'Sistema' },
+  breaksSelectEncoded: { text: 'Sistema e pagina' },
   breaksSelectSmart: { text: 'Intelligente' },
   choiceSelect: { description: 'Scegli il contenuto visualizzato per gli elementi di scelta' },
   choiceDefault: { text: '(scelta predefinita)' },
@@ -304,6 +698,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Aggiorna automaticamente lo spartito dopo le modifiche nella codice' },
   codeManualUpdateButton: { description: 'Aggiorna manualmente lo spartito' },
   engravingFontSelect: { description: 'Seleziona il carattere di incisione' },
+  textFontSelect: { description: 'Seleziona il carattere del testo' },
   backwardsButton: { description: 'Vai a sinistra nello spartito' },
   forwardsButton: { description: 'Vai a destra nello spartito' },
   upwardsButton: { description: "Naviga verso l'alto nello spartito" },
@@ -486,6 +881,36 @@ export const lang = {
   annotationToolsButton: { description: 'Strumenti di annotazione' },
   annotationListButton: { description: 'Elenco delle annotazioni' },
   writeAnnotStandoffText: { text: 'Annotazione Web' },
+  annotationToolDomainSelectorLegend: { text: 'Seleziona archiviazione delle annotazioni' },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Tipo di destinazione',
+    description: "Seleziona un tipo di destinazione dell'annotazione",
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Annota gli elementi MEI selezionati tramite @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: 'Elenco di elementi',
+    description: 'Annota gli elementi MEI selezionati tramite @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: "Annota l'intervallo degli elementi MEI selezionati tramite @startid e @endid",
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: 'Intervallo di elementi',
+    description: "Annota l'intervallo degli elementi MEI selezionati tramite @startid e @endid",
+  },
+  annotationToolTargetTypeInterval: {
+    description:
+      'Annota l’intervallo temporale corrispondente agli elementi MEI selezionati tramite @tstamp e @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Intervallo metrico',
+    description:
+      'Annota l’intervallo temporale corrispondente agli elementi MEI selezionati tramite @tstamp e @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Inserisci annotazione' },
+  insertStandoffAnnotationLegend: { text: 'Inserisci annotazione stand-off' },
   annotationToolsIdentifyTitle: { text: 'Identifica' },
   annotationToolsIdentifySpan: { text: 'Identifica oggetto musicale' },
   annotationToolsHighlightTitle: { text: 'Evidenzia' },
@@ -527,6 +952,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Spiacente, non è possibile scrivere annotazioni al di fuori del tag <score>',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: "Impossibile scrivere l'annotazione: ad almeno un elemento della selezione manca un xml:id.",
+    text2: 'Assegna gli identificatori con «Manipola» -> «Aggiungi ID al MEI» e riprova.',
   },
   annotationWithoutIdWarning: {
     text1: "Impossibile scrivere l'annotazione perché il punto di ancoraggio MEI non ha un xml:id.",
@@ -621,6 +1050,15 @@ export const lang = {
     text: '<del>',
     description:
       '(eliminazione) - Contiene informazioni eliminate, contrassegnate come eliminate o indicate come superflue o spurie nel testo di copia da parte di un autore, uno scriba, un annotatore o un correttore.',
+  },
+  missingParentIdWarning: {
+    text: "L'azione è possibile solo se l'elemento padre ha un xml:id. Aggiungi prima gli xml:id al documento.",
+  },
+  handleMissingParentIdAbort: {
+    text: 'Annulla',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Aggiungi ID al MEI',
   },
 
   // MIDI
@@ -795,15 +1233,6 @@ export const lang = {
   },
 
   // Transposition // Trasposizione
-  titleTransposition: {
-    text: 'Trasposizione',
-    description: 'Trasponi informazioni di punteggio',
-  },
-  enableTransposition: {
-    text: 'Abilita la trasposizione',
-    description:
-      'Abilita le impostazioni di trasposizione, da applicare tramite il pulsante di trasposizione sottostante. La trasposizione verrà applicata solo allo spartito, il codice rimane inalterata, a meno che non si clicchi su "Rerender via Verovio" nel menu a discesa "Manipulate".',
-  },
   transposeInterval: {
     text: 'Trasponi per intervallo',
     description:
@@ -865,15 +1294,10 @@ export const lang = {
   },
   transposeButton: {
     text: 'Trasponi',
-    description:
-      'Applica la trasposizione con le impostazioni sopra indicate allo spartito, mantenendo invariata la codice MEI. Per trasporre anche la codice MEI con le attuali impostazioni, utilizzare "Rerender via Verovio" nel menu a tendina "Manipulate".',
+    description: 'Applica la trasposizione alla notazione; la codifica resta invariata.',
   },
 
   // Renumber measures / Rinumerazione misure
-  renumberMeasuresHeading: {
-    text: 'Rinumera misure',
-    description: 'Impostazioni per la rinumerazione delle misure',
-  },
   renumberMeasureContinueAcrossIncompleteMeasures: {
     text: 'Continua tra le misure incomplete',
     description: 'Continua i numeri delle misure tra le misure incomplete (@metcon="false")',
@@ -943,6 +1367,19 @@ export const lang = {
   showFacsimileTitles: {
     text: 'Mostra i titoli dei facsimili',
     description: 'Mostra i titoli dei facsimili sopra le immagini di origine',
+  },
+  titleMeiToolbox: {
+    text: 'Cassetta degli attrezzi MEI',
+    description: 'Controlli e manipolazioni della codifica, in un pannello accanto all’editor',
+  },
+  showMeiToolbox: {
+    text: 'Mostra la cassetta degli attrezzi MEI',
+    description: 'Mostra la cassetta degli attrezzi MEI con le schede Controlla, Converti, Rinumera, Id, Facsimile e Rigenera',
+  },
+  selectMeiToolboxOrientation: {
+    text: 'Posizione della cassetta degli attrezzi MEI',
+    description: 'Seleziona la posizione della cassetta degli attrezzi MEI rispetto all’editor',
+    labels: ['sinistra', 'destra', 'alto', 'basso'],
   },
 
   // Supplied element // Elemento fornito
@@ -1046,11 +1483,25 @@ export const lang = {
   },
   autoValidate: {
     text: 'Validazione automatica',
-    description: 'Valida automaticamente la codice rispetto allo schema dopo ogni modifica',
+    description:
+      "Valida automaticamente la codifica dopo ogni modifica. Se disattivata, valida con il pulsante Valida della cassetta degli attrezzi MEI o facendo clic sull'icona dello stato di validazione.",
   },
-  autoShowValidationReport: {
-    text: 'Mostra il rapporto di validazione automaticamente',
-    description: 'Mostra automaticamente il rapporto di validazione dopo che la convalida è stata eseguita',
+  schemaValidate: {
+    text: 'Validazione dello schema',
+    description:
+      'Valida la codifica rispetto al suo schema RelaxNG: elementi, attributi e valori, come li definisce lo schema indicato nella codifica (xml-model) o la sua versione di MEI',
+  },
+  schematronValidate: {
+    text: 'Validazione Schematron',
+    description:
+      "Valida anche rispetto alle regole Schematron incorporate nello schema, dopo la validazione dello schema. Parte quando l'editor è rimasto inattivo per due secondi e riparte dopo ogni modifica; lenta per codifiche di grandi dimensioni. Attiva per impostazione predefinita per gli schemi di MEI 4.0.1, 5.0 e 5.1; con altri schemi richiede alcuni secondi in più.",
+  },
+  validatorEngine: {
+    text: 'Validatore dello schema',
+    description:
+      'Libreria usata per validare la codifica rispetto al suo schema RelaxNG: ' +
+      'libxml2 (build WebAssembly fornita da Verovio) oppure ' +
+      "salve (JavaScript), che dà un messaggio per ogni errore indicando l'elemento e l'attributo interessati",
   },
   autoCloseBrackets: {
     text: 'Chiusura parentesi automatica',
@@ -1065,6 +1516,10 @@ export const lang = {
     text: 'Corrispondenza tag',
     description: "Evidenzia i tag corrispondenti intorno al cursore dell'editor",
   },
+  showLinkedElements: {
+    text: 'Mostra elementi collegati',
+    description: "Evidenzia gli elementi referenziati dall'elemento selezionato (es. startid/endid/plist) nell'editor e nella notazione",
+  },
   showTrailingSpace: {
     text: 'Evidenzia spazi finali',
     description: 'Evidenzia gli spazi inutili alla fine delle righe',
@@ -1072,11 +1527,6 @@ export const lang = {
   keyMap: {
     text: 'Mappa tasti',
     description: 'Seleziona la mappa tasti',
-  },
-  persistentSearch: {
-    text: 'Ricerca persistente',
-    description:
-      'Utilizza il comportamento della casella di ricerca persistente (la casella di ricerca rimane aperta fino alla chiusura esplicita)',
   },
 
   // Verovio settings / Impostazioni di Verovio
@@ -1087,14 +1537,16 @@ export const lang = {
     text: 'Predefinito',
     description: 'Ripristina Verovio ai valori predefiniti di mei-friend',
   },
+  safariAutoValidateWarning: {
+    text:
+      'Su Safari mei-friend deve validare nella finestra del browser stessa, ' +
+      'perché lì la validazione non viene eseguita in un worker. Con la validazione automatica ' +
+      'attiva, l’interfaccia si blocca quindi brevemente dopo ogni modifica, tanto più ' +
+      'quanto più grande è la codifica. Disattivala per validare su richiesta, ' +
+      'facendo clic sull’icona di stato della validazione.',
+  },
 
   // main.js alert messages / messaggi di avviso di main.js
-  isSafariWarning: {
-    text:
-      'Sembra che stai utilizzando Safari come browser, su cui ' +
-      'mei-friend attualmente non supporta la validazione dello schema. ' +
-      'Per il pieno supporto alla validazione, utilizza un altro browser.',
-  },
   githubLoggedOutWarning: {
     text:
       "Hai effettuato il logout dall'integrazione di GitHub di mei-friend, " +
@@ -1121,6 +1573,11 @@ export const lang = {
   validatingAgainst: { text: 'Validazione contro' },
   validatedAgainst: { text: 'Validato contro' },
   validationMessages: { text: 'messaggi di validazione' },
+  schemaValidation: { text: 'Validazione dello schema' },
+  schematronValidation: { text: 'Validazione Schematron' },
+  schematronValidationRunning: { text: 'in corso…' },
+  validationSwitchedOff: { text: 'disattivata' },
+  schematronValidationNoRules: { text: 'nessuna regola Schematron nello schema' },
   validationComplete: { text: 'Validazione completa' },
   validationFailed: { text: 'Validazione fallita' },
   noErrors: { text: 'nessun errore' },
@@ -1132,12 +1589,98 @@ export const lang = {
   githubFilepath: { text: 'Percorso' },
   githubCommit: { text: 'Commit' },
   githubCommitButton: { classes: { commitAsNewFile: { value: 'Commit come nuovo file' } }, value: 'Commit' },
+  // Let's Encode! campaign mode (see lib/lets-encode.js)
+  splashLetsEncode: {
+    html:
+      "<p>Arrivi da <strong>Let's\u00a0Encode!</strong> per lavorare a un'attività di codifica. mei-friend è uno degli editor che «Let's\u00a0Encode!» offre per questo lavoro. Usa <strong>Salva</strong> nel menu <strong>Gestione attività</strong> (in alto a sinistra) per salvare i tuoi progressi man mano, e <strong>Completa l'attività</strong> quando hai finito, per dare il tuo contributo alla campagna.</p>",
+  },
+  letsEncodeCompleteTaskButton: { text: "Completa l'attività" },
+  letsEncodeMenuLabel: { text: 'Gestione attività' },
+  letsEncodeLoggedInAs: { text: 'Accesso effettuato come' },
+  letsEncodeSaveButton: { text: 'Salva' },
+  letsEncodeSaving: { text: 'Salvataggio del tuo lavoro…' },
+  letsEncodeSaveFailed: { text: 'Non è stato possibile salvare il tuo lavoro.' },
+  letsEncodeDismiss: { value: 'Chiudi' },
+  letsEncodeLastSave: { text: 'Ultimo salvataggio:' },
+  letsEncodeLastAutosave: { text: 'Salvataggio automatico:' },
+  letsEncodeSavedAt: { text: 'Salvato il' },
+  letsEncodeExpiresAt: { text: 'Scade il' },
+  letsEncodeTimeRemaining: { text: "per completare l'attività" },
+  letsEncodeHoursShort: { text: 'h' },
+  letsEncodeMinutesShort: { text: 'min' },
+  letsEncodeDaysShort: { text: 'g' },
+  letsEncodeAgo: { text: '{n} fa' },
+  letsEncodeJustNow: { text: 'proprio ora' },
+  letsEncodeTimeExpired: { text: 'Il tempo per completare questa attività è scaduto' },
+  letsEncodeAutosaveMinutes: {
+    title: 'Intervallo di salvataggio automatico (minuti)',
+    description:
+      'Ogni quanti minuti il tuo lavoro viene salvato automaticamente mentre modifichi. Il salvataggio avviene solo se hai apportato modifiche; 0 disattiva il salvataggio automatico.',
+  },
+  titleLetsEncode: {
+    title: 'Let\'s\u00a0Encode!',
+    description: "Impostazioni dell'attività «Let's\u00a0Encode!» su cui stai lavorando",
+  },
+  letsEncodeAbandonTaskButton: { text: "Abbandona l'attività" },
+  letsEncodeKeepWorking: { value: 'Continua a lavorare' },
+  letsEncodeCompleteAnyway: { value: "Completa comunque l'attività" },
+  letsEncodeAbandonConfirm: { value: "Abbandona l'attività" },
+  letsEncodeNoChangesPrompt: {
+    text:
+      "Non hai modificato questa codifica. Conta anche questo: completando l'attività si registra che non servivano modifiche. Puoi anche continuare a lavorarci.",
+  },
+  letsEncodeConfirmCompletePrompt: {
+    text:
+      "Vuoi completare questa attività? Il tuo lavoro verrà salvato e consegnato a «Let's\u00a0Encode!», e l'attività verrà chiusa.",
+  },
+  letsEncodeValidating: { text: 'Verifica della codifica in corso…' },
+  letsEncodeInvalidPrompt: {
+    text: 'La tua codifica non è ancora MEI valido e un compito può essere completato solo quando lo è. Il rapporto di validazione elenca i problemi e dove trovarli. Nel frattempo puoi continuare a salvare il tuo lavoro.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'La tua codifica non può essere verificata al momento e un compito può essere completato solo quando è riconosciuto come MEI valido. Salva il tuo lavoro e riprova più tardi.',
+  },
+  letsEncodeAbandonPrompt: {
+    text:
+      "Abbandonare questa attività? Il tuo lavoro andrà perso, compreso ciò che hai già salvato, e «Let's\u00a0Encode!» verrà informato che non hai completato l'attività.",
+  },
+  letsEncodeLoading: { text: "Caricamento della tua attività da «Let's\u00a0Encode!»…" },
+  letsEncodeLogoLinkTitle: {
+    text: "Apri la tua campagna «Let's\u00a0Encode!» in una nuova scheda (la tua attività resta aperta qui)",
+  },
+  letsEncodeDragOverlayText: { text: "Non è possibile aprire altri file durante un'attività «Let's\u00a0Encode!»." },
+  letsEncodeCommitting: { text: 'Completamento della tua attività…' },
+  letsEncodeCompleted: { text: "Attività completata: ritorno a «Let's\u00a0Encode!»…" },
+  letsEncodeCommitFailed: { text: 'Non è stato possibile completare la tua attività.' },
+  letsEncodeRetryButton: { value: 'Riprova' },
+  letsEncodeAbandonButton: { value: "Torna a «Let's\u00a0Encode!»" },
+  letsEncodeNoCampaignError: {
+    text:
+      "Questo link di «Let's\u00a0Encode!» è incompleto: non indica alcuna campagna, quindi non c'è modo di comunicare il risultato. Torna a «Let's\u00a0Encode!» e apri di nuovo l'attività.",
+  },
+  letsEncodeMissingParameterError: { text: "Nel passaggio da «Let's\u00a0Encode!» mancava un parametro obbligatorio:" },
+  letsEncodeFileError: { text: 'Non è stato possibile aprire su GitHub il file ricevuto.' },
+  letsEncodeCloneError: { text: 'Non è stato possibile caricare la tua attività da GitHub.' },
+  letsEncodeRemoteChangedError: {
+    text: 'Il file è stato modificato su GitHub mentre lavoravi, quindi non è stato possibile salvare il tuo lavoro.',
+  },
   commitLog: { text: 'Registro commit' },
   githubDate: { text: 'Data' },
   githubAuthor: { text: 'Autore' },
   githubMessage: { text: 'Messaggio' },
   none: { text: 'Nessuno' },
   commitFileNameText: { text: 'Nome del file' },
+  cloneError: { text: 'Errore durante la clonazione del repository. ' },
+  repoTooLargeError: { text: 'Il repository è troppo grande per essere clonato: ' },
+  repoSizeWarning: {
+    text: 'Per aprire il file richiesto da GitHub, mei-friend dovrà clonare questo repository piuttosto grande. Vuoi davvero procedere? Quantità di dati da scaricare: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Annulla',
+  },
+  repoSizeWarningProceed: {
+    text: 'Procedi',
+  },
   forkRepository: { text: 'Fork del repository' },
   forkError: { text: 'Spiacenti, non è possibile eseguire il fork del repository' },
   forkBranchMissingError: {
@@ -1160,29 +1703,29 @@ export const lang = {
 
   // utils renumber measures
   renumberMeasuresModalText: { text: 'Rinumera misure' },
-  renumberMeasuresModalTest: { text: 'Test' },
-  renumberMeasuresWillBe: { text: '' },
-  renumberMeasuresWouldBe: { text: 'sarebbe' },
-  renumberMeasuresChangedTo: { text: 'cambiato in' },
-  renumberMeasureMeasuresRenumbered: { text: 'misure rinumerate' },
 
   // Code checker panel (accid.ges)
   accidGesCodeCheckerTitle: {
     text: 'Verifica gli attributi @accid.ges (rispetto alla tonalità della chiave, gli accid. per misura e legature).',
   },
   metConCodeCheckerTitle: {
-    text: 'Verifica della conformità metrica (almeno un livello per rigo ha un numero di battuta specificato nella misura).',
+    text: "Verifica della conformità metrica (almeno un livello per pentagramma ha il numero di movimenti indicato dall'indicazione di tempo).",
   },
   codeCheckerFix: { text: 'Correggi' },
   codeCheckerFixAll: { text: 'Correggi tutto' },
   codeCheckerIgnore: { text: 'Ignora' },
   codeCheckerIgnoreAll: { text: 'Ignora tutto' },
+  codeCheckerStop: { text: 'Interrompi' },
+  codeCheckerStopped: { text: 'Verifica interrotta.' },
   codeCheckerCheckingCode: { text: 'Verifica del codice in corso...' },
   codeCheckerNoAccidMessagesFound: { text: 'Tutti gli attributi accid.ges sembrano corretti.' },
-  codeCheckerMeterConformanceMessage: { text: 'Tutte le misure rispettano le firme metriche.' },
+  codeCheckerMeterConformanceMessage: { text: 'Tutte le misure rispettano la loro indicazione di tempo.' },
   codeCheckerMeasure: { text: 'Misura' },
+  codeCheckerStaff: { text: 'Pentagramma' },
   codeCheckerNote: { text: 'Nota' },
   codeCheckerHasBoth: { text: 'ha entrambi' },
+  codeCheckerHasMultiple: { text: 'ha più' },
+  codeCheckerKeepOne: { text: 'Mantieni un solo' },
   codeCheckerAnd: { text: 'e' },
   codeCheckerHasADurationOf: { text: 'ha una durata di' },
   codeCheckerInsteadOf: { text: 'invece di' },
@@ -1190,6 +1733,7 @@ export const lang = {
   codeCheckerFixTo: { text: 'Correggi a' },
   codeCheckerAdd: { text: 'Aggiungi' },
   codeCheckerWithContradictingContent: { text: 'con contenuto contrastante' },
+  codeCheckerWithAgreeingContent: { text: 'con contenuto concorde' },
   codeCheckerTiedNote: { text: 'Nota legata' },
   codeCheckerNotSamePitchAs: { text: 'non stessa altezza di' },
   codeCheckerNotSameOctaveAs: { text: 'non stesso ottavo di' },
@@ -1198,6 +1742,40 @@ export const lang = {
   codeCheckerHasExtra: { text: 'ha extra' },
   codeCheckerLacksAn: { text: 'manca un' },
   codeCheckerBecauseAlreadyDefined: { text: 'poiché è già stato definito in precedenza nella misura' },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Verifica degli elementi collegati (riferimenti tramite startid, endid, plist e altri attributi di collegamento).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Tutti i riferimenti a elementi collegati sono stati trovati nella codifica.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— destinazione non trovata nella codifica' },
+  codeCheckerLinkingAttrEmpty: { text: '— attributo di collegamento senza valore' },
+  codeCheckerPlistMultipleBlanks: { text: '— contiene spazi multipli o superflui tra le voci' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Seleziona una nota, un accordo o una sillaba per inserire il testo cantato.' },
+  lyricsEntryMarkup: { text: 'Questa sillaba contiene markup; modificala nella codifica.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Questa nota porta più sillabe in una stessa strofa; modificale nella codifica.',
+  },
+  lyricsEntryEndOfLine: { text: 'È stata raggiunta l’ultima nota; sillabe incollate rimaste: {n}.' },
+  lyricsEntryNotWritten: { text: 'Non è stato possibile scrivere la sillaba nella codifica.' },
+  lyricsEntryNotShown: {
+    text: 'L’inserimento del testo cantato è terminato, perché non è stato possibile mostrare la sua nota nella notazione.',
+  },
+  lyricsEntryPull: {
+    text: 'Tira: fai clic o trascina per spostare questa sillaba e le successive su una nota precedente',
+  },
+  lyricsEntryPush: {
+    text: 'Spingi: fai clic o trascina per spostare questa sillaba e le successive su una nota successiva',
+  },
+  lyricsEntryNoPull: {
+    text: 'Il testo cantato può essere tirato solo su una nota senza sillaba che lo precede direttamente.',
+  },
+  lyricsEntryNoPush: {
+    text: 'Il testo cantato può essere spinto solo dove segue una nota senza sillaba prima della pausa successiva.',
+  },
+  lyricsEntryNothingToMove: { text: 'Qui non c’è nessuna sillaba da spingere o tirare.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {

@@ -1,5 +1,5 @@
 import * as icon from './../css/icons.js';
-import { fontList, platform } from './defaults.js';
+import { fontList, platform, textFonts } from './defaults.js';
 import { svgNameSpace } from './dom-utils.js';
 import { translator } from './main.js';
 import { createPageRangeSelector } from './page-range-selector.js';
@@ -297,7 +297,7 @@ export function createNotationDiv(parentElement, scale) {
  * @param {HTMLElement[]} fixedElementsRight - Array of button(s) to add to the right corner of the control menu (e.g., closing button, PDF saving button, ...). These will not be part of the overflow menu.
  * @return {HTMLElement} The wrapper div containing the control menu, overflow menu, and any fixed elements
  */
-function wrapControlMenu(controlMenu, fixedElementsLeft, fixedElementsRight) {
+export function wrapControlMenu(controlMenu, fixedElementsLeft, fixedElementsRight) {
   // create wrapper div for control menu and overflow menu
   let wrapper = document.createElement('div');
   wrapper.classList.add('control-menu-wrapper');
@@ -601,6 +601,22 @@ export function createNotationControlMenu(parentElement, scale) {
   fontList.forEach((font) => fontSelector.add(new Option(font)));
   fontCtrls.appendChild(fontSelector);
 
+  // text font selector, shown in PDF mode with toolkits that offer a choice
+  // of text fonts (see Viewer.updateTextFontSelect())
+  let textFontCtrls = document.createElement('div');
+  textFontCtrls.id = 'textFontControls';
+  textFontCtrls.classList.add('controls');
+  textFontCtrls.style.display = 'none';
+  vrvCtrlMenu.appendChild(textFontCtrls);
+
+  let textFontSelector = document.createElement('select');
+  textFontSelector.id = 'textFontSelect';
+  textFontSelector.classList.add('btn');
+  textFontSelector.title = 'Select text font';
+  textFontSelector.classList.add('input-select');
+  Object.keys(textFonts).forEach((font) => textFontSelector.add(new Option(font)));
+  textFontCtrls.appendChild(textFontSelector);
+
   // navigation controls
   let navigateCtrls = document.createElement('div');
   navigateCtrls.id = 'navigationControls';
@@ -841,8 +857,7 @@ export function adjustCtrlMenuOverflow(ctrlMenu) {
   // move-to and move-back prevents oscillation that arose from disagreement between the
   // two paths (e.g. cached width sums that ignored inter-element margins).
   const FIT_GAP = 1; // px — required gap between child's right edge and ctrlMenu's right
-  const overflows = (child, ctrlMenuRight) =>
-    child.getBoundingClientRect().right > ctrlMenuRight - FIT_GAP;
+  const overflows = (child, ctrlMenuRight) => child.getBoundingClientRect().right > ctrlMenuRight - FIT_GAP;
 
   // Move any overflowing children (and all later siblings, to preserve order) into the
   // overflow menu.  Returns true if any items were moved, so the caller can run a second
@@ -895,10 +910,10 @@ export function adjustCtrlMenuOverflow(ctrlMenu) {
 }
 
 export function createEncodingPanel() {
-  let codeCheckerResizer = document.getElementById('codeCheckerResizer');
-  codeCheckerResizer.classList.add('resizer');
-  codeCheckerResizer.innerHTML = icon.kebab;
-  let codeCheckerPanel = document.getElementById('codeChecker');
+  let meiToolboxResizer = document.getElementById('meiToolboxResizer');
+  meiToolboxResizer.classList.add('resizer');
+  meiToolboxResizer.innerHTML = icon.kebab;
+  let codeCheckerPanel = document.getElementById('meiToolbox');
   codeCheckerPanel.style.display = 'none';
 } // createEncodingPanel()
 
@@ -1068,29 +1083,95 @@ export function setChoiceOptions(active, selector) {
   }
 } // setChoiceOptions()
 
-// checks xmlDoc for section, ending, lem, rdg elements for quick navigation
-export function generateSectionSelect(xmlDoc) {
+/**
+ * Selector for quick-navigation elements (mdiv, section, ending, lem, rdg).
+ * mdiv is only included if there are multiple mdivs in the document -- with
+ * just one, it has nothing meaningful to distinguish it from the document root.
+ * @param {Document} xmlDoc - The XML document to check
+ * @returns {string} - The CSS selector
+ */
+export function getSectionSelectSelector(xmlDoc) {
   let selector = 'section,ending,lem,rdg';
-  let sections = [
-    //first option with empty string for Firefox (TODO: beautify)
-    ['', ''],
-  ];
-  let baseSection = xmlDoc.querySelector('music score');
+  let baseSection = xmlDoc.querySelector('music body');
+  if (baseSection && baseSection.querySelectorAll('mdiv').length > 1) {
+    selector = 'mdiv,' + selector;
+  }
+  return selector;
+} // getSectionSelectSelector()
+
+/**
+ * Display text for an element in the section selector. None of the navigable
+ * elements allow a <head> child, so the name comes from attributes, first match wins:
+ * @label; @n (prefixed with the element name, so "ending 2" and "section 2" stay
+ * apart); @source for lem/rdg, where a reading is usually identified by its
+ * source rather than a label; and the xml:id as last resort.
+ * @param {Element} el - mdiv, section, ending, lem, or rdg element
+ * @returns {string} - display text
+ */
+function sectionDisplayText(el) {
+  const name = el.localName;
+  if (el.hasAttribute('label')) return el.getAttribute('label');
+  if (el.hasAttribute('n')) return name + ' ' + el.getAttribute('n');
+  if ((name === 'lem' || name === 'rdg') && el.hasAttribute('source')) return name + ' ' + el.getAttribute('source');
+  return el.getAttribute('xml:id');
+} // sectionDisplayText()
+
+/**
+ * Tooltip for an element in the section selector: element name and xml:id
+ * (labels are not guaranteed to be unique, so the id stays reachable on hover),
+ * plus @type if present.
+ * @param {Element} el - mdiv, section, ending, lem, or rdg element
+ * @returns {string} - tooltip text
+ */
+function sectionTooltip(el) {
+  let tooltip = el.localName + ' ' + el.getAttribute('xml:id');
+  if (el.hasAttribute('type')) tooltip += ' (' + el.getAttribute('type') + ')';
+  return tooltip;
+} // sectionTooltip()
+
+/**
+ * Checks xmlDoc for mdiv, section, ending, lem, rdg elements
+ * for quick navigation. mdiv is only added if there are multiple
+ * mdivs in the document. Elements without xml:id are skipped, as they
+ * cannot be navigated to (see addMissingSectionIds() for adding them).
+ * @param {Document} xmlDoc - The XML document to check
+ * @returns {Array} - An array of section options [displayText, xmlId, tooltip]
+ */
+export function generateSectionSelect(xmlDoc) {
+  let selector = getSectionSelectSelector(xmlDoc);
+  let sections = [];
+  let baseSection = xmlDoc.querySelector('music body');
   if (baseSection) {
-    let els = baseSection.querySelectorAll(selector);
-    els.forEach((el) => {
+    baseSection.querySelectorAll(selector).forEach((el) => {
+      if (!el.hasAttribute('xml:id')) return;
       let str = '';
       let parent = el.parentElement.closest(selector);
       if (parent) {
         str += '│ ';
         while ((parent = parent.parentElement.closest(selector))) str += '│ '; // &#9474;&nbsp; for indentation
       }
-      sections.push([str + el.getAttribute('xml:id'), el.getAttribute('xml:id')]);
+      sections.push([str + sectionDisplayText(el), el.getAttribute('xml:id'), sectionTooltip(el)]);
     });
-    if (sections.length === 2) sections.pop(); // remove if only the one section
   }
   return sections;
 } // generateSectionSelect()
+
+/**
+ * Keeps the #sectionSelect dropdown in sync with the current position, so it
+ * reflects the section/mdiv/ending/lem/rdg element containing `id` regardless
+ * of how that position was reached (encoding cursor, notation click, page/note
+ * navigation, etc.). No-op while the selector is hidden (nothing to sync) or
+ * when `id` cannot be resolved to an element.
+ * @param {Document} xmlDoc - The current XML document
+ * @param {string} id - xml:id of the element to locate
+ */
+export function updateSectionSelectValue(xmlDoc, id) {
+  let sectionSelect = document.getElementById('sectionSelect');
+  if (!sectionSelect || sectionSelect.style.display === 'none' || !id || !xmlDoc) return;
+  let el = xmlDoc.querySelector('[*|id="' + id + '"]');
+  let section = el?.closest(getSectionSelectSelector(xmlDoc));
+  if (section) sectionSelect.value = section.getAttribute('xml:id');
+} // updateSectionSelectValue()
 
 export function addModifyerKeys(root) {
   let modifierKeys = {

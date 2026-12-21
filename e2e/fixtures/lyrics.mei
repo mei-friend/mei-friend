@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt>
+        <title>Lyrics test</title>
+      </titleStmt>
+      <pubStmt/>
+      <notesStmt>
+        <annot>Test encoding for the lyrics core (e2e/lyrics.spec.ts): one vocal staff with a second layer in m1, and a second staff, so that a lyric line has to be told apart by staff and layer. The line of staff 1, layer 1 holds a hyphenated word (m1), a tie element, a chord and a grace note (m2), a tie as attributes, a rest and a syllable with markup (m3), and a syllable as attribute and an elision (m4).</annot>
+      </notesStmt>
+    </fileDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef xml:id="sd">
+            <meterSig xml:id="ms0" count="4" unit="4"/>
+            <staffGrp xml:id="sg">
+              <staffDef xml:id="s1" n="1" lines="5">
+                <clef xml:id="cl1" shape="G" line="2"/>
+              </staffDef>
+              <staffDef xml:id="s2" n="2" lines="5">
+                <clef xml:id="cl2" shape="F" line="4"/>
+              </staffDef>
+            </staffGrp>
+          </scoreDef>
+          <section xml:id="sec">
+            <measure xml:id="m1" n="1">
+              <staff xml:id="m1s1" n="1">
+                <layer xml:id="m1s1l1" n="1">
+                  <note xml:id="n1" dur="4" oct="5" pname="c" stem.dir="up">
+                    <verse xml:id="v1" n="1">
+                      <syl xml:id="sy1" con="d" wordpos="i">Ky</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="n2" dur="4" oct="5" pname="d" stem.dir="up">
+                    <verse xml:id="v2" n="1">
+                      <syl xml:id="sy2" con="d" wordpos="m">ri</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="n3" dur="4" oct="5" pname="e" stem.dir="up">
+                    <verse xml:id="v3" n="1">
+                      <syl xml:id="sy3" wordpos="t">e</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="n4" dur="4" oct="5" pname="d" stem.dir="up"/>
+                </layer>
+                <layer xml:id="m1s1l2" n="2">
+                  <note xml:id="x1" dur="1" oct="4" pname="c" stem.dir="down"/>
+                </layer>
+              </staff>
+              <staff xml:id="m1s2" n="2">
+                <layer xml:id="m1s2l1" n="1">
+                  <note xml:id="p1" dur="1" oct="3" pname="c"/>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="m2" n="2">
+              <staff xml:id="m2s1" n="1">
+                <layer xml:id="m2s1l1" n="1">
+                  <note xml:id="n5" dur="4" oct="5" pname="c"/>
+                  <note xml:id="n6" dur="4" oct="5" pname="c"/>
+                  <chord xml:id="c1" dur="4">
+                    <note xml:id="c1a" oct="4" pname="g"/>
+                    <note xml:id="c1b" oct="5" pname="c"/>
+                  </chord>
+                  <note xml:id="g1" dur="8" oct="5" pname="e" grace="unacc"/>
+                  <note xml:id="n7" dur="4" oct="5" pname="d"/>
+                </layer>
+              </staff>
+              <staff xml:id="m2s2" n="2">
+                <layer xml:id="m2s2l1" n="1">
+                  <note xml:id="p2" dur="1" oct="3" pname="g"/>
+                </layer>
+              </staff>
+              <tie xml:id="t1" startid="#n5" endid="#n6"/>
+            </measure>
+            <measure xml:id="m3" n="3">
+              <staff xml:id="m3s1" n="1">
+                <layer xml:id="m3s1l1" n="1">
+                  <note xml:id="n8" dur="4" oct="5" pname="c" tie="i"/>
+                  <note xml:id="n9" dur="4" oct="5" pname="c" tie="t"/>
+                  <rest xml:id="r1" dur="4"/>
+                  <note xml:id="n10" dur="4" oct="5" pname="d">
+                    <verse xml:id="v10" n="1">
+                      <syl xml:id="sy10">
+                        <rend xml:id="rd10" fontstyle="italic">Ah</rend>
+                      </syl>
+                    </verse>
+                  </note>
+                </layer>
+              </staff>
+              <staff xml:id="m3s2" n="2">
+                <layer xml:id="m3s2l1" n="1">
+                  <note xml:id="p3" dur="1" oct="3" pname="c"/>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="m4" n="4" right="end">
+              <staff xml:id="m4s1" n="1">
+                <layer xml:id="m4s1l1" n="1">
+                  <note xml:id="n11" dur="4" oct="5" pname="e" syl="la"/>
+                  <note xml:id="n12" dur="4" oct="5" pname="d">
+                    <verse xml:id="v12" n="1">
+                      <syl xml:id="sy12a" con="b">glo</syl>
+                      <syl xml:id="sy12b">ria</syl>
+                    </verse>
+                  </note>
+                  <note xml:id="n13" dur="4" oct="5" pname="c"/>
+                  <note xml:id="n14" dur="4" oct="5" pname="c"/>
+                </layer>
+              </staff>
+              <staff xml:id="m4s2" n="2">
+                <layer xml:id="m4s2l1" n="1">
+                  <note xml:id="p4" dur="1" oct="3" pname="c"/>
+                </layer>
+              </staff>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

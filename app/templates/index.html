@@ -46,6 +46,11 @@
       let isLoggedIn;
       let gitEnabled = true;
       let root = "{{ url_for('static', filename='') }}";
+      // Safari does not render the owl SVGs correctly, so the pixel versions are shown
+      // there. Decided here, before the body is parsed, so that no logo is ever shown
+      // in the wrong format - neither in the header nor on the splash screen, which
+      // both set their source from it below. Same check as isSafari in lib/defaults.js.
+      let logoExtension = /Version\/[\d.]+.*Safari/.test(navigator.userAgent) ? '.png' : '.svg';
     </script>
     <!-- disable GitHub integration if server configuration not available -->
     {% if not gitEnabled %}
@@ -94,7 +99,6 @@
     <script src="{{ url_for('static', filename='CodeMirror/addon/fold/xml-fold.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/fold/foldcode.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/fold/foldgutter.js') }}"></script>
-    <script src="{{ url_for('static', filename='CodeMirror/addon/search/search.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/search/searchcursor.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/search/jump-to-line.js') }}"></script>
     <script src="{{ url_for('static', filename='CodeMirror/addon/dialog/dialog.js') }}"></script>
@@ -104,6 +108,10 @@
     <link href="{{ url_for('static', filename='CodeMirror/addon/hint/show-hint.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='CodeMirror/addon/lint/lint.css') }}" rel="stylesheet" />
     <script src="{{ url_for('static', filename='CodeMirror/addon/lint/lint.js') }}"></script>
+    <!-- compare view (compare-view.js): CodeMirror merge addon and diff-match-patch, which it depends on -->
+    <script src="{{ url_for('static', filename='deps/diff_match_patch.js') }}"></script>
+    <script src="{{ url_for('static', filename='CodeMirror/addon/merge/merge.js') }}"></script>
+    <link href="{{ url_for('static', filename='CodeMirror/addon/merge/merge.css') }}" rel="stylesheet" />
     <!-- <script src="{{ url_for('static', filename='CodeMirror/keymap/emacs.js') }}"></script>
   <script src="{{ url_for('static', filename='CodeMirror/keymap/vim.js') }}"></script> -->
 
@@ -132,6 +140,12 @@
     <script src="{{ url_for('static', filename='deps/fast-json-patch.min.js') }}"></script>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/default.css') }}" />
+    <!-- after default.css: it overrides the flex direction of #encoding set there -->
+    <link
+      rel="stylesheet"
+      id="meiToolboxOrientationCSS"
+      href="{{ url_for('static', filename='css/toolbox-bottom.css') }}"
+    />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/annotationPanel.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css') }}" />
@@ -185,9 +199,12 @@
   <body>
     <div class="header" id="meiFriendHeader">
       <div class="title">
-        <a href="https://mei-friend.mdw.ac.at/"
-          ><img src="{{ url_for('static', filename='owl/menu-logo.svg') }}" alt="mei-friend" id="mei-friend-logo"
+        <a href="https://mei-friend.mdw.ac.at/" id="meiFriendLogoLink"
+          ><img alt="mei-friend" id="mei-friend-logo"
         /></a>
+        <script>
+          document.getElementById('mei-friend-logo').src = root + 'owl/menu-logo' + logoExtension;
+        </script>
       </div>
       <div class="navbar" id="menuBar">
         <div class="dropdown">
@@ -222,6 +239,7 @@
             <a id="saveMeiBasic" href="#"
               ><span id="saveMeiBasicText">Save as MEI Basic</span><span class="keyShortCut shiftKey cmdKey">B</span></a
             >
+            <a id="saveMusicXml" href="#" style="display: none">Save as MusicXML</a>
             <a id="saveSvg" href="#">Save SVG</a>
             <a id="saveMidi" href="#">Save MIDI</a>
             <a id="printPreview" href="#"
@@ -230,7 +248,6 @@
             <hr class="dropdownLine" />
             <a id="generateUrlMenu" href="#">
               <span id="generateUrlText">Generate mei-friend URL</span>
-              <span class="keyShortCut cmdKey">L</span>
             </a>
           </div>
         </div>
@@ -264,15 +281,19 @@
               <span class="keyShortCut mac altKey cmdKey">F</span>
               <span class="keyShortCut nonmac shiftKey ctrlKey">F</span>
             </a>
-            <a id="replaceAllMenu" href="#">
-              <span id="replaceAllMenuText">Replace all</span>
-              <span class="keyShortCut mac altKey shiftKey cmdKey">F</span>
-              <span class="keyShortCut nonmac shiftKey ctrlKey">R</span>
+            <hr class="dropdownLine" />
+            <a id="compareWithLastCommit" href="#" class="disabled">
+              <span id="compareWithLastCommitText">Compare with last commit</span>
+              <span class="keyShortCut shiftKey cmdKey">D</span>
             </a>
             <hr class="dropdownLine" />
             <a id="indentSelection" href="#">
               <span id="indentSelectionText">Indent selection</span>
               <span class="keyShortCut altKey shiftKey">F</span>
+            </a>
+            <a id="reformatEncoding" href="#">
+              <span id="reformatEncodingText" title="Reformats the entire encoding through the XML parser: attributes sorted (xml:id first, then alphabetically), normalized XML serialization, all lines indented.">Reformat via XML parser</span>
+              <span class="keyShortCut shiftKey cmdKey">X</span>
             </a>
             <a id="surroundWithTags" href="#">
               <span id="surroundWithTagsText">Surround with tag</span>
@@ -322,11 +343,19 @@
               <span id="showPlaybackControlsText">Playback controls</span>
               <span class="keyShortCut">SPACE</span>
             </a>
+            <a id="showMeiToolboxMenu" href="#">
+              <span id="showMeiToolboxMenuText">MEI toolbox</span>
+            </a>
             <hr class="dropdownLine" />
             <a id="facsimileTop" href="#">Facsimile top</a>
             <a id="facsimileBottom" href="#">Facsimile bottom</a>
             <a id="facsimileLeft" href="#">Facsimile left</a>
             <a id="facsimileRight" href="#">Facsimile right</a>
+            <hr class="dropdownLine" />
+            <a id="meiToolboxTop" href="#">MEI toolbox top</a>
+            <a id="meiToolboxBottom" href="#">MEI toolbox bottom</a>
+            <a id="meiToolboxLeft" href="#">MEI toolbox left</a>
+            <a id="meiToolboxRight" href="#">MEI toolbox right</a>
           </div>
         </div>
         <div class="dropdown">
@@ -407,39 +436,21 @@
               <span class="keyShortCut">.</span>
             </a>
             <hr class="dropdownLine" />
-            <a id="cleanAccid" href="#">
-              <span id="cleanAccidText">Check @accid.ges</span>
-              <span class="keyShortCut shiftKey ctrlKey">C</span>
+            <a id="increaseHorizontalOffset" href="#">
+              <span id="increaseHorizontalOffsetText">Increase horizontal offset</span>
+              <span class="keyShortCut altKey">&rarr;</span>
             </a>
-            <a id="meterConformance" href="#">
-              <span id="meterConformanceText">Check @metcon</span>
-              <!-- <span class="keyShortCut shiftKey ctrlKey">C</span> -->
+            <a id="decreaseHorizontalOffset" href="#">
+              <span id="decreaseHorizontalOffsetText">Decrease horizontal offset</span>
+              <span class="keyShortCut altKey">&larr;</span>
             </a>
-            <a id="renumberMeasuresTest" href="#">
-              <span id="renumberMeasuresTestText">Renumber measures (test)</span>
-              <!-- <span class="keyShortCut shiftKey">R</span> -->
+            <a id="increaseVerticalOffset" href="#">
+              <span id="increaseVerticalOffsetText">Increase vertical offset</span>
+              <span class="keyShortCut altKey">&uarr;</span>
             </a>
-            <a id="renumberMeasuresExec" href="#">
-              <span id="renumberMeasuresExecText">Renumber measures (exec)</span>
-              <span class="keyShortCut shiftKey cmdKey">R</span>
-            </a>
-            <hr class="dropdownLine" />
-            <a id="addIds" href="#">
-              <span id="addIdsText">Add ids to MEI</span>
-              <span class="keyShortCut cmdKey">M</span>
-            </a>
-            <a id="removeIds" href="#">
-              <span id="removeIdsText">Remove ids from MEI</span>
-              <span class="keyShortCut shiftKey cmdKey">M</span>
-            </a>
-            <hr class="dropdownLine" />
-            <a id="reRenderMeiVerovio" href="#">Rerender via Verovio</a>
-            <!-- <a id="reRenderMeiWithout" href="#">Rerender via Verovio (remove ids)</a> -->
-            <hr class="dropdownLine" />
-            <a id="addFacsimile" href="#">Add facsimile element</a>
-            <a id="ingestFacsimile" href="#">
-              <span id="ingestFacsimileText">Ingest facsimile</span>
-              <span class="keyShortCut cmdKey">I</span>
+            <a id="decreaseVerticalOffset" href="#">
+              <span id="decreaseVerticalOffsetText">Decrease vertical offset</span>
+              <span class="keyShortCut altKey">&darr;</span>
             </a>
           </div>
         </div>
@@ -483,6 +494,10 @@
             <a id="addDynamics" href="#">
               <span id="addDynamicsText">Dynamics</span>
               <span class="keyShortCut">D</span>
+            </a>
+            <a id="addLyrics" href="#">
+              <span id="addLyricsText">Lyrics</span>
+              <span class="keyShortCut cmdKey">L</span>
             </a>
             <a id="addSlur" href="#">
               <span id="addSlurText">Slur</span>
@@ -629,7 +644,7 @@
             <a id="goToCheatSheet" href="https://mei-friend.github.io/cheatsheet/" target="_blank"
               >Show mei-friend cheat sheet</a
             >
-            <a id="showChangelog" href="#" target="_blank">Show mei-friend changelog</a>
+            <a id="showWhatsNew" href="https://mei-friend.github.io/whatsnew/" target="_blank">What's new in mei-friend</a>
             <hr class="dropdownLine" />
             <a id="goToGuidelines" href="https://music-encoding.org/guidelines" target="_blank">Show MEI Guidelines</a>
             <a id="consultGuidelinesForElement" href="#">
@@ -665,6 +680,14 @@
           <div id="languageSelectionList" class="dropdownContent">
             <table></table>
           </div>
+        </div>
+        <div id="showMeiToolboxButton" class="settingsButton" title="Toggle MEI Toolbox">
+          <!-- tools octicon, https://github.com/primer/octicons (MIT) -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+            <path
+              d="M5.433 2.304A4.492 4.492 0 0 0 3.5 6c0 1.598.832 3.002 2.09 3.802.518.328.929.923.902 1.64v.008l-.164 3.337a.75.75 0 1 1-1.498-.073l.163-3.33c.002-.085-.05-.216-.207-.316A5.996 5.996 0 0 1 2 6a5.993 5.993 0 0 1 2.567-4.92 1.482 1.482 0 0 1 1.673-.04c.462.296.76.827.76 1.423v2.82c0 .082.041.16.11.206l.75.51a.25.25 0 0 0 .28 0l.75-.51A.249.249 0 0 0 9 5.282V2.463c0-.596.298-1.127.76-1.423a1.482 1.482 0 0 1 1.673.04A5.993 5.993 0 0 1 14 6a5.996 5.996 0 0 1-2.786 5.068c-.157.1-.209.23-.207.315l.163 3.33a.752.752 0 0 1-1.094.714.75.75 0 0 1-.404-.64l-.164-3.345c-.027-.717.384-1.312.902-1.64A4.495 4.495 0 0 0 12.5 6a4.492 4.492 0 0 0-1.933-3.696c-.024.017-.067.067-.067.16v2.818a1.75 1.75 0 0 1-.767 1.448l-.75.51a1.75 1.75 0 0 1-1.966 0l-.75-.51A1.75 1.75 0 0 1 5.5 5.282V2.463c0-.092-.043-.142-.067-.159Z"
+            ></path>
+          </svg>
         </div>
         <div id="showMidiPlaybackControlBarButton" class="settingsButton" title="Toggle MIDI Playback Control Bar">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
@@ -707,11 +730,15 @@
       <div id="splashOverlay">
         <div id="splash">
           <div id="splashHeader">
-            <img src="{{ url_for('static', filename='owl/menu-logo.svg') }}" alt="mei-friend" id="splashLogo" />
+            <img alt="mei-friend" id="splashLogo" />
+            <script>
+              document.getElementById('splashLogo').src = root + 'owl/menu-logo' + logoExtension;
+            </script>
           </div>
           <hr class="dropdownLine" />
           <div id="splashBodyContainer">
             <div id="splashUpdateIndicator"></div>
+            <div id="splashLetsEncode"></div>
             <div id="splashBody"></div>
           </div>
           <div id="splashFooter">
@@ -787,6 +814,18 @@
             <script xmlns="" />
           </svg>
           <p id="solidOverlayCancel">Restoring Solid session - press <span>esc</span> or click here to cancel</p>
+        </div>
+      </div>
+      <div id="letsEncodeOverlay">
+        <div id="letsEncodeUI">
+          <div id="letsEncodeFigure">
+            <img id="letsEncodeHandPic" src="" alt="" aria-hidden="true" />
+          </div>
+          <p id="letsEncodeOverlayMessage"></p>
+          <div id="letsEncodeOverlayButtons">
+            <input type="button" id="letsEncodeOverlayButton1" value="Try again" />
+            <input type="button" id="letsEncodeOverlayButton2" value="Return to ‘Let's&nbsp;Encode!’" />
+          </div>
         </div>
       </div>
       <div id="githubActionsOverlay">
@@ -939,6 +978,7 @@
           <span id="alertMessage">This is the alert overlay to display messages to the user.</span>
           <span class="alertCloseButton" onclick="this.parentElement.style.display = 'none'">&times;</span>
         </div>
+        <div id="promptBackdrop" style="display: none"></div>
         <div id="promptOverlay" class="alert" style="display: none">
           <span id="promptIcon" class="alertIcon"></span>
           <div id="promptContent">
@@ -952,8 +992,10 @@
         <div id="encoding">
           <textarea id="editor"></textarea>
           <span id="validation-status"></span>
-          <div id="codeCheckerResizer"></div>
-          <div id="codeChecker">Code Checker</div>
+          <button id="linkedNavUp" class="btn icon hidden" type="button" title="Jump to previous linked element"></button>
+          <button id="linkedNavDown" class="btn icon hidden" type="button" title="Jump to next linked element"></button>
+          <div id="meiToolboxResizer"></div>
+          <div id="meiToolbox"></div>
         </div>
       </div>
 

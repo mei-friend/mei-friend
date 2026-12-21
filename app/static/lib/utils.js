@@ -1,6 +1,6 @@
 import * as e from './editor.js';
 import * as dutils from './dom-utils.js';
-import { translator } from './main.js';
+import { textFonts } from './defaults.js';
 
 const xmlIdString = /(?:xml:id=)(?:['"])(\S+?)(?:['"])/;
 const numberLikeString = /(?:n=)(?:['"])(\d+?)(?:['"])/;
@@ -373,8 +373,10 @@ export function getElementIdAtCursor(cm) {
     endRegEx = `</${tag}`;
   }
   for (let k = cursor.line; k >= 0; k--) {
-    if (cm.getLine(k).match(startRegEx)) {
+    let m;
+    if ((m = cm.getLine(k).match(startRegEx))) {
       from.line = k;
+      from.ch = m.index;
       break;
     }
   }
@@ -386,8 +388,12 @@ export function getElementIdAtCursor(cm) {
       break;
     }
   }
+  // if the tag found is on the cursor's own line but starts *after* the
+  // cursor (i.e. the cursor sits in leading whitespace before it, not at or
+  // inside the tag), it doesn't count as "on" that element
+  const cursorBeforeTag = from.line === cursor.line && cursor.ch < from.ch;
   // search for xml:id in row
-  let result = cm.getRange(from, to).match(xmlIdString);
+  let result = cursorBeforeTag ? null : cm.getRange(from, to).match(xmlIdString);
   // if one is found, return it
   if (result !== null) {
     return result[1];
@@ -530,63 +536,85 @@ export function cleanAccid(xmlDoc, cm) {
   // console.info('cleanAccid: ' + i + ' accid.ges removed, grouped ', re);
 } // cleanAccid()
 
-// renumber measure@n starting with startNumber
-export function renumberMeasures(v, cm, startNum = 1, change = false) {
+/**
+ * Renumbers measure@n (in v.xmlDoc and, if change is true, in the editor)
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @param {Object} options
+ * @param {number} options.startNumber number of the first (complete) measure
+ * @param {boolean} options.continueAcrossIncompleteMeasures count incomplete
+ *   measures (@metcon="false") as measures of their own
+ * @param {string} options.suffixAtMeasures suffix for incomplete measures ('none', '-cont')
+ * @param {boolean} options.continueAcrossEndings continue numbers across endings
+ * @param {string} options.suffixAtEndings suffix for measures in endings
+ *   ('none', 'ending@n', 'a/b/c', 'A/B/C', '-a/-b/-c', '-A/-B/-C')
+ * @param {boolean} options.restartAtMdiv start numbering anew from startNumber
+ *   at each mdiv
+ * @param {boolean} change whether to write the new numbers into the encoding
+ * @returns {Array<Object>} one entry per measure: {measure, oldN, newN, notes},
+ *   with notes listing the reasons for the numbering (e.g., '@metcon="false"')
+ */
+export function renumberMeasures(v, cm, options = {}, change = false) {
+  const startNum = parseInt(options.startNumber ?? 1, 10);
+  const continueAcrossIncomplete = !!options.continueAcrossIncompleteMeasures;
+  const continueAcrossEndings = !!options.continueAcrossEndings;
+  const restartAtMdiv = !!options.restartAtMdiv;
+  const result = [];
   let measureList = v.xmlDoc.querySelectorAll('measure');
-  //if (!change)
-  v.showAlert(
-    `<b>${translator.lang.renumberMeasuresModalText.text} ${
-      change ? ' ' : ' (' + translator.lang.renumberMeasuresModalTest.text + ')'
-    }</b>`,
-    change ? 'success' : 'info',
-    180000
-  );
-  console.info('renumber Measures list: ', measureList);
   let i;
   let lgt = measureList.length;
   let metcon = '';
   let metcons = 0; // number of metcon=false measures in a row
-  let n = startNum;
+  let n = isNaN(startNum) ? 1 : startNum;
   let endingStart = -1; // start number of an ending element
   let endingEnd = -1; // end number of an ending element
   let endingCount = 0;
   let endingN = '';
   let isFirstMeasure = true;
-  // let checkPoint = buffer.createCheckpoint(); TODO
+  let mdiv = null; // (innermost) mdiv of the previous measure
   for (i = 0; i < lgt; i++) {
     let suffix = '';
+    const notes = [];
     if (measureList[i].closest('incip')) continue; // ignore incipit
-    if (!change) console.info(i + '/' + lgt + ': measure ', measureList[i]);
+    // 0) start anew at each mdiv, as if it were the first measure of the encoding
+    const measureMdiv = measureList[i].closest('mdiv');
+    if (restartAtMdiv && mdiv && measureMdiv !== mdiv) {
+      n = isNaN(startNum) ? 1 : startNum;
+      isFirstMeasure = true;
+      metcons = 0;
+      endingStart = -1;
+      endingEnd = -1;
+      endingCount = 0;
+      endingN = '';
+      notes.push('mdiv' + (measureMdiv?.hasAttribute('n') ? ' n="' + measureMdiv.getAttribute('n') + '"' : ''));
+    }
+    mdiv = measureMdiv;
     if (measureList[i].hasAttribute('metcon')) {
       metcon = measureList[i].getAttribute('metcon');
     }
-    let contMeas = document.getElementById('renumberMeasureContinueAcrossIncompleteMeasures');
+    if (metcon === 'false') notes.push('@metcon="false"');
     // 1) first measure with @metcon="false" is upbeat => @n=0
-    if (contMeas && !contMeas.checked && isFirstMeasure && metcon === 'false') {
-      // first measure upbeat
+    //    (only the very first measure: a later @metcon="false" is a split measure, see 2)
+    if (!continueAcrossIncomplete && isFirstMeasure && metcon === 'false') {
       n--;
-      isFirstMeasure = false;
     }
+    isFirstMeasure = false;
     // 2) treat series of @metcon="false" as one measure
-    if (contMeas && !contMeas.checked && metcon === 'false') {
+    if (!continueAcrossIncomplete && metcon === 'false') {
       metcons++;
     } else if (metcon === '' || metcon === 'true') {
       metcons = 0;
     }
-    if (contMeas && !contMeas.checked && metcons > 1) {
+    if (!continueAcrossIncomplete && metcons > 1) {
       n--;
-      let sufSel = document.getElementById('renumberMeasuresUseSuffixAtMeasures');
-      switch (sufSel.value) {
-        case 'none':
-          break;
+      switch (options.suffixAtMeasures) {
         case '-cont':
           suffix = '-cont';
           break;
       }
     }
     // 3) Measures within endings are numbered starting with the same number.
-    let cont = document.getElementById('renumberMeasuresContinueAcrossEndings');
-    if (cont && !cont.checked) {
+    if (!continueAcrossEndings) {
       let ending = measureList[i].closest('ending');
       if (ending && endingStart > 0 && ending.hasAttribute('n') && ending.getAttribute('n') != endingN) endingEnd = n; // compare ending ns
       if (ending && ending.hasAttribute('n')) endingN = ending.getAttribute('n');
@@ -601,10 +629,8 @@ export function renumberMeasures(v, cm, startNum = 1, change = false) {
         endingCount++; // increment ending count
       }
       if (ending) {
-        let sufSel = document.getElementById('renumberMeasuresUseSuffixAtEndings');
-        switch (sufSel.value) {
-          case 'none':
-            break;
+        notes.push('ending' + (ending.hasAttribute('n') ? ' n="' + ending.getAttribute('n') + '"' : ''));
+        switch (options.suffixAtEndings) {
           case 'ending@n':
             suffix = '-' + (ending.hasAttribute('n') ? ending.getAttribute('n') : '');
             break;
@@ -634,26 +660,15 @@ export function renumberMeasures(v, cm, startNum = 1, change = false) {
     if (measureList[i].hasAttribute('right')) {
       right = measureList[i].getAttribute('right');
     }
+    if (right === 'invis') notes.push('@right="invis"');
 
-    let msg =
-      'measure@n="' +
-      measureList[i].getAttribute('n') +
-      '" ' +
-      (change
-        ? translator.lang.renumberMeasuresWillBe.text + ' '
-        : translator.lang.renumberMeasuresWouldBe.text + ' ') +
-      translator.lang.renumberMeasuresChangedTo.text +
-      ' @n="' +
-      (n + suffix) +
-      '"' +
-      (right ? ', @right:' + right : '') +
-      (metcons ? ', @metcons:' + metcons : '');
-    console.info(msg);
-    v.updateAlert(msg);
+    const oldN = measureList[i].getAttribute('n') ?? '';
+    const newN = String(n) + suffix;
+    result.push({ measure: measureList[i], oldN, newN, notes });
 
     // change measure@n
-    if (change) {
-      measureList[i].setAttribute('n', n + suffix);
+    if (change && oldN !== newN) {
+      measureList[i].setAttribute('n', newN);
       e.replaceInEditor(cm, measureList[i]);
     }
     // 5) handle increment from multiRest@num
@@ -662,6 +677,7 @@ export function renumberMeasures(v, cm, startNum = 1, change = false) {
       let num = multiRest.getAttribute('num');
       if (num) {
         n += parseInt(num);
+        notes.push('multiRest num="' + num + '"');
       } else {
         n++; // should not happen...
       }
@@ -670,19 +686,7 @@ export function renumberMeasures(v, cm, startNum = 1, change = false) {
     }
     metcon = '';
   } // loop across measures
-
-  // final alert message
-  let str =
-    '<b>' +
-    translator.lang.renumberMeasuresModalText.text +
-    ': ' +
-    i +
-    ' ' +
-    translator.lang.renumberMeasureMeasuresRenumbered.text +
-    '</b><br><br>';
-  console.info(str);
-  //if (!change)
-  v.updateAlert(str);
+  return result;
 } // renumberMeasures()
 
 // convert all
@@ -880,6 +884,19 @@ export function flattenArrayToUniques(inputArray) {
 }
 
 /**
+ * Returns the URL of a page of the documentation at mei-friend.github.io that
+ * belongs to the current environment: the pages of develop, staging and testing
+ * are in a sub-folder of that name, those of production at the root.
+ * @param {string} [path] page below the root of the documentation, e.g. 'about/'
+ * @returns {string} URL of the documentation page
+ */
+export function getDocsUrl(path = '') {
+  const root = 'https://mei-friend.github.io/';
+  const folder = ['develop', 'staging', 'testing'].includes(env) ? env + '/' : '';
+  return root + folder + path;
+} // getDocsUrl()
+
+/**
  * Returns the URL of the current environment's changelog
  * @returns {string} URL of the current environment's changelog
  */
@@ -977,3 +994,58 @@ export function isEmptyObject(obj) {
   }
   return true;
 } // isEmptyObject()
+
+// CSS descriptors of the text font style files, in the order of textFonts[].files
+const textFontStyles = [
+  { weight: 'normal', style: 'normal' },
+  { weight: 'normal', style: 'italic' },
+  { weight: 'bold', style: 'normal' },
+  { weight: 'bold', style: 'italic' },
+];
+const loadedTextFonts = new Set(); // text fonts made known to the page
+
+/**
+ * Makes a text font of the textFonts list known to the page, so that the
+ * browser draws the text of the notation in the font Verovio has laid it out
+ * with. Fonts that come with Verovio (no files) are left to the browser. The
+ * font files are fetched here on first use only.
+ * @param {string} fontName (e.g., 'Edwin')
+ */
+export function loadTextFont(fontName) {
+  const font = textFonts[fontName];
+  if (!font || !font.files || loadedTextFonts.has(fontName)) return;
+  loadedTextFonts.add(fontName);
+  font.files.forEach((file, i) => {
+    const url = encodeURI(`${root}fonts/text/${font.dir}/${file}`);
+    const face = new FontFace(fontName, `url("${url}")`, textFontStyles[i]);
+    document.fonts.add(face);
+    face.load().catch((err) => console.warn('Could not load text font ' + fontName + ': ', err));
+  });
+} // loadTextFont()
+
+/**
+ * Returns the @font-face rules of a text font with the font files embedded as
+ * data URLs, to make a downloaded SVG independent of mei-friend.
+ * @param {string} fontName (e.g., 'Edwin')
+ * @returns {Promise<string>} CSS, empty for fonts without files
+ */
+export async function textFontFaceCss(fontName) {
+  const font = textFonts[fontName];
+  if (!font || !font.files) return '';
+  let css = '';
+  for (let i = 0; i < font.files.length; i++) {
+    const file = font.files[i];
+    const response = await fetch(`${root}fonts/text/${font.dir}/${file}`);
+    if (!response.ok) throw new Error(file + ': HTTP ' + response.status);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = '';
+    for (let j = 0; j < bytes.length; j += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(j, j + 0x8000));
+    }
+    const format = file.endsWith('.otf') ? 'opentype' : 'truetype';
+    css +=
+      `@font-face {font-family: '${fontName}'; src: url(data:font/${file.split('.').pop()};base64,${btoa(binary)}) ` +
+      `format('${format}'); font-weight: ${textFontStyles[i].weight}; font-style: ${textFontStyles[i].style};}\n`;
+  }
+  return css;
+} // textFontFaceCss()

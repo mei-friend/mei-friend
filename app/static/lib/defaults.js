@@ -302,6 +302,27 @@ export const platform = (navigator?.userAgentData?.platform || navigator?.platfo
 export const isSafari = !!navigator.userAgent.match(/Version\/[\d\.]+.*Safari/);
 export const isFirefox = navigator.userAgent.toLowerCase().includes('firefox');
 
+// XML validator (Verovio); validator-worker.js names the same URL again, because a
+// classic worker cannot import it from here
+export const validatorUrl = 'https://www.verovio.org/javascript/validator/xml-validator.js';
+
+// libraries to validate against the RelaxNG schema with: libxml2 (the Verovio build
+// above, WebAssembly) or salve (JavaScript, see salve-worker.js)
+export const validatorEngines = ['libxml2', 'salve'];
+export const defaultValidatorEngine = 'salve';
+
+// schemas whose Schematron rules come compiled, by MEI version (the files are
+// schematron/compiled/<schema>-<version>.sef.json, see schematron/build-compiled.js)
+export const schematronCompiledSchemas = {
+  '4.0.1': ['mei-all', 'mei-all_anyStart', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
+  '5.0': ['mei-all', 'mei-all_anyStart', 'mei-basic', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
+  5.1: ['mei-all', 'mei-all_anyStart', 'mei-basic', 'mei-CMN', 'mei-Mensural', 'mei-Neumes'],
+};
+
+// ms the editor has to rest after an automatic schema validation before Schematron
+// validation starts (it starts at once after a validation the user asked for)
+export const schematronDelay = 2000;
+
 // guidelines base URL, needed to construct element / attribute URLs
 // TODO ideally determine version part automatically
 export const guidelinesBase = 'https://music-encoding.org/guidelines/v5/';
@@ -382,6 +403,16 @@ supportedVerovioVersions.develop = {
 supportedVerovioVersions.latest = {
   url: 'https://www.verovio.org/javascript/latest/verovio-toolkit-hum.js',
   description: 'Current Verovio release',
+};
+supportedVerovioVersions['6.4.1'] = {
+  url: 'https://www.verovio.org/javascript/6.4.1/verovio-toolkit-hum.js',
+  description: 'Verovio release 6.4.1',
+  releaseDate: '3 November 2026',
+};
+supportedVerovioVersions['6.3.0'] = {
+  url: 'https://www.verovio.org/javascript/6.3.0/verovio-toolkit-hum.js',
+  description: 'Verovio release 6.3.0',
+  releaseDate: '19 August 2026',
 };
 supportedVerovioVersions['6.2.1'] = {
   url: 'https://www.verovio.org/javascript/6.2.1/verovio-toolkit-hum.js',
@@ -548,6 +579,33 @@ supportedVerovioVersions['3.7.0*'] = {
 
 export const fontList = ['Leipzig', 'Bravura', 'Gootville', 'Leland', 'Petaluma'];
 
+// Text fonts (for headers, lyrics, tempo, directives, ...) selectable through
+// Verovio's fontText option, which requires Verovio 6.5.0 or later; all under
+// the SIL Open Font License (see app/static/fonts/README.md). Tinos comes
+// with Verovio; the others are registered at runtime from the files listed,
+// in the order regular, italic, bold, bold italic (a missing style falls back
+// to regular). Keep in sync with textFontList in verovio-worker.js.
+export const textFontMinVerovioVersion = 6.05; // 6.5.0, see toolkitVersionToDecimal()
+
+// Verovio exports MusicXML (exportToMusicXML()) from 6.5.0 on
+export const musicXmlExportMinVerovioVersion = 6.05; // 6.5.0, see toolkitVersionToDecimal()
+export const defaultTextFont = 'Tinos';
+export const textFonts = {
+  Tinos: {},
+  Edwin: { dir: 'Edwin', files: ['Edwin-Roman.otf', 'Edwin-Italic.otf', 'Edwin-Bold.otf', 'Edwin-BdIta.otf'] },
+  Arimo: { dir: 'Arimo', files: ['Arimo-Regular.ttf', 'Arimo-Italic.ttf', 'Arimo-Bold.ttf', 'Arimo-BoldItalic.ttf'] },
+  'Libertinus Serif': {
+    dir: 'LibertinusSerif',
+    files: [
+      'LibertinusSerif-Regular.ttf',
+      'LibertinusSerif-Italic.ttf',
+      'LibertinusSerif-Bold.ttf',
+      'LibertinusSerif-BoldItalic.ttf',
+    ],
+  },
+  'Petaluma Script': { dir: 'PetalumaScript', files: ['PetalumaScript.otf'] },
+};
+
 // const defaultMeiFileName = `${root}Beethoven_WoOAnh5_Nr1_1-Breitkopf.mei`;
 //export const defaultMeiFileName = `${root}Beethoven_WoO70-Breitkopf.mei`;
 export const defaultMeiFileURL =
@@ -596,6 +654,25 @@ export const defaultNotationUpdateDelay = 400; // ms, debounce window for editor
  * language pack files in ../lang/lang.XX.js Don't edit texts here.
  */
 export const meiFriendSettingsOptions = {
+  // Shown only in Let's Encode mode (see letsEncodeOnly, honoured by
+  // addMeiFriendOptionsToSettingsPanel), and first, because for a volunteer
+  // handed one task it is the only section that concerns them.
+  titleLetsEncode: {
+    title: "Let's Encode!",
+    description: '',
+    type: 'header',
+    default: true,
+    letsEncodeOnly: true,
+  },
+  letsEncodeAutosaveMinutes: {
+    title: 'Autosave interval (minutes)',
+    description: 'filled in by language packs',
+    type: 'int',
+    min: 0,
+    step: 1,
+    default: 3,
+    letsEncodeOnly: true,
+  },
   titleGeneral: {
     title: 'General',
     description: '',
@@ -770,112 +847,6 @@ export const meiFriendSettingsOptions = {
     // valuesDescriptions: ['note-0000001018877033', 'n34z4wz2', 'note-34z4wz2'],
     default: 'none',
   },
-  titleTransposition: {
-    title: 'Transpose',
-    description: 'filled in by language packs',
-    type: 'header',
-    default: true,
-  },
-  enableTransposition: {
-    title: 'Enable transposition',
-    description: 'filled in by language packs',
-    type: 'bool',
-    default: false,
-  },
-  transposeInterval: {
-    title: 'Transpose by interval',
-    description: 'filled in by language packs',
-    type: 'select',
-    labels: [],
-    values: [
-      'P1',
-      'A1',
-      'd2',
-      'm2',
-      'M2',
-      'A2',
-      'd3',
-      'm3',
-      'M3',
-      'A3',
-      'd4',
-      'P4',
-      'A4',
-      'd5',
-      'P5',
-      'A5',
-      'd6',
-      'm6',
-      'M6',
-      'A6',
-      'd7',
-      'm7',
-      'M7',
-      'A7',
-      'd8',
-      'P8',
-    ],
-    default: 'P1',
-    radioId: 'byInterval',
-    radioName: 'transposeMode',
-  },
-  transposeKey: {
-    title: 'Transpose to key',
-    description: 'filled in by language packs',
-    type: 'select',
-    labels: [],
-    values: ['cs', 'fs', 'b', 'e', 'a', 'd', 'g', 'c', 'f', 'bf', 'ef', 'af', 'df', 'gf', 'cf'],
-    default: 'c',
-    radioId: 'toKey',
-    radioName: 'transposeMode',
-    radioChecked: 'true',
-  },
-  transposeDirection: {
-    title: 'Pitch direction',
-    description: 'filled in by language packs',
-    type: 'select',
-    labels: ['Up', 'Down', 'Closest'],
-    values: ['+', '-', ''],
-    default: '+', // refers to values
-  },
-  transposeButton: {
-    title: 'Transpose',
-    description: 'filled in by language packs',
-    type: 'button',
-  },
-  // renumber measures
-  renumberMeasuresHeading: {
-    title: 'Renumber measures',
-    description: 'filled in by language packs',
-    type: 'header',
-    default: true,
-  },
-  renumberMeasureContinueAcrossIncompleteMeasures: {
-    title: 'Continue across incomplete measures',
-    description: 'filled in by language packs',
-    type: 'bool',
-    default: false,
-  },
-  renumberMeasuresUseSuffixAtMeasures: {
-    title: 'Suffix at incomplete measures',
-    description: 'filled in by language packs',
-    type: 'select',
-    values: ['none', '-cont'],
-    default: false,
-  },
-  renumberMeasuresContinueAcrossEndings: {
-    title: 'Continue across endings',
-    description: 'filled in by language packs',
-    type: 'bool',
-    default: false,
-  },
-  renumberMeasuresUseSuffixAtEndings: {
-    title: 'Suffix at endings',
-    description: 'filled in by language packs',
-    type: 'select',
-    values: ['none', 'ending@n', 'a/b/c', 'A/B/C', '-a/-b/-c', '-A/-B/-C'],
-    default: 'a/b/c',
-  },
   // Annotations
   titleAnnotations: {
     title: 'Annotations',
@@ -956,6 +927,28 @@ export const meiFriendSettingsOptions = {
     description: 'filled in by language packs',
     type: 'bool',
     default: true,
+  },
+
+  // MEI toolbox
+  titleMeiToolbox: {
+    title: 'MEI toolbox',
+    description: 'filled in by language packs',
+    type: 'header',
+    open: false,
+    default: false,
+  },
+  showMeiToolbox: {
+    title: 'Show MEI toolbox',
+    description: 'filled in by language packs',
+    type: 'bool',
+    default: false,
+  },
+  selectMeiToolboxOrientation: {
+    title: 'MEI toolbox position',
+    description: 'filled in by language packs',
+    type: 'select',
+    values: ['left', 'right', 'top', 'bottom'],
+    default: 'bottom',
   },
 
   // Supplied element
@@ -1171,15 +1164,39 @@ export const codeMirrorSettingsOptions = {
   },
   autoValidate: {
     title: 'Auto validation',
-    description: 'Validate encoding against schema automatically after each edit',
+    description:
+      'Validate the encoding automatically after each edit. When off, validate with the Validate button ' +
+      'of the MEI toolbox or by clicking the validation status icon.',
     type: 'bool',
     default: true,
   },
-  autoShowValidationReport: {
-    title: 'Auto show validation report',
-    description: 'Show validation report automatically after validation has been performed',
+  schemaValidate: {
+    title: 'Schema validation',
+    description:
+      'Validate the encoding against its RelaxNG schema: elements, attributes and values, as the schema ' +
+      'named in the encoding (xml-model) or its MEI version defines them',
     type: 'bool',
-    default: false,
+    default: true,
+  },
+  validatorEngine: {
+    title: 'Schema validator',
+    description: 'Library used to validate the encoding against its RelaxNG schema',
+    type: 'select',
+    values: validatorEngines,
+    valuesDescriptions: [
+      'libxml2 (WebAssembly build provided by Verovio)',
+      'salve (JavaScript): one message per error, naming element and attribute',
+    ],
+    default: defaultValidatorEngine,
+  },
+  schematronValidate: {
+    title: 'Schematron validation',
+    description:
+      'Validate also against the Schematron rules embedded in the schema, after schema validation. ' +
+      'Starts once the editor has rested for two seconds and begins anew after each change; slow for large encodings. ' +
+      'On by default for the schemas of MEI 4.0.1, 5.0 and 5.1; for other schemas it takes several seconds longer.',
+    type: 'bool',
+    default: false, // unless the rules of the schema come compiled, see setSchematronDefault() in main.js
   },
   autoCloseBrackets: {
     title: 'Auto close brackets',
@@ -1199,6 +1216,13 @@ export const codeMirrorSettingsOptions = {
     type: 'bool',
     default: true,
   },
+  showLinkedElements: {
+    title: 'Show linked elements',
+    description:
+      'Highlight elements referenced by the selected element (i.e., through @startid/@endid/@plist) in the editor and notation',
+    type: 'bool',
+    default: true,
+  },
   showTrailingSpace: {
     title: 'Highlight trailing spaces',
     description: 'Highlights unnecessary trailing spaces at end of lines',
@@ -1211,12 +1235,6 @@ export const codeMirrorSettingsOptions = {
     type: 'select',
     default: 'default',
     values: ['default', 'vim', 'emacs'],
-  },
-  persistentSearch: {
-    title: 'Persistent search box',
-    description: 'Use persistent search box behavior (search box remains open until explicitly closed)',
-    type: 'bool',
-    default: true,
   },
 };
 
@@ -1234,5 +1252,8 @@ export const defaultNotationProportion = 0.5;
 export const defaultFacsimileResizerWidth = 8; // px, compare to css facsimile-[left/right/top/bottom].css
 export const defaultFacsimileOrientation = 'bottom'; // notationOrientation of facsimile relative to notation
 export const defaultFacsimileProportion = 0.5;
-export const defaultCodeCheckerHeight = 175; // px, height of code checker panel
+export const defaultMeiToolboxHeight = 520; // px, height of the MEI toolbox when at top/bottom
+export const defaultMeiToolboxWidth = 720; // px, width of the MEI toolbox when at left/right
+export const defaultMeiToolboxResizerWidth = 6; // px, compare to css toolbox-[left/right/top/bottom].css
+export const defaultMeiToolboxOrientation = 'bottom'; // position of the toolbox relative to the editor
 export const annotationPanelExtent = 250; // px, width/height of annotation panel, taken away from width of friendContainer

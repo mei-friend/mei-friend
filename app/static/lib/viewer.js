@@ -1,4 +1,5 @@
 import * as att from './attribute-classes.js';
+import { isLetsEncodeMode } from './lets-encode.js';
 import * as dutils from './dom-utils.js';
 import { selectItemInAnnotationList } from './enrichment-panel.js';
 import * as pageRagenSelector from './page-range-selector.js';
@@ -10,22 +11,29 @@ import {
   setControlMenuState,
   setCheckbox,
   adjustCtrlMenuOverflow,
+  updateSectionSelectValue,
 } from './control-menu.js';
 import * as icons from '../css/icons.js'; // { alert, download, info, success, verified, unverified, xCircleFill }
 import * as facs from './facsimile.js';
-import { codeCheckerHeight } from './resizer.js';
+import * as meiToolbox from './mei-toolbox.js';
 //  drawFacsimile, highlightZone, zoomFacsimile
 import {
   cm,
   cmd,
+  handleEditorChanges,
   meiFileName,
   rngLoader,
+  setSchematronDefault,
+  setSchematronSchema,
+  setValidatorEngine,
+  stopSchematron,
   storage,
   tkVersion,
   tkVersionNumber,
   translator,
   validate,
   validator,
+  validatorBlocksInterface,
   version,
   versionDate,
 } from './main.js';
@@ -38,12 +46,15 @@ import {
   defaultNotationProportion,
   defaultNotationUpdateDelay,
   defaultSpeedMode,
+  defaultTextFont,
   defaultViewerTimeoutDelay,
   fontList,
   isSafari,
   meiFriendSettingsOptions,
   platform,
   supportedVerovioVersions,
+  textFontMinVerovioVersion,
+  textFonts,
 } from './defaults.js';
 import * as icon from './../css/icons.js';
 
@@ -61,6 +72,11 @@ export default class Viewer {
     this.currentPage = 1;
     this.pageCount = 0;
     this.selectedElements = [];
+    this.linkedElements = []; // IDs of elements referenced by the current selection (orange)
+    this.primaryLinkedElements = []; // IDs directly under cursor's linking attr (highlight color)
+    this._linkedEditorMarks = []; // active { id, marker } CodeMirror TextMarkers for selected/linked elements
+    this._linkedNavCurrentId = null; // id of the element currently targeted by jumpToLinkedMark()
+    this.linkingAttrs = [...att.attLinking]; // populated from schema on load
     this.lastNoteId = '';
     this.notationNightMode = false;
     this.allowCursorActivity = true; // whether or not notation gets re-rendered after text changes
@@ -110,7 +126,12 @@ export default class Viewer {
     if (this.speedMode && xmlId) {
       const breaksOption = this.breaksSelect.value;
       speed.getPageWithElement(this.xmlDoc, this.breaksValue(), xmlId, breaksOption).then((p) => {
-        this.changeCurrentPage(p);
+        // not changeCurrentPage(): pageCount may still be that of the previous
+        // breaks option and would reject a valid page; speedFilter() recounts
+        if (p > 0 && p !== this.currentPage) {
+          this.currentPage = p;
+          if (storage && storage.supported) storage.page = this.currentPage;
+        }
         this.postUpdateAllMessage(xmlId, p, computePageBreaks);
       });
     } else {
@@ -120,10 +141,15 @@ export default class Viewer {
 
   // helper function to send a message to the worker
   postUpdateAllMessage(xmlId, p, computePageBreaks) {
+    const mei = this.speedFilter(cm.getValue());
+    // speedFilter() recounts the pages and resets currentPage when it is out of
+    // range (e.g., after changing the breaks option); request the page the
+    // excerpt was made for, or the result is dropped as belonging to another page
+    if (this.speedMode && !computePageBreaks) p = this.currentPage;
     let message = {
       cmd: 'updateAll',
       options: this.vrvOptions,
-      mei: this.speedFilter(cm.getValue()),
+      mei: mei,
       pageNo: p,
       xmlId: xmlId,
       speedMode: this.speedMode,
@@ -287,24 +313,35 @@ export default class Viewer {
 
     // count pages from system/pagebreaks
     if (Array.isArray(breaks)) {
-      let music = speedMeiDoc.querySelector('music score');
+      // 'music body' (not 'music score') so breaks in any mdiv are counted, not just the first
+      let music = speedMeiDoc.querySelector('music body');
       let elements;
       if (music) elements = music.querySelectorAll('measure, sb, pb');
       else return '';
       // count pages
       this.pageCount = 1; // pages are one-based
-      let countBreaks = false;
+      // A break only ends a page when a measure has come since the last one that
+      // did: a run of breaks with nothing between them (<sb/><pb/> opening a
+      // section, say) is one break, as Verovio also engraves it. Same rule in
+      // speed.js (readSection(), getPageWithElement()) and in speed-worker.js
+      // (getPageNumberForElements()); the four counts have to agree.
+      let measureSinceBreak = false;
       for (let e of elements) {
-        if (e.nodeName === 'measure') countBreaks = true; // skip leading breaks
-        if (countBreaks && breaks.includes(e.nodeName)) {
-          // if within app, increment only if inside lem or 1st rdg
-          if (dutils.countAsBreak(e)) this.pageCount++;
+        if (e.nodeName === 'measure') {
+          measureSinceBreak = true; // leading breaks are skipped: none has come yet
+        } else if (measureSinceBreak && breaks.includes(e.nodeName) && dutils.countAsBreak(e)) {
+          // within an app, count only breaks inside lem or 1st rdg
+          this.pageCount++;
+          measureSinceBreak = false;
         }
       }
+      // breaks after the last measure open no page of their own, and count as one
       for (let e of Array.from(elements).reverse()) {
-        // skip trailing breaks
         if (e.nodeName === 'measure') break;
-        if (countBreaks && breaks.includes(e.nodeName)) this.pageCount--;
+        if (breaks.includes(e.nodeName) && dutils.countAsBreak(e)) {
+          this.pageCount--;
+          break;
+        }
       }
     }
     if (this.pageCount > 0 && (this.currentPage < 1 || this.currentPage > this.pageCount)) this.currentPage = 1;
@@ -333,7 +370,16 @@ export default class Viewer {
       // else console.log('pageSpanners empty: ', this.pageSpanners);
     }
     // retrieve requested MEI page from DOM
-    return speed.getPageFromDom(speedMeiDoc, this.currentPage, breaks, this.pageSpanners, includeDummyMeasures);
+    let excerpt = speed.getPageFromDom(speedMeiDoc, this.currentPage, breaks, this.pageSpanners, includeDummyMeasures);
+    if (!excerpt && this.currentPage !== 1) {
+      // The page count above and getPageFromDom() count pages the same way, so
+      // this should not happen; fall back to the first page rather than hand
+      // Verovio nothing to load ("Cannot load MEI data").
+      console.warn('speedFilter(): no excerpt for page ' + this.currentPage + ', falling back to page 1');
+      this.currentPage = 1;
+      excerpt = speed.getPageFromDom(speedMeiDoc, 1, breaks, this.pageSpanners, includeDummyMeasures);
+    }
+    return excerpt;
   } // speedFilter()
 
   loadXml(mei, forceReload = false) {
@@ -615,6 +661,10 @@ export default class Viewer {
 
     //console.log(msg);
     console.log('handleClickOnNotation() selectedElements: ', this.selectedElements);
+    if (document.getElementById('showLinkedElements')?.checked) {
+      this.primaryLinkedElements = [];
+      this.linkedElements = this.resolveLinkedElements(this.selectedElements);
+    }
     this.scrollSvgTo(cm, event);
     this.updateHighlight(cm);
     if (document.getElementById('showMidiPlaybackControlBar').checked) {
@@ -669,11 +719,31 @@ export default class Viewer {
       let id = utils.getElementIdAtCursor(cm);
       // console.log('cursorActivity forceFlip: ' + forceFlip + ' to: ' + id);
       this.selectedElements = [];
+      this.linkedElements = [];
+      this.primaryLinkedElements = [];
+      // immediately clear stale linked-element marks/nav buttons; re-populated
+      // below via updateHighlight() if the cursor landed on a linking element
+      this.updateLinkedEditorMarks(cm);
+      this.updateLinkedElementNav(cm);
       if (id) {
         const xmlEl = this.xmlDoc?.querySelector('[*|id="' + id + '"]');
         const isHeaderElement = !!(xmlEl && xmlEl.closest('meiHead'));
-        if (!isHeaderElement) { // avoid attempting page flip to header elements
+        if (!isHeaderElement) {
+          // avoid attempting page flip to header elements
           if (!this.selectedElements.includes(id)) this.selectedElements.push(id);
+          if (document.getElementById('showLinkedElements')?.checked) {
+            const attrIds = this._getLinkedAttrAtCursor(cm);
+            if (attrIds !== null) {
+              // cursor is on a linking attribute: show that target in primary color,
+              // remaining linked elements from the element in orange
+              this.primaryLinkedElements = attrIds;
+              const all = this.resolveLinkedElements(this.selectedElements);
+              this.linkedElements = all.filter((id) => !attrIds.includes(id));
+            } else {
+              this.primaryLinkedElements = [];
+              this.linkedElements = this.resolveLinkedElements(this.selectedElements);
+            }
+          }
           let fl = document.getElementById('flipCheckbox');
           if (
             !document.querySelector('g#' + utils.escapeXmlId(id)) && // when not on current page
@@ -762,14 +832,14 @@ export default class Viewer {
     this.xmlDocOutdated = true;
     this.toolkitDataOutdated = true;
     const mei = cm.getValue();
-    if (!isSafari) this.checkSchema(mei);
+    this.checkSchema(mei);
     let ch = document.getElementById('liveUpdateCheckbox');
     if ((this.allowCursorActivity && ch && ch.checked) || forceUpdate) {
       // For non-forced renders, cheaply check XML well-formedness first.
       // Skipping malformed input avoids a Verovio "Cannot load MEI data"
       // round-trip and the badge that goes with it during normal typing.
       if (!forceUpdate && !this.isWellFormedXml(mei)) {
-        const msg = (translator?.lang?.notationStaleXmlInvalid?.text) || 'Rendering paused — waiting for valid XML';
+        const msg = translator?.lang?.notationStaleXmlInvalid?.text || 'Rendering paused — waiting for valid XML';
         this.setNotationStale(msg);
         return;
       }
@@ -853,12 +923,7 @@ export default class Viewer {
     if (panel) panel.classList.add('notation-stale');
     const badge = document.getElementById('notation-error-badge');
     if (badge) {
-      this._populateNotationBadge(
-        badge,
-        reason,
-        'notationErrorBadgeLabel',
-        'notationErrorBadgeLabelPlural'
-      );
+      this._populateNotationBadge(badge, reason, 'notationErrorBadgeLabel', 'notationErrorBadgeLabelPlural');
     }
     // Error visible — warning (if any) drops back below it.
     const warningBadge = document.getElementById('notation-warning-badge');
@@ -896,12 +961,7 @@ export default class Viewer {
   setNotationWarning(reason) {
     const badge = document.getElementById('notation-warning-badge');
     if (!badge) return;
-    this._populateNotationBadge(
-      badge,
-      reason,
-      'notationWarningBadgeLabel',
-      'notationWarningBadgeLabelPlural'
-    );
+    this._populateNotationBadge(badge, reason, 'notationWarningBadgeLabel', 'notationWarningBadgeLabelPlural');
     // Float up under the Verovio logo when no error badge is shown.
     const errorBadge = document.getElementById('notation-error-badge');
     const errorVisible = errorBadge && errorBadge.style.display !== 'none';
@@ -918,10 +978,415 @@ export default class Viewer {
   } // clearNotationWarning()
 
   /**
+   * Returns the referenced IDs when the CodeMirror cursor is on or inside a
+   * linking attribute (name, '=', or value) from this.linkingAttrs; null otherwise.
+   * @param {CodeMirror} cm
+   * @returns {string[]|null}
+   */
+  _getLinkedAttrAtCursor(cm) {
+    const cursor = cm.getCursor();
+    const line = cm.getLine(cursor.line);
+    const ch = cursor.ch;
+    const attrNames = this.linkingAttrs.join('|');
+    const attrRe = new RegExp(`\\b(${attrNames})\\s*=\\s*["']([^"']*)["']`, 'g');
+    let match;
+    while ((match = attrRe.exec(line)) !== null) {
+      if (ch >= match.index && ch <= match.index + match[0].length) {
+        return match[2]
+          .trim()
+          .split(/\s+/)
+          .map((v) => utils.rmHash(v))
+          .filter(Boolean);
+      }
+    }
+    return null;
+  } // _getLinkedAttrAtCursor()
+
+  /**
+   * Given an array of primary element IDs, returns the IDs of elements they
+   * reference via any attribute in this.linkingAttrs (hash-prefixes stripped).
+   * The primary IDs themselves are excluded from the result.
+   * @param {string[]} ids
+   * @returns {string[]}
+   */
+  resolveLinkedElements(ids) {
+    if (!this.xmlDoc || !ids || ids.length === 0) return [];
+    const linked = new Set();
+    for (const id of ids) {
+      const el = this.xmlDoc.querySelector(`[*|id="${CSS.escape(id)}"]`);
+      if (!el) continue;
+      for (const attr of this.linkingAttrs) {
+        const val = el.getAttribute(attr);
+        // split handles both single-value attrs (startid/endid) and multi-value (plist)
+        if (val)
+          val
+            .trim()
+            .split(/\s+/)
+            .forEach((v) => linked.add(utils.rmHash(v)));
+      }
+    }
+    ids.forEach((id) => linked.delete(id)); // don't repeat primary IDs
+    return [...linked].filter(Boolean);
+  } // resolveLinkedElements()
+
+  /**
+   * Locates the opening tag of the element with the given xml:id in the
+   * editor text, returning its {from, to} range, or null if not found.
+   * @param {CodeMirror} cm
+   * @param {string} fullText result of cm.getValue(), passed in so callers
+   *   locating several ids only fetch it once
+   * @param {string} id
+   * @returns {{from: CodeMirror.Position, to: CodeMirror.Position}|null}
+   */
+  _findTagRange(cm, fullText, id) {
+    let idx = fullText.indexOf(`xml:id="${id}"`);
+    if (idx < 0) idx = fullText.indexOf(`xml:id='${id}'`);
+    if (idx < 0) return null;
+
+    const pos = cm.posFromIndex(idx);
+    const lineText = cm.getLine(pos.line);
+
+    // Walk back to find the opening < of the element tag on this line
+    const tagStart = lineText.lastIndexOf('<', pos.ch);
+    if (tagStart < 0) return null;
+
+    // Walk forward (up to 5 lines) to find the closing > of the opening tag
+    let endLine = pos.line;
+    let endCh = -1;
+    for (let l = pos.line; l <= Math.min(pos.line + 5, cm.lastLine()); l++) {
+      const lt = cm.getLine(l);
+      const searchFrom = l === pos.line ? pos.ch : 0;
+      const closeIdx = lt.indexOf('>', searchFrom);
+      if (closeIdx >= 0) {
+        endLine = l;
+        endCh = closeIdx + 1;
+        break;
+      }
+    }
+    if (endCh < 0) return null;
+
+    return { from: { line: pos.line, ch: tagStart }, to: { line: endLine, ch: endCh } };
+  } // _findTagRange()
+
+  /**
+   * Applies CodeMirror TextMarker highlights to the opening tags of the
+   * currently selected (source) element(s) (cm-linked-root-element) and all
+   * elements they link to (cm-primary-linked-element / cm-linked-element),
+   * clearing any previous marks first. Unlike the notation's .highlighted
+   * class — which only sits on whatever's currently under the cursor — these
+   * marks persist regardless of cursor position, so the selected/linking
+   * element stays visually distinct in the editor text even while Up/Down/
+   * arrow navigation (see jumpToLinkedMark()) moves the cursor elsewhere.
+   * @param {CodeMirror} cm
+   */
+  updateLinkedEditorMarks(cm) {
+    if (this._linkedEditorMarks) {
+      this._linkedEditorMarks.forEach(({ marker }) => marker.clear());
+    }
+    this._linkedEditorMarks = [];
+    this._linkedNavCurrentId = null;
+    if (this._linkedNavCurrentMark) {
+      this._linkedNavCurrentMark.clear();
+      this._linkedNavCurrentMark = null;
+    }
+    if (!cm || (this.linkedElements.length === 0 && this.primaryLinkedElements.length === 0)) return;
+
+    const fullText = cm.getValue();
+    const markIds = [
+      ...this.selectedElements.map((id) => ({ id, cls: 'cm-linked-root-element' })),
+      ...this.primaryLinkedElements.map((id) => ({ id, cls: 'cm-primary-linked-element' })),
+      ...this.linkedElements.map((id) => ({ id, cls: 'cm-linked-element' })),
+    ];
+    for (const { id, cls } of markIds) {
+      const range = this._findTagRange(cm, fullText, id);
+      if (!range) continue;
+      this._linkedEditorMarks.push({ id, marker: cm.markText(range.from, range.to, { className: cls }) });
+    }
+  } // updateLinkedEditorMarks()
+
+  /**
+   * Returns the currently selected element(s) and all linked-element marks as
+   * {id, from, to} items, sorted by document position, for cycling through
+   * with jumpToLinkedMark().
+   * @returns {Array<{id: string, from: CodeMirror.Position, to: CodeMirror.Position}>}
+   */
+  getNavigableItems() {
+    return (this._linkedEditorMarks || [])
+      .map(({ id, marker }) => {
+        const range = marker.find();
+        return range ? { id, ...range } : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.from.line - b.from.line || a.from.ch - b.from.ch);
+  } // getNavigableItems()
+
+  /**
+   * Whether the given {from, to} range is entirely within the editor's
+   * current scroll viewport (used by jumpToLinkedMark() to only scroll when
+   * the jump target is actually offscreen).
+   * @param {CodeMirror} cm
+   * @param {{from: CodeMirror.Position, to: CodeMirror.Position}} range
+   * @returns {boolean}
+   */
+  _isRangeVisible(cm, range) {
+    const scrollInfo = cm.getScrollInfo();
+    const top = cm.charCoords(range.from, 'local').top;
+    const bottom = cm.charCoords(range.to, 'local').bottom;
+    return top >= scrollInfo.top && bottom <= scrollInfo.top + scrollInfo.clientHeight;
+  } // _isRangeVisible()
+
+  /**
+   * Moves the editor cursor and notation view to the next (direction=1) or
+   * previous (direction=-1) element in the linking chain — the originally
+   * selected element plus everything it links to — cycling in array order
+   * (by id, not by re-deriving positions from the cursor, which was fragile
+   * for the backward direction) and wrapping around at the ends. The
+   * newly-targeted element is marked with cm-linked-nav-current /
+   * nav-current-highlight-box (highlightColor) so it's clear which one is
+   * current. The originally selected element(s) are explicitly re-asserted
+   * as .highlighted on every jump, so they stay visibly selected throughout
+   * navigation instead of being dropped along the way.
+   *
+   * Also deliberately does NOT touch this.selectedElements/linkedElements/
+   * primaryLinkedElements: those still anchor the chain established by the
+   * original selection, so repeated jumps keep cycling that same chain
+   * instead of collapsing to whatever the newly-visited element links to on
+   * its own (which would strand navigation at the first plain note reached).
+   * @param {CodeMirror} cm
+   * @param {number} direction 1 to jump forward/down, -1 to jump backward/up
+   */
+  jumpToLinkedMark(cm, direction) {
+    const items = this.getNavigableItems();
+    if (!cm || items.length === 0) return;
+
+    let currentIndex = this._linkedNavCurrentId
+      ? items.findIndex((item) => item.id === this._linkedNavCurrentId)
+      : -1;
+    if (currentIndex < 0) {
+      // no active nav target yet: start adjacent to the originally selected element
+      currentIndex = items.findIndex((item) => this.selectedElements.includes(item.id));
+      if (currentIndex < 0) currentIndex = 0;
+    }
+    const target = items[(currentIndex + direction + items.length) % items.length];
+
+    // suppress the normal cursorActivity recompute triggered by moving the
+    // cursor below (mirrors handleClickOnNotation's use of the same flag).
+    // When this runs via the Up/Down keymap, CodeMirror's own keydown handler
+    // has already opened an operation (see codemirror.js's `on(inp, "keydown",
+    // operation(cm, onKeyDown))`), so cm.setCursor() here doesn't fire
+    // cursorActivity synchronously — it's queued for that OUTER operation's
+    // end, which lands right after this function returns. Re-enabling the
+    // flag synchronously at the end would be too early and let that queued,
+    // now-unsuppressed call wipe the chain state right after the jump; a
+    // setTimeout defers re-enabling until after it has already fired.
+    this.allowCursorActivity = false;
+    cm.setCursor(target.from);
+    // only scroll the editor when the target isn't already fully visible —
+    // unlike utils.setCursorToId(), don't re-center an on-screen jump target
+    if (!this._isRangeVisible(cm, target)) {
+      cm.scrollIntoView(null, Math.round(cm.getScrollInfo().clientHeight / 2));
+    }
+    this.scrollSvgTo(target.id);
+
+    // keep the originally selected element(s) visibly selected throughout
+    // navigation — jumping between linked elements must not deselect them
+    for (const rootId of this.selectedElements) {
+      document.querySelectorAll('#' + utils.escapeXmlId(rootId)).forEach((e) => {
+        e.classList.add('highlighted');
+        e.querySelectorAll('g').forEach((g) => g.classList.add('highlighted'));
+      });
+    }
+
+    this._linkedNavCurrentMark?.clear();
+    this._linkedNavCurrentMark = cm.markText(target.from, target.to, { className: 'cm-linked-nav-current' });
+    this._linkedNavCurrentId = target.id;
+    this.drawLinkedBoxes(); // reflect the new nav target in the notation's rounded boxes
+    this.updateLinkedElementNav(cm);
+    setTimeout(() => {
+      this.allowCursorActivity = true;
+    }, 0);
+  } // jumpToLinkedMark()
+
+  /**
+   * Shows/hides the up/down "jump to linked element" buttons depending on
+   * whether there's anything to cycle through (the selected element plus at
+   * least one linked element), and (de)activates the Up/Down keyboard
+   * shortcuts on cm while that's the case. Called whenever the linked-element
+   * highlight changes or the editor scrolls, so the shortcuts and buttons
+   * appear as soon as a linking element is selected/clicked, and disappear
+   * as soon as that selection is gone.
+   * @param {CodeMirror} cm
+   */
+  updateLinkedElementNav(cm) {
+    const up = document.getElementById('linkedNavUp');
+    const down = document.getElementById('linkedNavDown');
+    if (!up || !down) return;
+
+    const items = cm ? this.getNavigableItems() : [];
+    const show = items.length > 1; // more than just the selected element itself
+    up.classList.toggle('hidden', !show);
+    down.classList.toggle('hidden', !show);
+
+    if (!show) {
+      if (this._linkedNavKeyMap) {
+        // remove it from the editor it was added to: callers may pass no cm here
+        // (e.g. updateHighlight() from the notation's drag selector), and dropping
+        // the reference without removing it left Up/Down captured for good
+        this._linkedNavKeyMapCm?.removeKeyMap(this._linkedNavKeyMap);
+        this._linkedNavKeyMap = null;
+        this._linkedNavKeyMapCm = null;
+      }
+      if (this._linkedNavCurrentMark) {
+        this._linkedNavCurrentMark.clear();
+        this._linkedNavCurrentMark = null;
+      }
+      if (this._linkedNavCurrentId) {
+        this._linkedNavCurrentId = null;
+        this.drawLinkedBoxes(); // remove any stale "current" box from the notation
+      }
+      return;
+    }
+
+    // keep the buttons clear of CodeMirror's own scrollbars, which overlay the
+    // right/bottom edges of the editor only when the content actually scrolls
+    const wrapper = cm.getWrapperElement();
+    const vScrollbar = wrapper.querySelector('.CodeMirror-vscrollbar');
+    const hScrollbar = wrapper.querySelector('.CodeMirror-hscrollbar');
+    const vWidth = vScrollbar && vScrollbar.offsetWidth > 0 ? vScrollbar.offsetWidth : 0;
+    const hHeight = hScrollbar && hScrollbar.offsetHeight > 0 ? hScrollbar.offsetHeight : 0;
+    // the --editorOffset* variables skip the MEI toolbox (cf. resizer.sizeEncodingPanel())
+    up.style.right = down.style.right = `calc(${6 + vWidth}px + var(--editorOffsetRight, 0px))`;
+    down.style.bottom = `calc(${6 + hHeight}px + var(--editorOffsetBottom, 0px))`;
+
+    if (!this._linkedNavKeyMap) {
+      // pass the keys on to normal cursor movement whenever there is nothing to
+      // jump to, so that a stale key map can never swallow Up/Down
+      const jump = (direction) => {
+        if (this.getNavigableItems().length < 2) return CodeMirror.Pass;
+        this.jumpToLinkedMark(cm, direction);
+      };
+      this._linkedNavKeyMap = {
+        Up: () => jump(-1),
+        Down: () => jump(1),
+      };
+      this._linkedNavKeyMapCm = cm;
+      cm.addKeyMap(this._linkedNavKeyMap);
+    }
+    // Esc deactivating this navigation is handled centrally in
+    // cmd.escapeKeyPressed() (main.js), via the global body keydown
+    // listener — CodeMirror's own key handling doesn't stop propagation for
+    // handled keys, so that listener fires too, regardless of what has
+    // focus (the editor or one of the arrow buttons).
+  } // updateLinkedElementNav()
+
+  /**
+   * Deactivates linked-element navigation for the current selection (called
+   * from cmd.escapeKeyPressed() in main.js on Esc): clears the chain
+   * (this.linkedElements / primaryLinkedElements), which removes the persistent editor marks,
+   * notation boxes, and the arrow buttons/Up/Down shortcuts. The originally
+   * selected element itself stays selected/highlighted as a normal
+   * selection. Navigation reactivates the usual way — clicking the element
+   * again, or moving the cursor back onto it — since neither of those is
+   * touched here.
+   * @param {CodeMirror} cm
+   */
+  deactivateLinkedNav(cm) {
+    this.linkedElements = [];
+    this.primaryLinkedElements = [];
+    this.updateLinkedEditorMarks(cm);
+    this.drawLinkedBoxes();
+    this.updateLinkedElementNav(cm);
+  } // deactivateLinkedNav()
+
+  /**
    * Highlights currently selected elements or the element at cursor in CodeMirror.
    * If cm is left out, all are cleared
    * @param {CodeMirror} cm
    */
+  /**
+   * Draws a rounded-rectangle overlay in the Verovio SVG around each linked element,
+   * using getBoundingClientRect() to convert screen coordinates to SVG space so the
+   * result is correct regardless of nested transforms or CSS zoom.
+   * The overlay group is appended last so it renders on top.
+   */
+  drawLinkedBoxes() {
+    const existing = document.getElementById('linked-highlight-overlay');
+    if (existing) existing.remove();
+
+    if (this.linkedElements.length === 0 && this.primaryLinkedElements.length === 0) return;
+
+    const svgRoot = document.querySelector('#verovio-panel svg');
+    if (!svgRoot) return;
+
+    // Append the overlay to .page-margin so it shares the exact coordinate
+    // system used by all notation elements and staff-line paths.
+    const pageSvg = svgRoot.querySelector('svg[viewBox]') || svgRoot;
+    const pageMargin = pageSvg.querySelector('.page-margin') || pageSvg;
+
+    // getScreenCTM() on .page-margin accounts for the viewBox scaling of the
+    // parent <svg> AND the translate() on .page-margin itself.  Inverting it
+    // converts getBoundingClientRect() screen coords into .page-margin's local
+    // coordinate system — consistent across Chrome, Firefox and Safari.
+    const ctm = pageMargin.getScreenCTM();
+    if (!ctm) return;
+    const invCTM = ctm.inverse();
+
+    // For non-rotated SVGs invCTM.a = SVG units per CSS pixel.
+    const pxToSVG = invCTM.a;
+
+    // All visual constants expressed as desired CSS pixels, converted to SVG units.
+    const pad = 4 * pxToSVG; // ~4 px padding
+    const rx = 5 * pxToSVG; // ~5 px corner radius
+
+    // Staff-line paths are in the same coordinate system — use stroke-width directly.
+    const staffLinePath = pageMargin.querySelector('.staff path');
+    const staffLineSW = staffLinePath ? parseFloat(staffLinePath.getAttribute('stroke-width')) : 0;
+    const strokeWidth = staffLineSW > 0 ? staffLineSW : pxToSVG;
+
+    const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    overlay.id = 'linked-highlight-overlay';
+
+    const boxIds = [
+      ...this.primaryLinkedElements.map((id) => ({ id, cls: 'primary-linked-highlight-box' })),
+      ...this.linkedElements.map((id) => ({ id, cls: 'linked-highlight-box' })),
+    ];
+    if (this._linkedNavCurrentId && !boxIds.some((b) => b.id === this._linkedNavCurrentId)) {
+      // the nav target may be the selected/source element, which otherwise
+      // has no rounded box of its own (just the plain .highlighted fill)
+      boxIds.push({ id: this._linkedNavCurrentId, cls: '' });
+    }
+    for (const { id, cls } of boxIds) {
+      const el = document.querySelector('#' + utils.escapeXmlId(id));
+      if (!el) continue;
+      const eb = el.getBoundingClientRect();
+      if (eb.width === 0 && eb.height === 0) continue; // not on current page
+
+      // Convert screen-space corners to .page-margin local coords via inverse CTM.
+      const pt1 = pageSvg.createSVGPoint();
+      pt1.x = eb.left;
+      pt1.y = eb.top;
+      const pt2 = pageSvg.createSVGPoint();
+      pt2.x = eb.right;
+      pt2.y = eb.bottom;
+      const p1 = pt1.matrixTransform(invCTM);
+      const p2 = pt2.matrixTransform(invCTM);
+
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', p1.x - pad);
+      rect.setAttribute('y', p1.y - pad);
+      rect.setAttribute('width', p2.x - p1.x + 2 * pad);
+      rect.setAttribute('height', p2.y - p1.y + 2 * pad);
+      rect.setAttribute('rx', rx);
+      rect.setAttribute('ry', rx);
+      rect.setAttribute('stroke-width', strokeWidth);
+      // layer the "current nav target" class on top so it stands out among the others
+      rect.setAttribute('class', (id === this._linkedNavCurrentId ? `${cls} nav-current-highlight-box` : cls).trim());
+      overlay.appendChild(rect);
+    }
+
+    if (overlay.childElementCount > 0) pageMargin.appendChild(overlay);
+  } // drawLinkedBoxes()
+
   updateHighlight(cm) {
     // clear existing highlighted classes
     let highlighted = document.querySelectorAll('.highlighted');
@@ -936,6 +1401,11 @@ export default class Viewer {
       console.log('updateHighlight() take id from cursor: ' + ids[0]);
     }
     // console.info('updateHighlight() ids: ', ids);
+
+    // keep the section-navigation dropdown in sync with the current position,
+    // regardless of how it was reached (encoding cursor, notation click, page/note
+    // navigation, etc.) -- updateHighlight() runs after all of them.
+    updateSectionSelectValue(this.xmlDoc, ids[0]);
 
     // highlight those elements
     for (let id of ids) {
@@ -960,6 +1430,18 @@ export default class Viewer {
         }
       }
     }
+
+    if (document.getElementById('showLinkedElements')?.checked) {
+      // mark linked elements in the CodeMirror editor (also resets nav state,
+      // so must run before drawLinkedBoxes() picks up the current nav target)
+      this.updateLinkedEditorMarks(cm);
+      // draw rounded boxes around linked elements in the notation
+      this.drawLinkedBoxes();
+    }
+    // show/hide jump-to-linked-element buttons and (de)activate Up/Down shortcuts
+    this.updateLinkedElementNav(cm);
+    // the Lyrics tab of the MEI toolbox marks the syllables of the selected notes in its text
+    meiToolbox.showLyricsSelection();
   } // updateHighlight()
 
   setNotationColors(matchTheme = false, alwaysBW = false) {
@@ -1101,6 +1583,14 @@ export default class Viewer {
         utils.brighter(window.getComputedStyle(rt).getPropertyValue('--defaultAnnotationPanelBackgroundColor'), -30)
       );
     }
+    if (isLetsEncodeMode()) {
+      // In Let's Encode mode Eulise keeps her perch but wears the joint logo.
+      // Only a light and a dark variant exist, so this deliberately bypasses the
+      // environment prefix and the asleep state; the Safari pixel fallback applies
+      // as everywhere else.
+      const owlDir = owlSrc.substring(0, owlSrc.lastIndexOf('/') + 1);
+      owlSrc = owlDir + 'mei-friend-lets-encode' + (j < 128 ? '-dark' : '') + (isSafari ? '.png' : '.svg');
+    }
     owl.setAttribute('src', owlSrc);
     splashOwl.setAttribute('src', splashOwlSrc);
   } // setMenuColors()
@@ -1228,8 +1718,16 @@ export default class Viewer {
     this.showVerovioTabInSettingsPanel(); // make vrv settings visible
 
     showPdfButtons(true);
+    this.updateTextFontSelect();
     this.allowNotationInteraction = false;
     document.getElementById('friendContainer')?.classList.add('pdfMode');
+
+    // show the full page; the scale before is set again by pageModeOff()
+    let zoomCtrl = document.getElementById('verovioZoom');
+    if (zoomCtrl) {
+      if (!this.scaleBeforePdfMode) this.scaleBeforePdfMode = zoomCtrl.value; // not if in pdfMode already
+      zoomCtrl.value = this.fullPageScale();
+    }
 
     // turn off markup coloring when not to be exported to PDF
     let markupToPDF = document.getElementById('markupToPDF').checked;
@@ -1273,12 +1771,46 @@ export default class Viewer {
       });
 
       document.getElementById('friendContainer')?.classList.remove('pdfMode');
+      // back to the scale before pdfMode (read by setVerovioOptions())
+      let zoomCtrl = document.getElementById('verovioZoom');
+      if (zoomCtrl && this.scaleBeforePdfMode) zoomCtrl.value = this.scaleBeforePdfMode;
+      this.scaleBeforePdfMode = null;
       setOrientation(cm, '', '', this);
       this.allowNotationInteraction = true;
     }
     this.pdfMode = false;
+    this.updateTextFontSelect();
     adjustCtrlMenuOverflow();
   } // pageModeOff()
+
+  // Returns the scale at which a full page of the Verovio page settings fits
+  // into the notation panel in pdfMode, where Verovio's mmOutput gives the
+  // SVG its size in mm (page size in tenths of mm, times scale).
+  fullPageScale() {
+    let zoomCtrl = document.getElementById('verovioZoom');
+    let vp = document.getElementById('verovio-panel');
+    let width = parseFloat(document.getElementById('vrv-pageWidth')?.value);
+    let height = parseFloat(document.getElementById('vrv-pageHeight')?.value);
+    if (!zoomCtrl || !vp || !(width > 0) || !(height > 0)) return zoomCtrl ? zoomCtrl.value : 100;
+    if (document.getElementById('vrv-landscape')?.checked) [width, height] = [height, width];
+    const pxPerTenthMm = 96 / 254; // CSS pixels per tenth of a millimetre
+    let scale = Math.floor(
+      Math.min(vp.clientHeight / (height * pxPerTenthMm), vp.clientWidth / (width * pxPerTenthMm)) * 100
+    );
+    return Math.min(Math.max(scale, parseInt(zoomCtrl.min)), parseInt(zoomCtrl.max));
+  } // fullPageScale()
+
+  // Shows the text font selector of the notation control menu in pdfMode,
+  // if the toolkit offers a choice of text fonts, and sets it to the text
+  // font of the Verovio settings.
+  updateTextFontSelect() {
+    let ctrls = document.getElementById('textFontControls');
+    let select = document.getElementById('textFontSelect');
+    if (!ctrls || !select) return;
+    let setting = document.getElementById('vrv-fontText'); // absent with toolkits before 6.5.0
+    if (setting) select.value = setting.value;
+    ctrls.style.display = this.pdfMode && setting ? 'inherit' : 'none';
+  } // updateTextFontSelect()
 
   saveAsPdf() {
     this.vrvWorker.postMessage({
@@ -1353,9 +1885,7 @@ export default class Viewer {
       }
     } else if (barSel) {
       barSel.disabled = false;
-      barSel.title =
-        translator?.lang?.midiExpansionSelectorTitle?.text ||
-        'Select expansion element for MIDI playback';
+      barSel.title = translator?.lang?.midiExpansionSelectorTitle?.text || 'Select expansion element for MIDI playback';
     }
   } // applySpeedModeUi()
 
@@ -1465,6 +1995,8 @@ export default class Viewer {
     let currentHeader;
     Object.keys(meiFriendSettingsOptions).forEach((opt) => {
       let o = meiFriendSettingsOptions[opt];
+      // Let's Encode settings are meaningless outside a campaign hand-off
+      if (o.letsEncodeOnly && !isLetsEncodeMode()) return;
       let value = o.default;
       if (storage.hasOwnProperty('mf-' + opt)) {
         if (restoreFromLocalStorage && opt !== 'showMidiPlaybackControlBar') {
@@ -1567,20 +2099,6 @@ export default class Viewer {
         case 'showMidiPlaybackControlBar':
           // do nothing, as it is always the default display: none
           break;
-        case 'enableTransposition':
-          // switch on
-          if (value) {
-            let onList = ['transposeDirection', 'transposeButton'];
-            if (document.getElementById('toKey')?.checked) onList.push('transposeKey');
-            if (document.getElementById('byInterval')?.checked) onList.push('transposeInterval');
-            this.setDisablednessInOptionsItem(onList, ['']);
-          } else {
-            this.setDisablednessInOptionsItem(
-              [''],
-              ['transposeKey', 'transposeInterval', 'transposeDirection', 'transposeButton']
-            );
-          }
-          break;
       }
       let div = this.createOptionsItem(opt, o, value);
       if (div) {
@@ -1592,48 +2110,6 @@ export default class Viewer {
         } else {
           mfs.appendChild(div);
         }
-      }
-      switch (opt) {
-        case 'renumberMeasuresUseSuffixAtEndings':
-          this.disableElementThroughCheckbox(
-            'renumberMeasuresContinueAcrossEndings',
-            'renumberMeasuresUseSuffixAtEndings'
-          );
-          break;
-        case 'renumberMeasuresUseSuffixAtMeasures':
-          this.disableElementThroughCheckbox(
-            'renumberMeasureContinueAcrossIncompleteMeasures',
-            'renumberMeasuresUseSuffixAtMeasures'
-          );
-          break;
-        case 'transposeKey':
-          if (o.radioChecked && document.getElementById('enableTransposition').checked) {
-            this.setDisablednessInOptionsItem(['transposeKey'], ['']);
-          } else {
-            this.setDisablednessInOptionsItem([''], ['transposeKey']);
-          }
-          break;
-        case 'transposeInterval':
-          if (o.radioChecked && document.getElementById('enableTransposition').checked) {
-            this.setDisablednessInOptionsItem(['transposeInterval'], ['']);
-          } else {
-            this.setDisablednessInOptionsItem([''], ['transposeInterval']);
-          }
-          break;
-        case 'transposeDirection':
-          if (document.getElementById('enableTransposition').checked) {
-            this.setDisablednessInOptionsItem(['transposeDirection'], ['']);
-          } else {
-            this.setDisablednessInOptionsItem([''], ['transposeDirection']);
-          }
-          break;
-        case 'transposeButton':
-          if (document.getElementById('enableTransposition').checked) {
-            this.setDisablednessInOptionsItem(['transposeButton'], ['']);
-          } else {
-            this.setDisablednessInOptionsItem([''], ['transposeButton']);
-          }
-          break;
       }
     });
     mfs.innerHTML +=
@@ -1698,41 +2174,14 @@ export default class Viewer {
           case 'enableGithubActions':
             this.setGithubActionsDisplay();
             break;
-          case 'enableTransposition':
-            // switch on
-            if (value) {
-              let onList = ['transposeDirection', 'transposeButton'];
-              if (document.getElementById('toKey')?.checked) onList.push('transposeKey');
-              if (document.getElementById('byInterval')?.checked) onList.push('transposeInterval');
-              this.setDisablednessInOptionsItem(onList, ['']);
-            } else {
-              this.setDisablednessInOptionsItem(
-                [''],
-                ['transposeKey', 'transposeInterval', 'transposeDirection', 'transposeButton']
-              );
-              this.vrvOptions.transpose = '';
-              this.updateAll(cm);
-            }
-            if (document.getElementById('showMidiPlaybackControlBar').checked) {
-              cmd.toggleMidiPlaybackControlBar();
-            }
-            break;
-          case 'toKey':
-            if (document.getElementById('enableTransposition').checked) {
-              this.setDisablednessInOptionsItem(['transposeKey'], ['transposeInterval']);
-            }
-            break;
-          case 'byInterval':
-            if (document.getElementById('enableTransposition').checked) {
-              this.setDisablednessInOptionsItem(['transposeInterval'], ['transposeKey']);
-            }
-            break;
-          case 'transposeKey':
-          case 'transposeInterval':
-          case 'transposeDirection':
-            break;
           case 'showFacsimilePanel':
             value ? cmd.showFacsimilePanel() : cmd.hideFacsimilePanel();
+            break;
+          case 'showMeiToolbox':
+            value ? cmd.showMeiToolbox() : cmd.hideMeiToolbox();
+            break;
+          case 'selectMeiToolboxOrientation':
+            setOrientation(cm, '', '', this);
             break;
           case 'selectFacsimilePanelOrientation':
             facs.drawFacsimile();
@@ -1838,18 +2287,6 @@ export default class Viewer {
             const u = document.getElementById('controlMenuUpdateNotation').checked;
             document.getElementById('updateControls').style.display = u ? 'flex' : 'none';
             break;
-          case 'renumberMeasuresContinueAcrossEndings':
-            this.disableElementThroughCheckbox(
-              'renumberMeasuresContinueAcrossEndings',
-              'renumberMeasuresUseSuffixAtEndings'
-            );
-            break;
-          case 'renumberMeasureContinueAcrossIncompleteMeasures':
-            this.disableElementThroughCheckbox(
-              'renumberMeasureContinueAcrossIncompleteMeasures',
-              'renumberMeasuresUseSuffixAtMeasures'
-            );
-            break;
           case 'supplyWorkpackageGithubActionsConfiguration':
             console.log('Update to GitHub Actions configuration URL');
             if (this.urlResolveTimeout) clearTimeout(this.urlResolveTimeout);
@@ -1884,16 +2321,6 @@ export default class Viewer {
           case 'mfReset':
             this.addMeiFriendOptionsToSettingsPanel(false);
             this.applySettingsFilter();
-            break;
-          case 'transposeButton':
-            let msg = this.getTranspositionOption();
-            console.log('Transpose: ' + msg);
-            this.vrvOptions.transpose = msg;
-            // this.updateOption({ transpose: msg });
-            this.updateAll(cm);
-            if (document.getElementById('showMidiPlaybackControlBar').checked) {
-              cmd.toggleMidiPlaybackControlBar();
-            }
             break;
         }
       });
@@ -2010,9 +2437,27 @@ export default class Viewer {
         } else {
           storage['cm-' + option] = value; // save changes in localStorage object
         }
+        if (option === 'schematronValidate' || option === 'schemaValidate') {
+          // validate anew, with or without the schema or its Schematron rules
+          if (option === 'schematronValidate' && !value) stopSchematron();
+          if (document.getElementById('autoValidate').checked) {
+            validate(cm.getValue(), this.updateLinting, {
+              forceValidate: true,
+            });
+          } else {
+            this.setValidationStatusToManual();
+          }
+        }
+        if (['autoValidate', 'schemaValidate', 'validatorEngine', 'schematronValidate'].includes(option)) {
+          this.updateValidationOptions();
+        }
         if (option === 'autoValidate') {
           // validate if auto validation is switched on again
           if (value) {
+            if (validatorBlocksInterface()) {
+              // on Safari, each validation blocks the interface (see validator-main.js)
+              this.showAlert(translator.lang.safariAutoValidateWarning.text, 'warning');
+            }
             validate(cm.getValue(), this.updateLinting, {
               forceValidate: true,
             });
@@ -2028,6 +2473,8 @@ export default class Viewer {
         if (ev.target.id === 'cmReset') {
           this.addCmOptionsToSettingsPanel(mfDefaults, false);
           this.applySettingsFilter();
+          // once the defaults that depend on the schema are set (see applyEditorOption())
+          setTimeout(() => this.updateValidationOptions(), 10);
         }
       });
       // automatically switch color scheme, if on default schemes
@@ -2084,6 +2531,13 @@ export default class Viewer {
             if (restoreFromLocalStorage) value = storage['vrv-' + opt];
             else delete storage['vrv-' + opt];
           }
+          if (opt === 'fontText') {
+            // choice of text fonts only with toolkits that support it
+            if (tkVersionNumber < textFontMinVerovioVersion) return;
+            if (!(value in textFonts)) value = defaultTextFont;
+            this.vrvOptions.fontText = value;
+            utils.loadTextFont(value);
+          }
           if (!skipList.includes(opt)) {
             let div = this.createOptionsItem('vrv-' + opt, o, value);
             if (div) details.appendChild(div);
@@ -2100,6 +2554,7 @@ export default class Viewer {
 
     vsp.innerHTML +=
       '<input type="button" title="Reset to mei-friend defaults" id="vrvReset" class="resetButton" value="Default" />';
+    this.updateTextFontSelect(); // toolkit or settings may have changed
     if (addListeners) {
       // add change listeners
       vsp.addEventListener('input', (ev) => {
@@ -2128,6 +2583,12 @@ export default class Viewer {
         }
         if (opt === 'vrv-font') {
           document.getElementById('engravingFontSelect').value = value;
+        } else if (opt === 'vrv-fontText') {
+          utils.loadTextFont(value);
+          this.updateTextFontSelect();
+        } else if (this.pdfMode && ['vrv-pageHeight', 'vrv-pageWidth', 'vrv-landscape'].includes(opt)) {
+          // keep the full page in view when its format changes
+          document.getElementById('verovioZoom').value = this.fullPageScale();
         } else if (opt.startsWith('vrv-midi')) {
           if (document.getElementById('showMidiPlaybackControlBar').checked) {
             startMidiTimeout(true);
@@ -2172,6 +2633,21 @@ export default class Viewer {
     });
   }
 
+  /**
+   * Brings what depends on the validation options up to date: the schema validator
+   * can only be chosen while schema validation is switched on, and the Validate tab
+   * of the MEI toolbox mirrors the options.
+   */
+  updateValidationOptions() {
+    const engine = document.getElementById('validatorEngine');
+    const schemaValidate = document.getElementById('schemaValidate');
+    if (engine && schemaValidate) {
+      engine.disabled = !schemaValidate.checked;
+      engine.closest('.optionsItem')?.classList.toggle('disabled', !schemaValidate.checked);
+    }
+    meiToolbox.syncValidationOptions();
+  } // updateValidationOptions()
+
   // Apply options to CodeMirror object and handle other specialized options
   applyEditorOption(cm, option, value, matchTheme = false) {
     switch (option) {
@@ -2180,6 +2656,27 @@ export default class Viewer {
         break;
       case 'matchTheme':
         this.setNotationColors(value);
+        break;
+      case 'showLinkedElements':
+        if (!value) {
+          this.linkedElements = [];
+          this.primaryLinkedElements = [];
+          document.getElementById('linked-highlight-overlay')?.remove();
+          this.updateLinkedEditorMarks(cm);
+          this.updateLinkedElementNav(cm);
+        }
+        break;
+      case 'validatorEngine':
+        setValidatorEngine(value);
+        break;
+      case 'schematronValidate':
+        // read from its checkbox when validating (see validateSchematron() in main.js);
+        // its default depends on the schema, and is set once the settings panel is built
+        setTimeout(() => setSchematronDefault());
+        break;
+      case 'schemaValidate':
+        // read from its checkbox when validating (see validate() in main.js)
+        setTimeout(() => this.updateValidationOptions());
         break;
       case 'matchTags':
         cm.setOption(
@@ -2293,6 +2790,11 @@ export default class Viewer {
           fontList.forEach((str, i) =>
             input.add(new Option(str, str, fontList.indexOf(optDefault) === i ? true : false))
           );
+        } else if (opt === 'vrv-fontText') {
+          input = document.createElement('select');
+          input.setAttribute('name', opt);
+          input.setAttribute('id', opt);
+          Object.keys(textFonts).forEach((str) => input.add(new Option(str, str, str === optDefault)));
         }
         break;
       case 'select':
@@ -2322,8 +2824,7 @@ export default class Viewer {
         div.appendChild(line);
         break;
       case 'button':
-        label.textContent = ''; // '--transpose ' + this.getTranspositionOption();
-
+        label.textContent = '';
         label.setAttribute('title', '');
         input = document.createElement('input');
         input.setAttribute('type', 'button');
@@ -2389,23 +2890,12 @@ export default class Viewer {
     }
   } // setRespSelectOptions()
 
-  getTranspositionOption() {
-    let dir = document.getElementById('transposeDirection');
-    let key = document.getElementById('transposeKey');
-    let int = document.getElementById('transposeInterval');
-    if (!dir || !key || !int) return;
-    let optionString = dir.value;
-    if (!key.disabled) optionString += key.value;
-    if (!int.disabled) optionString += int.value;
-    return optionString;
-  } // setRespSelectOptions()
-
   // add MIDI playback expansion to select input
   setMidiExpansionOptions() {
     let expandSelect = document.getElementById('selectMidiExpansion');
     if (expandSelect) {
       while (expandSelect.options.length > 0) expandSelect.remove(0); // clear existing options
-    } // getTranspositionOption()
+    }
     // add options to midi controlbar expansion selector
     let vrvOption = document.getElementById('controlbar-midi-expansion-selector');
     if (vrvOption) {
@@ -2720,15 +3210,6 @@ export default class Viewer {
     }
   }
 
-  // toggle disabled at one specific checkbox
-  disableElementThroughCheckbox(checkbox, affectedElement) {
-    let cont = document.getElementById(checkbox).checked;
-    let el = document.getElementById(affectedElement);
-    el.disabled = cont;
-    if (cont) el.parentNode.classList.add('disabled');
-    else el.parentNode.classList.remove('disabled');
-  } // disableElementThroughCheckbox()
-
   /**
    * Sets disabled to offItems (and removes it to onItems) of
    * current element and its previous sibling (label)
@@ -2793,10 +3274,15 @@ export default class Viewer {
   } // showAlert()
 
   /**
-   * Show a user prompt in #alertOverlay
-   * Pretty similar to showAlert() but with buttons and returning user response
-   * @param {string} message user message
-   * @param {Array} buttons button labels and onclick functions
+   * Show a blocking user prompt in #promptOverlay
+   * Similar to showAlert(), but with buttons; a backdrop (#promptBackdrop) blocks
+   * the rest of the page until one of the buttons is chosen.
+   * Keyboard: focus is put on the cancel button (or the first button), Tab cycles
+   * through the buttons, ESC activates the cancel button. All other key strokes
+   * are kept away from the page behind the prompt.
+   * @param {string} message user message (HTML)
+   * @param {Array<{label: string, event: Function, cancel?: boolean}>} buttons button
+   *        labels and onclick functions; the button with cancel: true is triggered by ESC
    * @param {*} type ['error'] 'warning' 'info'
    */
   showUserPrompt(message, buttons, type = 'error') {
@@ -2820,22 +3306,64 @@ export default class Viewer {
     }
     promptMessage.innerHTML = message;
 
-    buttons.forEach((button) => {
+    let cancelButton = null;
+    const buttonElements = buttons.map((button) => {
       let newButton = document.createElement('button');
       newButton.classList.add('promptButton');
       newButton.textContent = button.label;
       newButton.addEventListener('click', button.event);
+      if (button.cancel) {
+        newButton.classList.add('promptCancelButton');
+        cancelButton = newButton;
+      }
       promptButtons.appendChild(newButton);
+      return newButton;
     });
     promptButtons.style.display = 'block';
 
+    // remove handler of a previous prompt, if still active
+    if (this.promptKeyHandler) window.removeEventListener('keydown', this.promptKeyHandler, true);
+    if (!promptOverlay.contains(document.activeElement)) this.promptPreviousFocus = document.activeElement;
+    this.promptKeyHandler = (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (cancelButton) cancelButton.click();
+      } else if (ev.key === 'Tab') {
+        // keep focus within the prompt buttons
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (buttonElements.length === 0) return;
+        let i = buttonElements.indexOf(document.activeElement);
+        i = i < 0 ? 0 : (i + (ev.shiftKey ? -1 : 1) + buttonElements.length) % buttonElements.length;
+        buttonElements[i].focus();
+      } else if (!promptOverlay.contains(ev.target)) {
+        // block all other key strokes (editor, keyboard shortcuts) while prompt is shown
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    };
+    window.addEventListener('keydown', this.promptKeyHandler, true);
+
+    document.getElementById('promptBackdrop').style.display = 'block';
     promptOverlay.style.display = 'flex';
-    this.setFocusToVerovioPane();
+    (cancelButton || buttonElements[0])?.focus();
   } // showUserPrompt()
 
+  /**
+   * Hides the user prompt and its backdrop, and returns focus to where it was
+   * @param {string} modalid
+   */
   hideUserPrompt(modalid = 'promptOverlay') {
     document.getElementById(modalid).style.display = 'none';
-  }
+    document.getElementById('promptBackdrop').style.display = 'none';
+    if (this.promptKeyHandler) {
+      window.removeEventListener('keydown', this.promptKeyHandler, true);
+      this.promptKeyHandler = null;
+    }
+    if (this.promptPreviousFocus && document.contains(this.promptPreviousFocus)) this.promptPreviousFocus.focus();
+    this.promptPreviousFocus = null;
+  } // hideUserPrompt()
 
   // Update alert message of #alertOverlay
   updateAlert(newMsg) {
@@ -2907,6 +3435,22 @@ export default class Viewer {
   } // checkSchema()
 
   /**
+   * The MEI profile of a schema, taken from its file name, which has to be that of
+   * a common MEI schema exactly (file names are case sensitive: mei-CMN.rng is a
+   * common schema, mei-cmn.rng is not)
+   * @param {string} schemaUrl
+   * @returns {string} key of commonSchemas (see defaults.js); empty if not a common schema
+   */
+  static commonSchemaProfile(schemaUrl) {
+    const fileName = (schemaUrl || '').split('/').pop();
+    return (
+      Object.keys(commonSchemas).find((profile) =>
+        Object.values(commonSchemas[profile]).some((url) => url.split('/').pop() === fileName)
+      ) || ''
+    );
+  } // commonSchemaProfile()
+
+  /**
    * Loads and replaces XML schema; throws errors if not found/CORS error,
    * update validation-status icon
    * @param {string*} schemaFileName
@@ -2918,13 +3462,10 @@ export default class Viewer {
     }
 
     // determine current schema profile (e.g., all, CMN, basic, mensural, neumes, anystart)
-    let schemaTail = schemaFileName.split('/').pop();
-    Object.keys(commonSchemas).forEach((profile) => {
-      if (schemaTail.toLowerCase().includes(profile.toLowerCase())) {
-        this.currentMeiProfile = profile;
-        console.log('Viewer.replaceSchema(): Current MEI profile: ' + this.currentMeiProfile);
-      }
-    });
+    this.currentMeiProfile = Viewer.commonSchemaProfile(schemaFileName);
+    if (this.currentMeiProfile) {
+      console.log('Viewer.replaceSchema(): Current MEI profile: ' + this.currentMeiProfile);
+    }
 
     let vs = document.getElementById('validation-status');
     vs.innerHTML = icons.download;
@@ -2947,6 +3488,8 @@ export default class Viewer {
       }
       data = await response.text();
       const res = await validator.setRelaxNGSchema(data);
+      if (!res) throw new Error('not a RelaxNG schema the validator can read');
+      setSchematronSchema(data);
     } catch (err) {
       this.throwSchemaError({
         err: translator.lang.errorLoadingSchema.text + ': ' + err,
@@ -2978,6 +3521,7 @@ export default class Viewer {
    */
   throwSchemaError(msgObj) {
     this.validatorWithSchema = false;
+    setSchematronSchema('');
     if (this.updateLinting && typeof this.updateLinting === 'function') {
       // clear validation error reports in CodeMirror
       this.updateLinting(cm, []);
@@ -3029,19 +3573,13 @@ export default class Viewer {
         case 'ok':
           Viewer.changeStatus(el, 'ok', ['error', 'manual', 'wait']);
           // pretty-printing for known schemas from music-encoding.org
-          if (schemaName.includes('music-encoding.org')) {
-            let pathElements = schemaName.split('/');
-            let type = pathElements.pop();
-            if (type.toLowerCase().includes('anystart')) type = 'any';
+          const profile = Viewer.commonSchemaProfile(schemaName);
+          if (profile && schemaName.includes('music-encoding.org')) {
             let noChars = 3;
-            if (type.toLowerCase().includes('neumes') || type.toLowerCase().includes('mensural')) {
-              noChars = 4;
-            }
-            if (type.toLowerCase().includes('basic')) {
-              noChars = 5;
-            }
-            let schemaVersion = pathElements.pop();
-            el.innerHTML = type.split('mei-').pop().slice(0, noChars).toUpperCase() + ' ' + schemaVersion;
+            if (profile === 'Neumes' || profile === 'Mensural') noChars = 4;
+            if (profile === 'Basic') noChars = 5;
+            let schemaVersion = schemaName.split('/').at(-2);
+            el.innerHTML = profile.slice(0, noChars).toUpperCase() + ' ' + schemaVersion;
           } else {
             el.innerHTML = schemaName.split('/').pop().split('.').at(0);
           }
@@ -3059,32 +3597,23 @@ export default class Viewer {
   } // updateSchemaStatusDisplay()
 
   /**
-   * Switch validation-status icon to manual mode and add click event handlers.
-   * Handle Safari exception: disable menu item, set warning messages to validation status
-   * and schema status
+   * Sets the validation status icon to 'not validated': the encoding has changed
+   * since, or has not been validated at all. A click on the icon validates.
    */
   setValidationStatusToManual() {
     let vs = document.getElementById('validation-status');
     vs.innerHTML = icons.unverified;
     vs.style.cursor = 'pointer';
-    if (isSafari) {
-      translator.handleBrowserExceptions('Safari');
-    } else {
-      vs.setAttribute('title', translator.lang.notValidated.text);
-    }
-    vs.removeEventListener('click', this.manualValidate);
-    vs.removeEventListener('click', this.toggleValidationReportVisibility);
-    vs.addEventListener('click', this.manualValidate);
+    vs.classList.remove('schematronRunning');
+    vs.setAttribute('title', translator.lang.notValidated.text);
     Viewer.changeStatus(vs, 'manual', ['wait', 'ok', 'error']);
-    let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) reportDiv.style.visibility = 'hidden';
     if (this.updateLinting && typeof this.updateLinting === 'function') {
       this.updateLinting(cm, []); // clear errors in CodeMirror
     }
   } // setValidationStatusToManual()
 
   /**
-   * Callback for manual validation
+   * Validates on demand, whatever the 'Auto validation' setting says
    */
   manualValidate() {
     validate(cm.getValue(), undefined, {
@@ -3093,15 +3622,37 @@ export default class Viewer {
   } // manualValidate()
 
   /**
-   * Highlight validation results in CodeMirror editor linting system
+   * Click on the validation status icon: validates when the encoding is not
+   * validated, and shows the Validate tab of the MEI toolbox with the report
+   * (or hides the toolbox, when that tab is showing already)
+   */
+  validationStatusClicked() {
+    const vs = document.getElementById('validation-status');
+    if (vs.classList.contains('manual')) {
+      this.manualValidate();
+      meiToolbox.openToolbox('validate');
+    } else {
+      meiToolbox.toggleToolbox('validate');
+    }
+  } // validationStatusClicked()
+
+  /**
+   * Highlight validation results in CodeMirror editor linting system, show them
+   * in the validation status icon, and list them in the Validate tab of the MEI
+   * toolbox, schema validation and Schematron validation each under a line that
+   * states its result and time.
    * @param {string} mei
-   * @param {Object} messages
+   * @param {Object} schema schema validation: {state: 'done'|'off', messages:
+   * [{line, message}], duration} (messages and duration in ms with state 'done')
+   * @param {Object} schematron Schematron validation: {state:
+   * 'running'|'done'|'off'|'noRules', messages: [{line, message, severity}],
+   * duration} (messages and duration with state 'done'); the state '' leaves it
+   * out of the report
    * @returns
    */
-  highlightValidation(mei, messages, showValidation = false) {
+  highlightValidation(mei, schema, schematron = { state: '' }) {
     let lines;
     let found = [];
-    let i = 0;
 
     try {
       lines = mei.split('\n');
@@ -3110,330 +3661,142 @@ export default class Viewer {
       return;
     }
 
-    // sort messages by line number
-    messages.sort((a, b) => {
-      if (a.line < b.line) return -1;
-      if (a.line > b.line) return 1;
-      return 0;
-    });
+    const byLine = (a, b) => a.line - b.line;
+    const schemaMessages = schema.state === 'done' ? schema.messages || [] : [];
+    schemaMessages.sort(byLine);
+    const schematronMessages = schematron.state === 'done' ? schematron.messages || [] : [];
+    schematronMessages.sort(byLine);
+    const count = schemaMessages.length + schematronMessages.length;
+
+    // when which validation came to its result: schema validation whenever its
+    // messages are new, Schematron validation when it is done
+    const now = new Date().toLocaleTimeString();
+    if (schematron.state !== 'done' || !this.schemaValidationTime) this.schemaValidationTime = now;
+    if (schematron.state === 'done') this.schematronValidationTime = now;
 
     // parse error messages into an array for CodeMirror
-    while (i < messages.length) {
-      let line = Math.max(messages[i].line - 1, 0);
+    schemaMessages.concat(schematronMessages).forEach((m) => {
+      let line = Math.min(Math.max(m.line - 1, 0), lines.length - 1);
       found.push({
         from: new CodeMirror.Pos(line, 0),
         to: new CodeMirror.Pos(line, lines[line].length),
-        severity: 'error',
-        message: messages[i].message,
+        severity: m.severity || 'error',
+        message: (m.source === 'schematron' ? 'Schematron: ' : '') + m.message,
       });
-      i += 1;
-    }
+    });
     if (this.updateLinting && typeof this.updateLinting === 'function') {
       this.updateLinting(cm, found);
     }
 
     // update overall status of validation
+    const running = schematron.state === 'running';
+    const anyDone = schema.state === 'done' || schematron.state === 'done';
     let vs = document.getElementById('validation-status');
-    vs.querySelector('svg').classList.remove('clockwise');
-    let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) {
-      reportDiv.innerHTML = '';
-      reportDiv.style.visibility = 'hidden';
-    }
-
-    let msg = '';
-    if (found.length === 0 && this.validatorWithSchema) {
+    vs.style.cursor = 'pointer';
+    if (!anyDone && running) {
+      // nothing to show yet but that Schematron validation is under way
+      Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']);
+      vs.innerHTML = icons.clock;
+      vs.querySelector('svg').classList.add('clockwise');
+    } else if (!anyDone) {
+      // nothing is validated: both validations are switched off
+      Viewer.changeStatus(vs, 'manual', ['wait', 'ok', 'error']);
+      vs.innerHTML = icons.unverified;
+    } else if (count === 0) {
       Viewer.changeStatus(vs, 'ok', ['error', 'wait', 'manual']);
       vs.innerHTML = icons.verified;
-      msg = 'Everything ok, no errors.';
     } else {
       Viewer.changeStatus(vs, 'error', ['wait', 'ok', 'manual']);
       vs.innerHTML = icons.alert;
-      vs.innerHTML += '<span>' + Object.keys(messages).length + '</span>';
-      msg = 'Validation failed. ' + Object.keys(messages).length + ' validation messages:';
-      messages.forEach((m) => (msg += '\nLine ' + m.line + ': ' + m.message));
-
-      // detailed validation report
-      if (!reportDiv) {
-        reportDiv = document.createElement('div');
-        reportDiv.id = 'validation-report';
-        reportDiv.classList.add('validation-report');
-        let CM = document.querySelector('.CodeMirror');
-        CM.parentElement?.appendChild(reportDiv);
-      }
-
-      let closeButton = document.createElement('span');
-      closeButton.classList.add('rightButton');
-      closeButton.innerHTML = '&times';
-      closeButton.addEventListener('click', (ev) => (reportDiv.style.visibility = 'hidden'));
-      reportDiv.appendChild(closeButton);
-      let p = document.createElement('div');
-      p.classList.add('validation-title');
-      p.innerHTML =
-        translator.lang.validationFailed.text +
-        '. ' +
-        Object.keys(messages).length +
-        ' ' +
-        translator.lang.validationMessages.text +
-        ':';
-      reportDiv.appendChild(p);
-      messages.forEach((m, i) => {
-        let p = document.createElement('div');
-        p.classList.add('validation-item');
-        p.id = 'validationError' + i;
-        p.innerHTML = 'Line ' + m.line + ': ' + m.message;
-        p.addEventListener('click', (ev) => {
-          cm.scrollIntoView({
-            from: {
-              line: Math.max(0, m.line - 5),
-              ch: 0,
-            },
-            to: {
-              line: Math.min(cm.lineCount() - 1, m.line + 5),
-              ch: 0,
-            },
-          });
-        });
-        reportDiv.appendChild(p);
-      });
+      vs.innerHTML += '<span>' + count + '</span>';
     }
-    vs.setAttribute(
-      'title',
-      translator.lang.validatedAgainst.text +
-        ' ' +
-        this.currentSchema +
-        ': ' +
-        Object.keys(messages).length +
-        ' ' +
-        translator.lang.validationMessages.text +
-        '.'
-    );
-    if (reportDiv) {
-      vs.removeEventListener('click', this.manualValidate);
-      vs.removeEventListener('click', this.toggleValidationReportVisibility);
-      vs.addEventListener('click', this.toggleValidationReportVisibility);
-
-      let currentVisibility = reportDiv.style.visibility;
-      // show or not validation report, if not already defined
-      if (!currentVisibility || !document.getElementById('autoValidate')?.checked || showValidation)
-        reportDiv.style.visibility =
-          document.getElementById('autoShowValidationReport')?.checked ||
-          !document.getElementById('autoValidate')?.checked ||
-          showValidation
-            ? 'visible'
-            : 'hidden';
+    // a second, turning icon while Schematron validation is under way
+    vs.classList.toggle('schematronRunning', running);
+    if (running && anyDone) {
+      vs.innerHTML += '<span class="schematronBusy">' + icons.clock + '</span>';
+      vs.querySelector('.schematronBusy svg').classList.add('clockwise');
     }
+
+    this.validationResult = { schema, schematron, schemaMessages, schematronMessages, since: Date.now() };
+    this.reportValidation();
   } // highlightValidation()
 
   /**
-   * Show/hide #validation-report panel, or force visibility (by string)
-   * @param {string} forceVisibility
+   * States the result of the last validation in the title attribute of the status
+   * icon and in the Validate tab of the MEI toolbox, in the current language
+   * @param {boolean} sameResult true to state a result anew that is reported
+   * already (after a change of language) rather than a new one
    */
-  toggleValidationReportVisibility(forceVisibility = '') {
-    let reportDiv = document.getElementById('validation-report');
-    if (reportDiv) {
-      if (typeof forceVisibility === 'string') {
-        reportDiv.style.visibility = forceVisibility;
-      } else {
-        if (reportDiv.style.visibility === '' || reportDiv.style.visibility === 'visible')
-          reportDiv.style.visibility = 'hidden';
-        else reportDiv.style.visibility = 'visible';
+  reportValidation(sameResult = false) {
+    if (!this.validationResult) return;
+    const { schema, schematron, schemaMessages, schematronMessages, since } = this.validationResult;
+    const lang = translator.lang;
+    const vs = document.getElementById('validation-status');
+    // not when the status icon states something else by now (not validated, no schema, ...)
+    if (sameResult && vs.getAttribute('title') !== this.validationTitle) return;
+    // the result of each validation in one line: what the report says above its
+    // messages, and the title attribute of the status icon. When it came to that
+    // result and how long it took are kept apart, as the report sets them smaller.
+    const took = (ms) => (ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s');
+    const section = (name, validation, messages, time) => {
+      let text = name + ': ';
+      let meta = '';
+      if (validation.state === 'running') text += lang.schematronValidationRunning.text;
+      else if (validation.state === 'off') text += lang.validationSwitchedOff.text;
+      else if (validation.state === 'noRules') text += lang.schematronValidationNoRules.text;
+      else {
+        text += messages.length === 0 ? lang.noErrors.text : messages.length + ' ' + lang.validationMessages.text;
+        meta = time + (typeof validation.duration === 'number' ? ' \u00b7 ' + took(validation.duration) : '');
       }
+      return {
+        state: validation.state === 'done' ? (messages.length === 0 ? 'ok' : 'error') : validation.state,
+        text: text,
+        meta: meta,
+        since: since, // when a validation under way was reported as such
+        messages: messages,
+      };
+    };
+    const sections = [section(lang.schemaValidation.text, schema, schemaMessages, this.schemaValidationTime)];
+    if (schematron.state) {
+      sections.push(
+        section(lang.schematronValidation.text, schematron, schematronMessages, this.schematronValidationTime)
+      );
     }
-  } // toggleValidationReportVisibility()
+    const title = lang.validatedAgainst.text + ' ' + this.currentSchema;
+    this.validationTitle = [title].concat(sections.map((s) => s.text + (s.meta ? ' (' + s.meta + ')' : ''))).join('\n');
+    vs.setAttribute('title', this.validationTitle);
+    meiToolbox.showValidation({ title, sections }, sameResult);
+  } // reportValidation()
 
   /**
-   * Initializes and shows code checker panel below the CodeMirror encoding.
-   * codeCheckerEntries to be added through addCodeCheckerEntry(data).
-   * @param {string} title
-   * @returns
+   * Starts a new run of a check in the Check tab of the MEI toolbox (see
+   * mei-toolbox.js), which lists entries added through addCodeCheckerEntry(data).
+   * @param {string|Function} title, or a function that returns it in the current language
    */
   initCodeCheckerPanel(title = 'Code Checker') {
-    let codeChecker = document.getElementById('codeChecker');
-    if (!codeChecker) return;
-    codeChecker.innerHTML = '';
-    codeChecker.style.height = codeCheckerHeight + 'px';
-    codeChecker.style.display = 'flex';
-    setOrientation(cm, '', '', this);
-
-    let headerDiv = document.createElement('div');
-    headerDiv.classList.add('validation-title');
-    headerDiv.id = 'codeCheckerTitle';
-    codeChecker.appendChild(headerDiv);
-
-    let titleSpan = document.createElement('span');
-    titleSpan.innerHTML = title;
-    titleSpan.title = title;
-    titleSpan.classList.add('codeCheckerMessage');
-    headerDiv.appendChild(titleSpan);
-
-    // Correct/Fix all
-    let correctAllButton = document.createElement('button');
-    correctAllButton.innerHTML = translator.lang.codeCheckerFixAll.text;
-    correctAllButton.classList.add('btn');
-    correctAllButton.addEventListener('click', () => {
-      let count = 0;
-      let fixButtonList = codeChecker.querySelectorAll('button.fix:not(.disabled)');
-      fixButtonList.forEach((button) => {
-        count++;
-        setTimeout(() => button.click(), 0);
-      });
-      infoSpanCurrent.innerHTML = '0';
-      infoSpanOf.innerHTML = '/';
-      infoSpanTotal.innerHTML = fixButtonList.length;
-      correctAllButton.classList.add('disabled');
-      correctAllButton.disabled = true;
-      ignoreAllButton.classList.add('disabled');
-      ignoreAllButton.disabled = true;
-    });
-    headerDiv.appendChild(correctAllButton);
-
-    let ignoreAllButton = document.createElement('button');
-    ignoreAllButton.innerHTML = translator.lang.codeCheckerIgnoreAll.text;
-    ignoreAllButton.classList.add('btn');
-    ignoreAllButton.addEventListener('click', () => {
-      codeChecker.querySelectorAll('.validation-item').forEach((ch) => {
-        let button = ch.querySelector('button.ignore');
-        let span = ch.querySelector('.codeCheckerMessage');
-        if (button && !button.disabled && span && !span.classList.contains('strikethrough')) {
-          button.click();
-        }
-      });
-    });
-    headerDiv.appendChild(ignoreAllButton);
-
-    let infoSpanCurrent = document.createElement('span');
-    infoSpanCurrent.id = 'codeCheckerInfoCurrent';
-    headerDiv.appendChild(infoSpanCurrent);
-    let infoSpanOf = document.createElement('span');
-    infoSpanOf.id = 'codeCheckerInfoOf';
-    headerDiv.appendChild(infoSpanOf);
-    let infoSpanTotal = document.createElement('span');
-    infoSpanTotal.id = 'codeCheckerInfoTotal';
-    headerDiv.appendChild(infoSpanTotal);
-
-    let closeButton = document.createElement('span');
-    closeButton.classList.add('rightButton');
-    closeButton.id = 'codeCheckerCloseButton';
-    closeButton.innerHTML = '&times';
-    closeButton.addEventListener('click', () => {
-      codeChecker.style.display = 'none';
-      setOrientation(cm, '', '', this);
-    });
-    headerDiv.appendChild(closeButton);
-
-    // add empty validation-item to show that the panel is open
-    let emptyDiv = document.createElement('div');
-    emptyDiv.classList.add('validation-item');
-    emptyDiv.classList.add('codeCheckerInfoEmpty');
-    codeChecker.appendChild(emptyDiv);
-
-    let noMessages = document.createElement('div');
-    noMessages.classList.add('validation-item');
-    noMessages.id = 'codeCheckerCheckingCode';
-    noMessages.classList.add('noAccidMessagesFound');
-    noMessages.innerHTML = translator.lang.codeCheckerCheckingCode.text;
-    codeChecker.appendChild(noMessages);
+    meiToolbox.startRun('check', title);
   } // initCodeCheckerPanel()
 
   /**
-   * Adds an entry to the code checker panel with a data structure,
-   * containing also the fix callback
-   * @param {Object} data
-   * @returns
+   * Adds an entry to the result list of the current MEI toolbox run
+   * @param {Object} data {xmlId, html, correct}, with optional fix callback correct()
    */
   addCodeCheckerEntry(data) {
-    let codeChecker = document.getElementById('codeChecker');
-    if (!codeChecker) return;
-    let noMessages = codeChecker.querySelector('.noAccidMessagesFound');
-    if (noMessages) noMessages.remove();
-    let codeCheckerInfoCurrent = document.getElementById('codeCheckerInfoCurrent');
-    let codeCheckerInfoTotal = document.getElementById('codeCheckerInfoTotal');
-    let div = document.createElement('div');
-    div.classList.add('validation-item');
-
-    // span for message
-    let span = document.createElement('span');
-    span.classList.add('codeCheckerMessage');
-    span.innerHTML = data.html;
-    span.title = data.html;
-    span.addEventListener('click', () => {
-      utils.setCursorToId(cm, data.xmlId);
-      cm.focus();
-    });
-    div.appendChild(span);
-
-    // function to correct error
-    if (data.correct) {
-      // Correct/Fix Button
-      let correctButton = document.createElement('button');
-      correctButton.innerHTML = translator.lang.codeCheckerFix.text;
-      correctButton.classList.add('btn');
-      correctButton.classList.add('fix');
-      correctButton.addEventListener('click', () => {
-        data.correct();
-        let checked = document.createElement('span');
-        checked.innerHTML = icon.check;
-        div.appendChild(checked);
-        correctButton.disabled = true;
-        correctButton.classList.add('disabled');
-        ignoreButton.disabled = true;
-        ignoreButton.classList.add('disabled');
-        let count = parseInt(codeCheckerInfoCurrent.innerHTML) || 0;
-        let total = parseInt(codeCheckerInfoTotal.innerHTML) || 0;
-        codeCheckerInfoCurrent.innerHTML = ++count;
-        if (count === total) {
-          let checked = document.createElement('span');
-          checked.innerHTML += icon.check;
-          codeCheckerInfoCurrent.parentElement.appendChild(checked);
-        }
-      });
-      div.appendChild(correctButton);
-
-      // Ignore Button
-      let ignoreButton = document.createElement('button');
-      ignoreButton.innerHTML = translator.lang.codeCheckerIgnore.text;
-      ignoreButton.classList.add('btn');
-      ignoreButton.classList.add('ignore');
-      ignoreButton.addEventListener('click', () => {
-        let total = parseInt(codeCheckerInfoTotal.innerHTML);
-        // correctButton.removeEventListener('click', data.correct);
-        if (!span.classList.contains('strikethrough')) {
-          // active, not stroke through
-          correctButton.disabled = true;
-          correctButton.classList.add('disabled');
-          span.disabled = true;
-          span.classList.add('strikethrough');
-          total--;
-        } else {
-          correctButton.disabled = false;
-          correctButton.classList.remove('disabled');
-          span.disabled = false;
-          span.classList.remove('strikethrough');
-          total++;
-        }
-        codeCheckerInfoTotal.innerHTML = total;
-      });
-      div.appendChild(ignoreButton);
-    }
-    codeChecker.appendChild(div);
+    meiToolbox.addEntry(data);
   } // addCodeCheckerEntry()
 
+  /**
+   * Finishes the current MEI toolbox run
+   * @param {string} allGoodString shown when no entries were found
+   */
   finalizeCodeCheckerPanel(allGoodString = translator.lang.codeCheckerNoAccidMessagesFound.text) {
-    let nothingFound = document.getElementById('codeCheckerCheckingCode');
-    if (nothingFound) {
-      nothingFound.innerHTML = allGoodString;
-    } else {
-      document.getElementById('codeCheckerInfoCurrent').innerHTML = 0;
-      document.getElementById('codeCheckerInfoOf').innerHTML = '/';
-      // decrement the first empty validation-item
-      document.getElementById('codeCheckerInfoTotal').innerHTML =
-        document.querySelectorAll('.validation-item')?.length - 1;
-    }
+    meiToolbox.finishRun(allGoodString);
   } // finalizeCodeCheckerPanel()
 
-  hideCodeCheckerPanel() {
-    document.getElementById('codeCheckerResizer').style.display = 'none';
-    document.getElementById('codeChecker').style.display = 'none';
-  }
+  /**
+   * Clears the results in the MEI toolbox; the panel itself stays open or closed
+   */
+  resetCodeCheckerPanel() {
+    meiToolbox.resetToolbox();
+  } // resetCodeCheckerPanel()
 } // class Viewer

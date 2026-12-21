@@ -1,7 +1,11 @@
 // mei-friend version and date
-export const version = '1.4.2';
-export const versionDate = '9 July 2026'; // use full or 3-character english months, will be translated
-export const splashDate = '9 July 2026'; // date of the splash screen content, same translation rules apply
+export const version = '1.8.2'; // version number
+export const versionDate = '21 Dec 2026'; // use full or 3-character english months, will be translated
+export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
+// Date of the Let's Encode paragraph, which only campaign volunteers ever see.
+// Bump this instead of splashDate when only that paragraph changes: volunteers
+// are shown the splash again, regular users who dismissed it are not disturbed.
+export const letsEncodeSplashDate = '24 Sep 2026';
 
 var vrvWorker;
 var spdWorker;
@@ -9,15 +13,32 @@ var tkAvailableOptions;
 var breaksParam; // (string) the breaks parameter given through URL
 var pageParam; // (int) page parameter given through URL
 var selectParam; // (array) select ids given through multiple instances in URL
-let safariWarningShown = false; // show Safari warning only once
 let restoreSolidTimeout; // JS timeout that allows users to 'esc' before restoring solid session
 let splashInitialLoad = true; // flag to know whether splash screen button needs to call completeInitialLoad()
+let letsEncode = { active: false, error: null }; // Let's Encode hand-off, detected in onLanguageLoaded()
+// Which content date governs this load: the LATER of the two in Let's Encode
+// mode, so an LE-only change reaches volunteers while a change to the shared
+// text still reaches everybody. Set in onLanguageLoaded(), once the mode is known.
+let effectiveSplashDate = splashDate;
 const restoreSolidTimeoutDelay = 1500; // how long to wait for above timeout, in ms
 
 // exports
 export var cm;
 export var v; // viewer instance
 export var validator; // validator object
+export var validatorEngine = ''; // library behind it, one of validatorEngines
+let validatorWorker = null; // worker of the validator, if it runs in one
+let mainThreadValidator = null; // validator in the page (Safari), loaded only once
+let mainThreadValidatorReady = null; // promise of its runtime
+
+// Schematron validation (schematron-worker.js), a step of its own after schema validation
+let schematronWorker = null; // created when first needed
+let schematronProxy = null; // WorkerProxy around it
+let schematronWorkerCompiled = ''; // compiled stylesheet the worker was started for, if any
+let schematronSchema = ''; // text of the RelaxNG schema the rules are embedded in
+let schematronRules = null; // number of rules the worker has read from it; null: not read
+let schematronTimer = null; // start of a run that waits for the editor to rest
+let schematronRun = 0; // counts runs, to tell a result that has been overtaken
 export var rngLoader; // object for loading a relaxNG schema for hinting
 export let gm; // git manager object - TODO, handle multiple git providers
 export let storage = new Storage();
@@ -43,14 +64,16 @@ export const samp = {
 };
 
 import {
-  addCodeCheckerResizerHandlers,
+  addMeiToolboxResizerHandlers,
   addFacsimilerResizerHandlers,
   addNotationResizerHandlers,
   getFacsimileOrientation,
   getFacsimileProportion,
   getNotationProportion,
   getOrientation,
+  meiToolboxVisible,
   setFacsimileProportion,
+  setMeiToolboxExtent,
   setNotationProportion,
   setOrientation,
 } from './resizer.js';
@@ -70,18 +93,22 @@ import {
   createNotationDiv,
   createEncodingPanel,
   generateSectionSelect,
+  getSectionSelectSelector,
   handleSmartBreaksOption,
   manualCurrentPage,
   setBreaksOptions,
   setChoiceOptions,
   hideAllOverflowContents,
 } from './control-menu.js';
-import { clock, unverified, xCircleFill } from '../css/icons.js';
+import { arrowDown, arrowUp, clock, unverified, xCircleFill } from '../css/icons.js';
 import { keymap } from '../keymaps/default-keymap.js';
-import { setCursorToId, getChangelogUrl, toolkitVersionToDecimal } from './utils.js';
+import { setCursorToId, getDocsUrl, textFontFaceCss, toolkitVersionToDecimal } from './utils.js';
 import { getInMeasure, navElsSelector, getElementAtCursor } from './dom-utils.js';
 import { addDragSelector } from './drag-selector.js';
-import * as checker from './mei-checker.js';
+import * as meiToolbox from './mei-toolbox.js';
+import * as lyricsEntry from './lyrics-entry.js';
+import * as searchPanel from './search-panel.js';
+import * as compareView from './compare-view.js';
 import {
   highlightNotesAtMidiPlaybackTime,
   mp,
@@ -107,26 +134,47 @@ import {
 } from './github-menu.js';
 import { forkAndOpen, forkRepositoryCancel } from './fork-repository.js';
 import {
+  addLetsEncodeParams,
+  handleLetsEncodeShortcut,
+  hideFileMenu,
+  initLetsEncodeMode,
+  isLetsEncodeMode,
+  noteLetsEncodeInitiatedLogin,
+  openLetsEncodeFile,
+  renderLetsEncodeStatus,
+  retargetLogoLink,
+} from './lets-encode.js';
+import {
   addZoneDrawer,
   clearFacsimile,
   drawFacsimile,
-  ingestFacsimile,
   loadFacsimile,
   zoomFacsimile,
 } from './facsimile.js';
 import { WorkerProxy } from './worker-proxy.js';
+import { MainThreadValidator } from './validator-main.js';
 import { RNGLoader } from './rng-loader.js';
 import {
   defaultFacsimileOrientation,
   defaultFacsimileProportion,
   defaultMeiFileURL,
+  defaultMeiToolboxOrientation,
   defaultNotationOrientation,
   defaultNotationProportion,
   defaultVerovioOptions,
+  defaultVerovioVersion,
   guidelinesBase,
   platform,
   isSafari,
   supportedLanguages,
+  supportedVerovioVersions,
+  musicXmlExportMinVerovioVersion,
+  textFontMinVerovioVersion,
+  defaultValidatorEngine,
+  schematronCompiledSchemas,
+  schematronDelay,
+  validatorEngines,
+  validatorUrl,
 } from './defaults.js';
 import Translator from './translator.js';
 import { luteconv } from './luteconv.js';
@@ -165,6 +213,7 @@ const defaultCodeMirrorOptions = {
     caller: cm,
     getAnnotations: validate,
     async: true,
+    onUpdateLinting: () => compareView.updateValidationMarks(), // the compare view shows them as well
   },
   hintOptions: {
     schemaInfo: null,
@@ -191,13 +240,19 @@ export async function setFileChangedState(fileChangedState) {
   const fileChangedIndicatorElement = document.querySelector('#fileChanged');
   const fileStorageExceededIndicatorElement = document.querySelector('#fileStorageExceeded');
   const commitUI = document.querySelector('#commitUI');
-  if (fileChanged) {
+  if (isLetsEncodeMode()) {
+    // the flag is still tracked, but the indicator is meaningless here: the
+    // volunteer has one file and commits it by completing the task
+    fileStatusElement.classList.remove('changed');
+    fileChangedIndicatorElement.innerText = '';
+  } else if (fileChanged) {
     fileStatusElement.classList.add('changed');
     fileChangedIndicatorElement.innerText = '*';
   } else {
     fileStatusElement.classList.remove('changed');
     fileChangedIndicatorElement.innerText = '';
   }
+  compareView.updateCompareViewControls();
   if (isLoggedIn && gm && gm.filepath) {
     let actionsWorkflows = document.querySelectorAll('.workflow');
     if (commitUI) setCommitUIEnabledStatus();
@@ -271,6 +326,7 @@ export function setMeiFileInfo(fName, fLocation, fLocationPrintable) {
 
 export function setFileLocationType(t) {
   fileLocationType = t; // wrap in function to facilitate external setting
+  compareView.updateCompareViewControls();
   if (gm) {
     if (t === 'github') {
       // poll for remote updates when working from github
@@ -286,6 +342,11 @@ export function setFileLocationType(t) {
 }
 
 export function updateFileStatusDisplay() {
+  if (isLetsEncodeMode()) {
+    // the status line carries the campaign, task and account instead
+    renderLetsEncodeStatus();
+    return;
+  }
   document.querySelector('#fileName').innerText = meiFileName.substring(meiFileName.lastIndexOf('/') + 1);
   // hack: if we're loading the default mei-friend encoding, override the printable location
   if (meiFileLocation === defaultMeiFileURL) {
@@ -306,7 +367,15 @@ export function updateFileStatusDisplay() {
   }
 }
 
-export function loadDataInEditor(meiXML, setFreshlyLoaded = true) {
+/**
+ * Loads an encoding into the editor.
+ * @param {string} meiXML
+ * @param {boolean} setFreshlyLoaded
+ * @param {boolean} newDocument whether this is a different encoding (as opposed to
+ *   the current one written anew, e.g. by a Verovio rerender): only then are the
+ *   results in the MEI toolbox about to become meaningless and get cleared
+ */
+export function loadDataInEditor(meiXML, setFreshlyLoaded = true, newDocument = true) {
   if (storage && storage.supported) {
     storage.override = false;
   }
@@ -318,7 +387,8 @@ export function loadDataInEditor(meiXML, setFreshlyLoaded = true) {
     cmd.toggleMidiPlaybackControlBar();
   }
   freshlyLoaded = setFreshlyLoaded;
-  v.hideCodeCheckerPanel();
+  compareView.closeCompareView(); // it compares with the last commit of the previous encoding
+  if (newDocument) v.resetCodeCheckerPanel();
   v.loadXml(meiXML, true);
   cm.blockChanges = true;
   cm.setValue(meiXML);
@@ -335,10 +405,7 @@ export function loadDataInEditor(meiXML, setFreshlyLoaded = true) {
   v.setRespSelectOptions();
   v.setMidiExpansionOptions();
   v.setMenuColors();
-  if (!isSafari) {
-    // disable validation on Safari because of this strange error: "RangeError: Maximum call stack size exceeded" (WG, 1 Oct 2022)
-    v.checkSchema(meiXML);
-  }
+  v.checkSchema(meiXML);
   clearListItems();
   readListItemsFromXML(true); // readAnnots(true); from annotation.js
   setCursorToId(cm, handleURLParamSelect());
@@ -386,11 +453,186 @@ export async function updateGithubInLocalStorage() {
 }
 
 /**
- * Carries out code validation using validator.validateNG() and calls
- * v.highlightValidation()
+ * Sets up the validator with the given library and has it read the current schema.
+ * Does nothing when that library is in use already.
+ * @param {string} engine one of validatorEngines; anything else gives the default
+ */
+export function setValidatorEngine(engine) {
+  if (!validatorEngines.includes(engine)) engine = defaultValidatorEngine;
+  if (engine === validatorEngine) return;
+  validatorEngine = engine;
+  if (validatorWorker) validatorWorker.terminate();
+  validatorWorker = null;
+  if (engine === 'salve') {
+    validatorWorker = new Worker(`${root}lib/salve-worker.js`);
+  } else if (!isSafari) {
+    validatorWorker = new Worker(`${root}lib/validator-worker.js`);
+  }
+  let newValidator;
+  let ready;
+  if (validatorWorker) {
+    newValidator = new WorkerProxy(validatorWorker);
+    ready = newValidator.onRuntimeInitialized();
+  } else {
+    // Safari runs libxml2 in the page: in a worker, reading the schema overflows the
+    // stack of JavaScriptCore (see validator-main.js). Its script cannot be loaded into
+    // the page a second time, so this validator is kept when another one takes over.
+    if (!mainThreadValidator) {
+      mainThreadValidator = new MainThreadValidator(validatorUrl);
+      mainThreadValidatorReady = mainThreadValidator.onRuntimeInitialized();
+    }
+    newValidator = mainThreadValidator;
+    ready = mainThreadValidatorReady;
+  }
+  validator = newValidator;
+  v.validatorInitialized = false;
+  v.validatorWithSchema = false;
+  ready.then(async () => {
+    if (validator !== newValidator) return; // replaced in the meantime
+    console.log('Validator: onRuntimeInitialized() of ' + engine);
+    v.validatorInitialized = true;
+    if (v.currentSchema) await v.replaceSchema(v.currentSchema);
+  });
+} // setValidatorEngine()
+
+/**
+ * Hands the RelaxNG schema to Schematron validation, which uses the rules embedded
+ * in it. They are read when validation needs them.
+ * @param {string} schema content of the schema file; empty if there is none
+ */
+export function setSchematronSchema(schema) {
+  stopSchematron();
+  schematronSchema = schema;
+  schematronRules = null;
+  setSchematronDefault();
+} // setSchematronSchema()
+
+/**
+ * Sets the 'Schematron validation' setting to its default, unless the user has chosen:
+ * on for the schemas whose rules come compiled, off for any other schema, where each
+ * validation has to compile the rules first (see schematron-worker.js)
+ */
+export function setSchematronDefault() {
+  const checkbox = document.getElementById('schematronValidate');
+  if (!checkbox || window.localStorage.getItem('cm-schematronValidate') !== null) return;
+  checkbox.checked = compiledSchematron(v.currentSchema) !== '';
+  meiToolbox.syncValidationOptions();
+} // setSchematronDefault()
+
+/**
+ * Ends a Schematron validation that waits or runs. The only way to end a run is to
+ * terminate its worker, which is created anew for the next run.
+ */
+export function stopSchematron() {
+  clearTimeout(schematronTimer);
+  schematronTimer = null;
+  if (schematronRun % 2 === 1) {
+    // odd while a run is in the worker
+    schematronRun++;
+    schematronWorker.terminate();
+    schematronWorker = null;
+    schematronProxy = null;
+    schematronRules = null;
+  }
+} // stopSchematron()
+
+/**
+ * The compiled Schematron rules of a schema, for the common MEI schemas
+ * @param {string} schemaUrl
+ * @returns {string} URL of the compiled stylesheet; empty if there is none
+ */
+function compiledSchematron(schemaUrl) {
+  const match = /^https?:\/\/(?:www\.)?music-encoding\.org\/schema\/([^/]+)\/([^/]+)\.rng$/.exec(schemaUrl || '');
+  if (!match || !schematronCompiledSchemas[match[1]]?.includes(match[2])) return '';
+  return `${root}schematron/compiled/${match[2]}-${match[1]}.sef.json`;
+} // compiledSchematron()
+
+/**
+ * Reports the result of schema validation and, if the setting asks for it, validates
+ * the encoding against the Schematron rules of the schema and reports what is found
+ * as well. Called when schema validation is through; a Schematron validation still
+ * waiting or running is ended.
+ * @param {string} meiXML
+ * @param {Object} schema result of schema validation: {state: 'done'|'off', messages,
+ * duration}
+ * @param {boolean} immediately without waiting for the editor to rest
+ */
+function validateSchematron(meiXML, schema, immediately = false) {
+  stopSchematron();
+  const off = !document.getElementById('schematronValidate')?.checked;
+  if (off || !schematronSchema || schematronRules === 0) {
+    v.highlightValidation(meiXML, schema, { state: off ? 'off' : 'noRules' });
+    return;
+  }
+  v.highlightValidation(meiXML, schema, { state: 'running' });
+  schematronTimer = setTimeout(
+    async () => {
+      schematronTimer = null;
+      const run = ++schematronRun; // odd: running
+      // a compiled stylesheet runs in a worker with the small SaxonJS, any other schema
+      // needs one with the full SaxonJS (see schematron-worker.js)
+      const compiled = compiledSchematron(v.currentSchema);
+      if (schematronWorker && !!compiled !== !!schematronWorkerCompiled) {
+        schematronWorker.terminate();
+        schematronWorker = null;
+        schematronRules = null;
+      }
+      if (!schematronWorker) {
+        schematronWorker = new Worker(`${root}lib/schematron-worker.js` + (compiled ? '?saxon=rt' : ''));
+        schematronProxy = new WorkerProxy(schematronWorker);
+        schematronWorkerCompiled = compiled;
+      }
+      const proxy = schematronProxy;
+      const start = performance.now(); // reading the rules is part of the work
+      let found = [];
+      if (schematronRules === null) {
+        const rules = await proxy.setSchema(schematronSchema, compiled);
+        if (run !== schematronRun) return; // ended in the meantime
+        schematronRules = rules;
+        console.log(
+          'Schematron: ' + (compiled ? 'compiled rules ' + compiled : rules + ' assertions and reports') + ' for ' + v.currentSchema
+        );
+      }
+      if (schematronRules > 0) {
+        const result = await proxy.validate(meiXML);
+        if (run !== schematronRun) return;
+        try {
+          found = JSON.parse(result);
+        } catch (err) {
+          console.error('Could not parse Schematron validation json:', err);
+        }
+      }
+      schematronRun++; // even: done
+      v.highlightValidation(
+        meiXML,
+        schema,
+        schematronRules > 0
+          ? { state: 'done', messages: found, duration: performance.now() - start }
+          : { state: 'noRules' }
+      );
+    },
+    immediately ? 0 : schematronDelay
+  );
+} // validateSchematron()
+
+/**
+ * Whether validating stops the interface from answering, as libxml2 does on Safari,
+ * where it cannot run in a worker (see validator-main.js)
+ * @returns {boolean}
+ */
+export function validatorBlocksInterface() {
+  return isSafari && validatorEngine !== 'salve';
+} // validatorBlocksInterface()
+
+/**
+ * Validates the encoding, automatically after a change or on demand: against its
+ * schema (validator.validateNG()) and against the Schematron rules embedded in the
+ * schema (validateSchematron()), each as its setting asks for it. The results go to
+ * v.highlightValidation().
  * @param {string} meiXML
  * @param {Function} updateLinting
- * @param {Object} options
+ * @param {Object} options {forceValidate: validate although 'Auto validation' is
+ * switched off}
  * @returns
  */
 export async function validate(meiXML, updateLinting, options) {
@@ -399,29 +641,39 @@ export async function validate(meiXML, updateLinting, options) {
     if (updateLinting && typeof updateLinting === 'function') {
       v.updateLinting = updateLinting;
     }
+    if (!v.validatorWithSchema) return;
 
-    if (v.validatorWithSchema && (document.getElementById('autoValidate').checked || options.forceValidate)) {
-      let vs = document.getElementById('validation-status');
-      vs.innerHTML = clock;
-      Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']); // darkorange
-      vs.querySelector('svg').classList.add('clockwise');
-      vs.setAttribute('title', translator.lang.validatingAgainst.text + ' ' + v.currentSchema);
-      const validationString = await validator.validateNG(meiXML);
-      let validation;
-      try {
-        validation = JSON.parse(validationString);
-      } catch (err) {
-        console.error('Could not parse validation json:', err);
-        return;
+    if (document.getElementById('autoValidate').checked || options.forceValidate) {
+      const schemaValidate = document.getElementById('schemaValidate')?.checked !== false;
+      let schema = { state: 'off' };
+      if (schemaValidate) {
+        let vs = document.getElementById('validation-status');
+        vs.innerHTML = clock;
+        Viewer.changeStatus(vs, 'wait', ['error', 'ok', 'manual']); // darkorange
+        vs.querySelector('svg').classList.add('clockwise');
+        vs.setAttribute('title', translator.lang.validatingAgainst.text + ' ' + v.currentSchema);
+        const start = performance.now();
+        const validationString = await validator.validateNG(meiXML);
+        const duration = performance.now() - start;
+        let validation;
+        try {
+          validation = JSON.parse(validationString);
+        } catch (err) {
+          console.error('Could not parse validation json:', err);
+          return;
+        }
+        console.log(
+          translator.lang.validationComplete.text + ': ',
+          validation.length === 0
+            ? translator.lang.noErrors.text + '.'
+            : validation.length + ' ' + translator.lang.errorsFound.text + '.'
+        );
+        schema = { state: 'done', messages: validation, duration };
       }
-      console.log(
-        translator.lang.validationComplete.text + ': ',
-        validation.length === 0
-          ? translator.lang.noErrors.text + '.'
-          : validation.length + ' ' + translator.lang.errorsFound.text + '.'
-      );
-      v.highlightValidation(meiXML, validation, options.forceValidate);
-    } else if (v.validatorWithSchema && !document.getElementById('autoValidate').checked) {
+      // reports the result, and that of Schematron validation when it is there
+      validateSchematron(meiXML, schema, !!options.forceValidate);
+    } else {
+      stopSchematron();
       v.setValidationStatusToManual();
     }
   }
@@ -473,14 +725,33 @@ function onLanguageLoaded() {
 
   createSplashScreen();
 
+  // Let's Encode campaign hand-off (?le_campaignname and ?le_taskid, alongside
+  // the usual ?file). Detected here, before the splash decision and before
+  // storage is read, for two reasons: the splash has to know whether to wear
+  // the joint branding, and entering the mode scopes storage to this tab, which
+  // must happen before anything is read or written. An incomplete hand-off also
+  // fails back to the campaign at once, rather than after the volunteer has
+  // dismissed a splash screen they did not need to see.
+  const leSearchParams = new URLSearchParams(window.location.search);
+  letsEncode = initLetsEncodeMode(leSearchParams, leSearchParams.get('file'));
+  if (letsEncode.active) {
+    // done here, not after the splash: the logo is a live link behind the
+    // overlay, and following it would cost the volunteer their work
+    retargetLogoLink();
+    hideFileMenu();
+    if (new Date(letsEncodeSplashDate) > new Date(splashDate)) {
+      effectiveSplashDate = letsEncodeSplashDate;
+    }
+  }
+
   // show splash screen if required, i.e.: if never previously acknowledged; or,
-  // if acknowledged before latest splash screen content update (splashDate), or,
+  // if acknowledged before the latest content update (effectiveSplashDate), or,
   // if splash screen is set to show on every load
   if (storage.supported) {
     storage.read();
     let splashTextUpdatedSinceLastAck;
     try {
-      splashTextUpdatedSinceLastAck = storage.splashAcknowledged < new Date(splashDate).getTime();
+      splashTextUpdatedSinceLastAck = storage.splashAcknowledged < new Date(effectiveSplashDate).getTime();
     } catch {
       splashTextUpdatedSinceLastAck = false;
     }
@@ -502,10 +773,10 @@ function onLanguageLoaded() {
 async function completeInitialLoad() {
   splashInitialLoad = false; // avoid re-initialising app from splash screen button
 
-  // link to changelog page according to env settings (develop/staging/production)
-  const changeLogUrl = getChangelogUrl();
-  const showChangeLogLink = document.getElementById('showChangelog');
-  if (showChangeLogLink) showChangeLogLink.setAttribute('href', changeLogUrl);
+  // links to the documentation pages of the same environment
+  document.getElementById('goToHelpPage')?.setAttribute('href', getDocsUrl());
+  document.getElementById('goToCheatSheet')?.setAttribute('href', getDocsUrl('cheatsheet/'));
+  document.getElementById('showWhatsNew')?.setAttribute('href', getDocsUrl('whatsnew/'));
 
   cm = CodeMirror.fromTextArea(document.getElementById('editor'), defaultCodeMirrorOptions);
   CodeMirror.normalizeKeyMap();
@@ -517,6 +788,10 @@ async function completeInitialLoad() {
   // set validation status icon to unverified
   let vs = document.getElementById('validation-status');
   vs.innerHTML = unverified;
+
+  // icons for the jump-to-linked-element buttons (shown/hidden by Viewer.updateLinkedElementNav)
+  document.getElementById('linkedNavUp').innerHTML = arrowUp;
+  document.getElementById('linkedNavDown').innerHTML = arrowDown;
 
   // check for parameters passed through URL
   let searchParams = new URLSearchParams(window.location.search);
@@ -571,17 +846,8 @@ async function completeInitialLoad() {
     ...defaultVerovioOptions,
   };
 
-  const validatorWorker = new Worker(`${root}lib/validator-worker.js`);
-  validator = new WorkerProxy(validatorWorker);
   rngLoader = new RNGLoader();
-
-  validator.onRuntimeInitialized().then(async () => {
-    console.log('Validator: onRuntimeInitialized()');
-    v.validatorInitialized = true;
-    if (!v.validatorWithSchema && v.currentSchema) {
-      await v.replaceSchema(v.currentSchema);
-    }
-  });
+  setValidatorEngine(window.localStorage.getItem('cm-validatorEngine'));
 
   v.busy();
   const resetButton = document.getElementById('filterReset');
@@ -599,13 +865,12 @@ async function completeInitialLoad() {
   if (autoValidateParam !== null && av) {
     av.checked = autoValidateParam === 'true';
   }
-  if (isSafari) {
-    av.checked = false;
-  }
-  // add event listener to validation status icon, if no autoValidation
+  // a click on the validation status icon validates or shows the report
+  document.getElementById('validation-status').addEventListener('click', () => v.validationStatusClicked());
   if (av && !av.checked) {
     v.setValidationStatusToManual();
   }
+  v.updateValidationOptions();
 
   // set up midi-player event listeners
   mp.addEventListener('note', (e) => highlightNotesAtMidiPlaybackTime(e));
@@ -661,8 +926,22 @@ async function completeInitialLoad() {
 
   let urlFileName = searchParams.get('file');
 
-  if (storage.supported && urlFileName) {
+  // Let's Encode campaign hand-off: open the file through the GitHub
+  // integration so the volunteer can commit to the task branch, then report
+  // back to the campaign. Detected up in onLanguageLoaded(), before the splash
+  // screen; used here to keep the ordinary ?file fetch below from running,
+  // which would otherwise clear the GitHub binding we need.
+  const letsEncodeMode = letsEncode.active;
+  if (letsEncode.error === 'noCampaign') {
+    // nowhere to report this back to, so it stays on screen until dismissed
+    v.showAlert(translator.lang.letsEncodeNoCampaignError.text, 'error', 0);
+  }
+
+  if (storage.supported && urlFileName && !letsEncodeMode) {
     // write url filename to storage so we can act upon it later, e.g. on return from solid login
+    // (not in Let's Encode mode: the handed-off file is opened through the GitHub
+    // integration, never fetched as a URL, and recording it as a 'url' location
+    // would send us fetching a raw link we cannot read on a private repository)
     let url = new URL(urlFileName);
     storage.safelySetStorageItem('fileLocation', url.href);
     storage.safelySetStorageItem('fileName', url.pathname.substring(url.pathname.lastIndexOf('/') + 1));
@@ -691,12 +970,13 @@ async function completeInitialLoad() {
   // ... if we have a fileLocationType 'url' with a fileLocation specified in storage, but NO meiXml
   // ... (=> because storage was disabled, e.g., due to encoding size)...
   // then, fetch and load the URL.
-  if (urlFileName && !(forkParam === 'true')) {
+  if (urlFileName && !(forkParam === 'true') && !letsEncodeMode) {
     // normally open the file from URL
     openUrlFetch(new URL(urlFileName));
     urlFetchInProgress = true;
   } else if (
     storage.supported &&
+    !letsEncodeMode &&
     storage.fileLocationType &&
     storage.fileLocation &&
     storage.fileLocationType === 'url' &&
@@ -730,8 +1010,12 @@ async function completeInitialLoad() {
     }
     setFileChangedState(storage.fileChanged);
     updateFileStatusDisplay();
-    if (!urlFileName && !urlFetchInProgress) {
+    if (!urlFileName && !urlFetchInProgress && !letsEncodeMode) {
       // no URI param specified - try to restore from storage
+      // (in Let's Encode mode nothing is opened here: the task arrives through
+      // the GitHub integration behind a loading overlay, and putting the default
+      // encoding in the editor first invites the volunteer to edit a document
+      // that is about to be replaced)
       if (storage.content && storage.fileName) {
         // restore file name and content from storage
         // unless a URI param was specified
@@ -767,7 +1051,7 @@ async function completeInitialLoad() {
     }
     meiFileLocation = '';
     meiFileLocationPrintable = '';
-    openFile(undefined, false, false); // default MEI
+    if (!letsEncodeMode) openFile(undefined, false, false); // default MEI
   }
   if (isLoggedIn) {
     // regardless of storage availability:
@@ -789,6 +1073,20 @@ async function completeInitialLoad() {
         storage.safelySetStorageItem('forkAndOpen', urlFileName);
         document.getElementById('githubLoginLink').click();
       }
+    }
+  }
+
+  if (letsEncodeMode) {
+    if (isLoggedIn && gm) {
+      console.log("Opening Let's Encode task file...");
+      openLetsEncodeFile(gm);
+    } else {
+      // initLetsEncodeMode() has already remembered the task, so it survives the
+      // login redirect and is picked up again when we come back here. Note that
+      // the login is ours, not the volunteer's doing: abandoning the task later
+      // signs them out again only in that case.
+      noteLetsEncodeInitiatedLogin();
+      document.getElementById('githubLoginLink').click();
     }
   }
 
@@ -838,16 +1136,29 @@ async function completeInitialLoad() {
     fp = defaultFacsimileProportion;
   }
 
+  let to = ''; // MEI toolbox orientation from storage or default
+  if (storage && storage.supported && storage.hasItem('meiToolboxOrientation')) {
+    to = storage.meiToolboxOrientation;
+  } else {
+    to = defaultMeiToolboxOrientation;
+  }
+  if (storage && storage.supported) {
+    setMeiToolboxExtent(storage.meiToolboxWidth, storage.meiToolboxHeight);
+  }
+
   setNotationProportion(np);
   setFacsimileProportion(fp);
   addAnnotationHandlers();
   addMarkupHandlers();
-  setOrientation(cm, o, fo, v, storage);
+  setOrientation(cm, o, fo, v, storage, to);
+  // the attribute order is used whenever an element is written back into the
+  // editor, also before the MEI toolbox that configures it has been opened
+  meiToolbox.applyAttributeOrder();
 
   addEventListeners(v, cm);
   addNotationResizerHandlers(v, cm);
   addFacsimilerResizerHandlers(v, cm);
-  addCodeCheckerResizerHandlers(v, cm);
+  addMeiToolboxResizerHandlers(v, cm);
 
   let doit;
   window.onresize = () => {
@@ -866,6 +1177,8 @@ async function completeInitialLoad() {
     shortUrl.searchParams.append('code', solidCodeParam);
     shortUrl.searchParams.append('state', solidStateParam);
   }
+  // keep a Let's Encode task in the URL, so a reload stays in the task
+  addLetsEncodeParams(shortUrl);
   window.history.pushState({}, '', shortUrl.href);
   if (storage.supported && storage.restoreSolidSession) {
     restoreSolidTimeout = setTimeout(function () {
@@ -1045,6 +1358,7 @@ async function vrvWorkerEventsHandler(ev) {
       v.clearVrvOptionsSettingsPanel();
       v.addVrvOptionsToSettingsPanel(tkAvailableOptions, defaultVerovioOptions);
       v.applyExpansionModeVisibility();
+      updateMusicXmlExportMenuItem();
 
       translator.translateGui();
       translateLanguageSelection(translator.langCode);
@@ -1056,7 +1370,12 @@ async function vrvWorkerEventsHandler(ev) {
       setChoiceOptions('', 'choiceOrigRegSelect');
       setChoiceOptions('', 'choiceSicCorrSelect');
       setChoiceOptions('', 'substSelect');
-      if (!storage.supported || !meiFileName) {
+      if (isLetsEncodeMode()) {
+        // Let's Encode mode: the task arrives through the GitHub integration,
+        // behind the loading overlay. Opening the default encoding here would
+        // put a document in the editor that is about to be replaced — and
+        // editing it while the clone is in flight breaks the load.
+      } else if (!storage.supported || !meiFileName) {
         // open default mei file
         openFile();
       } else {
@@ -1081,9 +1400,9 @@ async function vrvWorkerEventsHandler(ev) {
       break;
     case 'updated': // display SVG data on site
       if (ev.data.mei) {
-        // from reRenderMEI
+        // from reRenderMEI: the same encoding, written anew by Verovio
         v.allowCursorActivity = false;
-        loadDataInEditor(ev.data.mei);
+        loadDataInEditor(ev.data.mei, true, false);
         setFileChangedState(false);
         updateLocalStorage(ev.data.mei);
         v.allowCursorActivity = true;
@@ -1091,21 +1410,28 @@ async function vrvWorkerEventsHandler(ev) {
         if (!ev.data.removeIds) v.selectedElements.push(ev.data.xmlId);
       }
 
-      if (isSafari && Object.keys(translator.lang).length > 0 && !safariWarningShown) {
-        safariWarningShown = true;
-        v.showAlert(translator.lang.isSafariWarning.text, 'error', -1);
-      }
+      // the section selector navigates by xml:id, so elements without one get
+      // an xml:id added to the encoding (this re-renders and comes back here)
+      addMissingSectionIds();
 
-      // add section selector
-      let ss = document.getElementById('sectionSelect');
-      while (ss.options.length > 0) ss.remove(0); // clear existing options
+      // add section selector (or hide it if only one section)
+      let sectionSelect = document.getElementById('sectionSelect');
+      let previousSectionSelectValue = sectionSelect.value; // preserve selection across the rebuild below
+      while (sectionSelect.options.length > 0) sectionSelect.remove(0); // clear existing options
       let sections = generateSectionSelect(v.xmlDoc);
       if (sections.length > 1) {
-        sections.forEach((opt) => ss.options.add(new Option(opt[0], opt[1])));
-        ss.style.display = 'block';
+        sections.forEach((opt) => {
+          let option = new Option(opt[0], opt[1]);
+          option.title = opt[2];
+          sectionSelect.options.add(option);
+        });
+        sectionSelect.style.display = 'block';
+        sectionSelect.value = previousSectionSelectValue;
       } else {
-        ss.style.display = 'none';
+        sectionSelect.style.display = 'none';
       }
+
+      // update page count and page number display
       let bs = document.getElementById('breaksSelect').value;
       if (ev.data.pageCount && !v.speedMode) {
         v.pageCount = ev.data.pageCount;
@@ -1163,6 +1489,9 @@ async function vrvWorkerEventsHandler(ev) {
         v.busy(false);
       }
       break;
+    case 'expandedMei': // the encoding as Verovio expands it, asked for by the MEI toolbox
+      meiToolbox.receiveExpandedMei(ev.data);
+      break;
     case 'navigatePage': // resolve navigation with page turning
       pageInfoToStatusBar();
       setProgressBar(0);
@@ -1199,6 +1528,23 @@ async function vrvWorkerEventsHandler(ev) {
         a.setAttribute('download', fileName);
         a.click();
       }, 0);
+      break;
+    case 'musicXmlExported':
+      v.busy(false);
+      if (!ev.data.musicXml) {
+        // with what Verovio logged, e.g., an element its export does not support
+        const reason = (ev.data.log || [])
+          .map((line) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;'))
+          .join('<br/>');
+        v.showAlert(translator.lang.musicXmlExportFailed.text + (reason ? ':<br/>' + reason : '.'), 'warning');
+        break;
+      }
+      if (ev.data.log?.length > 0) console.warn('MusicXML export: ' + ev.data.log.join('\n'));
+      downloadTextFile(
+        ev.data.musicXml,
+        meiFileName.substring(meiFileName.lastIndexOf('/') + 1).replace(/\.[^/.]+$/, '') + '.musicxml',
+        'application/vnd.recordare.musicxml+xml'
+      );
       break;
     case 'downloadMidiFile': // export MIDI file
       blob = midiDataToBlob(ev.data.midi);
@@ -1535,6 +1881,35 @@ function downloadMeiBasic() {
   vrvWorker.postMessage(message);
 } // downloadMeiBasic()
 
+// Exports the encoding as MusicXML through Verovio (6.5.0 or later)
+function downloadMusicXml() {
+  if (tkVersionNumber < musicXmlExportMinVerovioVersion) return;
+  v.busy();
+  vrvWorker.postMessage({
+    cmd: 'exportMusicXml',
+    options: v.vrvOptions,
+    mei: cm.getValue(),
+  });
+} // downloadMusicXml()
+
+// Shows the Save as MusicXML item of the File menu, if the loaded toolkit can export it
+function updateMusicXmlExportMenuItem() {
+  const item = document.getElementById('saveMusicXml');
+  if (item) item.style.display = tkVersionNumber >= musicXmlExportMinVerovioVersion ? '' : 'none';
+} // updateMusicXmlExportMenuItem()
+
+// Offers text as a file download
+function downloadTextFile(text, fileName, mimeType = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
+  // buxfix for Safari (#33, 31. Aug 2023)
+  setTimeout(() => {
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', fileName);
+    a.click();
+  }, 0);
+} // downloadTextFile()
+
 function downloadSpeedMei() {
   let blob = new Blob([speed.getPageFromDom(v.xmlDoc, v.currentPage, v.breaksValue(), v.pageSpanners)], {
     type: 'text/plain',
@@ -1574,7 +1949,9 @@ function createSplashScreen() {
 function handleSplashConfirmed(splashInitialLoad, storage) {
   document.getElementById('splashOverlay').style.display = 'none';
   if (storage && storage.supported) {
-    storage.splashAcknowledged = splashDate;
+    // record the date that was actually tested against, so acknowledging the
+    // Let's Encode splash also settles the shared text the volunteer just read
+    storage.splashAcknowledged = effectiveSplashDate;
   }
   if (splashInitialLoad) completeInitialLoad();
 }
@@ -1583,14 +1960,43 @@ function showSplashScreen(showUpdateIndicator = false) {
   const updateIndicator = document.getElementById('splashUpdateIndicator');
   const splashLastUpdated = document.getElementById('splashLastUpdated');
   updateIndicator.innerHTML = translator.lang.splashUpdateIndicator.html;
-  const translatedSplashDate = translator.translateDate(splashDate);
+  const translatedSplashDate = translator.translateDate(effectiveSplashDate);
   splashLastUpdated.innerHTML = translator.lang.splashLastUpdated.text + translatedSplashDate;
   showUpdateIndicator ? (updateIndicator.style.display = 'block') : (updateIndicator.style.display = 'none'); // shown if text has changed since last acknowledgement
+  if (isLetsEncodeMode()) {
+    // Arriving from a campaign rather than off the street: say where they are
+    // and why, so the splash is not a non-sequitur. The splash keeps the plain
+    // mei-friend logo on purpose — the navbar already wears the joint one, and
+    // this is where the volunteer learns the name of the tool they are in.
+    // (This changes only what the splash says, never whether it appears.)
+    const letsEncodeNote = document.getElementById('splashLetsEncode');
+    letsEncodeNote.innerHTML = translator.lang.splashLetsEncode.html;
+    letsEncodeNote.style.display = 'block';
+  }
   const alwaysShow = document.getElementById('splashAlwaysShow'); // checkbox in splash screen
   document.getElementById('splashOverlay').style.display = 'flex';
   alwaysShow.checked = storage.showSplashScreen;
   document.getElementById('splashConfirmButton').focus({ focusVisible: false });
 } // showSplashScreen()
+
+// menu items of the MANIPULATE menu for the visual offset (@ho, @vo), with their direction
+const visualOffsetMenuItems = {
+  increaseHorizontalOffset: 'right',
+  decreaseHorizontalOffset: 'left',
+  increaseVerticalOffset: 'up',
+  decreaseVerticalOffset: 'down',
+};
+
+// Greys out the visual offset menu items when none of the selected elements takes the attribute
+function updateVisualOffsetMenuItems() {
+  Object.entries(visualOffsetMenuItems).forEach(([id, direction]) => {
+    const item = document.getElementById(id);
+    if (!item) return;
+    const enabled = e.canShiftVisualOffset(v, direction);
+    item.classList.toggle('disabled', !enabled);
+    item.setAttribute('aria-disabled', String(!enabled));
+  });
+} // updateVisualOffsetMenuItems()
 
 function togglePdfMode() {
   console.log('Toggle PDF mode');
@@ -1612,8 +2018,24 @@ export function requestMidiFromVrvWorker(requestTimemap = false) {
   vrvWorker.postMessage(message);
 } // requestMidiFromVrvWorker()
 
-function downloadSvg() {
-  let svg = document.getElementById('verovio-panel').innerHTML;
+async function downloadSvg() {
+  let panel = document.getElementById('verovio-panel');
+  // embed a selected text font that the reader of the SVG is unlikely to have
+  if (tkVersionNumber >= textFontMinVerovioVersion && v.vrvOptions.fontText) {
+    try {
+      const css = await textFontFaceCss(v.vrvOptions.fontText);
+      if (css) {
+        panel = panel.cloneNode(true);
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.setAttribute('type', 'text/css');
+        style.textContent = css;
+        panel.querySelector('svg')?.prepend(style);
+      }
+    } catch (err) {
+      console.warn('downloadSvg(): text font not embedded: ', err);
+    }
+  }
+  let svg = panel.innerHTML;
   let blob = new Blob([svg], {
     type: 'image/svg+xml',
   });
@@ -1686,6 +2108,26 @@ function encloseSelectionWithLastTag() {
   }
 }
 
+/**
+ * Sets the orientation of the facsimile panel; shows the panel, when it is hidden,
+ * so that the chosen orientation becomes visible right away.
+ * @param {string} orientation one of 'top', 'bottom', 'left', 'right'
+ */
+function setFacsimileOrientation(orientation) {
+  document.getElementById('showFacsimilePanel').checked = true;
+  setOrientation(cm, '', orientation, v, storage);
+} // setFacsimileOrientation()
+
+/**
+ * Sets the orientation of the MEI toolbox; shows the toolbox, when it is hidden,
+ * so that the chosen orientation becomes visible right away.
+ * @param {string} orientation one of 'top', 'bottom', 'left', 'right'
+ */
+function setMeiToolboxOrientation(orientation) {
+  setOrientation(cm, '', '', v, storage, orientation);
+  if (!meiToolboxVisible()) meiToolbox.openToolbox(); // lays the encoding panel out again
+} // setMeiToolboxOrientation()
+
 // object of interface command functions for buttons and key bindings
 export let cmd = {
   fileNameChange: () => {
@@ -1713,10 +2155,10 @@ export let cmd = {
   notationBottom: () => setOrientation(cm, 'bottom', '', v, storage),
   notationLeft: () => setOrientation(cm, 'left', '', v, storage),
   notationRight: () => setOrientation(cm, 'right', '', v, storage),
-  facsimileTop: () => setOrientation(cm, '', 'top', v, storage),
-  facsimileBottom: () => setOrientation(cm, '', 'bottom', v, storage),
-  facsimileLeft: () => setOrientation(cm, '', 'left', v, storage),
-  facsimileRight: () => setOrientation(cm, '', 'right', v, storage),
+  facsimileTop: () => setFacsimileOrientation('top'),
+  facsimileBottom: () => setFacsimileOrientation('bottom'),
+  facsimileLeft: () => setFacsimileOrientation('left'),
+  facsimileRight: () => setFacsimileOrientation('right'),
   showFacsimilePanel: () => {
     document.getElementById('showFacsimilePanel').checked = true;
     setOrientation(cm, '', '', v);
@@ -1746,7 +2188,15 @@ export let cmd = {
   toggleSettingsPanel: (ev) => v.toggleSettingsPanel(ev),
   togglePdfMode: () => togglePdfMode(),
   pageModeOn: () => v.pageModeOn(),
-  pageModeOff: () => v.pageModeOff(),
+  pageModeOff: () => {
+    v.pageModeOff();
+    // the scale before PDF mode is back; a scale chosen in PDF mode is not kept
+    let zoomCtrl = document.getElementById('verovioZoom');
+    if (zoomCtrl && storage && storage.supported) storage.scale = zoomCtrl.value;
+    // page mode hides the encoding and thus takes the focus from the compare view;
+    // give it back, so that Escape closes the compare view again
+    compareView.focusCompareView();
+  },
   saveAsPdf: () => v.saveAsPdf(),
   generateUrl: () => generateUrlUI(),
   switchFocus: () => v.switchFocusBetweenNotationAndEncoding(cm),
@@ -1814,32 +2264,18 @@ export let cmd = {
   downloadMei: () => downloadMei(),
   downloadMeiBasic: () => downloadMeiBasic(),
   downloadSpeedMei: () => downloadSpeedMei(),
-  doFind: () => {
-    // to avoid multiple search dialogs, remove all existing ones for a new search
-    document.querySelectorAll('.CodeMirror-dialog-top').forEach((e) => e.remove());
-    if (document.getElementById('persistentSearch').checked) {
-      CodeMirror.commands.findPersistent(cm);
-    } else {
-      CodeMirror.commands.find(cm);
-    }
-    document.querySelector('.CodeMirror-search-field')?.focus();
-  },
-  doFindNext: () => {
-    if (document.getElementById('persistentSearch').checked) {
-      CodeMirror.commands.findPersistentNext(cm);
-    } else {
-      CodeMirror.commands.findNext(cm);
-    }
-  },
-  doFindPrev: () => {
-    if (document.getElementById('persistentSearch').checked) {
-      CodeMirror.commands.findPersistentPrev(cm);
-    } else {
-      CodeMirror.commands.findPrev(cm);
-    }
-  },
+  // the search panel of the editor (search-panel.js)
+  doFind: () => searchPanel.openSearchPanel(),
+  doFindNext: () => searchPanel.findNext(1),
+  doFindPrev: () => searchPanel.findNext(-1),
+  doReplace: () => searchPanel.openSearchPanel(true),
+  // the compare view of the editor (compare-view.js)
+  compareWithLastCommit: () => compareView.toggleCompareView(),
   indentSelection: () => e.indentSelection(v, cm),
-  validate: () => v.manualValidate(),
+  validate: () => {
+    v.manualValidate();
+    meiToolbox.openToolbox('validate'); // where the report is
+  },
   notesZoomIn: () => v.zoom(+1, storage),
   notesZoomOut: () => v.zoom(-1, storage),
   notesZoom50: () => v.zoom(50, storage),
@@ -1878,6 +2314,8 @@ export let cmd = {
   addDirectiveBelow: () => e.addControlElement(v, cm, 'dir', 'below', 'dolce'),
   addDynamics: () => e.addControlElement(v, cm, 'dynam', '', 'mf'),
   addDynamicsBelow: () => e.addControlElement(v, cm, 'dynam', 'below', 'mf'),
+  addLyrics: () => lyricsEntry.startLyricsEntry(),
+  editLyrics: () => lyricsEntry.editSelectedLyrics(),
   addTempo: () => e.addControlElement(v, cm, 'tempo', '', 'Allegro'),
   addArpeggio: () => e.addControlElement(v, cm, 'arpeg', 'up'),
   addArpeggioDown: () => e.addControlElement(v, cm, 'arpeg', 'down'),
@@ -1929,16 +2367,27 @@ export let cmd = {
   addFClefChangeAfter: () => e.addClefChange(v, cm, 'F', '4', false),
   addBeam: () => e.addBeamElement(v, cm),
   addBeamSpan: () => e.addBeamSpan(v, cm),
-  correctAccid: () => checker.checkAccidGes(v, cm),
-  checkMeterConformance: () => setTimeout(() => checker.checkMeterConformance(v, cm), 10),
-  renumberMeasuresTest: () => e.renumberMeasures(v, cm, false),
-  renumberMeasures: () => e.renumberMeasures(v, cm, true),
-  reRenderMei: () => v.reRenderMei(cm, false),
+  correctAccid: () => meiToolbox.runCheck('accidGes'),
+  checkMeterConformance: () => meiToolbox.runCheck('metcon'),
+  checkLinkedElements: () => meiToolbox.runCheck('linked'),
+  renumberMeasuresTest: () => meiToolbox.runRenumber(false),
+  renumberMeasures: () => meiToolbox.runRenumber(true),
+  reRenderMei: () => meiToolbox.runReformat('verovio'),
   reRenderMeiWithout: () => v.reRenderMei(cm, true),
-  addIds: () => e.manipulateXmlIds(v, cm, false),
-  removeIds: () => e.manipulateXmlIds(v, cm, true),
-  ingestFacsimile: () => ingestFacsimile(),
-  addFacsimile: () => e.addFacsimile(v, cm),
+  reformatEncoding: () => meiToolbox.runReformat('xml'),
+  addIds: () => meiToolbox.runIds('add'),
+  removeIds: () => meiToolbox.runIds('remove'),
+  changeIds: () => meiToolbox.runIds('change'),
+  convertAttributesToElements: () => meiToolbox.openToolbox('convert'),
+  ingestFacsimile: () => meiToolbox.runFacsimile('ingest'),
+  addFacsimile: () => meiToolbox.runFacsimile('empty'),
+  showMeiToolbox: () => meiToolbox.openToolbox(),
+  hideMeiToolbox: () => meiToolbox.closeToolbox(),
+  toggleMeiToolbox: () => meiToolbox.toggleToolbox(),
+  meiToolboxTop: () => setMeiToolboxOrientation('top'),
+  meiToolboxBottom: () => setMeiToolboxOrientation('bottom'),
+  meiToolboxLeft: () => setMeiToolboxOrientation('left'),
+  meiToolboxRight: () => setMeiToolboxOrientation('right'),
   encloseSelectionWithTag: encloseSelectionWithTag,
   encloseSelectionWithLastTag: encloseSelectionWithLastTag,
   resetDefault: () => {
@@ -1959,11 +2408,12 @@ export let cmd = {
     // now modify last slash to navigate to /logout
     window.location.replace(url.substring(0, url.lastIndexOf('/')) + '/logout');
   },
-  openHelp: () => window.open(`https://mei-friend.github.io/`, '_blank'),
+  openHelp: () => window.open(getDocsUrl(), '_blank'),
   consultGuidelines: () => consultGuidelines(),
   escapeKeyPressed: () => {
     // hide any control bar overflow content menus
     hideAllOverflowContents();
+    searchPanel.closeSearchPanel();
     // hide overlays
     // TODO refactor logic for all overlays below. For now only splash overlay...
     document.getElementById('splashOverlay').style.display = 'none';
@@ -1990,7 +2440,6 @@ export let cmd = {
       cmd.pageModeOff();
     } else {
       v.hideAlerts();
-      v.toggleValidationReportVisibility('hidden');
       // hide midi playback control bar if it was open
       if (document.getElementById('showMidiPlaybackControlBar').checked) {
         cmd.toggleMidiPlaybackControlBar();
@@ -1999,6 +2448,8 @@ export let cmd = {
     }
     // close all annotationMultiTools/MarkupDropDownContent
     v.hideAnnotationMarkupDropDownContent();
+    // deactivate linked-element Up/Down/arrow navigation, if active
+    v.deactivateLinkedNav(cm);
   },
   playPauseMidiPlayback: () => {
     if (document.getElementById('showMidiPlaybackControlBar').checked) {
@@ -2055,7 +2506,7 @@ function addEventListeners(v, cm) {
   document.getElementById('notationLeft').addEventListener('click', cmd.notationLeft);
   document.getElementById('notationRight').addEventListener('click', cmd.notationRight);
   // VIEW show settings panel
-  document.getElementById('showSettingsMenu').addEventListener('click', cmd.showSettingsPanel);
+  document.getElementById('showSettingsMenu').addEventListener('click', () => cmd.toggleSettingsPanel());
   document.getElementById('showSettingsButton').addEventListener('click', cmd.showSettingsPanel);
   document.getElementById('hideSettingsButton').addEventListener('click', cmd.hideSettingsPanel);
   document.getElementById('closeSettingsButton').addEventListener('click', cmd.hideSettingsPanel);
@@ -2064,6 +2515,10 @@ function addEventListeners(v, cm) {
   document.getElementById('facsimileBottom').addEventListener('click', cmd.facsimileBottom);
   document.getElementById('facsimileLeft').addEventListener('click', cmd.facsimileLeft);
   document.getElementById('facsimileRight').addEventListener('click', cmd.facsimileRight);
+  document.getElementById('meiToolboxTop').addEventListener('click', cmd.meiToolboxTop);
+  document.getElementById('meiToolboxBottom').addEventListener('click', cmd.meiToolboxBottom);
+  document.getElementById('meiToolboxLeft').addEventListener('click', cmd.meiToolboxLeft);
+  document.getElementById('meiToolboxRight').addEventListener('click', cmd.meiToolboxRight);
 
   document.getElementById('filterSettings').addEventListener('input', cmd.filterSettings);
   document.getElementById('filterSettings').value = '';
@@ -2095,7 +2550,7 @@ function addEventListeners(v, cm) {
       document.querySelectorAll('.currently-playing').forEach((el) => el.classList.remove('currently-playing'));
     }
   });
-  document.getElementById('showAnnotationMenu').addEventListener('click', cmd.showAnnotationPanel);
+  document.getElementById('showAnnotationMenu').addEventListener('click', cmd.toggleAnnotationPanel);
   document.getElementById('showLanguageSelectionButton').addEventListener('mouseenter', () => {
     cmd.showLanguageSelection();
   });
@@ -2106,7 +2561,9 @@ function addEventListeners(v, cm) {
   document.getElementById('showFacsimileButton').addEventListener('click', cmd.toggleFacsimilePanel);
   document.getElementById('closeAnnotationPanelButton').addEventListener('click', cmd.hideAnnotationPanel);
   //  document.getElementById('hideAnnotationPanelButton').addEventListener('click', cmd.hideAnnotationPanel);
-  document.getElementById('showFacsimileMenu').addEventListener('click', cmd.showFacsimilePanel);
+  document.getElementById('showFacsimileMenu').addEventListener('click', cmd.toggleFacsimilePanel);
+  document.getElementById('showMeiToolboxMenu').addEventListener('click', cmd.toggleMeiToolbox);
+  document.getElementById('showMeiToolboxButton').addEventListener('click', cmd.toggleMeiToolbox);
   document.getElementById('showPlaybackControls').addEventListener('click', cmd.toggleMidiPlaybackControlBar);
   // re-apply settings filtering when switching settings tabs
   document.querySelectorAll('#settingsPanel .tablink').forEach((t) => t.addEventListener('click', cmd.filterSettings));
@@ -2120,6 +2577,7 @@ function addEventListeners(v, cm) {
   document.getElementById('importPae').addEventListener('click', cmd.openPae);
   document.getElementById('saveMei').addEventListener('click', cmd.downloadMei);
   document.getElementById('saveMeiBasic').addEventListener('click', cmd.downloadMeiBasic);
+  document.getElementById('saveMusicXml').addEventListener('click', downloadMusicXml);
   document.getElementById('saveSvg').addEventListener('click', downloadSvg);
   document.getElementById('saveMidi').addEventListener('click', () => requestMidiFromVrvWorker());
   document.getElementById('printPreview').addEventListener('click', cmd.pageModeOn);
@@ -2128,12 +2586,16 @@ function addEventListeners(v, cm) {
   // edit dialogs
   document.getElementById('undoMenu').addEventListener('click', cmd.undo);
   document.getElementById('redoMenu').addEventListener('click', cmd.redo);
-  document.getElementById('startSearch').addEventListener('click', () => CodeMirror.commands.findPersistent(cm));
-  document.getElementById('findNext').addEventListener('click', () => CodeMirror.commands.findPersistentNext(cm));
-  document.getElementById('findPrevious').addEventListener('click', () => CodeMirror.commands.findPersistentPrev(cm));
-  document.getElementById('replaceMenu').addEventListener('click', () => CodeMirror.commands.replace(cm));
-  document.getElementById('replaceAllMenu').addEventListener('click', () => CodeMirror.commands.replaceAll(cm));
+  document.getElementById('startSearch').addEventListener('click', cmd.doFind);
+  document.getElementById('findNext').addEventListener('click', cmd.doFindNext);
+  document.getElementById('findPrevious').addEventListener('click', cmd.doFindPrev);
+  document.getElementById('replaceMenu').addEventListener('click', cmd.doReplace);
+  document.getElementById('compareWithLastCommit').addEventListener('click', cmd.compareWithLastCommit);
+  document.getElementById('fileChanged').addEventListener('click', (ev) => {
+    if (ev.currentTarget.classList.contains('clickable')) compareView.openCompareView();
+  });
   document.getElementById('indentSelection').addEventListener('click', indentSelection);
+  document.getElementById('reformatEncoding').addEventListener('click', cmd.reformatEncoding);
   document.getElementById('surroundWithTags').addEventListener('click', cmd.encloseSelectionWithTag);
   document.getElementById('surroundWithLastTag').addEventListener('click', cmd.encloseSelectionWithLastTag);
   document.getElementById('jumpToLine').addEventListener('click', () => CodeMirror.commands.jumpToLine(cm));
@@ -2212,11 +2674,14 @@ function addEventListeners(v, cm) {
   document.getElementById('facsimileCloseButton').addEventListener('click', cmd.hideFacsimilePanel);
 
   // Page turning
-  let ss = document.getElementById('sectionSelect');
-  ss.addEventListener('change', () => {
+  document.getElementById('sectionSelect')?.addEventListener('change', () => {
     v.allowCursorActivity = false;
-    setCursorToId(cm, ss.value);
-    v.updatePage(cm, '', ss.value);
+    // clear any previously selected element so the resulting updateHighlight()
+    // call picks up the section just chosen (from the cursor) instead of
+    // re-resolving stale selectedElements and overriding this selection
+    v.selectedElements = [];
+    setCursorToId(cm, sectionSelect.value);
+    v.updatePage(cm, '', sectionSelect.value);
     v.allowCursorActivity = true;
   });
   document.getElementById('firstPageButton').addEventListener('click', cmd.firstPage);
@@ -2230,6 +2695,13 @@ function addEventListeners(v, cm) {
   document.getElementById('engravingFontSelect').addEventListener('change', () => {
     document.getElementById('vrv-font').value = document.getElementById('engravingFontSelect').value;
     v.updateLayout();
+  });
+  // text font selector (PDF mode): goes through the Verovio settings
+  document.getElementById('textFontSelect').addEventListener('change', (ev) => {
+    let setting = document.getElementById('vrv-fontText');
+    if (!setting) return;
+    setting.value = ev.target.value;
+    setting.dispatchEvent(new Event('input', { bubbles: true }));
   });
   // breaks selector
   document.getElementById('breaksSelect').addEventListener('change', (ev) => {
@@ -2284,20 +2756,25 @@ function addEventListeners(v, cm) {
   document.getElementById('increaseDur').addEventListener('click', cmd.increaseDuration);
   document.getElementById('decreaseDur').addEventListener('click', cmd.decreaseDuration);
   document.getElementById('toggleDots').addEventListener('click', cmd.toggleDots);
-  // Manipulate encoding methods
-  document.getElementById('cleanAccid').addEventListener('click', cmd.correctAccid);
-  document.getElementById('meterConformance').addEventListener('click', cmd.checkMeterConformance);
-  document.getElementById('renumberMeasuresTest').addEventListener('click', () => e.renumberMeasures(v, cm, false));
-  document.getElementById('renumberMeasuresExec').addEventListener('click', () => e.renumberMeasures(v, cm, true));
-  // rerender through Verovio
-  document.getElementById('reRenderMeiVerovio').addEventListener('click', cmd.reRenderMei);
-  // document.getElementById('reRenderMeiWithout').addEventListener('click', cmd.reRenderMeiWithout);
-  // add/remove ids
-  document.getElementById('addIds').addEventListener('click', cmd.addIds);
-  document.getElementById('removeIds').addEventListener('click', cmd.removeIds);
-  // ingest facsimile skeleton into currently loaded MEI file
-  document.getElementById('ingestFacsimile').addEventListener('click', cmd.ingestFacsimile);
-  document.getElementById('addFacsimile').addEventListener('click', cmd.addFacsimile);
+  Object.entries(visualOffsetMenuItems).forEach(([id, direction]) =>
+    document.getElementById(id).addEventListener('click', (ev) => {
+      ev.preventDefault();
+      if (e.canShiftVisualOffset(v, direction)) e.shiftVisualOffset(v, cm, direction);
+    })
+  );
+  // grey out the offset items that do nothing for the selected elements, whenever the menu is gone to
+  const manipulateMenu = document.getElementById('Manipulate').closest('.dropdown');
+  ['mouseenter', 'focusin', 'pointerdown'].forEach((type) =>
+    manipulateMenu.addEventListener(type, updateVisualOffsetMenuItems)
+  );
+  // menu items with class 'altKeyOnly' are only shown while the ALT key is pressed
+  // (no menu item uses it at the moment: 'Change ids' moved into the MEI toolbox)
+  const toggleAltKeyOnly = (pressed) => document.body.classList.toggle('altKeyPressed', pressed);
+  window.addEventListener('keydown', (ev) => toggleAltKeyOnly(ev.altKey), true);
+  window.addEventListener('keyup', (ev) => toggleAltKeyOnly(ev.altKey), true);
+  window.addEventListener('mousemove', (ev) => toggleAltKeyOnly(ev.altKey), true);
+  window.addEventListener('blur', () => toggleAltKeyOnly(false));
+
   // add note
   document.getElementById('addNote').addEventListener('click', cmd.addNote);
   document.getElementById('convertNoteToRest').addEventListener('click', cmd.convertNoteToRest);
@@ -2312,6 +2789,8 @@ function addEventListeners(v, cm) {
   document.getElementById('addTempo').addEventListener('click', cmd.addTempo);
   document.getElementById('addDirective').addEventListener('click', cmd.addDirective);
   document.getElementById('addDynamics').addEventListener('click', cmd.addDynamics);
+  document.getElementById('addLyrics').addEventListener('click', cmd.addLyrics);
+  lyricsEntry.addLyricsEntryListeners();
   document.getElementById('addSlur').addEventListener('click', cmd.addSlur);
   document.getElementById('addTie').addEventListener('click', cmd.addTie);
   document.getElementById('addCresHairpin').addEventListener('click', cmd.addCresHairpin);
@@ -2369,6 +2848,15 @@ function addEventListeners(v, cm) {
     tagEncloserNode?.parentElement?.removeChild(tagEncloserNode);
     v.cursorActivity(cm);
   });
+
+  // keep jump-to-linked-element buttons in sync when the user scrolls manually
+  cm.on('scroll', () => v.updateLinkedElementNav(cm));
+
+  // jump to previous/next linked element mark (out-of-view fallback for Up/Down shortcuts)
+  document.getElementById('linkedNavUp').addEventListener('click', () => v.jumpToLinkedMark(cm, -1));
+  document.getElementById('linkedNavDown').addEventListener('click', () => v.jumpToLinkedMark(cm, 1));
+  // Esc deactivating this navigation is handled centrally in cmd.escapeKeyPressed()
+  // via the global body keydown listener below, so it works regardless of focus
 
   // editor reports changes
   cm.on('changes', (cm, changeObj) => {
@@ -2501,6 +2989,7 @@ function addEventListeners(v, cm) {
   // id-based auto-translate) whenever the active language changes.
   document.addEventListener('mf-language-changed', () => {
     v.applySpeedModeUi();
+    v.reportValidation(true); // title of the status icon and report in the MEI toolbox
     // Re-label the first ("No expansion") option of both MIDI expansion
     // dropdowns. The dynamic Options carry no id, so the translator's
     // id-based auto-translate can't reach them. Updating the option text
@@ -2578,13 +3067,48 @@ export function drawRightFooter() {
   rf.innerHTML = versionHtml;
   // also update version string in splash screen
   document.getElementById('splashVersionNumber').innerHTML = versionHtml;
+
   if (tkVersion) {
     let githubUrl = 'https://github.com/rism-digital/verovio/releases/tag/version-' + tkVersion.split('-')[0];
     if (tkVersion.includes('dev')) {
       // current develop version, no release yet...
       githubUrl = 'https://github.com/rism-digital/verovio/tree/develop';
     }
-    rf.innerHTML += `&nbsp;<a href="${githubUrl}" target="_blank" title="${tkUrl}">Verovio ${tkVersion}</a>.`;
+    // hidden <select> offering the same version options as the settings panel;
+    // only its dropdown arrow (::after in CSS) is visible, next to the version link
+    let storage = window.localStorage;
+    let currentVerovioKey =
+      document.getElementById('selectToolkitVersion')?.value ||
+      (storage.hasOwnProperty('mf-selectToolkitVersion') ? storage['mf-selectToolkitVersion'] : defaultVerovioVersion);
+    const optionsHtml = Object.keys(supportedVerovioVersions)
+      .map((key) => {
+        let desc = supportedVerovioVersions[key].description;
+        if (supportedVerovioVersions[key].hasOwnProperty('releaseDate')) {
+          desc += ' (' + supportedVerovioVersions[key].releaseDate + ')';
+        }
+        return `<option value="${key}" title="${desc}"${key === currentVerovioKey ? ' selected' : ''}>${key}</option>`;
+      })
+      .join('');
+    rf.innerHTML +=
+      `&nbsp;<a href="${githubUrl}" target="_blank" title="${tkUrl}">Verovio ${tkVersion}</a>` +
+      `<span class="verovioVersionSelectWrapper" title="${translator.lang.selectToolkitVersion.text}">` +
+      `<select id="rightFooterVerovioVersion">${optionsHtml}</select></span>`;
+
+    // switching the version here mirrors picking it in the mei-friend settings panel
+    document.getElementById('rightFooterVerovioVersion').addEventListener('change', (ev) => {
+      const newVersion = ev.target.value;
+      const settingsSelect = document.getElementById('selectToolkitVersion');
+      if (settingsSelect) {
+        settingsSelect.value = newVersion;
+        settingsSelect.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        vrvWorker.postMessage({
+          cmd: 'loadVerovio',
+          msg: newVersion,
+          url: supportedVerovioVersions[newVersion].url,
+        });
+      }
+    });
   }
 }
 
@@ -2601,6 +3125,24 @@ export function setStandoffAnnotationEnabledStatus() {
 }
 
 // handles any changes in CodeMirror
+/**
+ * Adds xml:ids to the elements listed in the section selector (mdiv, section,
+ * ending, lem, rdg) that have none, so that they can be navigated to. Writes
+ * the ids into the encoding (as a single undo step, marking the file as
+ * changed), which triggers a re-render. Does nothing if all have an xml:id.
+ */
+function addMissingSectionIds() {
+  if (!v.xmlDoc) return;
+  const nodeNames = new Set();
+  v.xmlDoc.querySelectorAll(getSectionSelectSelector(v.xmlDoc)).forEach((el) => {
+    if (!el.hasAttribute('xml:id')) nodeNames.add(el.nodeName);
+  });
+  if (nodeNames.size > 0) {
+    console.log('addMissingSectionIds(): adding xml:ids to ' + Array.from(nodeNames).join(', '));
+    e.manipulateXmlIds(v, cm, 'add', Array.from(nodeNames), false);
+  }
+} // addMissingSectionIds()
+
 export async function handleEditorChanges() {
   v.notationUpdated(cm);
   // fileChanged flag may have been set from storage
@@ -2637,6 +3179,12 @@ export async function handleEditorChanges() {
     setFileChangedState(changeIndicator);
   }
   if (document.getElementById('showAnnotations').checked || document.getElementById('showAnnotationPanel').checked) {
+    // Force xmlDoc to match the current editor content before reading annotations/markup.
+    // Needed because v.xmlDoc is otherwise only refreshed by the debounced notation
+    // re-render (v.notationUpdated() above), which hasn't run yet at this point -- most
+    // noticeably after undo/redo, which (unlike mei-friend's own edit functions) never
+    // calls v.loadXml() itself.
+    v.loadXml(meiXml, true);
     readListItemsFromXML(true); // readAnnots(); from annotation.js
   }
   if (document.getElementById('showMidiPlaybackControlBar').checked) {
@@ -2750,6 +3298,9 @@ function setKeyMap() {
         if (methodName !== undefined) {
           ev.stopPropagation();
           ev.preventDefault();
+          // swallowed rather than passed on, or the browser would open its own
+          // save, print, or open-file dialog (the last navigates the tab away)
+          if (handleLetsEncodeShortcut(methodName)) return;
           console.log('keyMap method ' + methodName + '.', cmd[methodName]);
           cmd[methodName](); // execute the function
         }
@@ -2757,6 +3308,47 @@ function setKeyMap() {
     });
   }
 } // setKeyMap()
+
+/**
+ * Looks up the keyboard shortcut a command is bound to in the keymap, so that the
+ * GUI can show the shortcut where the command is offered without repeating it in
+ * the markup. The modifier class names are the ones the menu bar uses, so that
+ * addModifyerKeys() renders them with the same symbols: 'cmdKey' (CMD on Mac, CTRL
+ * elsewhere), 'ctrlKey' (CTRL on all platforms), 'shiftKey', 'altKey'. Whether a
+ * modifier is cmdKey or ctrlKey is decided by the Mac binding, where the two are
+ * distinct; the key itself is taken from the binding of the current platform.
+ * @param {string} commandName name of a method of `cmd`, e.g. 'addIds'
+ * @returns {{classes: string[], key: string} | null} null if not bound
+ */
+export function shortcutForCommand(commandName) {
+  const platformToken = platform.startsWith('mac') ? 'darwin' : platform.startsWith('win') ? 'win32' : 'linux';
+  // the sections of the keymap that apply here: those without a platform, and those of this platform
+  const applies = (selectors, token) =>
+    !selectors.includes('platform-') || selectors.includes('platform-' + token + '-');
+  const findBinding = (token) => {
+    for (const [selectors, bindings] of Object.entries(keymap)) {
+      if (!applies(selectors, token)) continue;
+      for (const [keyPress, method] of Object.entries(bindings)) {
+        if (method === commandName) return keyPress;
+      }
+    }
+    return null;
+  };
+
+  const here = findBinding(platformToken);
+  if (!here) return null;
+  const onMac = findBinding('darwin') || here;
+  const parts = here.split('-');
+  const key = parts.pop();
+  const macModifiers = onMac.split('-').slice(0, -1);
+  const classes = parts.map((modifier) => {
+    if (modifier === 'shift') return 'shiftKey';
+    if (modifier === 'alt') return 'altKey';
+    // cmd/ctrl: CMD on the Mac means the cmdKey of the menu bar, CTRL there means ctrlKey
+    return macModifiers.includes('cmd') ? 'cmdKey' : 'ctrlKey';
+  });
+  return { classes, key: key.length === 1 ? key.toUpperCase() : key };
+} // shortcutForCommand()
 
 // returns true, if event is a CMD (Mac) or a CTRL (Windows, Linux) event
 export function isCtrlOrCmd(ev) {

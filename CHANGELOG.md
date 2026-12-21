@@ -1,6 +1,118 @@
 # mei-friend-online CHANGELOG.md
 
-### 1.4.2 Improved security for GitHub login 
+### 1.8.2 patch: Bug fixes and improvements
+* New `Save as MusicXML` item in the File menu, using Verovio's first implementation of a MusicXML export; elements it does not support yet are reported; requires Verovio 6.5.0 or later
+* New keyboard shortcut: Press Ctrl-Enter (Cmd-Enter on Mac) while in lyrics panel to 'Apply' changes
+* Text font selector in the notation control bar during PDF preview, next to the notation font selector; requires Verovio 6.5.0 or later
+* PDF preview scales the notation to show the full page and returns to the previous scale when closed
+* MANIPULATE menu offers the horizontal and vertical offset of elements (`Alt` and the arrow keys); the items are greyed out for selected elements that take no such offset
+
+### 1.8.1 environments for documentation pages
+* User documentation at mei-friend.github.io now mirrors the same environment states as mei-friend: develop for the latest changes, staging for the first beta releases, testing for special new testing releases, and production for the stable releases. The are available at https://mei-friend.github.io/develop/, https://mei-friend.github.io/staging/, and https://mei-friend.github.io/testing/; the main documentation page at https://mei-friend.github.io/ always redirects to the production version.
+* New `What's new in mei-friend` item in the Help menu, opening a page of the documentation with the highlights of recent versions; it replaces the changelog item (the page links to the changelog).
+
+### 1.8.0 Lyrics editing
+* Lyrics can be typed directly into the notation (INSERT menu or `Cmd/Ctrl-L`, or a double-click on a syllable), with the keys known from MuseScore: space for the next note, `-` for a hyphen, `_` for an extender line, up/down for other verses
+* Syllables can be pushed to the next note or pulled to the previous one, with `Alt` and the arrow keys or by dragging the tabs beside the syllable
+* New **Lyrics** tab in the MEI toolbox: shows a verse of a staff as plain text, follows changes in the encoding, and writes the edited text back to the notes
+* New `Split into syllables` button in the Lyrics tab: puts hyphens between the syllables of English, French, German, Italian, and Latin text, and can detect the language
+* `Cmd/Ctrl-L` now starts lyrics entry, replacing the `Generate mei-friend URL` function previously associated with this shortcut. The previous function is still available through the File menu.
+
+### 1.7.4 patch: expansion tab in toolbox
+* New **Expand** tab in the MEI toolbox: writes repeats out as an `<expansion>` element lists them (or as Verovio generates one for plain repeats), in the notation only or, after a warning, in the encoding too; requires Verovio 6.0.0 or later
+* Expanding the encoding tidies it on request: verses are distributed over the repeats (mismatches are reported), repeat barlines, endings and D.C./D.S. directives are removed, and slurs and ties between parts are adjusted
+
+### 1.7.3 patch: text font choice in Verovio settings
+* New `Text font` choice in the Verovio settings (Tinos, Edwin, Arimo, Libertinus Serif, Petaluma Script; all under the SIL Open Font License) for headers, lyrics and other text, also in PDF and SVG export; requires Verovio 6.5.0 or later
+
+### 1.7.2 patch: encoding diff view
+* New diff view for encodings opened from GitHub: shows the differences to the last commit side by side, with the current encoding editable and single changes revertible (CODE menu, `*` in the file status display, or `Show changes` in the GitHub menu)
+* Diff view omits whitespace-only changes by default, with a toggle to show them (remembered across sessions)
+* Accid.ges checker reports notes with multiple `@accid` or multiple `@accid.ges`, as attributes of the note and of `accid` child elements in any combination
+
+### 1.7.1 patch: Search and replace panel, bug fixes and improvements
+* New search and replace panel with options for case sensitivity, whole word matching, and regex search; supports replacing in the entire encoding or only in the editor selection
+* All validation messages updated upon language change
+* Validation tab now default tab when opening the MEI toolbox
+* MEI toolbox tabs that do not fit into the width of the toolbox now move into an overflow menu instead of wrapping into further rows; the active tab always stays visible
+* Common MEI schemas are now recognized by their exact, case-sensitive file name (`mei-CMN.rng`, but not `mei-cmn.rng`)
+* Musical terminology updated in several language packs by cross-checking with Wikipedia.org 
+
+### 1.7.0 Improved schema validation and schematron support
+* Schema validation now uses [salve](https://github.com/salve-iterum/salve) by default: one message per error, naming the element and attribute concerned, and no pauses on Safari. The new `Schema validator` setting (editor settings) switches back to libxml2.
+* Support for schematron validation with a new `Schematron validation` setting (editor settings): validates also against the Schematron rules embedded in the schema, with SaxonJS and SchXslt2, and adds the messages to the validation report.
+* Validation moves into the MEI toolbox as a new **Validate** tab: the report, stating result, time and duration of schema and Schematron validation separately, and the validation options (auto validation, schema validation, schema validator, Schematron validation), mirrored from the editor settings. The validation status icon opens the tab; the floating report and its `Auto show validation report` setting are gone.
+* Schematron validation is on by default for the MEI 4.0.1, 5.0, and 5.1 schemata, whose rules come compiled.
+* The validation report stays shown or hidden as it was when the encoding is validated again or the schema validator is changed.
+* Language files consolidated: Missing language key entries added and superfluous removed
+
+### 1.6.4 patch: Speed mode with mdiv support
+* Speed mode now supports `mdiv` elements, with the section selector showing the `@label`, `@n` or `@source` of each mdiv, section, ending, lem and rdg element instead of only the `xml:id`.
+* Several existing bugs (including scoreDef, keySig and meterSig) in speed mode fixed, and the speed mode codebase refactored to be more maintainable.
+* New option to restart renumbering measures at each mdiv (in MEI toolbox).
+* Fixed the editor being drawn only partially (rest of the panel white) when the MEI toolbox was moved between the sides of the encoding panel for the first time.
+* The transposition moves from the settings panel into the MEI toolbox as a new **Transpose** tab. The `Enable transposition` checkbox is replaced by a `Reset` button beside `Transpose`, which removes a transposition again; the key, interval and pitch direction settings (and their stored values) are unchanged.
+* New `Add transposition directive` option in the Transpose tab: states the resulting and the original key in the `pgHead` of the first `scoreDef` (`Transposed to F major` / `Original: G major`), as a `rend` marked `@type="transposition"`. It is placed on a free side of the page head, renewed on each run, and removed with the option or by `Reset`.
+* All panels in VIEW menu now toggle open and closed.
+
+### 1.6.3 patch: MEI toolbox
+* The checker panel becomes the **MEI toolbox**, with three further tabs beside `Check`, `Convert` and `Renumber`:
+  * **Ids**: add, change or remove `xml:id`s (restricted to the editor selection when text is selected), with the `xml:id` style of the settings panel mirrored in the tab. The result line reports what happened (added, changed, removed, kept, references updated); removing lists the `xml:id`s kept because they are pointed to from within the encoding, each clickable to jump to it.
+  * **Facsimile**: `Ingest facsimile…` from another file, or `Add missing surfaces`, which adds only what is missing: a `facsimile` when there is none, a `surface` with a placeholder `graphic` for every page that has none yet, and `pb@facs` pointing to it. A page is matched to an existing surface through `pb@facs`, else through `surface@n`, else by position, so an encoding whose facsimile is already there is linked up rather than given a second set of surfaces; surfaces that are there are left untouched. 
+  * **Reformat**: write the encoding anew, either `Via Verovio` or `Via XML parser`, the latter being the same action as `Code` → `Reformat via XML parser` (and stating its `Shift-Cmd-X` / `Shift-Ctrl-X` shortcut on the button). Each method is a block of its own with its own button, so it is visible which options belong to which: the attribute order applies to the XML parser, while Verovio writes the encoding from its own representation and is not influenced by it.
+* New **attribute order** setting in the Reformat tab: a select with `as encoded`, `alphabetically`, `xml:id first, then alphabetically` (the previous behaviour, still the default) and `custom…`. A custom order is written as a pattern of attribute names, e.g. `xml:id n label *`: a name ending in `*` matches all attributes with that prefix (`clef.*`), a single `*` stands for all attributes not named, in alphabetical order (without it, they keep their order at the end), and namespace declarations always come first. An example element below the field shows the resulting order while typing. The order applies to every function that writes elements back (id manipulation, attribute conversion, reformat).
+* The Manipulate menu is reduced to manipulations of the notation; all checks and encoding-wide operations (`@accid.ges`, `@metcon`, linked elements, renumber measures, convert attributes, add/remove/change ids, reformat, facsimile) now live in the MEI toolbox. Their keyboard shortcuts are unchanged and open the toolbox at the tab that performs them.
+* The MEI toolbox opens and closes like the facsimile panel: through `View → MEI toolbox`, a new icon in the top right corner, or `Show MEI toolbox` in the settings panel. Its position relative to the editor can be set to left, right, top or bottom (`View → MEI toolbox left/…`, or in the settings panel).
+* Fixed undo and redo stepping back two edits at once.
+* Results in the MEI toolbox are cleared as soon as the options they were produced with are touched, so that what is shown always belongs to the options beside it.
+* Linking element highlighting bug fixed that prevented up/down arrows bindings to work in the editor.
+* Facsimile source image loading bug with Safari fixed.
+* Validation now works also under Safari WebKit. 
+
+### 1.6.2 patch: Code checker optimizations and new functionality
+* Substantial speed improvements for accid.ges, metcon, and linking checker functions
+* New `Convert attributes to elements` functionality to convert attributes that can also be expressed as elements into these element: `note@accid`/`@accid.ges` → `accid`; `note|chord@artic`/`@artic.ges` → `artic` (one per value); `note|chord@syl` → `verse/syl`; `@fermata` → `fermata`; `note|chord@tie` → `tie`, `note|chord@slur` → `slur`, `note@gliss` → `gliss` (each with `@startid`/`@endid`, pairing start and end notes by staff, layer and pitch); `staffDef@clef.*` → `clef`; `staffDef|scoreDef@key.*`/`@keysig` → `keySig`; `@meter.*` → `meterSig`; `staffDef@mensur.*` → `mensur`; `staffGrp@symbol` → `grpSym`; and, for MEI < 5, `staffDef|staffGrp@label` → `label`. Reported items are listed in the checker panel (see above), where clicking an entry jumps to the new element in the editor.
+* New `Elements → attributes` conversion (reverse of `Attributes → elements`, same attribute groups): converts `accid`, `artic`, `verse/syl`, `fermata`, `tie`, `slur`, `gliss`, `clef`, `keySig`, `meterSig`, `mensur`, `grpSym` and (MEI < 5) `label` elements into attributes (with MEI 4 or MEI 5 attribute names, depending on `@meiversion`), but only where no information is lost: elements with attributes or content the attribute cannot express (e.g., `accid@func`, `artic@place`, `syl@wordpos`/`@con`, `tie@curvedir`, `fermata@shape`, `gliss` text), elements whose xml:id is referenced elsewhere, control events without `@startid`/`@endid` (e.g., only `@tstamp`), and elements within editorial markup are kept and listed with the reason. Ties are only converted when `@tie="i"`/`"t"` can be matched again (as by Verovio): ties between notes of different pitch (invalid, but drawn by Verovio), across staves, or spanning more than one barline remain `tie` elements. Slurs receive numbers (`i1`/`t1` …) so that overlapping slurs differ. A fermata without `@place` becomes `@fermata="above"`; `fermata@form="norm"` (the default) is dropped, other forms are kept. Empty `artic` elements are kept and reported. Attributes → elements leaves `@accid`/`@artic` unconverted (with a warning) when the note already contains such an element within editorial markup (e.g., `<supplied><accid/></supplied>`), instead of adding a second element. Both directions were checked on four Signature-Sound-Vienna scores (Donauwalzer, also with `app` variants; Kaiser-Walzer; Fledermaus overture, ~5 MB each): under 130 ms each, all results schema-valid, and both ways to all-attributes give identical results.
+* Both conversions can be restricted to the editor selection: with text selected, only elements whose start tag lies in the selection are converted (ties, slurs and glissandi when their start or end note is selected). The Convert tab shows the scope (entire encoding or selected lines), run titles add "selection".
+* `Elements → attributes` asks for confirmation when converted elements have xml:ids, since links from outside the file (other files, annotations stored elsewhere, facsimile tools, URLs) to these xml:ids break (as for `Change ids`); references within the file are respected anyway.
+* New `Reformat via XML parser` in the Code menu (`Shift-Cmd-X` / `Shift-Ctrl-X`): reformats the entire encoding through the XML parser, removes redundant namespace declarations, sorts the attributes of all elements (namespace declarations, `xml:id`, then alphabetically), normalizes the XML serialization (double quotes, empty elements as self-closing tags, character references as characters) and indents all lines, as one undoable step; line breaks are kept. `Shift-Alt-F` still only re-indents (the selection). Takes about half a second for a 70,000-line score.
+* Functions writing the whole encoding back into the editor (add/remove/change ids, attribute conversions, reformat) keep the XML declaration, processing instructions (e.g., `xml-model`) and comments before the root element on lines of their own, instead of joining them into one line.
+* Fixed attribute sorting when elements are written back into the editor: for elements without `xml:id`, the last attribute was moved to the front; namespaced attributes (e.g., `xlink:href`) keep their namespace.
+* Fixed five keyboard shortcuts on Windows/Linux that never fired (`Alt-Shift-H` decrescendo hairpin, `Alt-Shift-T` tempo, `Alt-Shift-P` pedal up, `Alt-Shift-M` upper mordent, `Alt-Shift-R` lower turn), because the keymap listed their modifiers in a different order than the key handler; a new e2e test checks the modifier order of all shortcuts.
+* New e2e tests for both conversion directions and the Convert tab (`e2e/attributeConversion.spec.ts`, 30 tests; `e2e/reformat.spec.ts`, 4 tests) with three schema-valid test encodings in `e2e/fixtures/` (MEI 5.1 attributes, MEI 5.1 elements with cases modelled on trompamusic-encodings and Signature-Sound-Vienna encodings, MEI 4.0.1 attribute names): counts, element order, merges, ties across layers/chords/medial values, slurs, kept cases with their warnings.
+
+### 1.6.1 patch: Verovio font registration
+* Prepare for Verovio's runtime font registration ([rism-digital/verovio#4404](https://github.com/rism-digital/verovio/pull/4404)): with toolkits that bundle only Leipzig and Bravura, selecting Gootville, Leland or Petaluma registers it from mei-friend's own copies (`static/fonts`, with SMuFL metadata) instead of silently rendering Leipzig. PDF export uses the same copies, which also fixes it for Gootville and Leland, whose previous download URLs had gone dead
+* Add Verovio toolkit version 6.4.1 to select menu, with release date 3 November 2026
+* Accid.ges checker now checks for empty @sig in keySig elements and all combinations of @keysig and @accid.ges in an element
+* `Add ids` and `remove ids` functions optimized; new `change ids` functionality added, hidden in the manipulate menu behind `ALT` key and an additional warning prompt.
+* Section selector (navigation bar) now shows `@label`, `@n` (as "ending 2") or `@source` (lem/rdg) of mdiv, section, ending, lem, and rdg elements instead of only the `xml:id`.
+* `Ingest facsimile` operation sped up substantially with a progress prompt including a Stop button and final summary with any problems (new warnings for elements without xml:id or not found in editor)
+* Facsimile bounding box numbers have same size regardless of image resolution
+
+### 1.6.0 Let's Encode! integration (develop)
+* Splash text updated to acknowledge Let's Encode! funding (for all users) and to provide LE-specific context when arriving from Let's Encode (see below). New letsEncodeSplashDate allows updating LE-only splash content in future
+* New "Let's Encode!" mode, entered with the `le_campaignname` and `le_taskid` URL parameters alongside `file`: logs the volunteer in to the handed-over repository, branch, and file through the GitHub integration so their work can be committed, turns the git menu into a "Task Management" menu, and returns them to the campaign they came from (`le_base` if given, else the referrer, else `lets-encode.mdw.ac.at`) with the outcome (`mf_status`, and `mf_msg` on failure). Failed commits are retried automatically, then leave the choice between another attempt and returning without committing.
+* In Let's Encode mode, a session is scoped to its browser tab (`sessionStorage`) instead of sharing local storage with ordinary use, so working on a task doesn't overwrite the encoding, file location, or GitHub binding in regular mei-friend sessions. First step towards [#79](https://github.com/mei-friend/mei-friend/issues/79). The task parameters are restored to the address bar after the GitHub login strips them, so reloading stays in task; loading mei-friend without the params restores regular mode incl. previous session (localstorage)
+* "Save" feature commits the work without completing task (handing over to LE platform); autosave commits every N minutes if changes exist, configurable in new "Let's Encode!" settings section (mei-friend tab, only shows in LE mode)
+* When the task repo's lock table records an `expires` for the task, the time remaining to complete it is shown after the account name, with the expiry moment on hover. 
+* In LE mode, GitHub menu replaced by a "Task Management" menu offering "Save," "Complete task," "Abandon task." The status line carries the campaign, task and GitHub account in place of the file name, location and changed marker, none of which mean anything when there is one file that is committed by completing the task. Completing and saving each write pre-fab, version-stamped commit messages. Completing and abandoning both confirm first, so misclicks don't lose work; abandoning also signs out of GitHub IFF mei-friend was logged in through this task
+* Fix raw GitHub URL parsing to require a separator after the branch name, so a branch whose name prefixes another (e.g. `encode-task-1` and `encode-task-10`) is no longer mistaken for it
+
+### 1.5.0 patch 
+* Show linked elements in the editor (as additional selection) and the notation panel (through rounded recangles) when selecting an element with @startid/@endid/@plist or att.linking attributes (@copyof/@corresp/@follows/@next/@precedes/@prev/@sameas/@synch). When cursor of editor is on a linking attribute, the linked element(s) are highlighted in the highlight color, while all other linked elements remain highlighted in the linked color. Arrow buttons are shown to navigate between the linking and the linked elements (also with up/down arrow keys). Press ESC to stop this functionality; to completely disable it, go to the   settings panel (enabled by default).
+* New linking elements checker added to manipulate menu bar item that checks whether linking elements (@startid/@endid/@plist and att.linking) point to existing elements in the encoding. It also warns for multiple blanks as separators in plists. 
+* Provide speedy access to Verovio version selection with new select menu at right footer next to Verovio version number.
+* Insert `encodingDesc` (including `applicationInfo`) and if absent `fileDesc` in correct element order of `meiHead`; fixing [#198](https://github.com/mei-friend/mei-friend/issues/198) thx @fernandoherreradelasheras. 
+* mei-friend insert and manipulate actions (including annotations and markup) stored as one undoable action in the CodeMirror editor history (fixes [#179](https://github.com/mei-friend/mei-friend/issues/179)).
+* Support for `mdiv`s in section select menu, current position in score is reflected in selected option of section select menu.
+* Speed mode support for multiple mdivs, including pages that mix content from more than one mdiv, and time-spanning elements crossing a page boundary in any mdiv (not just the first one).
+* Speed mode keeps pages that start inside an `<ending>` containing a system or page break separate from the preceding page.
+* Speed mode shows `<staffGrp><label>` (such as movement titles) on the page that opens an `mdiv`, as normal mode does; previously the label was drawn on the invisible context page speed mode puts in front of the requested page.
+* Full speed mode support of `@keysig` attribute starting with MEI 5.0 (as opposed to `@key.sig` used up to MEI 4.0.1)
+* Add Verovio version 6.3.0 to toolkit list
+
+### 1.4.2 Improved security for GitHub login (released on 9 July 2026)
 * Your GitHub access token (the key which allows access to your repositories) was previously kept in your browser, and is now kept securely on the mei-friend server instead; logging out now fully invalidates it. The previous approach could in principle have been exploited (e.g. by malicious browser extensions), but we have no indication that this ever happened. On your next login, GitHub will ask you to re-authorize mei-friend once — this automatically invalidates all previously issued access keys.
 * Harden GitHub authentication: revoke the OAuth token with GitHub on logout, require an authenticated session to use the CORS proxy (preventing open-relay abuse), and remove the wildcard CORS header
 * Keep the GitHub OAuth token server-side only: authenticated GitHub API and git requests are routed through the server proxy, which attaches credentials from the (now server-side, Flask-Session) session; the token is no longer embedded in the page, stored in localStorage (existing stored tokens are scrubbed on load), or otherwise exposed to the browser

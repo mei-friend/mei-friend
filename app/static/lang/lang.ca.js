@@ -4,7 +4,7 @@
 
 import * as att from '../lib/attribute-classes.js';
 import { heart } from '../css/icons.js';
-import { getChangelogUrl } from '../lib/utils.js';
+import { getChangelogUrl, getDocsUrl } from '../lib/utils.js';
 
 export const lang = {
   // Pantalla d'inici
@@ -21,9 +21,9 @@ export const lang = {
   splashBody: {
     html: `
       <p>
-        mei-friend és un editor per a les <a href="https://music-encoding.org">codificacions musicals</a>, allotjat a
+        mei-friend és un editor per a les <a href="https://music-encoding.org" target="_blank">codificacions musicals</a>, allotjat a
         <a href="https://mdw.ac.at" target="_blank">la Universitat de Música i Arts Escèniques de Viena</a>. 
-        Consulta la nostra <a href="https://mei-friend.github.io" target="_blank">documentació extensa</a> per a
+        Consulta la nostra <a href="${getDocsUrl()}" target="_blank">documentació extensa</a> per a
         més informació.
       </p>
       <p>
@@ -67,7 +67,7 @@ export const lang = {
         Wiener Klangstil de la Universitat de Música i Arts Escèniques de Viena i està llicenciat sota la
         <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank"
           >Llicència Pública General Affero de GNU versió 3.0 (GNU AGPLv3)</a
-        >. Consulta la nostra <a href="https://mei-friend.github.io/about/" target="_blank">pàgina d'agraïments</a> per a
+        >. Consulta la nostra <a href="${getDocsUrl('about/')}" target="_blank">pàgina d'agraïments</a> per a
         obtenir més informació sobre les persones que hi han col·labort i els components de codi obert reutilitzats en el nostre projecte.
         Agraim als nostres companys i companyes per la seva contribució i orientació.
       </p>
@@ -76,8 +76,8 @@ export const lang = {
         <a href="https://fwf.ac.at" target="_blank">Austrian Science Fund (FWF)</a> en els projectes
         <a href="https://iwk.mdw.ac.at/signature-sound-vienna/" target="_blank"
           >P 34664-G (Signature Sound Vienna)</a
-        >
-        i <a href="https://e-laute.info">I 6019 (E-LAUTE)</a>.
+        >,
+        <a href="https://e-laute.info" target="_blank">I 6019 (E-LAUTE)</a> i <a href="https://lets-encode.mdw.ac.at" target="_blank">PAT 2277625 (Let's\u00a0Encode!)</a>.
       </p>
     `,
   },
@@ -123,6 +123,8 @@ export const lang = {
   importPae: { text: 'Importa PAE, ABC' },
   saveMeiText: { text: 'Desa MEI' },
   saveMeiBasicText: { text: 'Desa com a MEI Basic' },
+  saveMusicXml: { text: 'Desa com a MusicXML' },
+  musicXmlExportFailed: { text: "L'exportació a MusicXML ha fallat" },
   saveSvg: { text: 'Desa SVG' },
   saveMidi: { text: 'Desa MIDI' },
   printPreviewText: { text: 'Visualitza PDF' },
@@ -136,8 +138,50 @@ export const lang = {
   findNextText: { text: 'Cerca següent' },
   findPreviousText: { text: 'Cerca anterior' },
   replaceMenuText: { text: 'Reemplaça' },
-  replaceAllMenuText: { text: 'Reemplaça-ho tot' },
+
+  // search panel of the editor
+  searchPanelFind: { text: 'Cerca' },
+  searchPanelReplace: { text: 'Reemplaça' },
+  searchPanelMatchCase: { text: 'Distingeix majúscules i minúscules' },
+  searchPanelWholeWord: { text: 'Només paraules senceres' },
+  searchPanelRegex: { text: 'Utilitza una expressió regular' },
+  searchPanelPrevious: { text: 'Resultat anterior (Maj+Retorn)' },
+  searchPanelNext: { text: 'Resultat següent (Retorn)' },
+  searchPanelClose: { text: 'Tanca (Esc)' },
+  searchPanelToggleReplace: { text: 'Mostra o amaga el reemplaçament' },
+  searchPanelReplaceOne: { text: 'Reemplaça' },
+  searchPanelReplaceAll: { text: 'Reemplaça-ho tot' },
+  searchPanelNoResults: { text: 'Cap resultat' },
+  searchPanelOf: { text: 'de' },
+  searchPanelInvalidRegex: { text: 'Expressió no vàlida' },
+
+  // compare view of the editor (differences to the last commit)
+  compareWithLastCommitText: { text: 'Compara amb l’últim commit' },
+  githubCompareButton: { value: 'Mostra els canvis' },
+  compareViewLastCommit: { text: 'Últim commit' },
+  compareViewCurrent: { text: 'Codificació actual' },
+  compareViewChanges: { text: 'Canvis' },
+  compareViewNoChanges: { text: 'Cap canvi' },
+  compareViewPrevious: { text: 'Canvi anterior' },
+  compareViewNext: { text: 'Canvi següent' },
+  compareViewIgnoreWhitespace: { text: 'Ignora els canvis d’espais i tabulacions (p. ex., el sagnat)' },
+  compareViewMaximize: { text: 'Maximitza o restaura la vista de comparació' },
+  compareViewClose: { text: 'Tanca (Escape)' },
+  compareViewRevert: { text: 'Reverteix aquest canvi a l’últim commit' },
+  compareViewCollapsed: { text: 'Text idèntic plegat. Feu clic per desplegar-lo.' },
+  compareViewNotAvailable: { text: 'Aquest fitxer no té cap versió a l’últim commit amb què comparar.' },
+  compareViewShowChanges: { text: 'Mostra els canvis des de l’últim commit' },
+  compareViewUnchanged: { text: 'No disponible: la codificació no té canvis des de l’últim commit.' },
+  compareViewNotFromGithub: { text: 'No disponible: només per a codificacions obertes des de GitHub.' },
+
   indentSelectionText: { text: 'Indentar selecció' },
+  reformatEncodingText: {
+    text: 'Reformata amb l\'analitzador XML',
+    description:
+      'Reformata tota la codificació amb l\'analitzador XML: atributs ordenats (primer xml:id, després alfabèticament), serialització XML normalitzada (p. ex. cometes dobles, elements buits com a etiquetes autotancades, referències de caràcter com a caràcters), totes les línies sagnades.',
+  },
+  reformatEncodingDone: { text: 'Codificació reformatada amb l\'analitzador XML ({lines} línies).' },
+  reformatEncodingParseError: { text: 'No es pot reformatar: la codificació no és XML ben format.' },
   surroundWithTagsText: { text: 'Envoltar amb tags' },
   surroundWithLastTagText: { text: 'Envoltar amb ' },
   jumpToLineText: { text: 'Salta a la línia' },
@@ -154,10 +198,15 @@ export const lang = {
   showAnnotationMenuText: { text: "Panell d'anotacions" },
   showFacsimileMenuText: { text: 'Panell de facsímil' },
   showPlaybackControlsText: { text: 'Controls de reproducció' },
+  showMeiToolboxMenuText: { text: 'Caixa d’eines MEI' },
   facsimileTop: { text: 'Facsímil a dalt' },
   facsimileBottom: { text: 'Facsímil a baix' },
   facsimileLeft: { text: "Facsímil a l'esquerra" },
   facsimileRight: { text: 'Facsímil a la dreta' },
+  meiToolboxTop: { text: 'Caixa d’eines MEI a dalt' },
+  meiToolboxBottom: { text: 'Caixa d’eines MEI a baix' },
+  meiToolboxLeft: { text: 'Caixa d’eines MEI a l’esquerra' },
+  meiToolboxRight: { text: 'Caixa d’eines MEI a la dreta' },
 
   // MANIPULATE MENU ITEM / MANIPULACIÓ DELS ELEMENTS DEL MENÚ
   manipulateMenuTitle: { text: 'Manipula' },
@@ -165,10 +214,10 @@ export const lang = {
   betweenPlacementText: { text: 'Posició entre' },
   addVerticalGroupText: { text: 'Afegeix grup vertical' },
   deleteText: { text: 'Esborra element' },
-  pitchChromUpText: { text: 'Tonalitat cromàtica més alta' },
-  pitchChromDownText: { text: 'Tonalitat cromàtica més baixa' },
-  pitchUpDiatText: { text: 'Tonalitat diatònica més alta' },
-  pitchDownDiatText: { text: 'Tonalitat diatònica més baixa' },
+  pitchChromUpText: { text: 'Puja cromàticament' },
+  pitchChromDownText: { text: 'Baixa cromàticament' },
+  pitchUpDiatText: { text: 'Puja diatònicament' },
+  pitchDownDiatText: { text: 'Baixa diatònicament' },
   pitchOctaveUpText: { text: 'Augmenta 1 octava' },
   pitchOctaveDownText: { text: 'Disminueix 1 octava' },
   staffUpText: { text: 'Element 1 pauta amunt' },
@@ -176,15 +225,354 @@ export const lang = {
   increaseDurText: { text: 'Augmenta durada' },
   decreaseDurText: { text: 'Disminueix durada' },
   toggleDotsText: { text: 'Afegeix un punt' },
+  increaseHorizontalOffsetText: { text: 'Augmenta el desplaçament horitzontal' },
+  decreaseHorizontalOffsetText: { text: 'Redueix el desplaçament horitzontal' },
+  increaseVerticalOffsetText: { text: 'Augmenta el desplaçament vertical' },
+  decreaseVerticalOffsetText: { text: 'Redueix el desplaçament vertical' },
   cleanAccidText: { text: 'Verificar @accid.ges' },
   meterConformanceText: { text: 'Verificar @metcon' },
+  checkLinkedElementsText: { text: 'Verifica els elements enllaçats' },
   renumberMeasuresTestText: { text: 'Reenumera compassos (prova)' },
   renumberMeasuresExecText: { text: 'Reenumera compassos (execució)' },
+  convertAttributesToElementsText: {
+    text: 'Converteix atributs en elements',
+    description:
+      'Converteix els atributs que també es poden expressar com a elements en aquests elements, p. ex. @accid, @artic, @syl, @fermata, @tie, @slur, @gliss en notes i acords, o els atributs de clau, armadura i compàs a staffDef i scoreDef.',
+  },
+  convertAttributesToElementsSummary: { text: 'Atributs convertits en {list}.' },
+  convertAttributesToElementsNone: { text: 'No s\'han trobat atributs que es puguin convertir en elements.' },
+  convertAttributesToElementsProblems: { text: '{count} atributs no s\'han pogut convertir.' },
+  // CHECKER PANEL
+  meiToolboxTabCheck: {
+    text: 'Comprova',
+    description:
+      'Comprova a la codificació les alteracions sonores (@accid.ges), les durades dels compassos (@metcon) i els enllaços entre elements (@startid, @endid, @plist, …). Llista cada problema trobat, amb una correcció quan és possible.',
+  },
+  meiToolboxTabConvert: {
+    text: 'Converteix',
+    description:
+      'Converteix els atributs seleccionats en elements equivalents (com @accid en <accid>), o els elements de nou en atributs quan no es perd cap informació.',
+  },
+  meiToolboxTabRenumber: {
+    text: 'Renumera',
+    description:
+      'Renumera els compassos (@n) de manera consecutiva, amb sufixos configurables per als compassos que en continuen un d’anterior i per als compassos de les caselles de repetició.',
+  },
+  meiToolboxCheckButton: { text: 'Comprova' },
+  meiToolboxTestButton: { text: 'Prova', description: 'Llista què es canviaria, sense canviar la codificació' },
+  meiToolboxRenumberButton: { text: 'Renumera' },
+  meiToolboxAttrToElButton: { text: 'Atributs → elements' },
+  meiToolboxElToAttrButton: { text: 'Elements → atributs', description: 'Converteix elements en atributs quan no es perd cap informació; els altres elements es conserven i es llisten.' },
+  meiToolboxAll: { text: 'tots' },
+  meiToolboxNone: { text: 'cap' },
+  meiToolboxFilter: { text: 'Filtra els resultats' },
+  meiToolboxRunAgain: { text: 'Torna a executar' },
+  meiToolboxHideOptions: { text: 'Amaga les opcions' },
+  meiToolboxOutdated: { text: '(la codificació ha canviat des d\'aleshores, els resultats poden estar desactualitzats)' },
+  meiToolboxNoResults: { text: 'Encara no hi ha resultats. Trieu les opcions i executeu.' },
+  meiToolboxGroupsSelected: { text: '{n} de {total} grups d\'atributs' },
+  meiToolboxCheckAccidGes: { text: 'Alteracions (@accid.ges)' },
+  meiToolboxCheckMetcon: { text: 'Durades dels compassos (@metcon)' },
+  meiToolboxCheckLinked: { text: 'Elements enllaçats (@startid, @endid, @plist, …)' },
+  meiToolboxClose: { text: 'Tanca la caixa d’eines MEI' },
+  meiToolboxMoreTabs: { text: 'Més pestanyes' },
+  meiToolboxTabValidate: {
+    text: 'Valida',
+    description:
+      "Valida la codificació en dos passos: amb el seu esquema (RelaxNG), que defineix els elements i atributs permesos, i amb les regles Schematron incloses a l'esquema, que estableixen condicions addicionals (per exemple, que una lligadura d'expressió necessita un final). Els missatges es marquen a l'editor; feu clic en un missatge per anar a la seva línia. La icona d'estat de validació a la cantonada de l'editor mostra el resultat i obre aquesta pestanya.",
+  },
+  meiToolboxValidateButton: {
+    text: 'Valida',
+    description:
+      'Valida la codificació ara, segons les opcions de sota. No cal mentre la validació automàtica està activada.',
+  },
+  meiToolboxValidateLine: { text: 'Línia' },
+  meiToolboxValidateNothing: { text: 'Validació desactivada' },
+  meiToolboxValidateAutomatic: { text: 'automàtica' },
+  meiToolboxValidateOnDemand: { text: 'a petició' },
+  meiToolboxTabIds: {
+    text: 'Ids',
+    description:
+      'Afegeix xml:ids als elements que no en tenen, en dona un de nou a cada element o els elimina, excepte els que són referenciats. Les referències dins la codificació s’actualitzen.',
+  },
+  meiToolboxTabFacsimile: {
+    text: 'Facsímil',
+    description:
+      'Enllaça la codificació amb imatges de pàgina: importa un facsímil d’un altre fitxer o afegeix les surfaces que falten, una per salt de pàgina.',
+  },
+  meiToolboxTabReformat: {
+    text: 'Reformata',
+    description:
+      'Torna a escriure tota la codificació, mitjançant Verovio o l’analitzador XML, i estableix l’ordre d’atributs que mei-friend fa servir en reescriure elements.',
+  },
+  meiToolboxTabTranspose: {
+    text: 'Transposa',
+    description:
+      'Transposa la notació a una altra tonalitat o per un interval. Només es transposa la notació; la codificació queda tal com és.',
+  },
+  meiToolboxIdsAdd: { text: 'Afegeix xml:id (als elements que no en tenen)' },
+  meiToolboxIdsChange: {
+    text: 'Canvia els xml:id (un de nou per a cada element)',
+    description: 'Assigna un nou xml:id a cada element. Les referències dins d’aquesta codificació s’actualitzen, però els enllaços des d’altres fitxers, anotacions, eines de facsímil o URL que apunten als xml:id antics deixaran de funcionar.',
+  },
+  meiToolboxIdsRemove: { text: 'Elimina els xml:id (excepte els referenciats)' },
+  meiToolboxIdsButton: { text: 'Aplica' },
+  meiToolboxIdsAdded: { text: '{n} afegits' },
+  meiToolboxIdsChanged: { text: '{n} canviats' },
+  meiToolboxIdsRemoved: { text: '{n} eliminats' },
+  meiToolboxIdsKept: { text: '{n} conservats' },
+  meiToolboxIdsReferences: { text: '{n} referències actualitzades' },
+  meiToolboxIdsKeptReason: { text: 'referenciat dins de la codificació' },
+  meiToolboxIdsNothing: { text: 'Res a fer: no s’ha afegit, canviat ni eliminat cap xml:id.' },
+  meiToolboxIdsCancelled: { text: 'Cancel·lat, la codificació no ha canviat.' },
+  meiToolboxFacsimileInfo: {
+    text: 'Enllaça la codificació amb les imatges de les pàgines: incorpora un facsímil d’un altre fitxer o afegeix les superfícies que encara falten, una per salt de pàgina.',
+  },
+  meiToolboxFacsimileIngest: { text: 'Incorpora un facsímil…' },
+  meiToolboxFacsimileAddMissing: {
+    text: 'Afegeix les superfícies que falten',
+    description: 'Afegeix el que falta: un facsímil si no n’hi ha cap, una superfície amb un gràfic provisional per a cada pàgina que encara no en té, i pb@facs que hi apunta. Les pàgines s’associen a les superfícies ja existents, que es deixen tal com estan.',
+  },
+  meiToolboxFacsimileAdded: { text: 'Superfícies afegides: {n}' },
+  meiToolboxFacsimileLinked: { text: 'Pàgines enllaçades a una superfície ja existent: {n}' },
+  meiToolboxFacsimileCreated: { text: 'S’ha afegit el facsímil.' },
+  meiToolboxFacsimileUpToDate: { text: 'Cada pàgina ja té la seva superfície; no s’ha afegit res.' },
+  meiToolboxFacsimileZones: { text: '{n} zones' },
+  meiToolboxFacsimileSummary: { text: '{surfaces} superfícies, {zones} zones' },
+  meiToolboxFacsimileNone: { text: 'Aquesta codificació no té facsímil.' },
+  meiToolboxReformatVerovio: {
+    text: 'Amb Verovio',
+    description: 'Deixa que Verovio torni a escriure la codificació a partir de la seva pròpia representació.',
+  },
+  meiToolboxReformatVerovioNote: {
+    text: 'Verovio escriu la codificació a partir de la seva pròpia representació, amb el seu propi format i ordre d’atributs.',
+  },
+  meiToolboxReformatXml: {
+    text: 'Amb l’analitzador XML',
+    description: 'Reformata la codificació amb l’analitzador XML: el contingut es manté, només canvien el format i l’ordre dels atributs. Igual que Codi → Reformata amb l’analitzador XML.',
+  },
+  meiToolboxReformatUnchanged: { text: 'La codificació no ha canviat.' },
+  meiToolboxReformatDone: { text: '{lines} línies' },
+  meiToolboxAttributeOrder: {
+    text: 'Ordre dels atributs',
+    description: 'L’ordre en què s’escriuen els atributs cada vegada que mei-friend torna a escriure un element.',
+    labels: ['tal com està codificat', 'alfabèticament', 'xml:id primer, després alfabèticament', 'personalitzat…'],
+  },
+  meiToolboxAttributeOrderPattern: {
+    text: 'Patró d’ordre',
+    description: 'Noms d’atribut separats per espais o comes, en l’ordre que vulgueu, p. ex. «xml:id n label *». Un nom acabat en * concorda amb tots els atributs amb aquest prefix (clef.*). Un sol * representa tots els atributs no anomenats, per ordre alfabètic; sense ell conserven el seu ordre al final. Les declaracions d’espais de noms sempre van primer.',
+  },
+
+  // MEI TOOLBOX: Transpose tab
+  meiToolboxTransposeInfo: {
+    text: 'Només transposa la notació; la codificació queda tal com és, llevat de la indicació de sota. Per transposar també la codificació, transposeu aquí i després reescriviu-la amb «Amb Verovio» a la pestanya Reformata.',
+  },
+  meiToolboxTransposeReset: {
+    text: 'Restableix',
+    description: 'Elimina la transposició, de manera que la notació es torna a mostrar a l’altura codificada.',
+  },
+  meiToolboxTransposeDone: { text: 'La notació s’ha transposat ({what}).' },
+  meiToolboxTransposeRemoved: { text: 'S’ha eliminat la transposició.' },
+  meiToolboxTransposeNone: { text: 'Res a fer: no hi ha cap transposició aplicada.' },
+  meiToolboxTransposeAddDirective: {
+    text: 'Afegeix una indicació de transposició',
+    description:
+      'Escriu al pgHead de la partitura una línia que indica la tonalitat a què es transposa i la tonalitat de la codificació. S’elimina quan es restableix la transposició.',
+  },
+  meiToolboxTransposeDirectiveText: { text: 'Transposat a {new}\nOriginal: {original}' },
+  meiToolboxTransposeDirectiveUnknown: { text: 'Transposat: {what}' },
+  meiToolboxTransposeDirectiveAdded: { text: 'La indicació de transposició s’ha escrit al pgHead.' },
+  meiToolboxTransposeDirectiveRemoved: { text: 'La indicació de transposició s’ha eliminat del pgHead.' },
+  // MEI toolbox: Lyrics tab
+  meiToolboxTabLyrics: {
+    text: 'Lletra',
+    description:
+      'La lletra d’una estrofa d’un pentagrama com a text pla. El camp de text mostra la lletra a partir de la nota inicial; editeu-la, escriviu-la o enganxeu-la allà, i «Aplica» l’escriu a les notes.',
+  },
+  meiToolboxLyricsInfo: {
+    text: 'Una síl·laba per nota, per exemple: In ei-nem Bäch-lein hel-le, da schoss in fro--her__ Eil. Un guionet uneix les síl·labes d’una paraula, un guió baix traça una línia d’extensió després d’una paraula; cada guionet o guió baix addicional manté la síl·laba una nota més, amb espais entre ells o sense. Un asterisc deixa una nota sense síl·laba. Les síl·labes entre claus contenen marcatge o una elisió i es queden tal com són.',
+  },
+  meiToolboxLyricsPlaceholder: { text: 'In ei-nem Bäch-lein hel-le,\nda schoss in fro--her__ Eil\ndie lau-ni-sche Fo-rel-le\nvor-ü-ber__ wie ein Pfeil.' },
+  meiToolboxLyricsSetStart: {
+    text: 'Comença a la nota seleccionada',
+    description:
+      'Pren la nota, l’acord o la síl·laba seleccionats a la notació com el lloc on comença el text, i mostra la lletra des d’allà fins al final del pentagrama. Si hi ha diverses notes d’un pentagrama seleccionades, el text correspon al tram que va de la primera a l’última.',
+  },
+  meiToolboxLyricsNoStart: {
+    text: 'Encara no hi ha nota inicial: seleccioneu una nota a la notació i feu clic a «Comença a la nota seleccionada».',
+  },
+  meiToolboxLyricsStartLost: { text: 'La nota inicial {id} ja no és a la codificació; torneu-la a establir.' },
+  meiToolboxLyricsEndLost: {
+    text: 'La nota amb què acaba el tram ja no és en aquest pentagrama; torneu a establir la nota inicial.',
+  },
+  meiToolboxLyricsMeasure: { text: 'c. {n}' },
+  meiToolboxLyricsScopeStaff: { text: 'Pentagrama {n}' },
+  meiToolboxLyricsScopeLayer: { text: 'capa {n}' },
+  meiToolboxLyricsScopeVerse: { text: 'estrofa {n}' },
+  meiToolboxLyricsScopeFrom: { text: 'des de {note}' },
+  meiToolboxLyricsScopeTo: { text: 'fins a {note}' },
+  meiToolboxLyricsScopeToEnd: { text: 'fins al final del pentagrama' },
+  meiToolboxLyricsVerse: {
+    text: 'Estrofa',
+    description: 'El número de l’estrofa que es mostra i s’escriu.',
+  },
+  meiToolboxLyricsPerSlur: {
+    text: 'Una síl·laba per lligadura d’expressió',
+    description:
+      'Les notes sota una lligadura d’expressió comparteixen una sola síl·laba, de manera que un melisma marcat amb una lligadura no necessita guions baixos. En canviar aquesta opció, el text es torna a distribuir sota les notes: si això posa síl·labes en altres notes, «Aplica» les escriu; «Recarrega des de la codificació» mostra la lletra tal com la llegeix l’opció. Les síl·labes que la codificació té en notes sota una lligadura d’expressió es mostren al text; amb l’opció activada, «Aplica» redistribueix la lletra a una síl·laba per lligadura.',
+  },
+  meiToolboxLyricsCountText: { text: 'Text: {syllables} síl·labes en {notes} notes' },
+  meiToolboxLyricsCountNotes: { text: 'codificació: {notes} notes que poden portar una síl·laba' },
+  meiToolboxLyricsInSync: { text: 'sincronitzat amb la codificació' },
+  meiToolboxLyricsNotApplied: { text: '{n} canvis sense aplicar' },
+  meiToolboxLyricsNotAppliedOne: { text: '1 canvi sense aplicar' },
+  meiToolboxLyricsNotWritten: { text: 'encara no és a la codificació: establiu una nota inicial i apliqueu' },
+  meiToolboxLyricsTabDirty: { text: 'El text d’aquesta pestanya té canvis que no s’han aplicat a la codificació.' },
+  meiToolboxLyricsApplyButton: {
+    text: 'Aplica',
+    description:
+      'Escriu el text a les notes, a partir de la nota inicial, en un sol pas que es pot desfer. El text és tot el que hi ha al seu tram: les notes que deixa sense síl·laba perden la seva.',
+  },
+  meiToolboxLyricsReload: {
+    text: 'Recarrega des de la codificació',
+    description: 'Descarta els canvis del camp de text i mostra la lletra tal com la té la codificació.',
+  },
+  meiToolboxLyricsHyphenate: {
+    text: 'Separa en síl·labes',
+    description:
+      'Posa guionets entre les síl·labes de les paraules, segons les regles de partició de mots de la llengua triada: al text seleccionat, o a tot el text. Les paraules que ja tenen un guionet es queden tal com són, de manera que una segona passada conserva les vostres correccions. Només canvia el text; «Aplica» l’escriu a les notes. Comproveu el resultat: les regles estan fetes per a text imprès i de tant en tant se’ls escapa una síl·laba.',
+  },
+  meiToolboxLyricsLanguage: {
+    labels: ['Llengua…', 'Detecta la llengua', 'Anglès', 'Francès', 'Alemany', 'Italià', 'Llatí'],
+  },
+  meiToolboxLyricsLanguageInfo: {
+    text: 'La llengua amb les regles de partició de la qual se separen les paraules. S’estableix a partir de xml:lang allà on la codificació l’indica a la lletra; si no, és la llengua triada l’última vegada. «Detecta la llengua» reconeix la llengua per les paraules curtes del text i necessita una o dues línies; si no en troba cap, o no la correcta, trieu la llengua vosaltres mateixos.',
+  },
+  meiToolboxLyricsLanguageDetected: { text: 'Detectada: {language}' },
+  meiToolboxLyricsHyphenated: { text: '{n} paraules separades' },
+  meiToolboxLyricsHyphenatedOne: { text: '1 paraula separada' },
+  meiToolboxLyricsHyphenatedNone: { text: 'cap paraula separada' },
+  meiToolboxLyricsHyphenatedKept: { text: 'ja separades: {n}' },
+  meiToolboxLyricsHyphenateFailed: {
+    text: 'No s’han pogut carregar les regles de partició de mots de la llengua «{language}».',
+  },
+  meiToolboxLyricsApplied: { text: 'aplicada' },
+  meiToolboxLyricsUnderneath: {
+    text: 'La lletra de la codificació ha canviat des que es va editar el camp de text; «Aplica» la sobreescriuria tal com es llista.',
+  },
+  meiToolboxLyricsReadProtected: {
+    text: 'Síl·labes escrites entre claus: {n}. Contenen marcatge o una elisió, no es poden editar aquí i s’han de quedar a les seves notes.',
+  },
+  meiToolboxLyricsNothing: {
+    text: 'La lletra de dalt coincideix ara amb la de la codificació. Si la modifiqueu, els efectes sobre la codificació es mostraran aquí.',
+  },
+  meiToolboxLyricsMore: { text: '… i {n} més' },
+  meiToolboxLyricsSummary: { text: '{syllables} síl·labes' },
+  meiToolboxLyricsUnchanged: { text: '{n} sense canvis' },
+  meiToolboxLyricsAdded: { text: '{n} noves' },
+  meiToolboxLyricsChanged: { text: '{n} canviades' },
+  meiToolboxLyricsRemoved: { text: '{n} eliminades' },
+  meiToolboxLyricsExtenders: { text: 'línies d’extensió: {added} afegides, {dropped} eliminades' },
+  meiToolboxLyricsProblemsTest: { text: 'problemes ({n}): «Aplica» no escriuria res' },
+  meiToolboxLyricsProblems: { text: 'problemes ({n}): no s’ha escrit res' },
+  meiToolboxLyricsLeftOver: { text: 'síl·labes sense nota: {n}' },
+  meiToolboxLyricsDropped: { text: 'síl·labes descartades per falta de notes: {n}' },
+  meiToolboxLyricsSurplus: { text: 'Síl·labes sense nota, que es descartarien ({n}): {text}' },
+  meiToolboxLyricsSurplusDropped: { text: 'Síl·labes descartades per falta de notes ({n}): {text}' },
+  meiToolboxLyricsProtected: {
+    text: 'porta {syllable}, que no es pot editar aquí; el text l’ha de conservar, entre claus, en aquesta nota.',
+  },
+  meiToolboxLyricsMisplaced: {
+    text: '{syllable} no és el que porta aquesta nota; una síl·laba entre claus no es pot canviar ni moure aquí.',
+  },
+  meiToolboxLyricsNoId: { text: 'no té xml:id i no s’hi pot escriure; afegiu primer els xml:id a la pestanya Ids.' },
+  meiToolboxLyricsUnderSlur: {
+    text: 'Notes sota una lligadura d’expressió que porten una síl·laba: {n}. Amb «Una síl·laba per lligadura d’expressió» activada, «Aplica» torna a distribuir la lletra, una síl·laba per lligadura; desactiveu l’opció per deixar-les on són.',
+  },
+  meiToolboxLyricsUnderSlurNote: { text: 'sota una lligadura d’expressió' },
+  meiToolboxLyricsSlurSwitchedOff: {
+    text: '«Una síl·laba per lligadura d’expressió» està desactivada per a aquesta codificació, perquè té síl·labes en notes sota lligadures d’expressió ({n}). Activeu-la per tornar a distribuir la lletra, una síl·laba per lligadura.',
+  },
+  meiToolboxLyricsSlursNotRead: {
+    text: 'Lligadures d’expressió sense nota inicial ni final (@startid, @endid), que no s’han llegit com a melismes: {n}.',
+  },
+
+  codeCheckerFixShown: { text: 'Corregeix els {n} mostrats' },
+  codeCheckerIgnoreShown: { text: 'Ignora els {n} mostrats' },
+  convertGroupAccid: { text: 'Alteracions escrites (@accid)' },
+  convertGroupAccidGes: { text: 'Alteracions sonores (@accid.ges)' },
+  convertGroupArtic: { text: 'Articulacions (@artic, @artic.ges)' },
+  convertGroupSyl: { text: 'Lletra (@syl)' },
+  convertGroupFermata: { text: 'Calderons (@fermata)' },
+  convertGroupTie: { text: 'Lligadures de prolongació (@tie)' },
+  convertGroupSlur: { text: 'Lligadures d\'expressió (@slur)' },
+  convertGroupGliss: { text: 'Glissandos (@gliss)' },
+  convertGroupDefinitions: { text: 'Clau, armadura, compàs, mensuració (staffDef, scoreDef)' },
+  convertGroupLabels: { text: 'Símbols de grup i etiquetes (staffGrp, staffDef)' },
+  convertAttributesToElementsTestSummary: { text: 'Els atributs es convertirien en {list}.' },
+  convertElementsToAttributesSummary: { text: 'Elements convertits en atributs: {list}.' },
+  convertElementsToAttributesTestSummary: { text: 'Els elements es convertirien en atributs: {list}.' },
+  convertElementsToAttributesProblems: { text: 'No s\'han pogut convertir {count} elements.' },
+  convertElementsToAttributesNone: { text: 'No s\'han trobat elements que es puguin convertir en atributs.' },
+  elementsToAttributesConfirmation: { text: '<b>Elements → atributs</b>\n\nAtenció: aquesta operació pot trencar enllaços externs.\n\n{count} dels elements que es convertiran tenen un xml:id, que s\'elimina juntament amb l\'element. Els elements referenciats dins d\'aquest fitxer no es converteixen.\n\nEls enllaços d\'altres fitxers, les anotacions desades fora d\'aquest fitxer, les eines de facsímil o els URL que apunten a aquests xml:id deixaran de funcionar.' },
+  elementsToAttributesProceed: { text: 'Converteix' },
+  elementsToAttributesCancel: { text: 'Cancel·la' },
+  convertScopeAll: { text: 'Abast: tota la codificació (seleccioneu text a l\'editor per restringir la conversió)' },
+  convertScopeSelection: { text: 'Abast: selecció, línies {from}–{to}' },
+  convertSelectionSuffix: { text: 'selecció' },
+  renumberMeasuresStartNumber: {
+    text: 'Número inicial',
+    description:
+      'Número del primer compàs complet; tots els compassos següents es numeren a partir d’aquest. Un primer compàs incomplet (@metcon="false", p. ex. una anacrusi) rep un número menys, de manera que amb el número inicial 1 rep el 0 (tret que ‘Continuar a través de compassos incomplets’ estigui activat).',
+  },
+  renumberMeasuresRestartAtMdiv: {
+    text: 'Reinicia a cada mdiv',
+    description:
+      'Torna a numerar des del número inicial a cada mdiv (moviment), en lloc de continuar comptant al llarg de tota la codificació.',
+  },
+  renumberMeasuresUnchanged: { text: 'sense canvis' },
+  renumberMeasuresSummary: { text: '{total} compassos, {changed} renumerats.' },
+  renumberMeasuresSummaryTest: { text: '{total} compassos, {changed} es renumerarien.' },
+  renumberMeasuresNoMeasures: { text: 'No s\'han trobat compassos.' },
   addIdsText: { text: 'Afegeix IDs a MEI' },
   removeIdsText: { text: 'Elimina IDs de MEI' },
+  changeIdsText: {
+    text: 'Canvia IDs a MEI (trenca els enllaços externs)',
+    description:
+      'Assigna un nou xml:id a cada element (o als elements seleccionats). Les referències dins d’aquest fitxer s’actualitzen, però els enllaços des d’altres fitxers, anotacions, eines de facsímil o URL que apunten als xml:id antics deixaran de funcionar.',
+  },
+  changeIdsConfirmation: {
+    text: '<b>Canvia IDs a MEI</b>\n\nAtenció: aquesta operació trenca els enllaços externs.\n\nEs canviaran {changed} xml:id i s’afegiran {added} xml:id nous; s’actualitzaran {references} referències dins d’aquest fitxer.\n\nEls enllaços des d’altres fitxers, anotacions, eines de facsímil o URL que apunten als xml:id antics deixaran de funcionar.',
+  },
+  changeIdsProceed: { text: 'Canvia IDs' },
+  changeIdsCancel: { text: 'Cancel·la' },
   reRenderMeiVerovio: { text: 'Torna a renderitzar via Verovio' },
   addFacsimile: { text: 'Afegeix element facsímil' },
   ingestFacsimileText: { text: 'Incorpora facsímil' },
+  ingestFacsimileTitle: { text: 'Incorporant el facsímil' },
+  ingestFacsimileProgress: { text: '{file}: {done} de {total} zones processades.' },
+  ingestFacsimileDoneTitle: { text: 'Facsímil incorporat' },
+  ingestFacsimileStoppedTitle: { text: 'Incorporació del facsímil aturada' },
+  ingestFacsimileSummary: {
+    text: 'Facsímil de {file} amb {surfaces} superfícies (surface) i {zones} zones inserit abans de body; atributs @facs afegits a {added} elements.',
+  },
+  ingestFacsimileStopped: {
+    text: 'Aturat després de {done} de {total} zones. Els canvis fets fins ara es poden desfer en un sol pas.',
+  },
+  ingestFacsimileProblems: { text: "S'han trobat {count} problemes:" },
+  ingestFacsimileNotFound: { text: '{type} amb n="{n}" no trobat.' },
+  ingestFacsimileNotUnique: { text: '{type} amb n="{n}" no és únic.' },
+  ingestFacsimileNoId: { text: '{type} amb n="{n}" no té xml:id, @facs no afegit.' },
+  ingestFacsimileNotInEditor: { text: '{type} amb n="{n}" no trobat a l\'editor, @facs no afegit.' },
+  ingestFacsimileNoFacsimile: {
+    text: "La incorporació del facsímil ha fallat: no s'ha trobat cap element facsimile a {file}.",
+  },
+  ingestFacsimileNoBody: {
+    text: "La incorporació del facsímil ha fallat: no s'ha trobat cap element body a la codificació.",
+  },
+  ingestFacsimileNoBodyInEditor: {
+    text: "No s'ha trobat cap element body a l'editor, l'element facsimile no s'ha inserit.",
+  },
 
   // INSERT MENU ITEM / INSERCIÓ DELS ELEMENTS DEL MENÚ
   insertMenuTitle: { text: 'Insereix' },
@@ -199,17 +587,15 @@ export const lang = {
   addTempoText: { text: 'Tempo' },
   addDirectiveText: { text: 'Anotació de sistema (directive)' },
   addDynamicsText: { text: 'Dinàmica' },
-  addSlurText: { text: 'Lligadura (slur)' },
-  addTieText: { text: 'Lligadura (tie)' },
+  addLyricsText: { text: 'Lletra' },
+  addSlurText: { text: "Lligadura d'expressió" },
+  addTieText: { text: 'Lligadura de prolongació' },
   addCrescendoHairpinText: { text: 'Crescendo' },
   addDiminuendoHairpinText: { text: 'Diminuendo' },
   addBeamText: { text: 'Barra (unir pliques)' },
   addBeamSpanText: { text: 'Amplada de la barra' },
-  addSuppliedText: { text: 'Afegit (supplied)' },
-  addSuppliedArticText: { text: 'Afegit (articulació)' },
-  addSuppliedAccidText: { text: 'Afegit (accidentals)' },
-  addArpeggioText: { text: 'Arpeggio' },
-  addFermataText: { text: 'Fermata' },
+  addArpeggioText: { text: 'Arpegi' },
+  addFermataText: { text: 'Calderó' },
   addGlissandoText: { text: 'Glissando' },
   addPedalDownText: { text: 'Pedal (accionar)' },
   addPedalUpText: { text: 'Pedal (desaccionar)' },
@@ -239,7 +625,7 @@ export const lang = {
   helpMenuTitle: { text: 'Ajuda' },
   goToHelpPageText: { text: "Pàgines d'ajuda de mei-friend" },
   goToCheatSheet: { text: 'Full de trucs de mei-friend' },
-  showChangelog: { text: 'Mostra el registre de canvis de mei-friend' },
+  showWhatsNew: { text: 'Novetats de mei-friend' },
   goToGuidelines: { text: 'Mostra les directrius MEI' },
   consultGuidelinesForElementText: { text: "Consulta les directrius per a l'element actual" },
   provideFeedback: { text: 'Proporciona feedback' },
@@ -254,16 +640,23 @@ export const lang = {
   // Footer texts // Textos del peu de pàgina
   leftFooter: {
     html:
-      'Allotjat per <a href="https://iwk.mdw.ac.at">IWK</a> ' +
-      'a <a href="https://mdw.ac.at">mdw</a>, amb ' +
+      'Allotjat per <a href="https://iwk.mdw.ac.at" target="_blank">IWK</a> ' +
+      'a <a href="https://mdw.ac.at" target="_blank">mdw</a>, amb ' +
       heart +
       ' des de Viena. ' +
-      '<a href="https://iwk.mdw.ac.at/impressum">Avís legal</a>.',
+      '<a href="https://iwk.mdw.ac.at/impressum" target="_blank">Avís legal</a>.',
   },
   loadingVerovio: { text: "S'està carregant Verovio" },
   verovioLoaded: { text: 'carregat' },
   convertedToPdf: { text: 'convertit a PDF' },
   statusBarCompute: { text: 'Calcular' },
+  notationStaleXmlInvalid: { text: 'Representació en pausa: esperant XML vàlid' },
+  notationErrorBadgeLabel: { text: 'Error de Verovio:' },
+  notationErrorBadgeLabelPlural: { text: 'Errors de Verovio:' },
+  notationWarningBadgeLabel: { text: 'Advertiment de Verovio:' },
+  notationWarningBadgeLabelPlural: { text: 'Advertiments de Verovio:' },
+  notationBadgeClickToExpand: { text: 'feu clic per desplegar' },
+  notationBadgeClickToContract: { text: 'feu clic per plegar' },
   middleFooterPage: { text: 'pàgina' },
   middleFooterOf: { text: 'de' },
   middleFooterLoaded: { text: 'carregat' },
@@ -306,6 +699,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Actualitza automàticament la notació després de canvis en la codificació' },
   codeManualUpdateButton: { description: 'Actualitza la notació manualment' },
   engravingFontSelect: { description: 'Selecciona la font de gravat' },
+  textFontSelect: { description: 'Selecciona la font del text' },
   backwardsButton: { description: "Navega a l'esquerra en la notació" },
   forwardsButton: { description: 'Navega a la dreta en la notació' },
   upwardsButton: { description: 'Navega cap amunt en la notació' },
@@ -486,6 +880,36 @@ export const lang = {
   annotationToolsButton: { description: "Eines d'annotació" },
   annotationListButton: { description: "Llista d'annotacions" },
   writeAnnotStandoffText: { text: 'Anotació web' },
+  annotationToolDomainSelectorLegend: { text: "Selecciona l'emmagatzematge d'anotacions" },
+  annotationToolTargetTypeSelectorLegend: {
+    text: 'Tipus de destinació',
+    description: "Selecciona un tipus de destinació de l'anotació",
+  },
+  annotationToolTargetTypeElements: {
+    description: 'Anota els elements MEI seleccionats mitjançant @plist.',
+  },
+  annotationToolTargetTypeElementsLabel: {
+    text: "Enumeració d'elements",
+    description: 'Anota els elements MEI seleccionats mitjançant @plist.',
+  },
+  annotationToolTargetTypeRange: {
+    description: 'Anota el rang dels elements MEI seleccionats mitjançant @startid i @endid',
+  },
+  annotationToolTargetTypeRangeLabel: {
+    text: "Rang d'elements",
+    description: 'Anota el rang dels elements MEI seleccionats mitjançant @startid i @endid',
+  },
+  annotationToolTargetTypeInterval: {
+    description:
+      'Anota l’interval temporal corresponent als elements MEI seleccionats mitjançant @tstamp i @tstamp2',
+  },
+  annotationToolTargetTypeIntervalLabel: {
+    text: 'Rang mètric',
+    description:
+      'Anota l’interval temporal corresponent als elements MEI seleccionats mitjançant @tstamp i @tstamp2',
+  },
+  insertInlineAnnotationLegend: { text: 'Insereix una anotació' },
+  insertStandoffAnnotationLegend: { text: 'Insereix una anotació independent' },
   annotationToolsIdentifyTitle: { text: 'Identifica' },
   annotationToolsIdentifySpan: { text: 'Identifica objecte musical' },
   annotationToolsHighlightTitle: { text: 'Resalta' },
@@ -526,6 +950,10 @@ export const lang = {
   },
   annotationsOutsideScoreWarning: {
     text: 'Ho sentim, actualment no es poden escriure anotacions situades fora de <score>',
+  },
+  rangedAnnotationInvalidSelection: {
+    text1: "No es pot escriure l'anotació, perquè com a mínim un element de la selecció no té xml:id.",
+    text2: 'Assigneu identificadors a «Manipula» -> «Afegeix IDs al MEI» i torneu-ho a provar.',
   },
   annotationWithoutIdWarning: {
     text1: "No es pot escriure l'annotació perquè el punt d'ancoratge MEI no té xml:id.",
@@ -620,6 +1048,15 @@ export const lang = {
     description:
       '(supressió) – Conté informació eliminada, marcada com a eliminada o indicada com a superflua o espúria al text original per un autor, escriptor, annotador o corrector.',
   },
+  missingParentIdWarning: {
+    text: "L'acció només és possible si l'element pare té un xml:id. Primer afegiu xml:ids al document.",
+  },
+  handleMissingParentIdAbort: {
+    text: 'Cancel·la',
+  },
+  handleMissingParentIdProceed: {
+    text: 'Afegeix IDs al MEI',
+  },
 
   // MIDI
   midiSpeedmodeIndicator: {
@@ -704,8 +1141,8 @@ export const lang = {
     description: 'Selecciona notes',
   },
   dragSelectRests: {
-    text: 'Selecciona pauses',
-    description: 'Selecciona pauses i repeticions (rest, mRest, beatRpt, halfmRpt, mRpt)',
+    text: 'Selecciona silencis',
+    description: 'Selecciona silencis i repeticions (rest, mRest, beatRpt, halfmRpt, mRpt)',
   },
   dragSelectControlElements: {
     text: 'Selecciona elements de posició',
@@ -789,15 +1226,6 @@ export const lang = {
   },
 
   // Transposition / Transposició
-  titleTransposition: {
-    text: 'Transposició',
-    description: 'Transposa la informació de la partitura',
-  },
-  enableTransposition: {
-    text: 'Activa la transposició',
-    description:
-      "Activa la configuració de transposició, per aplicar-la a través del botó de transposició que hi ha a sota. La transposició només s'aplica a la notació, l'encodatge es manté sense canvis, llevat que facis clic a l'element 'Torna a renderitzar via Verovio' al menú desplegable 'Manipular'.",
-  },
   transposeInterval: {
     text: 'Transposa per interval',
     description:
@@ -859,15 +1287,10 @@ export const lang = {
   },
   transposeButton: {
     text: 'Transposar',
-    description:
-      "Aplicar transposició amb les opcions anteriors a la notació, mentre que l'encodatge MEI roman inalterat. Per transposar també l'encodatge MEI amb les opcions actuals, utilitzeu 'Tornar a renderitzar via Verovio' al menú desplegable 'Manipular'.",
+    description: 'Aplica la transposició a la notació; la codificació queda sense canvis.',
   },
 
   // Renumber measures / Renumber measures
-  renumberMeasuresHeading: {
-    text: 'Reenumerar compassos',
-    description: 'Opcions per reenumerar els compassos',
-  },
   renumberMeasureContinueAcrossIncompleteMeasures: {
     text: 'Continuar a través de compassos incomplets',
     description: "Continuar la numeració de compassos a través de compassos incomplets (@metcon='false')",
@@ -937,6 +1360,19 @@ export const lang = {
   showFacsimileTitles: {
     text: 'Mostra els títols dels facsímils',
     description: 'Mostra els títols dels facsímils sobre les imatges de facsímil',
+  },
+  titleMeiToolbox: {
+    text: 'Caixa d’eines MEI',
+    description: 'Comprovacions i manipulacions de la codificació, en un plafó al costat de l’editor',
+  },
+  showMeiToolbox: {
+    text: 'Mostra la caixa d’eines MEI',
+    description: 'Mostra la caixa d’eines MEI amb les pestanyes Comprova, Converteix, Renumera, Ids, Facsímil i Re-renderitza',
+  },
+  selectMeiToolboxOrientation: {
+    text: 'Posició de la caixa d’eines MEI',
+    description: 'Selecciona la posició de la caixa d’eines MEI respecte a l’editor',
+    labels: ['esquerra', 'dreta', 'a dalt', 'a baix'],
   },
 
   // Supplied element / Element subministrat
@@ -1040,11 +1476,25 @@ export const lang = {
   },
   autoValidate: {
     text: 'Validació automàtica',
-    description: 'Valida la codificació automàticament després de cada edició',
+    description:
+      "Valida la codificació automàticament després de cada edició. Si està desactivada, valideu amb el botó Valida de la caixa d’eines MEI o fent clic a la icona d'estat de validació.",
   },
-  autoShowValidationReport: {
-    text: 'Mostra el informe de validació automàticament',
-    description: "Mostra l'informe de validació automàticament després que s'hagi realitzat la validació",
+  schemaValidate: {
+    text: "Validació de l'esquema",
+    description:
+      "Valida la codificació amb el seu esquema RelaxNG: elements, atributs i valors, tal com els defineix l'esquema indicat a la codificació (xml-model) o la seva versió de MEI",
+  },
+  schematronValidate: {
+    text: 'Validació Schematron',
+    description:
+      "Valida també amb les regles Schematron incloses a l'esquema, després de la validació de l'esquema. Comença quan l'editor ha estat inactiu dos segons i torna a començar després de cada canvi; lenta en codificacions grans. Activada per defecte per als esquemes de MEI 4.0.1, 5.0 i 5.1; amb altres esquemes triga uns segons més.",
+  },
+  validatorEngine: {
+    text: "Validador d'esquema",
+    description:
+      "Biblioteca emprada per validar la codificació amb el seu esquema RelaxNG: " +
+      'libxml2 (compilació WebAssembly proporcionada per Verovio) o ' +
+      "salve (JavaScript), que dóna un missatge per error i anomena l'element i l'atribut afectats",
   },
   autoCloseBrackets: {
     text: 'Tancament automàtic de claudàtors',
@@ -1059,6 +1509,10 @@ export const lang = {
     text: "Coincidència d'etiquetes",
     description: "Resalta les etiquetes coincidents al voltant del cursor de l'editor",
   },
+  showLinkedElements: {
+    text: 'Mostra elements enllaçats',
+    description: "Ressalta els elements referenciats per l'element seleccionat (p. ex. startid/endid/plist) a l'editor i la notació",
+  },
   showTrailingSpace: {
     text: 'Resalta els espais finals',
     description: 'Resalta els espais innecessaris al final de les línies',
@@ -1066,11 +1520,6 @@ export const lang = {
   keyMap: {
     text: 'Mapa de tecles',
     description: 'Selecciona el mapa de tecles',
-  },
-  persistentSearch: {
-    text: 'Caixa de cerca persistent',
-    description:
-      'Utilitza el comportament de la caixa de cerca persistent (la caixa de cerca roman oberta fins que es tanca explícitament)',
   },
 
   // Verovio settings / Configuració de Verovio
@@ -1081,11 +1530,16 @@ export const lang = {
     text: 'Predeterminat',
     description: 'Restableix Verovio als valors per defecte de mei-friend',
   },
+  safariAutoValidateWarning: {
+    text:
+      'A Safari, mei-friend ha de validar a la mateixa finestra del navegador, ' +
+      'perquè allà la validació no s’executa en un worker. Amb la validació automàtica ' +
+      'activada, la interfície s’atura breument després de cada canvi, tant més ' +
+      'com més gran sigui la codificació. Desactiveu-la per validar a demanda, ' +
+      'fent clic a la icona d’estat de validació.',
+  },
 
   // main.js alert messages / Missatges d'alerta del fitxer main.js
-  isSafariWarning: {
-    text: "Sembla que esteu utilitzant Safari com a navegador, el qual, desafortunadament, no és compatible actualment amb la validació de l'esquema de mei-friend. Si us plau, utilitzeu un altre navegador per obtenir suport complet de validació.",
-  },
   githubLoggedOutWarning: {
     text: `Heu tancat la sessió d'integració de mei-friend amb GitHub, 
     però el vostre navegador encara té oberta la sessió a GitHub! 
@@ -1111,6 +1565,11 @@ export const lang = {
   validatingAgainst: { text: 'Validant contra' },
   validatedAgainst: { text: 'Validat contra' },
   validationMessages: { text: 'missatges de validació' },
+  schemaValidation: { text: "Validació de l'esquema" },
+  schematronValidation: { text: 'Validació Schematron' },
+  schematronValidationRunning: { text: 'en curs…' },
+  validationSwitchedOff: { text: 'desactivada' },
+  schematronValidationNoRules: { text: "l'esquema no conté regles Schematron" },
   validationComplete: { text: 'Validació completa' },
   validationFailed: { text: 'Validació fallida' },
   noErrors: { text: 'sense errors' },
@@ -1122,12 +1581,98 @@ export const lang = {
   githubFilepath: { text: 'Camí' },
   githubCommit: { text: 'Commit' },
   githubCommitButton: { classes: { commitAsNewFile: { value: 'Confirmar com a nou fitxer' } }, value: 'Confirmar' },
+  // Let's Encode! campaign mode (see lib/lets-encode.js)
+  splashLetsEncode: {
+    html:
+      "<p>Arribes des de <strong>Let's\u00a0Encode!</strong> per treballar en una tasca de codificació. mei-friend és un dels editors que «Let's\u00a0Encode!» ofereix per a aquesta feina. Fes servir <strong>Desa</strong> al menú <strong>Gestió de la tasca</strong> (a dalt a l'esquerra) per anar desant el teu progrés, i <strong>Completa la tasca</strong> quan hagis acabat, per aportar la teva feina a la campanya.</p>",
+  },
+  letsEncodeCompleteTaskButton: { text: 'Completa la tasca' },
+  letsEncodeMenuLabel: { text: 'Gestió de la tasca' },
+  letsEncodeLoggedInAs: { text: 'Sessió iniciada com a' },
+  letsEncodeSaveButton: { text: 'Desa' },
+  letsEncodeSaving: { text: "S'està desant la teva feina…" },
+  letsEncodeSaveFailed: { text: "No s'ha pogut desar la teva feina." },
+  letsEncodeDismiss: { value: 'Tanca' },
+  letsEncodeLastSave: { text: 'Últim desament:' },
+  letsEncodeLastAutosave: { text: 'Desat automàticament:' },
+  letsEncodeSavedAt: { text: 'Desat el' },
+  letsEncodeExpiresAt: { text: 'Venç el' },
+  letsEncodeTimeRemaining: { text: 'per completar la tasca' },
+  letsEncodeHoursShort: { text: 'h' },
+  letsEncodeMinutesShort: { text: 'min' },
+  letsEncodeDaysShort: { text: 'd' },
+  letsEncodeAgo: { text: 'fa {n}' },
+  letsEncodeJustNow: { text: 'ara mateix' },
+  letsEncodeTimeExpired: { text: "S'ha esgotat el temps per completar aquesta tasca" },
+  letsEncodeAutosaveMinutes: {
+    title: 'Interval de desament automàtic (minuts)',
+    description:
+      'Cada quants minuts es desa automàticament la teva feina mentre edites. Només es desa si has fet canvis; 0 desactiva el desament automàtic.',
+  },
+  titleLetsEncode: {
+    title: 'Let\'s\u00a0Encode!',
+    description: "Configuració de la tasca de «Let's\u00a0Encode!» en què estàs treballant",
+  },
+  letsEncodeAbandonTaskButton: { text: 'Abandona la tasca' },
+  letsEncodeKeepWorking: { value: 'Continua treballant' },
+  letsEncodeCompleteAnyway: { value: 'Completa la tasca igualment' },
+  letsEncodeAbandonConfirm: { value: 'Abandona la tasca' },
+  letsEncodeNoChangesPrompt: {
+    text:
+      'No has modificat aquesta codificació. Això també compta: en completar la tasca queda constància que no calia cap canvi. També pots continuar treballant-hi.',
+  },
+  letsEncodeConfirmCompletePrompt: {
+    text:
+      "Vols completar aquesta tasca? La teva feina es desarà i es lliurarà a «Let's\u00a0Encode!», i la tasca quedarà tancada.",
+  },
+  letsEncodeValidating: { text: 'Comprovant la vostra codificació…' },
+  letsEncodeInvalidPrompt: {
+    text: 'La vostra codificació encara no és MEI vàlid, i una tasca només es pot completar quan ho sigui. L’informe de validació enumera els problemes i on trobar-los. Mentrestant podeu continuar desant la vostra feina.',
+  },
+  letsEncodeCannotValidatePrompt: {
+    text: 'La vostra codificació no es pot comprovar ara mateix, i una tasca només es pot completar quan es reconegui com a MEI vàlid. Deseu la vostra feina i torneu-ho a provar més tard.',
+  },
+  letsEncodeAbandonPrompt: {
+    text:
+      "Vols abandonar aquesta tasca? La feina que hi has fet es perdrà, fins i tot el que ja hagis desat, i es comunicarà a «Let's\u00a0Encode!» que no has completat la tasca.",
+  },
+  letsEncodeLoading: { text: "S'està carregant la teva tasca des de «Let's\u00a0Encode!»…" },
+  letsEncodeLogoLinkTitle: {
+    text: "Obre la teva campanya de «Let's\u00a0Encode!» en una pestanya nova (la teva tasca continua oberta aquí)",
+  },
+  letsEncodeDragOverlayText: { text: "No es poden obrir altres fitxers durant una tasca de «Let's\u00a0Encode!»." },
+  letsEncodeCommitting: { text: "S'està completant la teva tasca…" },
+  letsEncodeCompleted: { text: "Tasca completada: tornant a «Let's\u00a0Encode!»…" },
+  letsEncodeCommitFailed: { text: "No s'ha pogut completar la teva tasca." },
+  letsEncodeRetryButton: { value: 'Torna-ho a provar' },
+  letsEncodeAbandonButton: { value: "Torna a «Let's\u00a0Encode!»" },
+  letsEncodeNoCampaignError: {
+    text:
+      "Aquest enllaç de «Let's\u00a0Encode!» és incomplet: no indica cap campanya, de manera que no hi ha on enviar el resultat. Torna a «Let's\u00a0Encode!» i obre la tasca de nou.",
+  },
+  letsEncodeMissingParameterError: { text: "Al traspàs des de «Let's\u00a0Encode!» hi faltava un paràmetre obligatori:" },
+  letsEncodeFileError: { text: "No s'ha pogut obrir a GitHub el fitxer rebut." },
+  letsEncodeCloneError: { text: "No s'ha pogut carregar la teva tasca des de GitHub." },
+  letsEncodeRemoteChangedError: {
+    text: "El fitxer s'ha modificat a GitHub mentre treballaves, de manera que no s'ha pogut desar la teva feina.",
+  },
   commitLog: { text: 'Registre de confirmacions' },
   githubDate: { text: 'Data' },
   githubAuthor: { text: 'Autor' },
   githubMessage: { text: 'Missatge' },
   none: { text: 'Cap' },
   commitFileNameText: { text: 'Nom del fitxer' },
+  cloneError: { text: 'Error en clonar el repositori. ' },
+  repoTooLargeError: { text: 'El repositori és massa gran per clonar-lo: ' },
+  repoSizeWarning: {
+    text: 'Per obrir el fitxer sol·licitat des de GitHub, mei-friend haurà de clonar aquest repositori força gran. Segur que voleu continuar? Volum de dades que es descarregaran: ',
+  },
+  repoSizeWarningCancel: {
+    text: 'Cancel·la',
+  },
+  repoSizeWarningProceed: {
+    text: 'Continua',
+  },
   forkRepository: { text: 'Bifurcar el repositori' },
   forkError: { text: "Ho sentim, no s'ha pogut bifurcar el repositori" },
   forkBranchMissingError: {
@@ -1150,29 +1695,29 @@ export const lang = {
 
   // utils renumber measures / fork-repository.js
   renumberMeasuresModalText: { text: 'Reenumerar compassos' },
-  renumberMeasuresModalTest: { text: 'Prova' },
-  renumberMeasuresWillBe: { text: '' },
-  renumberMeasuresWouldBe: { text: 'seria' },
-  renumberMeasuresChangedTo: { text: 'canviat a' },
-  renumberMeasureMeasuresRenumbered: { text: 'compassos reenumerades' },
 
   // Code checker panel (accid.ges)
   accidGesCodeCheckerTitle: {
     text: 'Verifica els atributs @accid.ges (en comparació amb la clau de sol, els accid. per compàs i les lligadures).',
   },
   metConCodeCheckerTitle: {
-    text: 'Comprovant conformitat mètrica (almenys una capa per pentagrama té número de pulsació segons la signatura de compàs).',
+    text: 'Comprovant conformitat mètrica (almenys una capa per pentagrama té número de pulsació segons la indicació de compàs).',
   },
   codeCheckerFix: { text: 'Corregeix' },
   codeCheckerFixAll: { text: 'Corregir tot' },
   codeCheckerIgnore: { text: 'Ignora' },
   codeCheckerIgnoreAll: { text: 'Ignora tot' },
+  codeCheckerStop: { text: 'Atura' },
+  codeCheckerStopped: { text: 'Verificació aturada.' },
   codeCheckerCheckingCode: { text: 'Comprovant codi...' },
   codeCheckerNoAccidMessagesFound: { text: 'Tots els atributs accid.ges semblen correctes.' },
-  codeCheckerMeterConformanceMessage: { text: 'Tots els compassos compleixen amb les seves signatures de compàs.' },
+  codeCheckerMeterConformanceMessage: { text: 'Tots els compassos compleixen la seva indicació de compàs.' },
   codeCheckerMeasure: { text: 'compàs' },
+  codeCheckerStaff: { text: 'Pentagrama' },
   codeCheckerNote: { text: 'Nota' },
   codeCheckerHasBoth: { text: 'té ambdós' },
+  codeCheckerHasMultiple: { text: 'té múltiples' },
+  codeCheckerKeepOne: { text: 'Conserva un' },
   codeCheckerAnd: { text: 'i' },
   codeCheckerHasADurationOf: { text: 'té una durada de' },
   codeCheckerInsteadOf: { text: 'en lloc de' },
@@ -1180,6 +1725,7 @@ export const lang = {
   codeCheckerFixTo: { text: 'Corregir a' },
   codeCheckerAdd: { text: 'Afegir' },
   codeCheckerWithContradictingContent: { text: 'amb contingut contradictori' },
+  codeCheckerWithAgreeingContent: { text: 'amb contingut coincident' },
   codeCheckerTiedNote: { text: 'Nota lligada' },
   codeCheckerNotSamePitchAs: { text: 'no té la mateixa alçada que' },
   codeCheckerNotSameOctaveAs: { text: 'no té el mateix octavatge que' },
@@ -1188,6 +1734,40 @@ export const lang = {
   codeCheckerHasExtra: { text: 'té extra' },
   codeCheckerLacksAn: { text: 'li falta un' },
   codeCheckerBecauseAlreadyDefined: { text: "perquè ja s'ha definit anteriorment a la compàs" },
+  linkedElementsCodeCheckerTitle: {
+    text: 'Verificació dels elements enllaçats (referències amb startid, endid, plist i altres atributs d’enllaç).',
+  },
+  codeCheckerNoLinkedElementsIssues: {
+    text: 'Totes les referències a elements enllaçats s’han trobat a la codificació.',
+  },
+  codeCheckerLinkedElementNotFound: { text: '— destinació no trobada a la codificació' },
+  codeCheckerLinkingAttrEmpty: { text: '— atribut d’enllaç sense valor' },
+  codeCheckerPlistMultipleBlanks: { text: '— conté espais múltiples o sobrants entre les entrades' },
+
+  // Lyrics entry in the notation
+  lyricsEntryNoNote: { text: 'Seleccioneu una nota, un acord o una síl·laba per introduir la lletra.' },
+  lyricsEntryMarkup: { text: 'Aquesta síl·laba conté marcatge; editeu-la a la codificació.' },
+  lyricsEntrySeveralSyllables: {
+    text: 'Aquesta nota porta diverses síl·labes en una mateixa estrofa; editeu-les a la codificació.',
+  },
+  lyricsEntryEndOfLine: { text: 'S’ha arribat a l’última nota; síl·labes enganxades que sobren: {n}.' },
+  lyricsEntryNotWritten: { text: 'La síl·laba no s’ha pogut escriure a la codificació.' },
+  lyricsEntryNotShown: {
+    text: 'La introducció de la lletra s’ha acabat, perquè la seva nota no s’ha pogut mostrar a la notació.',
+  },
+  lyricsEntryPull: {
+    text: 'Estira: feu clic o arrossegueu per moure aquesta síl·laba i les següents a una nota anterior',
+  },
+  lyricsEntryPush: {
+    text: 'Empeny: feu clic o arrossegueu per moure aquesta síl·laba i les següents a una nota posterior',
+  },
+  lyricsEntryNoPull: {
+    text: 'La lletra només es pot estirar cap a una nota sense síl·laba que la precedeixi immediatament.',
+  },
+  lyricsEntryNoPush: {
+    text: 'La lletra només es pot empènyer on hi ha una nota sense síl·laba abans del silenci següent.',
+  },
+  lyricsEntryNothingToMove: { text: 'Aquí no hi ha cap síl·laba per empènyer o estirar.' },
 
   // Warning for missing ids
   missingIdsWarningAlert: {
