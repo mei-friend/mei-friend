@@ -215,6 +215,10 @@ export const lang = {
   increaseDurText: { text: 'Повећај трајање' },
   decreaseDurText: { text: 'Смањи трајање' },
   toggleDotsText: { text: 'Укључи/искључи тачку' }, // TODO: translate
+  increaseHorizontalOffsetText: { text: 'Повећај хоризонтални помак' },
+  decreaseHorizontalOffsetText: { text: 'Смањи хоризонтални помак' },
+  increaseVerticalOffsetText: { text: 'Повећај вертикални помак' },
+  decreaseVerticalOffsetText: { text: 'Смањи вертикални помак' },
   cleanAccidText: { text: 'Провери @accid.ges' },
   meterConformanceText: { text: 'Провери @metcon' },
   checkLinkedElementsText: { text: 'Провери повезане елементе' },

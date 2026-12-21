@@ -1935,6 +1935,25 @@ function showSplashScreen(showUpdateIndicator = false) {
   document.getElementById('splashConfirmButton').focus({ focusVisible: false });
 } // showSplashScreen()
 
+// menu items of the MANIPULATE menu for the visual offset (@ho, @vo), with their direction
+const visualOffsetMenuItems = {
+  increaseHorizontalOffset: 'right',
+  decreaseHorizontalOffset: 'left',
+  increaseVerticalOffset: 'up',
+  decreaseVerticalOffset: 'down',
+};
+
+// Greys out the visual offset menu items when none of the selected elements takes the attribute
+function updateVisualOffsetMenuItems() {
+  Object.entries(visualOffsetMenuItems).forEach(([id, direction]) => {
+    const item = document.getElementById(id);
+    if (!item) return;
+    const enabled = e.canShiftVisualOffset(v, direction);
+    item.classList.toggle('disabled', !enabled);
+    item.setAttribute('aria-disabled', String(!enabled));
+  });
+} // updateVisualOffsetMenuItems()
+
 function togglePdfMode() {
   console.log('Toggle PDF mode');
   v.pdfMode ? v.saveAsPdf() : v.pageModeOn();
@@ -2692,6 +2711,17 @@ function addEventListeners(v, cm) {
   document.getElementById('increaseDur').addEventListener('click', cmd.increaseDuration);
   document.getElementById('decreaseDur').addEventListener('click', cmd.decreaseDuration);
   document.getElementById('toggleDots').addEventListener('click', cmd.toggleDots);
+  Object.entries(visualOffsetMenuItems).forEach(([id, direction]) =>
+    document.getElementById(id).addEventListener('click', (ev) => {
+      ev.preventDefault();
+      if (e.canShiftVisualOffset(v, direction)) e.shiftVisualOffset(v, cm, direction);
+    })
+  );
+  // grey out the offset items that do nothing for the selected elements, whenever the menu is gone to
+  const manipulateMenu = document.getElementById('Manipulate').closest('.dropdown');
+  ['mouseenter', 'focusin', 'pointerdown'].forEach((type) =>
+    manipulateMenu.addEventListener(type, updateVisualOffsetMenuItems)
+  );
   // menu items with class 'altKeyOnly' are only shown while the ALT key is pressed
   // (no menu item uses it at the moment: 'Change ids' moved into the MEI toolbox)
   const toggleAltKeyOnly = (pressed) => document.body.classList.toggle('altKeyPressed', pressed);

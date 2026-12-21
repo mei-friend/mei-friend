@@ -3,6 +3,7 @@
 ### 1.8.2 patch: Bug fixes and improvements
 * Text font selector in the notation control bar during PDF preview, next to the notation font selector; requires Verovio 6.5.0 or later
 * PDF preview scales the notation to show the full page and returns to the previous scale when closed
+* MANIPULATE menu offers the horizontal and vertical offset of elements (`Alt` and the arrow keys); the items are greyed out for selected elements that take no such offset
 
 
 ### 1.8.1 environments for documentation pages
