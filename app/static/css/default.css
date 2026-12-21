@@ -1586,6 +1586,22 @@ input.urlResolves {
   white-space: nowrap;
 }
 
+/* On a button the keys stand without their frames: a frame inside the frame of the button leaves
+   no room around either. A gap and a lighter tone of the label's own colour set them off
+   instead, whatever the state of the button (disabled, filled). */
+#meiToolbox button .keyShortCut {
+  margin-left: 8px;
+  color: inherit;
+  opacity: 0.7;
+}
+
+#meiToolbox button .keyShortCut > .keyIcon {
+  margin: 0 1px;
+  padding: 0;
+  border: none;
+  font-size: inherit;
+}
+
 /* Reformat tab: the custom attribute order pattern and its live preview */
 .mtPattern {
   font-family: monospace;
@@ -1976,16 +1992,6 @@ input.urlResolves {
   background-color: var(--fileStatusChangedColor) !important;
   color: var(--backgroundColor);
   font-weight: bold;
-}
-
-/* the keys of its shortcut in the colour of the label: the colour of the menu bar's shortcuts
-   is made for the bright ground of a button, not for this one */
-#meiToolbox .mtLyricsDirty #mtLyricsApply:not(:disabled) .keyShortCut {
-  color: inherit;
-}
-
-#meiToolbox .mtLyricsDirty #mtLyricsApply:not(:disabled) .keyShortCut > .keyIcon {
-  border-color: currentColor;
 }
 
 .mtTab.mtTabDirty::after {
