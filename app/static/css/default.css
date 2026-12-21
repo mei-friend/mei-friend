@@ -827,6 +827,11 @@ a:active {
   pointer-events: none;
 }
 
+/* menu items that do nothing for the selected elements */
+#Manipulate a.disabled > span {
+  opacity: 0.4;
+}
+
 .actionsContainer.notAllowed {
   cursor: not-allowed;
 }

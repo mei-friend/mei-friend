@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.8.1'; // version number
-export const versionDate = '18 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.8.2'; // version number
+export const versionDate = '21 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -1935,6 +1935,25 @@ function showSplashScreen(showUpdateIndicator = false) {
   document.getElementById('splashConfirmButton').focus({ focusVisible: false });
 } // showSplashScreen()
 
+// menu items of the MANIPULATE menu for the visual offset (@ho, @vo), with their direction
+const visualOffsetMenuItems = {
+  increaseHorizontalOffset: 'right',
+  decreaseHorizontalOffset: 'left',
+  increaseVerticalOffset: 'up',
+  decreaseVerticalOffset: 'down',
+};
+
+// Greys out the visual offset menu items when none of the selected elements takes the attribute
+function updateVisualOffsetMenuItems() {
+  Object.entries(visualOffsetMenuItems).forEach(([id, direction]) => {
+    const item = document.getElementById(id);
+    if (!item) return;
+    const enabled = e.canShiftVisualOffset(v, direction);
+    item.classList.toggle('disabled', !enabled);
+    item.setAttribute('aria-disabled', String(!enabled));
+  });
+} // updateVisualOffsetMenuItems()
+
 function togglePdfMode() {
   console.log('Toggle PDF mode');
   v.pdfMode ? v.saveAsPdf() : v.pageModeOn();
@@ -2127,6 +2146,9 @@ export let cmd = {
   pageModeOn: () => v.pageModeOn(),
   pageModeOff: () => {
     v.pageModeOff();
+    // the scale before PDF mode is back; a scale chosen in PDF mode is not kept
+    let zoomCtrl = document.getElementById('verovioZoom');
+    if (zoomCtrl && storage && storage.supported) storage.scale = zoomCtrl.value;
     // page mode hides the encoding and thus takes the focus from the compare view;
     // give it back, so that Escape closes the compare view again
     compareView.focusCompareView();
@@ -2629,6 +2651,13 @@ function addEventListeners(v, cm) {
     document.getElementById('vrv-font').value = document.getElementById('engravingFontSelect').value;
     v.updateLayout();
   });
+  // text font selector (PDF mode): goes through the Verovio settings
+  document.getElementById('textFontSelect').addEventListener('change', (ev) => {
+    let setting = document.getElementById('vrv-fontText');
+    if (!setting) return;
+    setting.value = ev.target.value;
+    setting.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   // breaks selector
   document.getElementById('breaksSelect').addEventListener('change', (ev) => {
     if (storage && storage.supported) storage.breaks = ev.srcElement.value;
@@ -2682,6 +2711,17 @@ function addEventListeners(v, cm) {
   document.getElementById('increaseDur').addEventListener('click', cmd.increaseDuration);
   document.getElementById('decreaseDur').addEventListener('click', cmd.decreaseDuration);
   document.getElementById('toggleDots').addEventListener('click', cmd.toggleDots);
+  Object.entries(visualOffsetMenuItems).forEach(([id, direction]) =>
+    document.getElementById(id).addEventListener('click', (ev) => {
+      ev.preventDefault();
+      if (e.canShiftVisualOffset(v, direction)) e.shiftVisualOffset(v, cm, direction);
+    })
+  );
+  // grey out the offset items that do nothing for the selected elements, whenever the menu is gone to
+  const manipulateMenu = document.getElementById('Manipulate').closest('.dropdown');
+  ['mouseenter', 'focusin', 'pointerdown'].forEach((type) =>
+    manipulateMenu.addEventListener(type, updateVisualOffsetMenuItems)
+  );
   // menu items with class 'altKeyOnly' are only shown while the ALT key is pressed
   // (no menu item uses it at the moment: 'Change ids' moved into the MEI toolbox)
   const toggleAltKeyOnly = (pressed) => document.body.classList.toggle('altKeyPressed', pressed);

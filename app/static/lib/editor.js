@@ -2766,6 +2766,22 @@ export function removeInEditor(cm, xmlNode) {
 } // removeInEditor()
 
 /**
+ * Whether shiftVisualOffset() in that direction changes anything, i.e.,
+ * whether one of the selected elements takes @vo (up, down) or @ho (left, right)
+ * @param {Viewer} v
+ * @param {string} direction "up" | "down" | "left" | "right"
+ * @returns {boolean}
+ */
+export function canShiftVisualOffset(v, direction = 'up') {
+  if (!v.xmlDoc) return false;
+  const names = ['up', 'down'].includes(direction) ? att.attVisualOffsetVo : att.attVisualOffsetHo;
+  return v.selectedElements.some((id) => {
+    const element = v.xmlDoc.querySelector('[*|id="' + id + '"]');
+    return element && names.includes(element.nodeName);
+  });
+} // canShiftVisualOffset()
+
+/**
  * Modifies visual offset of element (@vo, @ho)
  * @param {Viewer} v
  * @param {CodeMirror} cm

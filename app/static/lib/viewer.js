@@ -1718,8 +1718,16 @@ export default class Viewer {
     this.showVerovioTabInSettingsPanel(); // make vrv settings visible
 
     showPdfButtons(true);
+    this.updateTextFontSelect();
     this.allowNotationInteraction = false;
     document.getElementById('friendContainer')?.classList.add('pdfMode');
+
+    // show the full page; the scale before is set again by pageModeOff()
+    let zoomCtrl = document.getElementById('verovioZoom');
+    if (zoomCtrl) {
+      if (!this.scaleBeforePdfMode) this.scaleBeforePdfMode = zoomCtrl.value; // not if in pdfMode already
+      zoomCtrl.value = this.fullPageScale();
+    }
 
     // turn off markup coloring when not to be exported to PDF
     let markupToPDF = document.getElementById('markupToPDF').checked;
@@ -1763,12 +1771,46 @@ export default class Viewer {
       });
 
       document.getElementById('friendContainer')?.classList.remove('pdfMode');
+      // back to the scale before pdfMode (read by setVerovioOptions())
+      let zoomCtrl = document.getElementById('verovioZoom');
+      if (zoomCtrl && this.scaleBeforePdfMode) zoomCtrl.value = this.scaleBeforePdfMode;
+      this.scaleBeforePdfMode = null;
       setOrientation(cm, '', '', this);
       this.allowNotationInteraction = true;
     }
     this.pdfMode = false;
+    this.updateTextFontSelect();
     adjustCtrlMenuOverflow();
   } // pageModeOff()
+
+  // Returns the scale at which a full page of the Verovio page settings fits
+  // into the notation panel in pdfMode, where Verovio's mmOutput gives the
+  // SVG its size in mm (page size in tenths of mm, times scale).
+  fullPageScale() {
+    let zoomCtrl = document.getElementById('verovioZoom');
+    let vp = document.getElementById('verovio-panel');
+    let width = parseFloat(document.getElementById('vrv-pageWidth')?.value);
+    let height = parseFloat(document.getElementById('vrv-pageHeight')?.value);
+    if (!zoomCtrl || !vp || !(width > 0) || !(height > 0)) return zoomCtrl ? zoomCtrl.value : 100;
+    if (document.getElementById('vrv-landscape')?.checked) [width, height] = [height, width];
+    const pxPerTenthMm = 96 / 254; // CSS pixels per tenth of a millimetre
+    let scale = Math.floor(
+      Math.min(vp.clientHeight / (height * pxPerTenthMm), vp.clientWidth / (width * pxPerTenthMm)) * 100
+    );
+    return Math.min(Math.max(scale, parseInt(zoomCtrl.min)), parseInt(zoomCtrl.max));
+  } // fullPageScale()
+
+  // Shows the text font selector of the notation control menu in pdfMode,
+  // if the toolkit offers a choice of text fonts, and sets it to the text
+  // font of the Verovio settings.
+  updateTextFontSelect() {
+    let ctrls = document.getElementById('textFontControls');
+    let select = document.getElementById('textFontSelect');
+    if (!ctrls || !select) return;
+    let setting = document.getElementById('vrv-fontText'); // absent with toolkits before 6.5.0
+    if (setting) select.value = setting.value;
+    ctrls.style.display = this.pdfMode && setting ? 'inherit' : 'none';
+  } // updateTextFontSelect()
 
   saveAsPdf() {
     this.vrvWorker.postMessage({
@@ -2512,6 +2554,7 @@ export default class Viewer {
 
     vsp.innerHTML +=
       '<input type="button" title="Reset to mei-friend defaults" id="vrvReset" class="resetButton" value="Default" />';
+    this.updateTextFontSelect(); // toolkit or settings may have changed
     if (addListeners) {
       // add change listeners
       vsp.addEventListener('input', (ev) => {
@@ -2542,6 +2585,10 @@ export default class Viewer {
           document.getElementById('engravingFontSelect').value = value;
         } else if (opt === 'vrv-fontText') {
           utils.loadTextFont(value);
+          this.updateTextFontSelect();
+        } else if (this.pdfMode && ['vrv-pageHeight', 'vrv-pageWidth', 'vrv-landscape'].includes(opt)) {
+          // keep the full page in view when its format changes
+          document.getElementById('verovioZoom').value = this.fullPageScale();
         } else if (opt.startsWith('vrv-midi')) {
           if (document.getElementById('showMidiPlaybackControlBar').checked) {
             startMidiTimeout(true);
