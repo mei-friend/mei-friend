@@ -668,6 +668,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'エンコード変更後に楽譜を自動的に更新' },
   codeManualUpdateButton: { description: '楽譜を手動で更新' },
   engravingFontSelect: { description: '楽譜フォントの選択' },
+  textFontSelect: { description: 'テキストフォントの選択' },
   backwardsButton: { description: '楽譜内を左に移動' },
   forwardsButton: { description: '楽譜内を右に移動' },
   upwardsButton: { description: '楽譜内を上に移動' },

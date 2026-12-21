@@ -686,6 +686,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Aŭtomate ĝisdatigi notadon post ŝanĝoj en kodado' },
   codeManualUpdateButton: { description: 'Mane ĝisdatigi notadon' },
   engravingFontSelect: { description: 'Elekti gravejfonton' },
+  textFontSelect: { description: 'Elekti tekstan tiparon' },
   backwardsButton: { description: 'Navigi maldekstren en notado' },
   forwardsButton: { description: 'Navigi dekstren en notado' },
   upwardsButton: { description: 'Navigi supren en notado' },

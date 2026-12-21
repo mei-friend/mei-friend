@@ -800,6 +800,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Automatically update notation after changes in encoding' },
   codeManualUpdateButton: { description: 'Update notation manually' },
   engravingFontSelect: { description: 'Select engraving font' },
+  textFontSelect: { description: 'Select text font' },
   backwardsButton: { description: 'Navigate to left in notation' },
   forwardsButton: { description: 'Navigate to right in notation' },
   upwardsButton: { description: 'Navigate upwards in notation' },

@@ -1,6 +1,6 @@
 // mei-friend version and date
-export const version = '1.8.1'; // version number
-export const versionDate = '18 Dec 2026'; // use full or 3-character english months, will be translated
+export const version = '1.8.2'; // version number
+export const versionDate = '21 Dec 2026'; // use full or 3-character english months, will be translated
 export const splashDate = '24 Sep 2026'; // date of the splash screen content, same translation rules apply
 // Date of the Let's Encode paragraph, which only campaign volunteers ever see.
 // Bump this instead of splashDate when only that paragraph changes: volunteers
@@ -2127,6 +2127,9 @@ export let cmd = {
   pageModeOn: () => v.pageModeOn(),
   pageModeOff: () => {
     v.pageModeOff();
+    // the scale before PDF mode is back; a scale chosen in PDF mode is not kept
+    let zoomCtrl = document.getElementById('verovioZoom');
+    if (zoomCtrl && storage && storage.supported) storage.scale = zoomCtrl.value;
     // page mode hides the encoding and thus takes the focus from the compare view;
     // give it back, so that Escape closes the compare view again
     compareView.focusCompareView();
@@ -2628,6 +2631,13 @@ function addEventListeners(v, cm) {
   document.getElementById('engravingFontSelect').addEventListener('change', () => {
     document.getElementById('vrv-font').value = document.getElementById('engravingFontSelect').value;
     v.updateLayout();
+  });
+  // text font selector (PDF mode): goes through the Verovio settings
+  document.getElementById('textFontSelect').addEventListener('change', (ev) => {
+    let setting = document.getElementById('vrv-fontText');
+    if (!setting) return;
+    setting.value = ev.target.value;
+    setting.dispatchEvent(new Event('input', { bubbles: true }));
   });
   // breaks selector
   document.getElementById('breaksSelect').addEventListener('change', (ev) => {

@@ -676,6 +676,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Automatski ažuriraj notaciju nakon promjena u kodiranju' },
   codeManualUpdateButton: { description: 'Ručno ažuriraj notaciju' },
   engravingFontSelect: { description: 'Odabir graviranog fonta' },
+  textFontSelect: { description: 'Odabir fonta za tekst' },
   backwardsButton: { description: 'Navigacija u lijevo u notaciji' },
   forwardsButton: { description: 'Navigacija u desno u notaciji' },
   upwardsButton: { description: 'Navigacija prema gore u notaciji' },

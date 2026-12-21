@@ -692,6 +692,7 @@ export const lang = {
   liveUpdateCheckbox: { description: 'Aggiorna automaticamente lo spartito dopo le modifiche nella codice' },
   codeManualUpdateButton: { description: 'Aggiorna manualmente lo spartito' },
   engravingFontSelect: { description: 'Seleziona il carattere di incisione' },
+  textFontSelect: { description: 'Seleziona il carattere del testo' },
   backwardsButton: { description: 'Vai a sinistra nello spartito' },
   forwardsButton: { description: 'Vai a destra nello spartito' },
   upwardsButton: { description: "Naviga verso l'alto nello spartito" },
