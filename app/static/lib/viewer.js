@@ -608,7 +608,8 @@ export default class Viewer {
     let vp = document.getElementById('verovio-panel');
     if (vp) {
       // exclude g elements from the shape definition <defs>
-      let elements = vp.querySelector('.page-margin')?.querySelectorAll('g[id],rect[id],text[id]');
+      // (g.spanning: a further part of an element drawn over a break, which has its id as a class only)
+      let elements = vp.querySelector('.page-margin')?.querySelectorAll('g[id],rect[id],text[id],g.spanning');
       elements.forEach((item) => {
         item.addEventListener('click', (event) => this.handleClickOnNotation(event, cm));
       });
@@ -629,6 +630,10 @@ export default class Viewer {
 
     // determine id of clicked element (i.e. the element that the click handler is attached to)
     let itemId = String(event.currentTarget.id);
+    if (!itemId && event.currentTarget.classList.contains('spanning')) {
+      // a further part of an element drawn over a system or page break, see getDrawnParts()
+      itemId = [...event.currentTarget.classList].find((name) => name.startsWith('id-'))?.slice(3) || '';
+    }
     if (!itemId || itemId === 'undefined') {
       console.warn('handleClickOnNotation() Cannot find id for clicked element ', event);
       return;
@@ -1405,12 +1410,48 @@ export default class Viewer {
   getCurveHandleElementId() {
     if (this.selectedElements.length !== 1 || !this.selectedElements[0]) return '';
     const id = this.selectedElements[0];
-    const g = document.querySelector('#verovio-panel g#' + utils.escapeXmlId(id));
+    const g = this.getDrawnParts(id)[0];
     if (!g || !curveHandleElements.some((name) => g.classList.contains(name))) return '';
     const element = this.xmlDoc?.querySelector('[*|id="' + id + '"]');
     if (element && !['endid', 'tstamp2', 'dur'].some((name) => element.hasAttribute(name))) return '';
     return id;
   } // getCurveHandleElementId()
+
+  /**
+   * The groups that Verovio draws for an element on the current page. One that runs over
+   * a system or page break is drawn in several parts: the first has the element's id, each
+   * further one (class "spanning") has it only as a class, "id-" and the id.
+   * @param {string} id
+   * @returns {Element[]} in the order of the notation
+   */
+  getDrawnParts(id) {
+    if (!id) return [];
+    return [
+      ...document.querySelectorAll(
+        '#verovio-panel g#' + utils.escapeXmlId(id) + ', #verovio-panel g.spanning.id-' + CSS.escape(id)
+      ),
+    ];
+  } // getDrawnParts()
+
+  /**
+   * Whether the end of an element (its @endid, or the measure its @tstamp2 points into) is on
+   * the current page, i.e., whether its last part drawn here is its last part altogether.
+   * @param {string} id
+   * @returns {boolean} true also if it cannot be told
+   */
+  endsOnCurrentPage(id) {
+    const element = this.xmlDoc?.querySelector('[*|id="' + id + '"]');
+    if (!element) return true;
+    const drawn = (i) => !!document.querySelector('#verovio-panel #' + utils.escapeXmlId(i));
+    const endId = utils.rmHash(element.getAttribute('endid') || '');
+    if (endId) return drawn(endId);
+    const measuresOn = parseInt((element.getAttribute('tstamp2') || '').match(/^\s*(\d+)m\s*\+/)?.[1] || '0');
+    const measure = element.closest('measure');
+    if (!measuresOn || !measure) return true;
+    const measures = [...this.xmlDoc.querySelectorAll('measure')];
+    const endMeasureId = measures[measures.indexOf(measure) + measuresOn]?.getAttribute('xml:id');
+    return endMeasureId ? drawn(endMeasureId) : true;
+  } // endsOnCurrentPage()
 
   /**
    * Which handle of the element with that id is selected, i.e., which pair of attributes
@@ -1437,10 +1478,9 @@ export default class Viewer {
     if (curveHandleNames.includes(step)) {
       this.curveHandle.which = step;
     } else {
-      // handles are selected in the order they are drawn in, which need not be start, middle, end
-      const order = [...document.querySelectorAll('#curve-handle-overlay rect')]
-        .sort((a, b) => parseFloat(a.getAttribute('x')) - parseFloat(b.getAttribute('x')))
-        .map((rect) => rect.dataset.handle);
+      // of the handles shown: an element drawn in several parts has not all of them on a page
+      const shown = [...document.querySelectorAll('#curve-handle-overlay rect')].map((rect) => rect.dataset.handle);
+      const order = curveHandleNames.filter((name) => shown.includes(name));
       const i = order.indexOf(this.curveHandle.which) + step;
       if (i >= 0 && i < order.length) this.curveHandle.which = order[i];
     }
@@ -1478,13 +1518,24 @@ export default class Viewer {
     const invCTM = ctm.inverse();
     const pxToSVG = invCTM.a; // SVG units per CSS pixel
 
-    // An element that runs over a system break is drawn in several parts under the same id:
-    // the start handle sits on the first part, the end handle on the last, the middle one
-    // on the first.
+    // An element that runs over a system or page break is drawn in several parts
+    // (getDrawnParts()). Each part gets a middle handle, as @ho/@vo are the element's; the
+    // start handle sits on the part with the true start, the end handle on the part with the
+    // true end, if they are on this page. The ends at a break have no offset of their own
+    // in MEI and get no handle.
     const parts = [];
-    document.querySelectorAll('#verovio-panel g#' + utils.escapeXmlId(id)).forEach((g) => {
+    const drawn = this.getDrawnParts(id);
+    const endsHere = this.endsOnCurrentPage(id);
+    drawn.forEach((g, i) => {
+      const part = { g: g, hasStart: g.hasAttribute('id'), hasEnd: i === drawn.length - 1 && endsHere };
       const path = curveElements.some((name) => g.classList.contains(name)) ? g.querySelector('path') : null;
       const n = (path?.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      // the points of a hairpin's lines: a tip at one end, two points above each other at the other
+      const line = g.classList.contains('hairpin') ? g.querySelector('polyline') : null;
+      const points = [...(line ? g.querySelectorAll('polyline') : [])]
+        .flatMap((l) => (l.getAttribute('points') || '').trim().split(/\s+/))
+        .map((point) => point.split(',').map(Number))
+        .filter((point) => point.length === 2 && !point.some(isNaN));
       if (n.length >= 8) {
         // A curve as Verovio draws it: "M start C c1 c2 end C c3 c4 start", the outer and the
         // inner edge of the curve (a dashed or dotted one has the first half only).
@@ -1501,58 +1552,86 @@ export default class Viewer {
         // into the coordinates of .page-margin
         const m = invCTM.multiply(path.getScreenCTM());
         const toPage = (x, y) => new DOMPoint(x, y).matrixTransform(m);
-        parts.push({ g: g, start: toPage(n[0], n[1]), middle: toPage(middle.x, middle.y), end: toPage(n[6], n[7]) });
+        Object.assign(part, { start: toPage(n[0], n[1]), middle: toPage(middle.x, middle.y), end: toPage(n[6], n[7]) });
+      } else if (points.length >= 2) {
+        // a hairpin, which may be slanted: its left and right end, each at the mean height of the points there
+        const xs = points.map((point) => point[0]);
+        const endAt = (x) => {
+          const ys = points.filter((point) => Math.abs(point[0] - x) < 1).map((point) => point[1]);
+          return { x: x, y: ys.reduce((sum, y) => sum + y, 0) / ys.length };
+        };
+        const left = endAt(Math.min(...xs));
+        const right = endAt(Math.max(...xs));
+        const m = invCTM.multiply(line.getScreenCTM());
+        const toPage = (x, y) => new DOMPoint(x, y).matrixTransform(m);
+        Object.assign(part, {
+          start: toPage(left.x, left.y),
+          middle: toPage((left.x + right.x) / 2, (left.y + right.y) / 2),
+          end: toPage(right.x, right.y),
+        });
       } else {
-        // anything else (hairpin, octave, trill): left, centre and right of what is drawn, at mid-height
+        // anything else (octave, trill): left, centre and right of what is drawn, at mid-height
         const box = g.getBoundingClientRect();
         if (box.width === 0 && box.height === 0) return;
         const toPage = (x) => new DOMPoint(x, (box.top + box.bottom) / 2).matrixTransform(invCTM);
-        parts.push({
-          g: g,
+        Object.assign(part, {
           start: toPage(box.left),
           middle: toPage((box.left + box.right) / 2),
           end: toPage(box.right),
         });
       }
+      parts.push(part);
     });
     if (parts.length === 0) return;
-    const points = { start: parts[0].start, middle: parts[0].middle, end: parts[parts.length - 1].end };
+    // the handle selected may not be on this page
+    const present = (which) =>
+      which === 'middle' || parts.some((part) => (which === 'start' ? part.hasStart : part.hasEnd));
+    if (!present(this.curveHandle.which)) this.curveHandle.which = 'middle';
 
     const size = 7 * pxToSVG; // 7 px wide
     const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     overlay.id = 'curve-handle-overlay';
-    curveHandleNames.forEach((which) => {
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', points[which].x - size / 2);
-      rect.setAttribute('y', points[which].y - size / 2);
-      rect.setAttribute('width', size);
-      rect.setAttribute('height', size);
-      rect.setAttribute('stroke-width', 1.5 * pxToSVG);
-      rect.setAttribute('class', 'curve-handle' + (which === this.curveHandle.which ? ' selected' : ''));
-      rect.dataset.handle = which;
-      // a press selects the handle, and a drag from there moves it; the press is kept from
-      // the notation, which would take it for a new selection
-      rect.addEventListener('mousedown', (ev) => {
-        // (not preventDefault(): the press itself gives the notation the focus, and with it the keys)
-        ev.stopPropagation();
-        this.selectCurveHandle(which);
-        if (ev.button === 0) this.startCurveHandleDrag(ev, which);
+    const rects = []; // the squares, with the part and the place on it they belong to
+    parts.forEach((part) => {
+      curveHandleNames.forEach((which) => {
+        if ((which === 'start' && !part.hasStart) || (which === 'end' && !part.hasEnd)) return;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        const home = { x: part[which].x - size / 2, y: part[which].y - size / 2 };
+        rect.setAttribute('x', home.x);
+        rect.setAttribute('y', home.y);
+        rect.setAttribute('width', size);
+        rect.setAttribute('height', size);
+        rect.setAttribute('stroke-width', 1.5 * pxToSVG);
+        rect.setAttribute('class', 'curve-handle' + (which === this.curveHandle.which ? ' selected' : ''));
+        rect.dataset.handle = which;
+        // a press selects the handle, and a drag from there moves it; the press is kept from
+        // the notation, which would take it for a new selection
+        rect.addEventListener('mousedown', (ev) => {
+          // (not preventDefault(): the press itself gives the notation the focus, and with it the keys)
+          ev.stopPropagation();
+          this.selectCurveHandle(which);
+          if (ev.button === 0) this.startCurveHandleDrag(ev, which, rect);
+        });
+        ['mouseup', 'click'].forEach((type) => rect.addEventListener(type, (ev) => ev.stopPropagation()));
+        overlay.appendChild(rect);
+        rects.push({ rect: rect, part: part, handle: which, home: home });
       });
-      ['mouseup', 'click'].forEach((type) => rect.addEventListener(type, (ev) => ev.stopPropagation()));
-      overlay.appendChild(rect);
     });
     pageMargin.appendChild(overlay);
 
     // what a ghost is drawn from, see showCurveHandleGhost()
-    const rects = [...overlay.querySelectorAll('rect')];
     this._curveHandleGeometry = {
       id: id,
       parts: parts,
+      // drawn in more than one part (here or on another page), and of a kind for which it is
+      // known how Verovio lets the offsets act on the ends at a break
+      split:
+        !(parts.length === 1 && parts[0].hasStart && parts[0].hasEnd) &&
+        ['slur', 'phrase'].some((name) => parts[0].g.classList.contains(name)),
       pageMargin: pageMargin,
       invCTM: invCTM,
       unit: this.getVirtualUnit(parts[0].g),
       rects: rects,
-      home: rects.map((rect) => ({ x: parseFloat(rect.getAttribute('x')), y: parseFloat(rect.getAttribute('y')) })),
     };
     // a ghost that Verovio's drawing has not replaced yet stays, and the squares with it
     const shown = this._curveGhost;
@@ -1595,36 +1674,63 @@ export default class Viewer {
     this._curveGhost = null;
     const geometry = this._curveHandleGeometry;
     if (!geometry) return;
-    const { parts, pageMargin, unit, rects, home } = geometry;
+    const { parts, pageMargin, unit, rects } = geometry;
     const dx = ho * unit;
     const dy = -vo * unit; // y runs downwards in the SVG
-    // the squares: the moved one all the way, the middle one half-way with an end
-    rects.forEach((rect, i) => {
-      const handle = rect.dataset.handle;
-      const share = which === 'middle' || handle === which ? 1 : handle === 'middle' ? 0.5 : 0;
-      rect.setAttribute('x', home[i].x + share * dx);
-      rect.setAttribute('y', home[i].y + share * dy);
+    // How far the two ends of each part go. In one piece: the moved end all the way, the
+    // other not at all, both with the middle handle. A slur or phrase drawn in several parts,
+    // as Verovio (6.5.0) does it: an end at a break goes half the way up or down with either
+    // true end and never sideways with it; @vo lifts everything, @ho shifts the ends at
+    // the break only. Other elements in several parts: the part with the moved end only.
+    const full = { x: dx, y: dy };
+    const none = { x: 0, y: 0 };
+    const half = { x: 0, y: dy / 2 };
+    const lifted = { x: 0, y: dy };
+    parts.forEach((part) => {
+      if (which === 'middle') {
+        part.startBy = geometry.split && part.hasStart ? lifted : full;
+        part.endBy = geometry.split && part.hasEnd ? lifted : full;
+      } else {
+        const atBreak = geometry.split ? half : none;
+        const [moved, other] = which === 'start' ? ['hasStart', 'hasEnd'] : ['hasEnd', 'hasStart'];
+        const movedBy = part[moved] ? full : atBreak;
+        const otherBy = part[other] ? none : atBreak;
+        [part.startBy, part.endBy] = which === 'start' ? [movedBy, otherBy] : [otherBy, movedBy];
+      }
+    });
+    // the squares go with their place on their part
+    rects.forEach(({ rect, part, handle, home }) => {
+      const by =
+        handle === 'start'
+          ? part.startBy
+          : handle === 'end'
+            ? part.endBy
+            : { x: (part.startBy.x + part.endBy.x) / 2, y: (part.startBy.y + part.endBy.y) / 2 };
+      rect.setAttribute('x', home.x + by.x);
+      rect.setAttribute('y', home.y + by.y);
     });
     if (!ho && !vo) return;
     const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     ghost.id = 'curve-handle-ghost';
     ghost.setAttribute('class', 'curve-handle-ghost');
-    // an element that runs over a system break: only the part with the moved end changes
-    const moved = which === 'middle' ? parts : [which === 'start' ? parts[0] : parts[parts.length - 1]];
-    moved.forEach((part) => {
+    parts.forEach((part) => {
+      const { startBy, endBy } = part;
+      if (!startBy.x && !startBy.y && !endBy.x && !endBy.y) return; // stays as it is
       const copy = part.g.cloneNode(true);
       [copy, ...copy.querySelectorAll('*')].forEach((el) => {
         el.removeAttribute('id');
         el.classList.remove('highlighted');
+        // (a further part of a split element has its id as a class: the copy is not one, see getDrawnParts())
+        [...el.classList].filter((name) => name.startsWith('id-')).forEach((name) => el.classList.remove(name));
       });
+      // stretched and sheared along x, so that the start goes by startBy and the end by endBy
       const xs = part.start.x;
       const length = part.end.x - xs;
-      let matrix = [1, 0, 0, 1, dx, dy]; // shifted
-      if (which === 'start' && Math.abs(length) > 1) {
-        // the start goes along, the end stays
-        matrix = [1 - dx / length, -dy / length, 0, 1, dx * (1 + xs / length), dy * (1 + xs / length)];
-      } else if (which === 'end' && Math.abs(length) > 1) {
-        matrix = [1 + dx / length, dy / length, 0, 1, (-dx * xs) / length, (-dy * xs) / length];
+      let matrix = [1, 0, 0, 1, startBy.x, startBy.y]; // shifted
+      if (Math.abs(length) > 1) {
+        const kx = (endBy.x - startBy.x) / length;
+        const ky = (endBy.y - startBy.y) / length;
+        matrix = [1 + kx, ky, 0, 1, startBy.x - kx * xs, startBy.y - ky * xs];
       }
       copy.setAttribute('transform', 'matrix(' + matrix.join(' ') + ')');
       ghost.appendChild(copy);
@@ -1714,8 +1820,9 @@ export default class Viewer {
    * into the encoding and Verovio draws the notation. Esc gives the drag up.
    * @param {MouseEvent} ev the press on the handle
    * @param {string} which 'start' | 'middle' | 'end'
+   * @param {Element} dragged the square that was pressed
    */
-  startCurveHandleDrag(ev, which) {
+  startCurveHandleDrag(ev, which, dragged = null) {
     this.commitCurveHandleNudge();
     const geometry = this._curveHandleGeometry;
     if (!geometry) return;
@@ -1725,7 +1832,6 @@ export default class Viewer {
     const vertical = cmd.canShiftVisualOffset('up');
     // what an earlier move shows already, not drawn by Verovio yet
     const base = this.shownCurveHandleOffset(which);
-    const dragged = geometry.rects.find((rect) => rect.dataset.handle === which);
     const from = { x: ev.clientX, y: ev.clientY };
     let ho = 0;
     let vo = 0;
@@ -1813,6 +1919,11 @@ export default class Viewer {
             e.querySelectorAll('g').forEach((g) => g.classList.add('highlighted'));
           });
         }
+        // the further parts of an element drawn over a system or page break
+        document.querySelectorAll('#verovio-panel g.spanning.id-' + CSS.escape(id)).forEach((g) => {
+          g.classList.add('highlighted');
+          g.querySelectorAll('g').forEach((child) => child.classList.add('highlighted'));
+        });
       }
     }
 

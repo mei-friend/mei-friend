@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { setupPage } from './setup';
+import { forceSelectOption, setupPage } from './setup';
 
 // Visual offset (@ho, @vo) through the MANIPULATE menu. The four menu items
 // are greyed out unless one of the selected elements takes the attribute:
@@ -100,7 +100,7 @@ test.describe('Handles on a selected slur or tie', () => {
   // clicks on the curve itself (its bounding box is mostly empty)
   async function selectCurve(page: Page, selector: string) {
     const g = page.locator(selector).first();
-    const id = (await g.getAttribute('id'))!;
+    const id = (await g.getAttribute('id')) || 'sl'; // (a further part of a split element has no id)
     await g.scrollIntoViewIfNeeded();
     const point = await g
       .locator('path, polyline')
@@ -261,6 +261,70 @@ test.describe('Handles on a selected slur or tie', () => {
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => encoded(page, id)).toContain(' vo="2"');
     expect(await encoded(page, id)).not.toContain('endvo');
+  });
+
+  test('a slanted hairpin has its squares on its ends', async ({ page }) => {
+    await page.evaluate(() => {
+      const cm = (document.querySelector('.CodeMirror') as any).CodeMirror;
+      const hairpin = '<hairpin xml:id="hpTest" staff="1" form="cres" tstamp="1" tstamp2="0m+3" endvo="6"/>\n';
+      cm.setValue((cm.getValue() as string).replace('</measure>', hairpin + '</measure>'));
+    });
+    await expect(page.locator('#verovio-panel g.hairpin#hpTest')).toBeVisible();
+    await selectCurve(page, '#verovio-panel g.hairpin#hpTest');
+    // distance in px of each end square's centre from the end of the hairpin's lines
+    const off = await page.evaluate(() => {
+      const line = document.querySelector('#hpTest polyline') as SVGPolylineElement;
+      const points = [...line.points].map((point) => point.matrixTransform(line.getScreenCTM()!));
+      const xs = points.map((point) => point.x);
+      const endAt = (x: number) => {
+        const ys = points.filter((point) => Math.abs(point.x - x) < 0.5).map((point) => point.y);
+        return { x, y: ys.reduce((sum, y) => sum + y, 0) / ys.length };
+      };
+      const ends = { start: endAt(Math.min(...xs)), end: endAt(Math.max(...xs)) };
+      return (['start', 'end'] as const).map((which) => {
+        const box = document
+          .querySelector(`#curve-handle-overlay rect[data-handle="${which}"]`)!
+          .getBoundingClientRect();
+        return Math.hypot((box.left + box.right) / 2 - ends[which].x, (box.top + box.bottom) / 2 - ends[which].y);
+      });
+    });
+    expect(Math.max(...off)).toBeLessThan(2);
+  });
+
+  test('a slur over a system break: both parts can be selected, each true end has its square', async ({ page }) => {
+    const note = (id: string, pname: string) => `<note xml:id="${id}" dur="4" pname="${pname}" oct="4"/>`;
+    const measure = (n: number, ids: string[], more = '') =>
+      `<measure n="${n}"><staff n="1"><layer n="1">${ids.map((id) => note(id, 'a')).join('')}</layer></staff>${more}</measure>`;
+    const mei = `<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1"><meiHead><fileDesc><titleStmt><title>t</title></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score>
+<scoreDef><staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2" meter.count="4" meter.unit="4"/></staffGrp></scoreDef>
+<section>
+${measure(1, ['n1', 'n2', 'n3', 'n4'], '\n<slur xml:id="sl" startid="#n2" endid="#n7"/>\n')}
+<sb/>
+${measure(2, ['n5', 'n6', 'n7', 'n8'])}
+</section></score></mdiv></body></music></mei>`;
+    await forceSelectOption(page, '#breaksSelect', 'encoded'); // for the <sb> to be followed
+    await page.evaluate((mei) => (document.querySelector('.CodeMirror') as any).CodeMirror.setValue(mei), mei);
+    // the second part has the id as a class only
+    const second = page.locator('#verovio-panel g.slur.spanning.id-sl');
+    await expect(second).toBeVisible();
+    await selectCurve(page, '#verovio-panel g.slur.spanning.id-sl');
+    await expect(second).toHaveClass(/highlighted/);
+    // a middle square on each part, none at the break
+    expect(await handles(page)).toBe('start middle* middle* end');
+
+    // the end, on the second part: the ghost shows both parts, as Verovio moves the ends at the break too
+    await page.keyboard.press('ArrowRight');
+    expect(await handles(page)).toBe('start middle middle end*');
+    await page.keyboard.down('Alt');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#curve-handle-ghost > g')).toHaveCount(2);
+    await page.keyboard.up('Alt');
+    await expect.poll(() => encoded(page, 'sl')).toContain('endvo="1"');
+    await expect(page.locator('#curve-handle-ghost')).toHaveCount(0);
+    await expect.poll(() => handles(page)).toBe('start middle middle end*');
+    await expect(second).toHaveClass(/highlighted/);
   });
 
   test('no handles on other elements, where the arrow keys navigate', async ({ page }) => {
