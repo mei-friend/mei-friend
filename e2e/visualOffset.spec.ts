@@ -339,13 +339,14 @@ ${measure(2, ['n5', 'n6', 'n7', 'n8'])}
     expect(await handles(page, true)).toBe('start middle bulge* end');
 
     // higher: the first value starts from the height as drawn, the place is the middle
+    // (with a percent sign, or the encoding is not valid)
     await page.keyboard.down('Alt');
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowUp');
     await expect(page.locator('#curve-handle-ghost')).toHaveCount(1);
     expect(await encoded(page, id)).not.toContain('bulge');
     await page.keyboard.up('Alt');
-    await expect.poll(() => encoded(page, id)).toMatch(/bulge="\d+(\.5)? 50"/);
+    await expect.poll(() => encoded(page, id)).toMatch(/bulge="\d+(\.5)? 50%"/);
     const height = parseFloat((await encoded(page, id)).match(/bulge="([\d.]+) /)![1]);
     expect(height).toBeGreaterThanOrEqual(1.5);
     await expect(page.locator('#curve-handle-ghost')).toHaveCount(0);
@@ -353,15 +354,44 @@ ${measure(2, ['n5', 'n6', 'n7', 'n8'])}
 
     // to the left: the place of the height along the curve, by 5 percent; lower again
     await page.keyboard.press('Alt+ArrowLeft');
-    await expect.poll(() => encoded(page, id)).toContain(`bulge="${height} 45"`);
+    await expect.poll(() => encoded(page, id)).toContain(`bulge="${height} 45%"`);
     await page.keyboard.press('Alt+ArrowDown');
-    await expect.poll(() => encoded(page, id)).toContain(`bulge="${height - 0.5} 45"`);
+    await expect.poll(() => encoded(page, id)).toContain(`bulge="${height - 0.5} 45%"`);
     // no offset was written by any of this
     expect(await encoded(page, id)).not.toMatch(/[hv]o=/);
 
     // a tie has none: Verovio draws @bulge on slurs and phrases only
     await selectCurve(page, '#verovio-panel g.tie');
     expect(await handles(page, true)).toBe('start middle* end');
+  });
+
+  test('an S-shaped slur across staves has no handle for its height', async ({ page }) => {
+    const staff = (n: number, ids: string[], oct: number) =>
+      `<staff n="${n}"><layer n="1">${ids.map((id) => `<note xml:id="${id}" dur="4" pname="c" oct="${oct}"/>`).join('')}</layer></staff>`;
+    const mei = `<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1"><meiHead><fileDesc><titleStmt><title>t</title></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score>
+<scoreDef><staffGrp symbol="brace">
+<staffDef n="1" lines="5" clef.shape="G" clef.line="2" meter.count="4" meter.unit="4"/>
+<staffDef n="2" lines="5" clef.shape="F" clef.line="4" meter.count="4" meter.unit="4"/>
+</staffGrp></scoreDef>
+<section><measure n="1">
+${staff(1, ['a1', 'a2', 'a3', 'a4'], 5)}
+${staff(2, ['b1', 'b2', 'b3', 'b4'], 3)}
+<slur xml:id="sl" startid="#a1" endid="#b4" curvedir="mixed"/>
+</measure></section></score></mdiv></body></music></mei>`;
+    await page.evaluate((mei) => (document.querySelector('.CodeMirror') as any).CodeMirror.setValue(mei), mei);
+    await expect(page.locator('#verovio-panel g.slur#sl')).toBeVisible();
+    await selectCurve(page, '#verovio-panel g.slur#sl');
+    // with @bulge Verovio would draw it one-sided: only the three squares
+    expect(await handles(page, true)).toBe('start middle* end');
+    // one-sided, it has the round handle
+    await page.evaluate(() => {
+      const cm = (document.querySelector('.CodeMirror') as any).CodeMirror;
+      cm.setValue((cm.getValue() as string).replace('curvedir="mixed"', 'curvedir="above"'));
+    });
+    await expect(page.locator('#curve-handle-overlay')).toHaveCount(0); // (the new encoding has no selection)
+    await selectCurve(page, '#verovio-panel g.slur#sl');
+    expect(await handles(page, true)).toBe('start middle* bulge end');
   });
 
   test('no handles on other elements, where the arrow keys navigate', async ({ page }) => {

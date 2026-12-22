@@ -1530,7 +1530,10 @@ export default class Viewer {
     const endsHere = this.endsOnCurrentPage(id);
     // where along the curve its @bulge is given, in percent (first pair)
     const bulgeAttribute = this.xmlDoc?.querySelector('[*|id="' + id + '"]')?.getAttribute('bulge') || '';
-    const bulgePair = bulgeAttribute.trim().split(/\s+/).map(Number);
+    const bulgePair = bulgeAttribute
+      .trim()
+      .split(/\s+/)
+      .map((value) => parseFloat(value)); // "3 50%"
     const bulgePosition = bulgePair.length >= 2 && bulgePair[1] > 0 && bulgePair[1] < 100 ? bulgePair[1] : 50;
     drawn.forEach((g, i) => {
       const part = { g: g, hasStart: g.hasAttribute('id'), hasEnd: i === drawn.length - 1 && endsHere };
@@ -1559,7 +1562,12 @@ export default class Viewer {
         const m = invCTM.multiply(path.getScreenCTM());
         const toPage = (x, y) => new DOMPoint(x, y).matrixTransform(m);
         Object.assign(part, { start: toPage(n[0], n[1]), middle: toPage(middle.x, middle.y), end: toPage(n[6], n[7]) });
-        if (bulgeElements.some((name) => g.classList.contains(name)) && n[6] !== n[0]) {
+        // An S-shaped curve (@curvedir="mixed" on a slur across staves) has its control points
+        // on either side of the line from start to end. It gets no bulge handle: with @bulge
+        // Verovio gives the S-shape up.
+        const side = (x, y) => Math.sign((x - n[0]) * (n[7] - n[1]) - (y - n[1]) * (n[6] - n[0]));
+        const mixed = side(n[2], n[3]) * side(n[4], n[5]) < 0;
+        if (bulgeElements.some((name) => g.classList.contains(name)) && n[6] !== n[0] && !mixed) {
           // The place of the first pair of @bulge along the line from start to end (the middle,
           // if there is none): the point of the curve's centre line there, found by halving
           const at = n[0] + (bulgePosition / 100) * (n[6] - n[0]);

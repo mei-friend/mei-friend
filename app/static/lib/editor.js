@@ -2857,7 +2857,8 @@ export function moveVisualOffset(v, cm, ho = 0, vo = 0) {
 /**
  * Changes the height of a slur or phrase through @bulge (the round handle beside the curve,
  * see Viewer.drawCurveHandles()): up and down by the increment in virtual units, left and
- * right moves the place of that height along the curve by 5 percent for half a unit.
+ * right moves the place of that height along the curve by 5 percent for half a unit;
+ * written as pairs of height and place, e.g., bulge="3 50%".
  * Only the first pair of an existing @bulge is changed. Without one, the height starts from
  * what is drawn. Verovio takes the value as the least height: where notes are in the way,
  * the curve stays higher.
@@ -2870,7 +2871,11 @@ function changeBulge(v, element, moves) {
   const drawn = v.getCurveBulge();
   if (!drawn) return false;
   const round = (value) => Math.round(value * 1000) / 1000;
-  const values = (element.getAttribute('bulge') || '').trim().split(/\s+/).map(Number);
+  // pairs of a distance and a place, the place with a percent sign (data.PERCENT), as in "3 50%"
+  const values = (element.getAttribute('bulge') || '')
+    .trim()
+    .split(/\s+/)
+    .map((value) => parseFloat(value));
   const given = values.length >= 2 && values.length % 2 === 0 && !values.some(isNaN);
   const pairs = given ? values : [Math.max(0.5, Math.round(drawn.height * 2) / 2), 50];
   for (const { direction, increment } of moves) {
@@ -2883,8 +2888,10 @@ function changeBulge(v, element, moves) {
       pairs[1] = Math.min(95, Math.max(5, round(pairs[1] + sign * increment * 10)));
     }
   }
-  element.setAttribute('bulge', pairs.join(' '));
-  console.info('Editor changeBulge(): element ' + element.getAttribute('xml:id') + ' @bulge to ' + pairs.join(' '));
+  // (without the percent sign Verovio draws the same, but the encoding is not valid)
+  const bulge = pairs.map((value, i) => (i % 2 ? value + '%' : value)).join(' ');
+  element.setAttribute('bulge', bulge);
+  console.info('Editor changeBulge(): element ' + element.getAttribute('xml:id') + ' @bulge to ' + bulge);
   return true;
 } // changeBulge()
 
