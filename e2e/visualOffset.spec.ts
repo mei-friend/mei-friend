@@ -85,16 +85,21 @@ test.describe('Visual offset in the MANIPULATE menu', () => {
   });
 });
 
-// A selected slur or tie (also phrase, lv, hairpin, octave, extended trill) shows three handles (squares): start, middle, end. The filled one is
+// A selected slur or tie (also phrase, lv, hairpin, octave, extended trill) shows three handles
+// (a slur or phrase a fourth, round one for its height, see the test of @bulge) (squares): start, middle, end. The filled one is
 // what Alt and the arrow keys move: the middle through @ho/@vo, the ends through
 // @startho/@startvo and @endho/@endvo. Left/right arrow keys or a click select another handle.
 test.describe('Handles on a selected slur or tie', () => {
   // the handles in the order they are drawn in, the selected one marked with *
-  const handles = (page: Page) =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('#curve-handle-overlay rect')]
-        .map((r) => (r as HTMLElement).dataset.handle + (r.classList.contains('selected') ? '*' : ''))
-        .join(' ')
+  // (without the round handle for the height of a slur, unless asked for: see the test of @bulge)
+  const handles = (page: Page, withBulge = false) =>
+    page.evaluate(
+      (withBulge) =>
+        [...document.querySelectorAll('#curve-handle-overlay rect')]
+          .map((r) => (r as HTMLElement).dataset.handle + (r.classList.contains('selected') ? '*' : ''))
+          .filter((name) => withBulge || !name.startsWith('bulge'))
+          .join(' '),
+      withBulge
     );
 
   // clicks on the curve itself (its bounding box is mostly empty)
@@ -135,8 +140,8 @@ test.describe('Handles on a selected slur or tie', () => {
       await expect.poll(() => handles(page)).toBe('start* middle end');
 
       // the end handle
-      await page.keyboard.press('ArrowRight');
-      await page.keyboard.press('ArrowRight');
+      // (a slur has its height handle on the way; a further step at the end stays there)
+      for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
       expect(await handles(page)).toBe('start middle end*');
       await page.keyboard.press('Alt+ArrowRight');
       await expect.poll(() => encoded(page, id)).toContain('endho="0.5"');
@@ -314,7 +319,7 @@ ${measure(2, ['n5', 'n6', 'n7', 'n8'])}
     expect(await handles(page)).toBe('start middle* middle* end');
 
     // the end, on the second part: the ghost shows both parts, as Verovio moves the ends at the break too
-    await page.keyboard.press('ArrowRight');
+    await page.locator('#curve-handle-overlay rect[data-handle="end"]').click();
     expect(await handles(page)).toBe('start middle middle end*');
     await page.keyboard.down('Alt');
     await page.keyboard.press('ArrowUp');
@@ -327,9 +332,41 @@ ${measure(2, ['n5', 'n6', 'n7', 'n8'])}
     await expect(second).toHaveClass(/highlighted/);
   });
 
+  test('the round handle of a slur sets its height through @bulge', async ({ page }) => {
+    const id = await selectCurve(page, '#verovio-panel g.slur');
+    expect(await handles(page, true)).toBe('start middle* bulge end');
+    await page.keyboard.press('ArrowRight');
+    expect(await handles(page, true)).toBe('start middle bulge* end');
+
+    // higher: the first value starts from the height as drawn, the place is the middle
+    await page.keyboard.down('Alt');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#curve-handle-ghost')).toHaveCount(1);
+    expect(await encoded(page, id)).not.toContain('bulge');
+    await page.keyboard.up('Alt');
+    await expect.poll(() => encoded(page, id)).toMatch(/bulge="\d+(\.5)? 50"/);
+    const height = parseFloat((await encoded(page, id)).match(/bulge="([\d.]+) /)![1]);
+    expect(height).toBeGreaterThanOrEqual(1.5);
+    await expect(page.locator('#curve-handle-ghost')).toHaveCount(0);
+    await expect.poll(() => handles(page, true)).toBe('start middle bulge* end');
+
+    // to the left: the place of the height along the curve, by 5 percent; lower again
+    await page.keyboard.press('Alt+ArrowLeft');
+    await expect.poll(() => encoded(page, id)).toContain(`bulge="${height} 45"`);
+    await page.keyboard.press('Alt+ArrowDown');
+    await expect.poll(() => encoded(page, id)).toContain(`bulge="${height - 0.5} 45"`);
+    // no offset was written by any of this
+    expect(await encoded(page, id)).not.toMatch(/[hv]o=/);
+
+    // a tie has none: Verovio draws @bulge on slurs and phrases only
+    await selectCurve(page, '#verovio-panel g.tie');
+    expect(await handles(page, true)).toBe('start middle* end');
+  });
+
   test('no handles on other elements, where the arrow keys navigate', async ({ page }) => {
     await selectCurve(page, '#verovio-panel g.slur');
-    await expect(page.locator('#curve-handle-overlay rect')).toHaveCount(3);
+    await expect(page.locator('#curve-handle-overlay rect')).toHaveCount(4); // with the one for the height
     const note = page.locator('#verovio-panel g.note').first();
     const noteId = (await note.getAttribute('id'))!;
     await note.locator('g.notehead use').first().click();

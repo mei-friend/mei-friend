@@ -2816,7 +2816,9 @@ export function canShiftVisualOffset(v, direction = 'up') {
   if (!v.xmlDoc) return false;
   return v.selectedElements.some((id) => {
     const element = v.xmlDoc.querySelector('[*|id="' + id + '"]');
-    return element && takesVisualOffset(visualOffsetAttribute(v, id, direction), element.nodeName);
+    if (!element) return false;
+    if (v.getCurveHandle(id) === 'bulge') return true; // only shown where @bulge is drawn
+    return takesVisualOffset(visualOffsetAttribute(v, id, direction), element.nodeName);
   });
 } // canShiftVisualOffset()
 
@@ -2853,6 +2855,40 @@ export function moveVisualOffset(v, cm, ho = 0, vo = 0) {
 } // moveVisualOffset()
 
 /**
+ * Changes the height of a slur or phrase through @bulge (the round handle beside the curve,
+ * see Viewer.drawCurveHandles()): up and down by the increment in virtual units, left and
+ * right moves the place of that height along the curve by 5 percent for half a unit.
+ * Only the first pair of an existing @bulge is changed. Without one, the height starts from
+ * what is drawn. Verovio takes the value as the least height: where notes are in the way,
+ * the curve stays higher.
+ * @param {Viewer} v
+ * @param {Element} element
+ * @param {Array<{direction: string, increment: number}>} moves
+ * @returns {boolean} whether the attribute was written
+ */
+function changeBulge(v, element, moves) {
+  const drawn = v.getCurveBulge();
+  if (!drawn) return false;
+  const round = (value) => Math.round(value * 1000) / 1000;
+  const values = (element.getAttribute('bulge') || '').trim().split(/\s+/).map(Number);
+  const given = values.length >= 2 && values.length % 2 === 0 && !values.some(isNaN);
+  const pairs = given ? values : [Math.max(0.5, Math.round(drawn.height * 2) / 2), 50];
+  for (const { direction, increment } of moves) {
+    if (direction === 'up' || direction === 'down') {
+      // up makes a curve that arches upwards higher, one that hangs flatter
+      const sign = (direction === 'up') === drawn.above ? 1 : -1;
+      pairs[0] = Math.max(0.5, round(pairs[0] + sign * increment));
+    } else {
+      const sign = direction === 'right' ? 1 : -1;
+      pairs[1] = Math.min(95, Math.max(5, round(pairs[1] + sign * increment * 10)));
+    }
+  }
+  element.setAttribute('bulge', pairs.join(' '));
+  console.info('Editor changeBulge(): element ' + element.getAttribute('xml:id') + ' @bulge to ' + pairs.join(' '));
+  return true;
+} // changeBulge()
+
+/**
  * Applies the moves to the visual offset attributes of the selected elements
  * @param {Viewer} v
  * @param {CodeMirror} cm
@@ -2869,8 +2905,8 @@ function changeVisualOffset(v, cm, moves) {
         console.warn('Editor changeVisualOffset(): element with id "' + id + '" not found.');
         continue;
       }
-      let changed = false;
-      for (const { direction, increment } of moves) {
+      let changed = v.getCurveHandle(id) === 'bulge' && changeBulge(v, element, moves);
+      for (const { direction, increment } of changed ? [] : moves) {
         const attribute = visualOffsetAttribute(v, id, direction);
         if (!takesVisualOffset(attribute, element.nodeName)) {
           console.warn(

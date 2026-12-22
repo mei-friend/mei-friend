@@ -63,7 +63,9 @@ import * as icon from './../css/icons.js';
 // those in curveElements are drawn as a curve, on which the handles sit
 const curveHandleElements = ['slur', 'tie', 'phrase', 'lv', 'hairpin', 'octave', 'trill'];
 const curveElements = ['slur', 'tie', 'phrase', 'lv'];
-const curveHandleNames = ['start', 'middle', 'end'];
+// 'bulge' is the round handle beside the curve of a slur or phrase, for its height (@bulge)
+const curveHandleNames = ['start', 'middle', 'bulge', 'end'];
+const bulgeElements = ['slur', 'phrase']; // Verovio draws @bulge on these only
 
 export default class Viewer {
   constructor(vrvWorker, spdWorker) {
@@ -1458,7 +1460,7 @@ export default class Viewer {
    * Alt + arrow keys change: 'start' (@startho, @startvo), 'end' (@endho, @endvo) or
    * 'middle' (@ho, @vo; also for all elements that have no handles).
    * @param {string} id
-   * @returns {string} 'start' | 'middle' | 'end'
+   * @returns {string} 'start' | 'middle' | 'end', or 'bulge' for the curve's height (@bulge)
    */
   getCurveHandle(id) {
     return id && id === this.curveHandle.id && id === this.getCurveHandleElementId()
@@ -1526,6 +1528,10 @@ export default class Viewer {
     const parts = [];
     const drawn = this.getDrawnParts(id);
     const endsHere = this.endsOnCurrentPage(id);
+    // where along the curve its @bulge is given, in percent (first pair)
+    const bulgeAttribute = this.xmlDoc?.querySelector('[*|id="' + id + '"]')?.getAttribute('bulge') || '';
+    const bulgePair = bulgeAttribute.trim().split(/\s+/).map(Number);
+    const bulgePosition = bulgePair.length >= 2 && bulgePair[1] > 0 && bulgePair[1] < 100 ? bulgePair[1] : 50;
     drawn.forEach((g, i) => {
       const part = { g: g, hasStart: g.hasAttribute('id'), hasEnd: i === drawn.length - 1 && endsHere };
       const path = curveElements.some((name) => g.classList.contains(name)) ? g.querySelector('path') : null;
@@ -1553,6 +1559,44 @@ export default class Viewer {
         const m = invCTM.multiply(path.getScreenCTM());
         const toPage = (x, y) => new DOMPoint(x, y).matrixTransform(m);
         Object.assign(part, { start: toPage(n[0], n[1]), middle: toPage(middle.x, middle.y), end: toPage(n[6], n[7]) });
+        if (bulgeElements.some((name) => g.classList.contains(name)) && n[6] !== n[0]) {
+          // The place of the first pair of @bulge along the line from start to end (the middle,
+          // if there is none): the point of the curve's centre line there, found by halving
+          const at = n[0] + (bulgePosition / 100) * (n[6] - n[0]);
+          const point = (o, t) => ({
+            x:
+              (1 - t) ** 3 * n[o] +
+              3 * (1 - t) ** 2 * t * n[o + 2] +
+              3 * (1 - t) * t ** 2 * n[o + 4] +
+              t ** 3 * n[o + 6],
+            y:
+              (1 - t) ** 3 * n[o + 1] +
+              3 * (1 - t) ** 2 * t * n[o + 3] +
+              3 * (1 - t) * t ** 2 * n[o + 5] +
+              t ** 3 * n[o + 7],
+          });
+          let [low, high] = [0, 1];
+          for (let i = 0; i < 20; i++) {
+            const t = (low + high) / 2;
+            (point(0, t).x - at) * (n[6] - n[0]) < 0 ? (low = t) : (high = t);
+          }
+          let apex = point(0, (low + high) / 2);
+          if (n.length >= 14) {
+            const inner = point(6, 1 - (low + high) / 2); // the inner edge runs back
+            apex = { x: (apex.x + inner.x) / 2, y: (apex.y + inner.y) / 2 };
+          }
+          part.apex = toPage(apex.x, apex.y);
+          // how far the apex is from the line, along the line's normal (pointing upwards on the page)
+          const length = Math.hypot(part.end.x - part.start.x, part.end.y - part.start.y);
+          const along = { x: (part.end.x - part.start.x) / length, y: (part.end.y - part.start.y) / length };
+          part.normal = along.x >= 0 ? { x: along.y, y: -along.x } : { x: -along.y, y: along.x };
+          part.along = along;
+          part.length = length;
+          part.height = (part.apex.x - part.start.x) * part.normal.x + (part.apex.y - part.start.y) * part.normal.y;
+          // the handle stands off the curve, on its outer side
+          const off = (part.height >= 0 ? 1 : -1) * 11 * pxToSVG;
+          part.bulge = { x: part.apex.x + off * part.normal.x, y: part.apex.y + off * part.normal.y };
+        }
       } else if (points.length >= 2) {
         // a hairpin, which may be slanted: its left and right end, each at the mean height of the points there
         const xs = points.map((point) => point[0]);
@@ -1585,7 +1629,8 @@ export default class Viewer {
     if (parts.length === 0) return;
     // the handle selected may not be on this page
     const present = (which) =>
-      which === 'middle' || parts.some((part) => (which === 'start' ? part.hasStart : part.hasEnd));
+      which === 'middle' ||
+      parts.some((part) => (which === 'start' ? part.hasStart : which === 'end' ? part.hasEnd : !!part.bulge));
     if (!present(this.curveHandle.which)) this.curveHandle.which = 'middle';
 
     const size = 7 * pxToSVG; // 7 px wide
@@ -1595,6 +1640,7 @@ export default class Viewer {
     parts.forEach((part) => {
       curveHandleNames.forEach((which) => {
         if ((which === 'start' && !part.hasStart) || (which === 'end' && !part.hasEnd)) return;
+        if (which === 'bulge' && !part.bulge) return;
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         const home = { x: part[which].x - size / 2, y: part[which].y - size / 2 };
         rect.setAttribute('x', home.x);
@@ -1602,6 +1648,7 @@ export default class Viewer {
         rect.setAttribute('width', size);
         rect.setAttribute('height', size);
         rect.setAttribute('stroke-width', 1.5 * pxToSVG);
+        if (which === 'bulge') rect.setAttribute('rx', size / 2); // round, to tell it from the offsets
         rect.setAttribute('class', 'curve-handle' + (which === this.curveHandle.which ? ' selected' : ''));
         rect.dataset.handle = which;
         // a press selects the handle, and a drag from there moves it; the press is kept from
@@ -1632,6 +1679,10 @@ export default class Viewer {
       invCTM: invCTM,
       unit: this.getVirtualUnit(parts[0].g),
       rects: rects,
+      // the curve's height as drawn, for a first @bulge to start from, see getCurveBulge()
+      bulge: parts[0].bulge
+        ? { height: Math.abs(parts[0].height) / this.getVirtualUnit(parts[0].g), above: parts[0].height >= 0 }
+        : null,
     };
     // a ghost that Verovio's drawing has not replaced yet stays, and the squares with it
     const shown = this._curveGhost;
@@ -1658,6 +1709,14 @@ export default class Viewer {
     const distance = ys.length > 1 ? Math.abs(ys[1] - ys[0]) : 0;
     return distance > 0 ? distance / 2 : 90; // Verovio's default
   } // getVirtualUnit()
+
+  /**
+   * The height of the selected curve as it is drawn, for a first @bulge to start from.
+   * @returns {{height: number, above: boolean}|null} height in virtual units; above: the curve arches upwards
+   */
+  getCurveBulge() {
+    return this._curveHandleGeometry?.bulge || null;
+  } // getCurveBulge()
 
   /**
    * Shows where a handle is going, without Verovio: as it takes too long to draw the
@@ -1687,7 +1746,16 @@ export default class Viewer {
     const half = { x: 0, y: dy / 2 };
     const lifted = { x: 0, y: dy };
     parts.forEach((part) => {
-      if (which === 'middle') {
+      part.apexBy = null;
+      if (which === 'bulge') {
+        // The ends stay, the apex goes up or down by the height and along the line by the
+        // place (half a unit to the side stands for 5 percent of the line, see editor.changeBulge())
+        part.startBy = part.endBy = none;
+        if (part.bulge) {
+          const shift = ho * 0.1 * part.length;
+          part.apexBy = { x: shift * part.along.x, y: shift * part.along.y + dy };
+        }
+      } else if (which === 'middle') {
         part.startBy = geometry.split && part.hasStart ? lifted : full;
         part.endBy = geometry.split && part.hasEnd ? lifted : full;
       } else {
@@ -1705,7 +1773,7 @@ export default class Viewer {
           ? part.startBy
           : handle === 'end'
             ? part.endBy
-            : { x: (part.startBy.x + part.endBy.x) / 2, y: (part.startBy.y + part.endBy.y) / 2 };
+            : part.apexBy || { x: (part.startBy.x + part.endBy.x) / 2, y: (part.startBy.y + part.endBy.y) / 2 };
       rect.setAttribute('x', home.x + by.x);
       rect.setAttribute('y', home.y + by.y);
     });
@@ -1714,8 +1782,9 @@ export default class Viewer {
     ghost.id = 'curve-handle-ghost';
     ghost.setAttribute('class', 'curve-handle-ghost');
     parts.forEach((part) => {
-      const { startBy, endBy } = part;
-      if (!startBy.x && !startBy.y && !endBy.x && !endBy.y) return; // stays as it is
+      const { startBy, endBy, apexBy } = part;
+      if (!startBy.x && !startBy.y && !endBy.x && !endBy.y && !apexBy) return; // stays as it is
+      if (apexBy && Math.abs(part.height) < 1) return; // (a flat curve cannot be scaled)
       const copy = part.g.cloneNode(true);
       [copy, ...copy.querySelectorAll('*')].forEach((el) => {
         el.removeAttribute('id');
@@ -1731,6 +1800,13 @@ export default class Viewer {
         const kx = (endBy.x - startBy.x) / length;
         const ky = (endBy.y - startBy.y) / length;
         matrix = [1 + kx, ky, 0, 1, startBy.x - kx * xs, startBy.y - ky * xs];
+      }
+      if (apexBy) {
+        // every point goes as the apex does, in proportion to its distance from the line start to end
+        const { normal, height, start } = part;
+        const k = { x: apexBy.x / height, y: apexBy.y / height };
+        const d0 = normal.x * start.x + normal.y * start.y;
+        matrix = [1 + k.x * normal.x, k.y * normal.x, k.x * normal.y, 1 + k.y * normal.y, -k.x * d0, -k.y * d0];
       }
       copy.setAttribute('transform', 'matrix(' + matrix.join(' ') + ')');
       ghost.appendChild(copy);
@@ -1837,10 +1913,13 @@ export default class Viewer {
     let vo = 0;
 
     const snap = (distance) => Math.round(distance / geometry.unit / step) * step;
+    // the bulge handle goes along the line by 5 percent of its length for each step
+    const sideways = which === 'bulge' ? (geometry.parts.find((part) => part.bulge)?.length || 0) / 10 / step : 0;
     const move = (e) => {
       e.stopPropagation();
       e.preventDefault();
       ho = horizontal ? snap((e.clientX - from.x) * geometry.invCTM.a) : 0;
+      if (horizontal && sideways) ho = Math.round(((e.clientX - from.x) * geometry.invCTM.a) / sideways) * step;
       vo = vertical ? -snap((e.clientY - from.y) * geometry.invCTM.d) : 0;
       dragged?.classList.add('dragged');
       this.showCurveHandleGhost(which, base.ho + ho, base.vo + vo);
