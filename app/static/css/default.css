@@ -4207,6 +4207,19 @@ midi-player::part(play-button) {
   visibility: visible;
 }
 
+/* beams of which the notes have changed, and the stem of an old chord of which notes are shown */
+#verovio-panel .mfdiff-added-beam > polygon {
+  fill: var(--scoreDiffAddedColor);
+  stroke: var(--scoreDiffAddedColor);
+}
+
+#verovio-panel .mfdiff-deleted-beam > polygon,
+#verovio-panel .mfdiff-deleted-stem > g.stem {
+  fill: var(--scoreDiffDeletedColor);
+  stroke: var(--scoreDiffDeletedColor);
+  visibility: visible;
+}
+
 #verovio-panel rect.mfdiff-background-added {
   fill: var(--scoreDiffAddedBackground);
   stroke: none;

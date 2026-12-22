@@ -42,6 +42,10 @@ async function diff(page: Page, oldMei: string, newMei: string, selectors: Recor
         stats: result.stats,
         added: Array.from(result.added).sort(),
         deleted: Array.from(result.deleted).sort(),
+        hidden: Array.from(result.hidden).sort(),
+        addedBeams: Array.from(result.addedBeams).sort(),
+        deletedBeams: Array.from(result.deletedBeams).sort(),
+        align: Object.fromEntries(result.align),
         wellFormed: !merged.querySelector('parsererror'),
         found,
       };
@@ -140,5 +144,52 @@ test.describe('1 Score diff shows two versions of an encoding in one', () => {
     expect(result.stats.deletedMeasures).toBe(1);
     expect(result.stats.addedMeasures).toBe(1);
     expect(result.found.order).toBe(1);
+  });
+
+  test('1.6 A note that differs in its accidental only is not shown twice', async ({ page }) => {
+    const result = await diff(
+      page,
+      mei(measure('m1', note('n0', 'c') + note('n1', 'd', '4', ' accid="s"') + note('n2', 'e') + note('n3', 'f'))),
+      mei(measure('m1', note('n0', 'c') + note('n1', 'd') + note('n2', 'e') + note('n3', 'f', '4', ' accid="f"'))),
+      {
+        ghostNotes: 'layer[type~="mfdiff-ghost"] note',
+        oldAccid: 'layer[type~="mfdiff-ghost"] note[*|id="mfdiff-n1"] > accid[accid="s"]',
+        newAccid: 'note[*|id="n3"] > accid[accid="f"]',
+        attributes: 'note[accid]',
+      }
+    );
+    expect(result.stats.pairedMeasures).toBe(0);
+    expect(result.found.ghostNotes).toBe(1); // the old note, which is not shown, for its accidental
+    expect(result.hidden).toEqual(['mfdiff-n1']);
+    expect(result.found.oldAccid).toBe(1);
+    expect(result.found.newAccid).toBe(1);
+    expect(result.found.attributes).toBe(0);
+    expect(result.added.length).toBe(1); // the two accidentals, and no note
+    expect(result.deleted.length).toBe(1);
+    expect(result.added).not.toContain('n3');
+    expect(result.align['mfdiff-n1']).toBe('n1');
+  });
+
+  test('1.7 A beam with a changed note is shown in both versions', async ({ page }) => {
+    const beam = (pnames: string) =>
+      '<beam xml:id="b1">' +
+      pnames
+        .split('')
+        .map((pname, i) => note('n' + i, pname, '8'))
+        .join('') +
+      '</beam>' +
+      note('n4', 'g', '2');
+    const result = await diff(page, mei(measure('m1', beam('cdef'))), mei(measure('m1', beam('cdgf'))), {
+      ghostBeamNotes: 'layer[type~="mfdiff-ghost"] > beam[*|id="mfdiff-b1"] > note[stem\\.visible="false"]',
+      ghostSpaces: 'layer[type~="mfdiff-ghost"] > space',
+    });
+    expect(result.added).toEqual(['n2']);
+    expect(result.deleted).toEqual(['mfdiff-n2']);
+    expect(result.hidden).toEqual(['mfdiff-n0', 'mfdiff-n1', 'mfdiff-n3']); // they keep the old beam as it was
+    expect(result.addedBeams).toEqual(['b1']);
+    expect(result.deletedBeams).toEqual(['mfdiff-b1']);
+    expect(result.found.ghostBeamNotes).toBe(4); // their stems are drawn after rendering
+    expect(result.found.ghostSpaces).toBe(1); // for the half note
+    expect(result.align['mfdiff-n2']).toBe('n2');
   });
 });

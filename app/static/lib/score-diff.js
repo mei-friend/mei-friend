@@ -7,7 +7,11 @@
  * with what the old one had and the new one has not added to it.
  *  - Within a measure with few changes, the old notes (rests, chords) go into an
  *    extra "ghost" layer of their staff, at their position in time, with spaces for
- *    everything else of the old layer. Deleted control elements are added again.
+ *    everything else of the old layer. After rendering, they are moved behind the
+ *    new notes of the same time, so that the old shows where it differs from the new.
+ *    A beam with an old note is kept as a whole, to be drawn as it was. A note that
+ *    differs in its accidental only is not shown twice: only the accidentals are.
+ *    Deleted control elements are added again.
  *  - A measure with substantial changes is shown twice, the old one before the new.
  *  - Measures that exist in one version only are shown once.
  * The colours are not part of the encoding: they are given to the elements of the
@@ -33,6 +37,9 @@ const TYPE_GHOST = 'mfdiff-ghost'; // a layer with old notes
 const CLASS_ADDED = 'mfdiff-added';
 const CLASS_DELETED = 'mfdiff-deleted';
 const CLASS_HIDDEN = 'mfdiff-hidden';
+const CLASS_ADDED_BEAM = 'mfdiff-added-beam'; // a beam of which the notes have changed
+const CLASS_DELETED_BEAM = 'mfdiff-deleted-beam';
+const CLASS_DELETED_STEM = 'mfdiff-deleted-stem'; // an old chord of which notes are shown
 
 // A measure is shown twice, rather than with ghost layers, if at least PAIR_MIN of
 // its old notes have changed, and these are more than PAIR_RATIO of all it had
@@ -49,6 +56,9 @@ const MEASURE_FILLING = new Set(['mRest', 'mSpace', 'multiRest', 'mRpt', 'mRpt2'
 const WITH_DURATION = new Set(['note', 'chord', 'rest', 'space']);
 const TREMOLOS = new Set(['bTrem', 'fTrem']);
 const REFERENCES = ['startid', 'endid', 'plist'];
+const ACCIDENTAL = new Set(['accid', 'accid.ges']); // attributes of a note
+// attributes that draw something at a note, which an old note that is not shown must not have
+const ATTACHED = ['accid', 'artic', 'tie', 'slur', 'fermata', 'lv', 'ornam', 'syl', 'tuplet'];
 
 // ############################################################################
 // state: the version to compare with, and the last result
@@ -124,12 +134,14 @@ const noHash = (ref) => (ref.startsWith('#') ? ref.substring(1) : ref);
 /**
  * @param {Element} el
  * @param {boolean} withId
+ * @param {Set<string>} without names of attributes to leave out
  * @returns {string} name and attributes of an element, in a fixed order
  */
-function ownSignature(el, withId = true) {
+function ownSignature(el, withId = true, without = null) {
   const attributes = [];
   for (const attribute of el.attributes) {
     if (!withId && attribute.name === 'xml:id') continue;
+    if (without && without.has(attribute.name)) continue;
     attributes.push(attribute.name + '="' + attribute.value + '"');
   }
   attributes.sort();
@@ -489,7 +501,8 @@ const hasVoice = (layer) => !!layer.querySelector('note, chord');
 function pinRest(rest, lines) {
   if (rest.hasAttribute('loc') || rest.hasAttribute('ploc') || isGrace(rest)) return;
   const middle = (lines || 5) - 1;
-  rest.setAttribute('loc', String(rest.getAttribute('dur') === '1' ? middle + 2 : middle));
+  const hangs = rest.localName === 'mRest' || rest.getAttribute('dur') === '1';
+  rest.setAttribute('loc', String(hangs ? middle + 2 : middle));
 } // pinRest()
 
 // ############################################################################
@@ -499,42 +512,76 @@ function pinRest(rest, lines) {
 /**
  * Compares two versions of an element of a layer that have the same xml:id
  * @returns {Object|null} null if all of the old element is to be shown; otherwise
- * { green: new children, red: old children } that have been added, deleted or changed
+ * what has been added, deleted or changed of it: { green: new children, red: old
+ * children, greenAccid: new notes and redAccid: old notes of which the accidental (an
+ * attribute) is concerned, notes: whether notes of a chord are among them }
  */
 function diffEvent(oldEl, newEl) {
-  if (oldEl.localName !== newEl.localName || ownSignature(oldEl) !== ownSignature(newEl)) return null;
-  if (!['note', 'chord', 'rest'].includes(oldEl.localName)) return null;
+  const name = oldEl.localName;
+  if (name !== newEl.localName || !['note', 'chord', 'rest'].includes(name)) return null;
+  const without = name === 'note' ? ACCIDENTAL : null;
+  if (ownSignature(oldEl, true, without) !== ownSignature(newEl, true, without)) return null;
+  const parts = { green: [], red: [], greenAccid: [], redAccid: [], notes: false };
+  if (name === 'note') {
+    const oldAccid = oldEl.getAttribute('accid');
+    const newAccid = newEl.getAttribute('accid');
+    if (oldAccid !== newAccid) {
+      if (oldAccid) parts.redAccid.push(oldEl);
+      if (newAccid) parts.greenAccid.push(newEl);
+    } else if (oldEl.getAttribute('accid.ges') !== newEl.getAttribute('accid.ges')) {
+      parts.green.push(newEl); // sounds differently, looks the same
+    }
+  }
+  const isChordNote = (el) => name === 'chord' && el.localName === 'note';
   const key = (el) => (getId(el) ? '#' + getId(el) : canon(el));
   const oldChildren = new Map(elementChildren(oldEl).map((el) => [key(el), el]));
-  const green = [];
-  const red = [];
   const seen = new Set();
   elementChildren(newEl).forEach((child) => {
     const k = key(child);
     const old = oldChildren.get(k);
     seen.add(k);
-    if (!old) green.push(child);
-    else if (canon(old) !== canon(child)) {
-      green.push(child);
-      red.push(old);
+    if (!old) {
+      parts.green.push(child);
+      if (isChordNote(child)) parts.notes = true;
+    } else if (canon(old) !== canon(child)) {
+      const inner = isChordNote(child) ? diffEvent(old, child) : null;
+      if (inner) {
+        ['green', 'red', 'greenAccid', 'redAccid'].forEach((list) => parts[list].push(...inner[list]));
+      } else {
+        parts.green.push(child);
+        parts.red.push(old);
+        if (isChordNote(child)) parts.notes = true;
+      }
     }
   });
   oldChildren.forEach((old, k) => {
-    if (!seen.has(k)) red.push(old);
+    if (seen.has(k)) return;
+    parts.red.push(old);
+    if (isChordNote(old)) parts.notes = true;
   });
-  if (!green.length && !red.length) return null; // the text has changed, or the order
-  return { green, red };
+  if (!parts.green.length && !parts.red.length && !parts.greenAccid.length && !parts.redAccid.length) {
+    return null; // the text has changed, or the order
+  }
+  return parts;
 } // diffEvent()
 
 /**
  * Compares two versions of a layer
- * @returns {Object} { ghosts: Map of the old elements to show, each with
- * { mode: 'whole'|'pruned'|'hidden', red: Array, counterpart: the new element, if
- * there is one }, green: Array of new elements,
- * ghostCount, oldCount, unsupported }
+ * @returns {Object} { ghosts: Map of the old elements to show, each with { whole:
+ * whether all of it is shown, red and redAccid: what is shown of it otherwise (cf.
+ * diffEvent()), notes: whether notes of a chord are among that, counterpart: the new
+ * element, if there is one }, green: Array of new elements, greenAccid: Array of new
+ * notes with a new accidental, greenBeams and redBeams: Sets of beams of which the
+ * notes have changed, ghostCount, oldCount, unsupported }
  */
 function diffLayer(oldLayer, newLayer) {
-  const result = { oldLayer, newLayer, ghosts: new Map(), green: [], ghostCount: 0, oldCount: 0, unsupported: false };
+  const result = { oldLayer, newLayer, ghosts: new Map(), green: [], greenAccid: [], ghostCount: 0, oldCount: 0 };
+  result.greenBeams = new Set();
+  result.redBeams = new Set();
+  result.unsupported = false;
+  const addBeams = (beams, el) => {
+    for (let beam = el.parentElement.closest('beam'); beam; beam = beam.parentElement.closest('beam')) beams.add(beam);
+  };
   const oldFlat = flatten(oldLayer);
   const newFlat = flatten(newLayer);
   result.oldCount = oldFlat.events.length;
@@ -556,8 +603,9 @@ function diffLayer(oldLayer, newLayer) {
       result.unsupported = true;
       return;
     }
-    result.ghosts.set(el, { mode: 'whole', red: [], counterpart });
+    result.ghosts.set(el, { whole: true, red: [], redAccid: [], counterpart });
     result.ghostCount++;
+    addBeams(result.redBeams, el);
   };
   pairs.forEach(([i, j]) => {
     oldMatched.add(i);
@@ -568,25 +616,34 @@ function diffLayer(oldLayer, newLayer) {
     if (canon(oldEvent.el) === canon(newEvent.el) && oldEvent.tuplets === newEvent.tuplets) {
       // beamed differently: the old beams are not shown
       result.green.push(newEvent.el);
+      addBeams(result.greenBeams, newEvent.el);
       return;
     }
     const parts = oldEvent.path === newEvent.path ? diffEvent(oldEvent.el, newEvent.el) : null;
     if (!parts) {
       result.green.push(newEvent.el);
+      addBeams(result.greenBeams, newEvent.el);
       wholeGhost(oldEvent.el, newEvent.el);
       return;
     }
     result.green.push(...parts.green);
-    if (!parts.red.length) return; // children have been added only
-    const notesOnly = oldEvent.el.localName === 'chord' && parts.red.every((el) => el.localName === 'note');
-    result.ghosts.set(oldEvent.el, { mode: notesOnly ? 'pruned' : 'hidden', red: parts.red });
-    if (notesOnly) result.ghostCount++;
+    result.greenAccid.push(...parts.greenAccid);
+    if (parts.notes) addBeams(result.greenBeams, newEvent.el);
+    if (!parts.red.length && !parts.redAccid.length) return; // something has been added only
+    const { red, redAccid, notes } = parts;
+    result.ghosts.set(oldEvent.el, { whole: false, red, redAccid, notes, counterpart: newEvent.el });
+    if (notes) {
+      result.ghostCount++;
+      addBeams(result.redBeams, oldEvent.el);
+    }
   });
   oldFlat.events.forEach((event, i) => {
     if (!oldMatched.has(i)) wholeGhost(event.el);
   });
   newFlat.events.forEach((event, j) => {
-    if (!newMatched.has(j)) result.green.push(event.el);
+    if (newMatched.has(j)) return;
+    result.green.push(event.el);
+    addBeams(result.greenBeams, event.el);
   });
   // what stays of the old layer needs a duration, to keep the ghosts in their place
   if (result.ghosts.size) {
@@ -609,6 +666,8 @@ function diffMeasure(oldMeasure, newMeasure) {
     staves: [], // { newStaff, layers: [results of diffLayer()], oldLayers: [layers that are gone] }
     oldStaves: [], // staves that are gone
     green: [],
+    greenAccid: [], // new notes with a new accidental
+    greenBeams: [], // new beams of which the notes have changed
     oldControls: [], // control elements that are gone or have changed
     ghostCount: 0,
     oldCount: 0,
@@ -640,6 +699,8 @@ function diffMeasure(oldMeasure, newMeasure) {
       const result = diffLayer(oldLayer, newLayer);
       staffPlan.layers.push(result);
       plan.green.push(...result.green);
+      plan.greenAccid.push(...result.greenAccid);
+      plan.greenBeams.push(...result.greenBeams);
       plan.ghostCount += result.ghostCount;
       plan.oldCount += result.oldCount;
       if (result.unsupported) plan.unsupported = true;
@@ -694,8 +755,9 @@ function diffMeasure(oldMeasure, newMeasure) {
  * @param {{doc: Document}} oldVersion as of setScoreDiffBase(); what is read of the
  * old version is kept in it, for the next time
  * @param {Document} doc the new version, which is changed to contain both
- * @returns {Object} { mei, added: Set, deleted: Set, hidden: Set, stats } with the
- * encoding and the xml:ids of what is to be shown as added, deleted or not at all
+ * @returns {Object} { mei, added: Set, deleted: Set, hidden: Set, addedBeams: Set,
+ * deletedBeams: Set, deletedStems: Set, stems: Map, align: Map, stats } with the encoding and the
+ * xml:ids of what is to be shown as added, deleted or not at all, cf. decorateScoreDiff()
  */
 export function buildScoreDiff(oldVersion, doc) {
   const oldDoc = oldVersion.doc;
@@ -704,6 +766,13 @@ export function buildScoreDiff(oldVersion, doc) {
     added: new Set(),
     deleted: new Set(),
     hidden: new Set(),
+    addedBeams: new Set(),
+    deletedBeams: new Set(),
+    deletedStems: new Set(),
+    // old notes and chords which Verovio draws without their stems, each with the
+    // direction of its stem, or '' if its beam tells
+    stems: new Map(),
+    align: new Map(), // xml:ids of old elements, each with the new one it is moved behind
     stats: { changedMeasures: 0, pairedMeasures: 0, addedMeasures: 0, deletedMeasures: 0, notShown: 0 },
   };
   if (!oldVersion.measures) oldVersion.measures = measuresByKey(oldDoc);
@@ -785,6 +854,50 @@ export function buildScoreDiff(oldVersion, doc) {
     return { copy, copies };
   }; // copyOld()
 
+  /**
+   * Makes the accidental of a note, an attribute, an element of its own, which can
+   * be shown in a colour
+   * @returns {Element} that element
+   */
+  const accidToChild = (note) => {
+    const accid = doc.createElementNS(MEI_NS, 'accid');
+    accid.setAttribute('accid', note.getAttribute('accid'));
+    note.removeAttribute('accid');
+    note.appendChild(accid);
+    idOf(accid);
+    return accid;
+  }; // accidToChild()
+
+  /**
+   * Takes from an old element that is not shown what would be drawn at it, or move
+   * what is drawn at the new one: accidentals, articulations, lyrics...
+   * @param {Element} el
+   * @param {Set<Element>} keep what is shown of it
+   */
+  const strip = (el, keep) => {
+    ATTACHED.forEach((name) => el.removeAttribute(name));
+    elementChildren(el).forEach((child) => {
+      if (keep.has(child)) return;
+      if (child.localName === 'note') strip(child, keep);
+      else if (!Array.from(keep).some((kept) => child.contains(kept))) child.remove();
+    });
+  }; // strip()
+
+  const round = (time) => Math.round(time * 1e6);
+  /**
+   * @returns {Map<number, Element>} the notes, chords and rests of a layer by when they begin
+   */
+  const onsets = (layer) => {
+    const map = new Map();
+    const times = timeline(layer);
+    if (!times) return map;
+    times.forEach(([start, end], el) => {
+      if (end > start && ['note', 'chord', 'rest'].includes(el.localName) && !map.has(round(start)))
+        map.set(round(start), el);
+    });
+    return map;
+  }; // onsets()
+
   const staffOf = (el) => el?.closest('staff')?.getAttribute('n') || '1';
   const beyondMeasure = (measure, context) => '0m+' + ((context.get(measure)?.meter || 4) + 1);
 
@@ -802,23 +915,62 @@ export function buildScoreDiff(oldVersion, doc) {
       let layerN = Math.max(0, ...elementChildren(newStaff).map((el) => parseInt(el.getAttribute('n')) || 0));
       const ghostSpans = []; // when the ghosts sound
 
-      const addGhostLayer = (oldLayer, ghosts) => {
+      const addGhostLayer = (oldLayer, ghosts, newLayer = null) => {
         const { copy, copies } = copyOld(oldLayer);
         const times = timeline(oldLayer);
-        const kept = new Set();
-        flatten(oldLayer).events.forEach(({ el }) => {
-          const ghost = ghosts ? ghosts.get(el) : { mode: 'whole' };
+        const events = flatten(oldLayer).events;
+        const ghostOf = (el) => (ghosts ? ghosts.get(el) : { whole: true, red: [], redAccid: [] });
+        const beamsOf = (el) => {
+          const beams = [];
+          for (let beam = el.parentElement.closest('beam'); beam; beam = beam.parentElement.closest('beam'))
+            beams.push(beam);
+          return beams;
+        };
+        // a beam with an old note is kept as a whole, to be drawn as it was; it is
+        // shown if its notes are (and not if it is an accidental only, or the like)
+        const keptBeams = new Set();
+        const shownBeams = new Set();
+        events.forEach(({ el }) => {
+          const ghost = ghostOf(el);
+          if (!ghost) return;
+          beamsOf(el).forEach((beam) => {
+            keptBeams.add(beam);
+            if (ghost.whole || ghost.notes) shownBeams.add(beam);
+          });
+        });
+        // where the old elements go: behind the new one of the same xml:id, or else
+        // the one that begins at the same time
+        const newOnsets = [newLayer, ...voices].filter(Boolean).map(onsets);
+        const align = (el, c) => {
+          const id = getId(el);
+          let anchor = id ? newIds().get(id) : null;
+          if (anchor && (!newStaff.contains(anchor) || !['note', 'chord', 'rest'].includes(anchor.localName)))
+            anchor = null;
+          if (!anchor && times?.has(el)) {
+            const start = round(times.get(el)[0]);
+            anchor = newOnsets.find((map) => map.has(start))?.get(start);
+          }
+          if (anchor) result.align.set(idOf(c), idOf(anchor));
+        };
+        const whole = new Set(); // copies that are shown as they were
+        const withStem = new Set(); // copies of which the stem is shown
+        events.forEach(({ el }) => {
+          const ghost = ghostOf(el);
           const c = copies.get(el);
-          if (!ghost) {
+          if (!ghost && !beamsOf(el).some((beam) => keptBeams.has(beam))) {
             const space = placeholder(el, doc);
             if (space) c.replaceWith(space);
             else c.remove();
             return;
           }
-          kept.add(c);
           if (times?.has(el)) ghostSpans.push(times.get(el));
           else ghostSpans.push([0, Infinity]);
-          if (ghost.mode === 'whole') {
+          if (['note', 'chord', 'rest'].includes(el.localName) && !isGrace(el)) align(el, c);
+          if (!ghost) {
+            // of a beam that is kept: takes its place, unseen
+            strip(c, new Set());
+            result.hidden.add(idOf(c));
+          } else if (ghost.whole) {
             // the lyrics the new note still has are not shown twice
             if (ghost.counterpart) {
               const kept = new Set(elementChildren(ghost.counterpart).map(canon));
@@ -826,27 +978,43 @@ export function buildScoreDiff(oldVersion, doc) {
                 if (child.localName === 'verse' && kept.has(canon(child))) copies.get(child).remove();
               });
             }
-            result.deleted.add(idOf(c));
-          } else if (ghost.mode === 'pruned') {
-            // of a chord, the notes that are gone or have changed
-            const red = new Set(ghost.red);
-            elementChildren(el).forEach((child) => {
-              if (child.localName === 'note' && !red.has(child)) copies.get(child).remove();
-            });
+            whole.add(c);
+            withStem.add(c);
             result.deleted.add(idOf(c));
           } else {
-            // the same note as the new one, for what was attached to it
+            // the same as the new one, but for some of its notes (a chord) or for
+            // what is attached to it: only these are shown
+            const keep = new Set(ghost.red.map((child) => copies.get(child)));
+            ghost.redAccid.forEach((note) => {
+              keep.add(accidToChild(copies.get(note)));
+            });
+            strip(c, keep);
+            keep.forEach((child) => result.deleted.add(idOf(child)));
             result.hidden.add(idOf(c));
-            ghost.red.forEach((child) => result.deleted.add(idOf(copies.get(child))));
+            if (ghost.notes) {
+              result.deletedStems.add(idOf(c));
+              withStem.add(c);
+            }
           }
         });
-        // beams with less than two notes left are none; tuplets keep the time, unseen
+        const originals = new Map(Array.from(copies, ([original, c]) => [c, original]));
         Array.from(copy.querySelectorAll('beam')).forEach((beam) => {
-          const notes = Array.from(beam.querySelectorAll('note, chord')).filter((el) => kept.has(el));
-          if (notes.length < 2) beam.replaceWith(...beam.childNodes);
+          const original = originals.get(beam);
+          if (!keptBeams.has(original)) beam.replaceWith(...beam.childNodes);
+          else if (shownBeams.has(original)) result.deletedBeams.add(idOf(beam));
+          else result.hidden.add(idOf(beam));
         });
+        // Verovio would move the beam of the new notes out of the way of the stems
+        // of the old ones: these are not drawn, but added after rendering
+        copy.querySelectorAll('beam note, beam chord').forEach((el) => {
+          if (el.parentElement.closest('chord') || isGrace(el) || el.parentElement.closest('graceGrp')) return;
+          el.setAttribute('stem.visible', 'false');
+          if (withStem.has(el)) result.stems.set(idOf(el), '');
+        });
+        // tuplets keep the time, unseen, unless all they hold is shown
         copy.querySelectorAll('tuplet').forEach((tuplet) => {
-          if (!tuplet.querySelector('space')) return;
+          const content = Array.from(tuplet.querySelectorAll('note, chord, rest, space'));
+          if (content.every((el) => whole.has(el) || el.parentElement.closest('chord'))) return;
           tuplet.setAttribute('num.visible', 'false');
           tuplet.setAttribute('bracket.visible', 'false');
         });
@@ -860,8 +1028,17 @@ export function buildScoreDiff(oldVersion, doc) {
           else direction = stemDirection(group, clefAt(group[0], copy, oldState.clefs[staffN]), oldState.lines[staffN]);
           if (direction) group.forEach((el) => el.setAttribute('stem.dir', direction));
         });
+        // so are the stems of the old notes without beams or flags
+        withStem.forEach((el) => {
+          const direction = el.getAttribute('stem.dir');
+          if (!copy.contains(el) || el.parentElement.closest('beam') || isGrace(el)) return;
+          if (!['note', 'chord'].includes(el.localName) || !['2', '4'].includes(el.getAttribute('dur'))) return;
+          if (direction !== 'up' && direction !== 'down') return;
+          el.setAttribute('stem.visible', 'false');
+          result.stems.set(idOf(el), direction);
+        });
         if (oldVoices.length <= 1)
-          copy.querySelectorAll('rest').forEach((rest) => pinRest(rest, oldState.lines[staffN]));
+          copy.querySelectorAll('rest, mRest').forEach((rest) => pinRest(rest, oldState.lines[staffN]));
         // only what is left of the old layer can be referred to
         copies.forEach((c) => {
           if (c !== copy && !copy.contains(c) && getId(c)) oldIdsUsed.delete(getId(c));
@@ -874,7 +1051,7 @@ export function buildScoreDiff(oldVersion, doc) {
       }; // addGhostLayer()
 
       staffPlan.layers.forEach((layerResult) => {
-        if (layerResult.ghosts.size) addGhostLayer(layerResult.oldLayer, layerResult.ghosts);
+        if (layerResult.ghosts.size) addGhostLayer(layerResult.oldLayer, layerResult.ghosts, layerResult.newLayer);
       });
       staffPlan.oldLayers.forEach((oldLayer) => addGhostLayer(oldLayer, null));
 
@@ -960,9 +1137,13 @@ export function buildScoreDiff(oldVersion, doc) {
     plan.staves.forEach((staffPlan) => {
       staffPlan.layers.forEach((layerResult) => {
         layerResult.ghosts.forEach((ghost, el) => {
-          if (ghost.mode === 'whole') result.deleted.add(idOf(copies.get(el)));
-          else ghost.red.forEach((child) => result.deleted.add(idOf(copies.get(child))));
+          if (ghost.whole) result.deleted.add(idOf(copies.get(el)));
+          else {
+            ghost.red.forEach((child) => result.deleted.add(idOf(copies.get(child))));
+            ghost.redAccid.forEach((note) => result.deleted.add(getId(accidToChild(copies.get(note)))));
+          }
         });
+        layerResult.redBeams.forEach((beam) => result.deletedBeams.add(idOf(copies.get(beam))));
       });
       staffPlan.oldLayers.forEach((oldLayer) => result.deleted.add(idOf(copies.get(oldLayer))));
     });
@@ -1010,6 +1191,8 @@ export function buildScoreDiff(oldVersion, doc) {
   plans.forEach((plan) => {
     result.stats.changedMeasures++;
     plan.green.forEach((el) => result.added.add(idOf(el)));
+    plan.greenAccid.forEach((note) => result.added.add(getId(accidToChild(note))));
+    plan.greenBeams.forEach((beam) => result.addedBeams.add(idOf(beam)));
     if (plan.pair) {
       result.stats.pairedMeasures++;
       applyPair(plan);
@@ -1077,6 +1260,241 @@ export function buildScoreDiff(oldVersion, doc) {
 // ############################################################################
 
 /**
+ * Moves the old notes, chords and rests behind the new ones they belong to: Verovio
+ * has put them side by side where they would touch
+ */
+function alignScoreDiff(container, diff) {
+  const find = (id) => container.querySelector('[id="' + CSS.escape(id) + '"]');
+  // where an element is: its note heads (or all of it), and its stem
+  const place = (el) => {
+    const heads = Array.from(el.querySelectorAll('g.notehead'), (head) => head.getBBox()).filter((box) => box.width);
+    if (!heads.length) return { x: el.getBBox().x };
+    const where = { x: Math.min(...heads.map((box) => box.x)) };
+    const stem = el.querySelector(':scope > g.stem > path');
+    if (stem) {
+      const box = stem.getBBox();
+      where.stem = box.x + box.width / 2;
+      where.up = box.y < Math.min(...heads.map((box) => box.y));
+    }
+    return where;
+  };
+  const moved = new Map();
+  const inBeams = new Map(); // beams of old notes: where their notes are, and how far they go
+  diff.align.forEach((newId, oldId) => {
+    const el = find(oldId);
+    const anchor = find(newId);
+    if (!el || !anchor) return;
+    const from = place(el);
+    const to = place(anchor);
+    const byStem = from.stem !== undefined && to.stem !== undefined && from.up === to.up;
+    const dx = byStem ? to.stem - from.stem : to.x - from.x;
+    if (!isFinite(dx)) return;
+    for (let beam = el.parentNode.closest('g.beam'); beam; beam = beam.parentNode.closest('g.beam')) {
+      if (!inBeams.has(beam)) inBeams.set(beam, []);
+      inBeams.get(beam).push({ x: from.stem ?? from.x, dx, anchor });
+    }
+    if (Math.abs(dx) >= 0.5) moved.set(el, { dx, anchor: to, anchorEl: anchor });
+  });
+  const translate = (el, dx) => {
+    el.setAttribute('transform', ((el.getAttribute('transform') || '') + ' translate(' + dx + ' 0)').trim());
+  };
+
+  // ledger lines are drawn for the staff, not for the note: those of the notes
+  // that are moved are drawn again, for where the notes are then
+  const isShown = (el) => !el.closest('.' + CLASS_HIDDEN) || !!el.closest('.' + CLASS_DELETED);
+  const staves = new Set(Array.from(moved.keys(), (el) => el.closest('g.staff')));
+  staves.forEach((staff) => {
+    const dashes = Array.from(staff.querySelectorAll(':scope > g.ledgerLines > path'));
+    if (!dashes.length) return;
+    const heads = Array.from(staff.querySelectorAll('g.notehead'), (head) => {
+      if (!isShown(head)) return null;
+      const box = head.getBBox();
+      let dx = 0;
+      moved.forEach((move, el) => {
+        if (el.contains(head)) dx = move.dx;
+      });
+      const old = !!head.closest('g.layer.' + TYPE_GHOST);
+      return { left: box.x, right: box.x + box.width, y: box.y + box.height / 2, half: box.height / 2, dx, old };
+    }).filter((head) => head && head.right > head.left);
+    dashes.forEach((dash) => {
+      const d = /^M\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*L\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*$/.exec(dash.getAttribute('d') || '');
+      if (!d) return;
+      const [x1, y, x2] = [parseFloat(d[1]), parseFloat(d[2]), parseFloat(d[3])];
+      const above = dash.parentNode.classList.contains('above');
+      const all = Array.from(staff.querySelectorAll('g.notehead'), (head) => head.getBBox());
+      const touches = (left, right, centre, half) =>
+        left < x2 && right > x1 && (above ? centre <= y + half : centre >= y - half);
+      // was it drawn for a note that is moved at all?
+      let concerned = false;
+      moved.forEach((move, el) => {
+        el.querySelectorAll('g.notehead').forEach((head) => {
+          const box = head.getBBox();
+          if (touches(box.x, box.x + box.width, box.y + box.height / 2, box.height / 2)) concerned = true;
+        });
+      });
+      if (!concerned) return;
+      const users = heads.filter((head) => touches(head.left, head.right, head.y, head.half));
+      if (!users.length) {
+        dash.classList.add(CLASS_HIDDEN);
+        return;
+      }
+      const overhang = Math.max(
+        0,
+        Math.min(...all.filter((box) => box.x < x2 && box.x + box.width > x1).map((box) => box.x - x1))
+      );
+      const left = Math.min(...users.map((head) => head.left + head.dx)) - overhang;
+      const right = Math.max(...users.map((head) => head.right + head.dx)) + overhang;
+      dash.setAttribute('d', 'M' + left + ' ' + y + ' L' + right + ' ' + y);
+      if (users.every((head) => head.old)) dash.classList.add(CLASS_DELETED);
+    });
+  });
+
+  moved.forEach(({ dx, anchor, anchorEl }, el) => {
+    // an accidental stays where it is, if Verovio has put it in front of both notes;
+    // otherwise it goes with its note, but not onto an accidental of the new note
+    const accids = Array.from(el.querySelectorAll('g.accid'), (accid) => ({ accid, box: accid.getBBox() }));
+    const others = Array.from(anchorEl.querySelectorAll('g.accid'), (accid) => accid.getBBox());
+    translate(el, dx);
+    accids.forEach(({ accid, box }) => {
+      if (!box.width) return;
+      if (box.x + box.width <= anchor.x) {
+        translate(accid, -dx);
+        return;
+      }
+      const overlaps = (other) =>
+        other.width &&
+        box.x + dx < other.x + other.width &&
+        box.x + dx + box.width > other.x &&
+        box.y < other.y + other.height &&
+        box.y + box.height > other.y;
+      const inTheWay = others.filter(overlaps);
+      if (inTheWay.length) {
+        const left = Math.min(...inTheWay.map((other) => other.x));
+        translate(accid, left - box.width * 1.15 - (box.x + dx));
+      }
+    });
+  });
+  moveBeams(inBeams);
+  drawStems(container, diff, moved);
+} // alignScoreDiff()
+
+/**
+ * Draws the stems of the old notes and chords which Verovio has been told not to
+ * draw: from the note head that is farthest from the beam to the beam, or as long as
+ * a stem is without one
+ */
+function drawStems(container, diff, moved) {
+  if (!diff.stems.size) return;
+  const svgNs = 'http://www.w3.org/2000/svg';
+  const width = parseFloat(container.querySelector('g.stem > path')?.getAttribute('stroke-width')) || 18;
+  const centre = (box) => box.y + box.height / 2;
+  const middle = (ys) => ys.reduce((a, b) => a + b, 0) / ys.length;
+  const add = (el, up, heads, to) => {
+    const x = up
+      ? Math.min(...heads.map((box) => box.x + box.width)) - width / 2
+      : Math.max(...heads.map((box) => box.x)) + width / 2;
+    const from = up ? Math.max(...heads.map(centre)) : Math.min(...heads.map(centre));
+    const stem = document.createElementNS(svgNs, 'g');
+    stem.setAttribute('class', 'stem');
+    const path = document.createElementNS(svgNs, 'path');
+    path.setAttribute('d', 'M' + x + ' ' + from + ' L' + x + ' ' + to(x, from));
+    path.setAttribute('stroke-width', width);
+    stem.appendChild(path);
+    el.appendChild(stem);
+  };
+  diff.stems.forEach((direction, id) => {
+    const el = container.querySelector('[id="' + CSS.escape(id) + '"]');
+    if (!el || el.querySelector(':scope > g.stem > path')) return;
+    const heads = Array.from(el.querySelectorAll('g.notehead'), (head) => head.getBBox()).filter((box) => box.width);
+    if (!heads.length) return;
+    const beam = el.parentNode.closest('g.beam');
+    if (!beam) {
+      // three and a half spaces of the staff, and to its middle line at least
+      const lines = Array.from(
+        el.closest('g.staff')?.querySelectorAll(':scope > path') || [],
+        (line) => line.getBBox().y
+      );
+      if (lines.length < 2 || !direction) return;
+      lines.sort((a, b) => a - b);
+      const length = 3.5 * (lines[1] - lines[0]);
+      const half = (lines[0] + lines[lines.length - 1]) / 2;
+      const up = direction === 'up';
+      add(el, up, heads, (x, from) => (up ? Math.min(from - length, half) : Math.max(from + length, half)));
+      return;
+    }
+    const line = beamLine(beam);
+    if (!line) return;
+    const dx = moved.get(el)?.dx || 0;
+    const up = (middle(line.leftYs) + middle(line.rightYs)) / 2 < middle(heads.map(centre));
+    // to the far side of the beam, where the note is then
+    const pick = up ? Math.min : Math.max;
+    add(el, up, heads, (x) => {
+      const t = (x + dx - line.left) / (line.right - line.left);
+      return pick(...line.leftYs) + t * (pick(...line.rightYs) - pick(...line.leftYs));
+    });
+  });
+} // drawStems()
+
+/**
+ * Moves the beams of old notes to where their notes are: each of their points with
+ * the notes around it
+ */
+function moveBeams(inBeams) {
+  const rewrite = (beam, move) => {
+    beam.querySelectorAll(':scope > polygon').forEach((polygon) => {
+      const points = (polygon.getAttribute('points') || '').trim().split(/\s+/);
+      const moved = points.map((point) => {
+        const [x, y] = point.split(',').map(parseFloat);
+        return isFinite(x) && isFinite(y) ? move(x, y).join(',') : point;
+      });
+      polygon.setAttribute('points', moved.join(' '));
+    });
+  };
+  const centre = (box) => box.y + box.height / 2;
+  // whether the beam is above its notes, and the y of its far side at an x
+  const side = (beam) => {
+    const line = beamLine(beam);
+    const heads = Array.from(beam.querySelectorAll('g.notehead'), (head) => centre(head.getBBox()));
+    if (!line || !heads.length) return null;
+    const mean = (ys) => ys.reduce((a, b) => a + b, 0) / ys.length;
+    const up = (mean(line.leftYs) + mean(line.rightYs)) / 2 < mean(heads);
+    const pick = up ? Math.min : Math.max;
+    const y = (x) =>
+      pick(...line.leftYs) +
+      ((x - line.left) / (line.right - line.left)) * (pick(...line.rightYs) - pick(...line.leftYs));
+    return { up, y, left: line.left, right: line.right };
+  };
+  inBeams.forEach((notes, beam) => {
+    if (notes.some((note) => Math.abs(note.dx) >= 0.5)) {
+      notes.sort((a, b) => a.x - b.x);
+      const shift = (x) => {
+        if (x <= notes[0].x) return notes[0].dx;
+        for (let i = 1; i < notes.length; i++) {
+          const [a, b] = [notes[i - 1], notes[i]];
+          if (x <= b.x) return b.x === a.x ? b.dx : a.dx + ((b.dx - a.dx) * (x - a.x)) / (b.x - a.x);
+        }
+        return notes[notes.length - 1].dx;
+      };
+      rewrite(beam, (x, y) => [x + shift(x), y]);
+    }
+    // Verovio has moved the beam out of the way of the beam of the new notes: it
+    // goes back, until the two meet at the end where they are closest. Where they
+    // were the same, the old one is then behind the new one
+    const newBeams = new Set(notes.map((note) => note.anchor.parentNode.closest('g.beam')));
+    const newBeam = newBeams.size === 1 ? newBeams.values().next().value : null;
+    const from = side(beam);
+    const to = newBeam ? side(newBeam) : null;
+    if (!from || !to || from.up !== to.up) return;
+    const left = Math.max(from.left, to.left);
+    const right = Math.min(from.right, to.right);
+    if (right <= left) return;
+    const beyond = (x) => (from.y(x) - to.y(x)) * (from.up ? -1 : 1);
+    const back = Math.min(beyond(left), beyond(right));
+    if (back > 0) rewrite(beam, (x, y) => [x, y + (from.up ? back : -back)]);
+  });
+} // moveBeams()
+
+/**
  * Shows what has been added and deleted in the notation Verovio has rendered of the
  * encoding of scoreDiffMei(): in colours, with the deleted behind the added, and
  * with a background for the measures that are shown in both versions or exist in
@@ -1095,6 +1513,10 @@ export function decorateScoreDiff(container, diff = last) {
   mark(diff.added, CLASS_ADDED);
   mark(diff.deleted, CLASS_DELETED);
   mark(diff.hidden, CLASS_HIDDEN);
+  mark(diff.addedBeams, CLASS_ADDED_BEAM);
+  mark(diff.deletedBeams, CLASS_DELETED_BEAM);
+  mark(diff.deletedStems, CLASS_DELETED_STEM);
+  alignScoreDiff(container, diff);
 
   // measures that are shown in both versions, or exist in one only
   container.querySelectorAll('g.measure.' + TYPE_OLD_MEASURE + ', g.measure.' + TYPE_NEW_MEASURE).forEach((measure) => {
@@ -1140,3 +1562,25 @@ export function decorateScoreDiff(container, diff = last) {
     if (first && first !== control) control.parentNode.insertBefore(control, first);
   });
 } // decorateScoreDiff()
+
+/**
+ * @param {Element} beam of the SVG
+ * @returns {Object|null} the beam that goes all the way, as a line from its left end
+ * to its right: { left, right, leftYs, rightYs }
+ */
+function beamLine(beam) {
+  let line = null;
+  beam.querySelectorAll(':scope > polygon').forEach((polygon) => {
+    const points = (polygon.getAttribute('points') || '')
+      .trim()
+      .split(/\s+/)
+      .map((point) => point.split(',').map(parseFloat));
+    if (points.length < 4 || points.some(([x, y]) => !isFinite(x) || !isFinite(y))) return;
+    const xs = points.map(([x]) => x);
+    const [left, right] = [Math.min(...xs), Math.max(...xs)];
+    if (right <= left || (line && right - left <= line.right - line.left)) return;
+    const at = (x) => points.filter((point) => point[0] === x).map((point) => point[1]);
+    line = { left, right, leftYs: at(left), rightYs: at(right) };
+  });
+  return line;
+} // beamLine()
