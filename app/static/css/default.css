@@ -3082,6 +3082,18 @@ svg text {
   animation-timing-function: ease;
 }
 
+/* Handles on a selected slur or tie: squares at both ends and in the middle; the filled
+   one is what Alt + arrow keys move. Size and stroke-width are set in JS. */
+#verovio-panel .curve-handle {
+  fill: var(--notationBackgroundColor);
+  stroke: var(--highlightColor);
+  cursor: pointer;
+}
+
+#verovio-panel .curve-handle.selected {
+  fill: var(--highlightColor);
+}
+
 /* Rounded bounding-box overlay drawn around linked elements in the notation.
    stroke-width is set as an SVG attribute in JS (scaled to the viewBox). */
 #verovio-panel .linked-highlight-box {

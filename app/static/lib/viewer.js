@@ -58,6 +58,10 @@ import {
 } from './defaults.js';
 import * as icon from './../css/icons.js';
 
+// elements that get handles when selected, and the handles' names, see Viewer.drawCurveHandles()
+const curveHandleElements = ['slur', 'tie'];
+const curveHandleNames = ['start', 'middle', 'end'];
+
 export default class Viewer {
   constructor(vrvWorker, spdWorker) {
     this.vrvWorker = vrvWorker;
@@ -72,6 +76,8 @@ export default class Viewer {
     this.currentPage = 1;
     this.pageCount = 0;
     this.selectedElements = [];
+    // the handle of a selected slur or tie that Alt + arrow keys move, see drawCurveHandles()
+    this.curveHandle = { id: '', which: 'middle' };
     this.linkedElements = []; // IDs of elements referenced by the current selection (orange)
     this.primaryLinkedElements = []; // IDs directly under cursor's linking attr (highlight color)
     this._linkedEditorMarks = []; // active { id, marker } CodeMirror TextMarkers for selected/linked elements
@@ -1387,6 +1393,131 @@ export default class Viewer {
     if (overlay.childElementCount > 0) pageMargin.appendChild(overlay);
   } // drawLinkedBoxes()
 
+  /**
+   * The slur or tie whose handles are to be shown: the one selected element, if it is a
+   * slur or tie drawn on the current page.
+   * @returns {string} its id, or '' if there is none
+   */
+  getCurveHandleElementId() {
+    if (this.selectedElements.length !== 1 || !this.selectedElements[0]) return '';
+    const id = this.selectedElements[0];
+    const g = document.querySelector('#verovio-panel g#' + utils.escapeXmlId(id));
+    return g && curveHandleElements.some((name) => g.classList.contains(name)) ? id : '';
+  } // getCurveHandleElementId()
+
+  /**
+   * Which handle of the element with that id is selected, i.e., which pair of attributes
+   * Alt + arrow keys change: 'start' (@startho, @startvo), 'end' (@endho, @endvo) or
+   * 'middle' (@ho, @vo; also for all elements that have no handles).
+   * @param {string} id
+   * @returns {string} 'start' | 'middle' | 'end'
+   */
+  getCurveHandle(id) {
+    return id && id === this.curveHandle.id && id === this.getCurveHandleElementId()
+      ? this.curveHandle.which
+      : 'middle';
+  } // getCurveHandle()
+
+  /**
+   * Selects the handle to the left or right of the selected one, or the one named.
+   * @param {number|string} step -1 (left), 1 (right), or 'start' | 'middle' | 'end'
+   * @returns {boolean} false if no handles are shown (so that the key can do something else)
+   */
+  selectCurveHandle(step) {
+    const id = this.getCurveHandleElementId();
+    if (!id || id !== this.curveHandle.id || !document.getElementById('curve-handle-overlay')) return false;
+    if (curveHandleNames.includes(step)) {
+      this.curveHandle.which = step;
+    } else {
+      // handles are selected in the order they are drawn in, which need not be start, middle, end
+      const order = [...document.querySelectorAll('#curve-handle-overlay rect')]
+        .sort((a, b) => parseFloat(a.getAttribute('x')) - parseFloat(b.getAttribute('x')))
+        .map((rect) => rect.dataset.handle);
+      const i = order.indexOf(this.curveHandle.which) + step;
+      if (i >= 0 && i < order.length) this.curveHandle.which = order[i];
+    }
+    // the squares stay in place (a press on one must end on the same one), only the filling changes
+    document
+      .querySelectorAll('#curve-handle-overlay rect')
+      .forEach((rect) => rect.classList.toggle('selected', rect.dataset.handle === this.curveHandle.which));
+    return true;
+  } // selectCurveHandle()
+
+  /**
+   * Draws three small squares on a selected slur or tie, one at each end and one in the
+   * middle. The filled one is selected and is what Alt + arrow keys move: the ends through
+   * @startho/@startvo and @endho/@endvo, the middle (the whole curve) through @ho/@vo.
+   * Left and right arrow keys, or a click, select another handle. A newly selected
+   * element starts with the middle handle; a redraw of the same element keeps the handle.
+   */
+  drawCurveHandles() {
+    document.getElementById('curve-handle-overlay')?.remove();
+    const id = this.getCurveHandleElementId();
+    if (!id) {
+      this.curveHandle = { id: '', which: 'middle' };
+      return;
+    }
+    if (id !== this.curveHandle.id) this.curveHandle = { id: id, which: 'middle' };
+
+    const svgRoot = document.querySelector('#verovio-panel svg');
+    const pageSvg = svgRoot?.querySelector('svg[viewBox]') || svgRoot;
+    const pageMargin = pageSvg?.querySelector('.page-margin');
+    const ctm = pageMargin?.getScreenCTM();
+    if (!ctm) return;
+    const invCTM = ctm.inverse();
+    const pxToSVG = invCTM.a; // SVG units per CSS pixel
+
+    // The curve as Verovio draws it: "M start C c1 c2 end C c3 c4 start", the outer and the
+    // inner edge of the curve (a dashed or dotted one has the first half only). A curve that
+    // runs over a system break is drawn in several parts under the same id: the start handle
+    // sits on the first part, the end handle on the last, the middle one on the first.
+    const parts = [];
+    document.querySelectorAll('#verovio-panel g#' + utils.escapeXmlId(id) + ' path').forEach((path) => {
+      const n = (path.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      if (n.length < 8) return;
+      // point of a cubic Bézier curve at t = 0.5
+      const mid = (o) => ({
+        x: (n[o] + 3 * n[o + 2] + 3 * n[o + 4] + n[o + 6]) / 8,
+        y: (n[o + 1] + 3 * n[o + 3] + 3 * n[o + 5] + n[o + 7]) / 8,
+      });
+      let middle = mid(0);
+      if (n.length >= 14) {
+        const inner = mid(6);
+        middle = { x: (middle.x + inner.x) / 2, y: (middle.y + inner.y) / 2 };
+      }
+      // into the coordinates of .page-margin
+      const m = invCTM.multiply(path.getScreenCTM());
+      const toPage = (x, y) => new DOMPoint(x, y).matrixTransform(m);
+      parts.push({ start: toPage(n[0], n[1]), middle: toPage(middle.x, middle.y), end: toPage(n[6], n[7]) });
+    });
+    if (parts.length === 0) return;
+    const points = { start: parts[0].start, middle: parts[0].middle, end: parts[parts.length - 1].end };
+
+    const size = 7 * pxToSVG; // 7 px wide
+    const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    overlay.id = 'curve-handle-overlay';
+    curveHandleNames.forEach((which) => {
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', points[which].x - size / 2);
+      rect.setAttribute('y', points[which].y - size / 2);
+      rect.setAttribute('width', size);
+      rect.setAttribute('height', size);
+      rect.setAttribute('stroke-width', 1.5 * pxToSVG);
+      rect.setAttribute('class', 'curve-handle' + (which === this.curveHandle.which ? ' selected' : ''));
+      rect.dataset.handle = which;
+      // a press selects the handle; it is kept from the notation, which would take it for a new selection
+      rect.addEventListener('mousedown', (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+        this.selectCurveHandle(which);
+        this.setFocusToVerovioPane();
+      });
+      ['mouseup', 'click'].forEach((type) => rect.addEventListener(type, (ev) => ev.stopPropagation()));
+      overlay.appendChild(rect);
+    });
+    pageMargin.appendChild(overlay);
+  } // drawCurveHandles()
+
   updateHighlight(cm) {
     // clear existing highlighted classes
     let highlighted = document.querySelectorAll('.highlighted');
@@ -1438,6 +1569,8 @@ export default class Viewer {
       // draw rounded boxes around linked elements in the notation
       this.drawLinkedBoxes();
     }
+    // handles on a selected slur or tie
+    this.drawCurveHandles();
     // show/hide jump-to-linked-element buttons and (de)activate Up/Down shortcuts
     this.updateLinkedElementNav(cm);
     // the Lyrics tab of the MEI toolbox marks the syllables of the selected notes in its text

@@ -2145,8 +2145,9 @@ export let cmd = {
   previousPage: () => v.updatePage(cm, 'backwards'),
   nextPage: () => v.updatePage(cm, 'forwards'),
   lastPage: () => v.updatePage(cm, 'last'),
-  nextNote: () => v.navigate(cm, 'note', 'forwards'),
-  previousNote: () => v.navigate(cm, 'note', 'backwards'),
+  // on a selected slur or tie, the arrow keys select the handle that Alt + arrow keys move
+  nextNote: () => v.selectCurveHandle(1) || v.navigate(cm, 'note', 'forwards'),
+  previousNote: () => v.selectCurveHandle(-1) || v.navigate(cm, 'note', 'backwards'),
   nextMeasure: () => v.navigate(cm, 'measure', 'forwards'),
   previousMeasure: () => v.navigate(cm, 'measure', 'backwards'),
   layerUp: () => v.navigate(cm, 'layer', 'upwards'),
@@ -2733,8 +2734,8 @@ function addEventListeners(v, cm) {
   });
 
   // navigation
-  document.getElementById('backwardsButton').addEventListener('click', cmd.previousNote);
-  document.getElementById('forwardsButton').addEventListener('click', cmd.nextNote);
+  document.getElementById('backwardsButton').addEventListener('click', () => v.navigate(cm, 'note', 'backwards'));
+  document.getElementById('forwardsButton').addEventListener('click', () => v.navigate(cm, 'note', 'forwards'));
   document.getElementById('upwardsButton').addEventListener('click', cmd.layerUp);
   document.getElementById('downwardsButton').addEventListener('click', cmd.layerDown);
   // pdf functionality

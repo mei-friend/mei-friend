@@ -58,11 +58,13 @@ test.describe('Visual offset in the MANIPULATE menu', () => {
     await expect(page.locator('#' + dynamId)).toHaveClass(/highlighted/);
     expect(await activeItems(page)).toEqual(items);
 
+    // the dynam of the demo encoding may carry an offset already
+    const ho = parseFloat((await encoded(page, dynamId)).match(/ ho="([^"]*)"/)?.[1] || '0');
     await page.locator('#increaseVerticalOffset').click();
     await expect.poll(() => encoded(page, dynamId)).toContain('vo="0.5"');
     await openMenu(page);
     await page.locator('#decreaseHorizontalOffset').click();
-    await expect.poll(() => encoded(page, dynamId)).toContain('ho="-0.5"');
+    await expect.poll(() => encoded(page, dynamId)).toContain(`ho="${ho - 0.5}"`);
     // back to zero removes the attribute
     await openMenu(page);
     await page.locator('#decreaseVerticalOffset').click();
@@ -80,5 +82,81 @@ test.describe('Visual offset in the MANIPULATE menu', () => {
     await page.locator('#increaseHorizontalOffset').click();
     await expect.poll(() => encoded(page, noteId)).toContain('ho="0.5"');
     expect(await encoded(page, noteId)).not.toContain('vo=');
+  });
+});
+
+// A selected slur or tie shows three handles (squares): start, middle, end. The filled one is
+// what Alt and the arrow keys move: the middle through @ho/@vo, the ends through
+// @startho/@startvo and @endho/@endvo. Left/right arrow keys or a click select another handle.
+test.describe('Handles on a selected slur or tie', () => {
+  // the handles in the order they are drawn in, the selected one marked with *
+  const handles = (page: Page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#curve-handle-overlay rect')]
+        .map((r) => (r as HTMLElement).dataset.handle + (r.classList.contains('selected') ? '*' : ''))
+        .join(' ')
+    );
+
+  // clicks on the curve itself (its bounding box is mostly empty)
+  async function selectCurve(page: Page, selector: string) {
+    const g = page.locator(selector).first();
+    const id = (await g.getAttribute('id'))!;
+    await g.scrollIntoViewIfNeeded();
+    const point = await g
+      .locator('path')
+      .first()
+      .evaluate((path: SVGPathElement) => {
+        const q = path.getPointAtLength(path.getTotalLength() / 4).matrixTransform(path.getScreenCTM()!);
+        return { x: q.x, y: q.y };
+      });
+    await page.mouse.click(point.x, point.y);
+    await expect(page.locator('#' + id)).toHaveClass(/highlighted/);
+    return id;
+  }
+
+  for (const name of ['slur', 'tie']) {
+    test(`${name}: arrow keys select a handle, Alt and arrow keys move it`, async ({ page }) => {
+      const id = await selectCurve(page, '#verovio-panel g.' + name);
+      expect(await handles(page)).toBe('start middle* end');
+
+      // the start handle; a further step to the left stays there
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
+      expect(await handles(page)).toBe('start* middle end');
+      await expect(page.locator('#' + id)).toHaveClass(/highlighted/); // no note navigation
+      await page.keyboard.press('Alt+ArrowUp');
+      await page.keyboard.press('Alt+ArrowLeft');
+      await expect.poll(() => encoded(page, id)).toContain('startvo="0.5"');
+      expect(await encoded(page, id)).toContain('startho="-0.5"');
+      expect(await encoded(page, id)).not.toMatch(/ [hv]o=/);
+      // the handle is still selected after the notation is drawn anew
+      await expect.poll(() => handles(page)).toBe('start* middle end');
+
+      // the end handle
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      expect(await handles(page)).toBe('start middle end*');
+      await page.keyboard.press('Alt+ArrowRight');
+      await expect.poll(() => encoded(page, id)).toContain('endho="0.5"');
+      await expect.poll(() => handles(page)).toBe('start middle end*');
+
+      // a click on the middle handle: @vo as before
+      await page.locator('#curve-handle-overlay rect[data-handle="middle"]').click();
+      expect(await handles(page)).toBe('start middle* end');
+      await page.keyboard.press('Alt+ArrowDown');
+      await expect.poll(() => encoded(page, id)).toContain(' vo="-0.5"');
+      expect(await encoded(page, id)).not.toContain('endvo');
+    });
+  }
+
+  test('no handles on other elements, where the arrow keys navigate', async ({ page }) => {
+    await selectCurve(page, '#verovio-panel g.slur');
+    await expect(page.locator('#curve-handle-overlay rect')).toHaveCount(3);
+    const note = page.locator('#verovio-panel g.note').first();
+    const noteId = (await note.getAttribute('id'))!;
+    await note.locator('g.notehead use').first().click();
+    await expect(page.locator('#curve-handle-overlay')).toHaveCount(0);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#' + noteId)).not.toHaveClass(/highlighted/);
   });
 });

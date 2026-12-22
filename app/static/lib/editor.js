@@ -2766,6 +2766,26 @@ export function removeInEditor(cm, xmlNode) {
 } // removeInEditor()
 
 /**
+ * The offset attribute that shiftVisualOffset() changes on an element, and the elements
+ * that take it: @vo (up, down) or @ho (left, right); on a slur or tie whose start or end
+ * handle is selected (Viewer.drawCurveHandles()) @startvo/@startho or @endvo/@endho.
+ * @param {Viewer} v
+ * @param {string} id
+ * @param {string} direction "up" | "down" | "left" | "right"
+ * @returns {{name: string, elements: string[]}}
+ */
+function visualOffsetAttribute(v, id, direction) {
+  const vertical = ['up', 'down'].includes(direction);
+  const handle = v.getCurveHandle(id); // 'start' | 'middle' | 'end'
+  if (handle === 'middle') {
+    return vertical ? { name: 'vo', elements: att.attVisualOffsetVo } : { name: 'ho', elements: att.attVisualOffsetHo };
+  }
+  return vertical
+    ? { name: handle + 'vo', elements: att.attVisualOffset2Vo }
+    : { name: handle + 'ho', elements: att.attVisualOffset2Ho };
+} // visualOffsetAttribute()
+
+/**
  * Whether shiftVisualOffset() in that direction changes anything, i.e.,
  * whether one of the selected elements takes @vo (up, down) or @ho (left, right)
  * @param {Viewer} v
@@ -2774,15 +2794,15 @@ export function removeInEditor(cm, xmlNode) {
  */
 export function canShiftVisualOffset(v, direction = 'up') {
   if (!v.xmlDoc) return false;
-  const names = ['up', 'down'].includes(direction) ? att.attVisualOffsetVo : att.attVisualOffsetHo;
   return v.selectedElements.some((id) => {
     const element = v.xmlDoc.querySelector('[*|id="' + id + '"]');
-    return element && names.includes(element.nodeName);
+    return element && visualOffsetAttribute(v, id, direction).elements.includes(element.nodeName);
   });
 } // canShiftVisualOffset()
 
 /**
- * Modifies visual offset of element (@vo, @ho)
+ * Modifies visual offset of element (@vo, @ho); on a slur or tie with its start or end
+ * handle selected, the offset of that end (@startvo, @startho, @endvo, @endho)
  * @param {Viewer} v
  * @param {CodeMirror} cm
  * @param {string} direction "up" | "down" | "left" | "right"
@@ -2790,6 +2810,10 @@ export function canShiftVisualOffset(v, direction = 'up') {
  * @returns
  */
 export function shiftVisualOffset(v, cm, direction = 'up', increment = 0.5) {
+  if (!['up', 'down', 'left', 'right'].includes(direction)) {
+    console.warn('Editor shiftVisualOffset(): unknown direction "' + direction + '".');
+    return;
+  }
   withSingleUndoStep(cm, () => {
     v.allowCursorActivity = false;
     cm.blockChanges = true;
@@ -2800,44 +2824,36 @@ export function shiftVisualOffset(v, cm, direction = 'up', increment = 0.5) {
         console.warn('Editor shiftVisualOffset(): element with id "' + id + '" not found.');
         continue;
       }
-      let offset = 0;
-      switch (direction) {
-        case 'up':
-        case 'down':
-          if (att.attVisualOffsetVo.includes(element.nodeName)) {
-            offset = parseFloat(element.getAttribute('vo') || '0');
-            offset = direction === 'up' ? offset + increment : offset - increment;
-            Math.abs(offset) < 0.0001 ? element.removeAttribute('vo') : element.setAttribute('vo', offset.toString());
-            console.info(
-              'Editor shiftVisualOffset(): element ' + id + ' ' + direction + ' by ' + increment + ' to ' + offset
-            );
-          } else {
-            console.warn(
-              'Editor shiftVisualOffset(): element ' + id + ' of type ' + element.nodeName + ' has no @vo attribute.'
-            );
-            continue;
-          }
-          break;
-        case 'left':
-        case 'right':
-          if (att.attVisualOffsetHo.includes(element.nodeName)) {
-            offset = parseFloat(element.getAttribute('ho') || '0');
-            offset = direction === 'right' ? offset + increment : offset - increment;
-            Math.abs(offset) < 0.0001 ? element.removeAttribute('ho') : element.setAttribute('ho', offset.toString());
-            console.info(
-              'Editor shiftVisualOffset(): element ' + id + ' ' + direction + ' by ' + increment + ' to ' + offset
-            );
-          } else {
-            console.warn(
-              'Editor shiftVisualOffset(): element ' + id + ' of type ' + element.nodeName + ' has no @ho attribute.'
-            );
-            continue;
-          }
-          break;
-        default:
-          console.warn('Editor shiftVisualOffset(): unknown direction "' + direction + '".');
-          break;
+      const attribute = visualOffsetAttribute(v, id, direction);
+      if (!attribute.elements.includes(element.nodeName)) {
+        console.warn(
+          'Editor shiftVisualOffset(): element ' +
+            id +
+            ' of type ' +
+            element.nodeName +
+            ' has no @' +
+            attribute.name +
+            ' attribute.'
+        );
+        continue;
       }
+      let offset = parseFloat(element.getAttribute(attribute.name) || '0');
+      offset = ['up', 'right'].includes(direction) ? offset + increment : offset - increment;
+      Math.abs(offset) < 0.0001
+        ? element.removeAttribute(attribute.name)
+        : element.setAttribute(attribute.name, offset.toString());
+      console.info(
+        'Editor shiftVisualOffset(): element ' +
+          id +
+          ' @' +
+          attribute.name +
+          ' ' +
+          direction +
+          ' by ' +
+          increment +
+          ' to ' +
+          offset
+      );
       replaceInEditor(cm, element, true);
       addApplicationInfo(v, cm);
     } // for selectedElements
