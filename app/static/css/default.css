@@ -3087,11 +3087,23 @@ svg text {
 #verovio-panel .curve-handle {
   fill: var(--notationBackgroundColor);
   stroke: var(--highlightColor);
-  cursor: pointer;
+  cursor: grab;
 }
 
 #verovio-panel .curve-handle.selected {
   fill: var(--highlightColor);
+}
+
+#verovio-panel .curve-handle.dragged {
+  cursor: grabbing;
+}
+
+/* What the element will about look like, while one of its handles is dragged with the mouse */
+#verovio-panel .curve-handle-ghost {
+  color: var(--highlightColor);
+  fill: var(--highlightColor);
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 /* Rounded bounding-box overlay drawn around linked elements in the notation.

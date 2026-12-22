@@ -85,7 +85,7 @@ test.describe('Visual offset in the MANIPULATE menu', () => {
   });
 });
 
-// A selected slur or tie shows three handles (squares): start, middle, end. The filled one is
+// A selected slur or tie (also phrase, lv, hairpin, octave, extended trill) shows three handles (squares): start, middle, end. The filled one is
 // what Alt and the arrow keys move: the middle through @ho/@vo, the ends through
 // @startho/@startvo and @endho/@endvo. Left/right arrow keys or a click select another handle.
 test.describe('Handles on a selected slur or tie', () => {
@@ -103,9 +103,9 @@ test.describe('Handles on a selected slur or tie', () => {
     const id = (await g.getAttribute('id'))!;
     await g.scrollIntoViewIfNeeded();
     const point = await g
-      .locator('path')
+      .locator('path, polyline')
       .first()
-      .evaluate((path: SVGPathElement) => {
+      .evaluate((path: SVGGeometryElement) => {
         const q = path.getPointAtLength(path.getTotalLength() / 4).matrixTransform(path.getScreenCTM()!);
         return { x: q.x, y: q.y };
       });
@@ -126,8 +126,10 @@ test.describe('Handles on a selected slur or tie', () => {
       await expect(page.locator('#' + id)).toHaveClass(/highlighted/); // no note navigation
       await page.keyboard.press('Alt+ArrowUp');
       await page.keyboard.press('Alt+ArrowLeft');
-      await expect.poll(() => encoded(page, id)).toContain('startvo="0.5"');
-      expect(await encoded(page, id)).toContain('startho="-0.5"');
+      await expect.poll(() => encoded(page, id)).toContain('startho="-0.5"');
+      // Verovio does not draw @startvo, @endvo and @ho on a tie: they are not written
+      if (name === 'tie') expect(await encoded(page, id)).not.toContain('startvo');
+      else expect(await encoded(page, id)).toContain('startvo="0.5"');
       expect(await encoded(page, id)).not.toMatch(/ [hv]o=/);
       // the handle is still selected after the notation is drawn anew
       await expect.poll(() => handles(page)).toBe('start* middle end');
@@ -146,8 +148,120 @@ test.describe('Handles on a selected slur or tie', () => {
       await page.keyboard.press('Alt+ArrowDown');
       await expect.poll(() => encoded(page, id)).toContain(' vo="-0.5"');
       expect(await encoded(page, id)).not.toContain('endvo');
+      await page.keyboard.press('Alt+ArrowLeft');
+      if (name === 'tie') {
+        // the menu items for @ho are greyed out, the key did nothing
+        expect(await activeItems(page)).toEqual(['increaseVerticalOffset', 'decreaseVerticalOffset']);
+        expect(await encoded(page, id)).not.toMatch(/ ho=/);
+      } else await expect.poll(() => encoded(page, id)).toContain(' ho="-0.5"');
     });
   }
+
+  test('hairpin: handles at both ends, and no @ho, which Verovio does not draw there', async ({ page }) => {
+    // the first page of the demo encoding has no hairpin: one is put into its first measure
+    await page.evaluate(() => {
+      const cm = (document.querySelector('.CodeMirror') as any).CodeMirror;
+      const hairpin = '<hairpin xml:id="hpTest" staff="1" form="cres" tstamp="1" tstamp2="0m+3"/>\n';
+      cm.setValue((cm.getValue() as string).replace('</measure>', hairpin + '</measure>'));
+    });
+    await expect(page.locator('#verovio-panel g.hairpin#hpTest')).toBeVisible();
+    const id = await selectCurve(page, '#verovio-panel g.hairpin#hpTest');
+    expect(await handles(page)).toBe('start middle* end');
+    await page.keyboard.press('Alt+ArrowLeft');
+    expect(await activeItems(page)).toEqual(['increaseVerticalOffset', 'decreaseVerticalOffset']);
+    await page.keyboard.press('Escape'); // closes the menu
+    await page.locator('#curve-handle-overlay rect[data-handle="end"]').click();
+    expect(await handles(page)).toBe('start middle end*');
+    await page.keyboard.press('Alt+ArrowUp');
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect.poll(() => encoded(page, id)).toContain('endvo="0.5"');
+    expect(await encoded(page, id)).toContain('endho="0.5"');
+    expect(await encoded(page, id)).not.toMatch(/ ho=/);
+    await expect.poll(() => handles(page)).toBe('start middle end*');
+  });
+
+  test('a handle dragged with the mouse shows a ghost, the offset is written at the release', async ({ page }) => {
+    const id = await selectCurve(page, '#verovio-panel g.slur');
+    const ghost = page.locator('#curve-handle-ghost');
+    // presses the mouse button on a handle and moves it, without releasing
+    const drag = async (which: string, dx: number, dy: number) => {
+      const box = (await page.locator(`#curve-handle-overlay rect[data-handle="${which}"]`).boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx / 2, y + dy / 2);
+      await page.mouse.move(x + dx, y + dy);
+    };
+
+    // the end handle, to the right and upwards: nothing is written before the release
+    await drag('end', 25, -30);
+    expect(await handles(page)).toBe('start middle end*');
+    await expect(ghost).toHaveCount(1);
+    expect(await encoded(page, id)).not.toMatch(/end[hv]o=/);
+    await page.mouse.up();
+    // in steps of half a unit, as the keys; the ghost is gone with the new notation
+    await expect.poll(() => encoded(page, id)).toMatch(/endho="\d+(\.5)?"/);
+    expect(await encoded(page, id)).toMatch(/endvo="\d+(\.5)?"/);
+    await expect(ghost).toHaveCount(0);
+    await expect(page.locator('#' + id)).toHaveClass(/highlighted/);
+    await expect.poll(() => handles(page)).toBe('start middle end*');
+
+    // Esc gives the drag up
+    const before = await encoded(page, id);
+    await drag('middle', -20, 15);
+    await expect(ghost).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(ghost).toHaveCount(0);
+    await page.mouse.up();
+    expect(await encoded(page, id)).toBe(before);
+
+    // a tie cannot go sideways as a whole (Verovio draws no @ho there): no ghost, nothing written
+    const tieId = await selectCurve(page, '#verovio-panel g.tie');
+    await drag('middle', 30, 0);
+    await expect(ghost).toHaveCount(0);
+    await page.mouse.up();
+    expect(await encoded(page, tieId)).not.toMatch(/ ho=/);
+  });
+
+  test('Alt and arrow keys move a ghost, the offset is written when Alt is released', async ({ page }) => {
+    const id = await selectCurve(page, '#verovio-panel g.slur');
+    const ghost = page.locator('#curve-handle-ghost');
+
+    // several steps while Alt is held: one change of the encoding at the end
+    await page.keyboard.down('Alt');
+    for (const key of ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight']) await page.keyboard.press(key);
+    await expect(ghost).toHaveCount(1);
+    expect(await encoded(page, id)).not.toMatch(/ [hv]o=/);
+    await page.keyboard.up('Alt');
+    await expect.poll(() => encoded(page, id)).toContain(' vo="1.5"');
+    expect(await encoded(page, id)).toContain(' ho="0.5"');
+    await expect(ghost).toHaveCount(0);
+
+    // steps that follow each other faster than the notation is drawn add up
+    await page.keyboard.press('Alt+ArrowUp');
+    await page.keyboard.press('Alt+ArrowUp');
+    await expect.poll(() => encoded(page, id)).toContain(' vo="2.5"');
+    await expect(ghost).toHaveCount(0);
+    await expect.poll(() => handles(page)).toBe('start middle* end');
+
+    // Esc drops the steps not yet written
+    await page.keyboard.down('Alt');
+    await page.keyboard.press('ArrowDown');
+    await expect(ghost).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(ghost).toHaveCount(0);
+    await page.keyboard.up('Alt');
+    expect(await encoded(page, id)).toContain(' vo="2.5"');
+
+    // another handle: what was moved so far is written for the one selected before
+    await page.keyboard.down('Alt');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.up('Alt');
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => encoded(page, id)).toContain(' vo="2"');
+    expect(await encoded(page, id)).not.toContain('endvo');
+  });
 
   test('no handles on other elements, where the arrow keys navigate', async ({ page }) => {
     await selectCurve(page, '#verovio-panel g.slur');

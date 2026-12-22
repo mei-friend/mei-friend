@@ -59,7 +59,10 @@ import {
 import * as icon from './../css/icons.js';
 
 // elements that get handles when selected, and the handles' names, see Viewer.drawCurveHandles()
-const curveHandleElements = ['slur', 'tie'];
+// (the elements on which Verovio draws start and end offsets, i.e., @startho, @endho, @startvo, @endvo);
+// those in curveElements are drawn as a curve, on which the handles sit
+const curveHandleElements = ['slur', 'tie', 'phrase', 'lv', 'hairpin', 'octave', 'trill'];
+const curveElements = ['slur', 'tie', 'phrase', 'lv'];
 const curveHandleNames = ['start', 'middle', 'end'];
 
 export default class Viewer {
@@ -1394,15 +1397,19 @@ export default class Viewer {
   } // drawLinkedBoxes()
 
   /**
-   * The slur or tie whose handles are to be shown: the one selected element, if it is a
-   * slur or tie drawn on the current page.
+   * The element whose handles are to be shown: the one selected element, if it is one of
+   * curveHandleElements (slur, tie, hairpin, ...), drawn on the current page, and has an end
+   * of its own in the encoding (a trill without extender, for one, has none).
    * @returns {string} its id, or '' if there is none
    */
   getCurveHandleElementId() {
     if (this.selectedElements.length !== 1 || !this.selectedElements[0]) return '';
     const id = this.selectedElements[0];
     const g = document.querySelector('#verovio-panel g#' + utils.escapeXmlId(id));
-    return g && curveHandleElements.some((name) => g.classList.contains(name)) ? id : '';
+    if (!g || !curveHandleElements.some((name) => g.classList.contains(name))) return '';
+    const element = this.xmlDoc?.querySelector('[*|id="' + id + '"]');
+    if (element && !['endid', 'tstamp2', 'dur'].some((name) => element.hasAttribute(name))) return '';
+    return id;
   } // getCurveHandleElementId()
 
   /**
@@ -1426,6 +1433,7 @@ export default class Viewer {
   selectCurveHandle(step) {
     const id = this.getCurveHandleElementId();
     if (!id || id !== this.curveHandle.id || !document.getElementById('curve-handle-overlay')) return false;
+    this.commitCurveHandleNudge(); // what the keys moved belongs to the handle selected so far
     if (curveHandleNames.includes(step)) {
       this.curveHandle.which = step;
     } else {
@@ -1444,17 +1452,20 @@ export default class Viewer {
   } // selectCurveHandle()
 
   /**
-   * Draws three small squares on a selected slur or tie, one at each end and one in the
-   * middle. The filled one is selected and is what Alt + arrow keys move: the ends through
+   * Draws three small squares on a selected slur, tie or other element of curveHandleElements,
+   * one at each end and one in the middle. The filled one is selected and is what Alt + arrow keys move: the ends through
    * @startho/@startvo and @endho/@endvo, the middle (the whole curve) through @ho/@vo.
    * Left and right arrow keys, or a click, select another handle. A newly selected
    * element starts with the middle handle; a redraw of the same element keeps the handle.
    */
   drawCurveHandles() {
     document.getElementById('curve-handle-overlay')?.remove();
+    this._curveHandleGeometry = null;
     const id = this.getCurveHandleElementId();
     if (!id) {
       this.curveHandle = { id: '', which: 'middle' };
+      document.getElementById('curve-handle-ghost')?.remove();
+      this._curveGhost = null;
       return;
     }
     if (id !== this.curveHandle.id) this.curveHandle = { id: id, which: 'middle' };
@@ -1467,28 +1478,42 @@ export default class Viewer {
     const invCTM = ctm.inverse();
     const pxToSVG = invCTM.a; // SVG units per CSS pixel
 
-    // The curve as Verovio draws it: "M start C c1 c2 end C c3 c4 start", the outer and the
-    // inner edge of the curve (a dashed or dotted one has the first half only). A curve that
-    // runs over a system break is drawn in several parts under the same id: the start handle
-    // sits on the first part, the end handle on the last, the middle one on the first.
+    // An element that runs over a system break is drawn in several parts under the same id:
+    // the start handle sits on the first part, the end handle on the last, the middle one
+    // on the first.
     const parts = [];
-    document.querySelectorAll('#verovio-panel g#' + utils.escapeXmlId(id) + ' path').forEach((path) => {
-      const n = (path.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
-      if (n.length < 8) return;
-      // point of a cubic Bézier curve at t = 0.5
-      const mid = (o) => ({
-        x: (n[o] + 3 * n[o + 2] + 3 * n[o + 4] + n[o + 6]) / 8,
-        y: (n[o + 1] + 3 * n[o + 3] + 3 * n[o + 5] + n[o + 7]) / 8,
-      });
-      let middle = mid(0);
-      if (n.length >= 14) {
-        const inner = mid(6);
-        middle = { x: (middle.x + inner.x) / 2, y: (middle.y + inner.y) / 2 };
+    document.querySelectorAll('#verovio-panel g#' + utils.escapeXmlId(id)).forEach((g) => {
+      const path = curveElements.some((name) => g.classList.contains(name)) ? g.querySelector('path') : null;
+      const n = (path?.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      if (n.length >= 8) {
+        // A curve as Verovio draws it: "M start C c1 c2 end C c3 c4 start", the outer and the
+        // inner edge of the curve (a dashed or dotted one has the first half only).
+        // point of a cubic Bézier curve at t = 0.5
+        const mid = (o) => ({
+          x: (n[o] + 3 * n[o + 2] + 3 * n[o + 4] + n[o + 6]) / 8,
+          y: (n[o + 1] + 3 * n[o + 3] + 3 * n[o + 5] + n[o + 7]) / 8,
+        });
+        let middle = mid(0);
+        if (n.length >= 14) {
+          const inner = mid(6);
+          middle = { x: (middle.x + inner.x) / 2, y: (middle.y + inner.y) / 2 };
+        }
+        // into the coordinates of .page-margin
+        const m = invCTM.multiply(path.getScreenCTM());
+        const toPage = (x, y) => new DOMPoint(x, y).matrixTransform(m);
+        parts.push({ g: g, start: toPage(n[0], n[1]), middle: toPage(middle.x, middle.y), end: toPage(n[6], n[7]) });
+      } else {
+        // anything else (hairpin, octave, trill): left, centre and right of what is drawn, at mid-height
+        const box = g.getBoundingClientRect();
+        if (box.width === 0 && box.height === 0) return;
+        const toPage = (x) => new DOMPoint(x, (box.top + box.bottom) / 2).matrixTransform(invCTM);
+        parts.push({
+          g: g,
+          start: toPage(box.left),
+          middle: toPage((box.left + box.right) / 2),
+          end: toPage(box.right),
+        });
       }
-      // into the coordinates of .page-margin
-      const m = invCTM.multiply(path.getScreenCTM());
-      const toPage = (x, y) => new DOMPoint(x, y).matrixTransform(m);
-      parts.push({ start: toPage(n[0], n[1]), middle: toPage(middle.x, middle.y), end: toPage(n[6], n[7]) });
     });
     if (parts.length === 0) return;
     const points = { start: parts[0].start, middle: parts[0].middle, end: parts[parts.length - 1].end };
@@ -1505,18 +1530,247 @@ export default class Viewer {
       rect.setAttribute('stroke-width', 1.5 * pxToSVG);
       rect.setAttribute('class', 'curve-handle' + (which === this.curveHandle.which ? ' selected' : ''));
       rect.dataset.handle = which;
-      // a press selects the handle; it is kept from the notation, which would take it for a new selection
+      // a press selects the handle, and a drag from there moves it; the press is kept from
+      // the notation, which would take it for a new selection
       rect.addEventListener('mousedown', (ev) => {
+        // (not preventDefault(): the press itself gives the notation the focus, and with it the keys)
         ev.stopPropagation();
-        ev.preventDefault();
         this.selectCurveHandle(which);
-        this.setFocusToVerovioPane();
+        if (ev.button === 0) this.startCurveHandleDrag(ev, which);
       });
       ['mouseup', 'click'].forEach((type) => rect.addEventListener(type, (ev) => ev.stopPropagation()));
       overlay.appendChild(rect);
     });
     pageMargin.appendChild(overlay);
+
+    // what a ghost is drawn from, see showCurveHandleGhost()
+    const rects = [...overlay.querySelectorAll('rect')];
+    this._curveHandleGeometry = {
+      id: id,
+      parts: parts,
+      pageMargin: pageMargin,
+      invCTM: invCTM,
+      unit: this.getVirtualUnit(parts[0].g),
+      rects: rects,
+      home: rects.map((rect) => ({ x: parseFloat(rect.getAttribute('x')), y: parseFloat(rect.getAttribute('y')) })),
+    };
+    // a ghost that Verovio's drawing has not replaced yet stays, and the squares with it
+    const shown = this._curveGhost;
+    if (shown && shown.id === id && shown.g === parts[0].g) {
+      this.showCurveHandleGhost(shown.which, shown.ho, shown.vo);
+    } else {
+      document.getElementById('curve-handle-ghost')?.remove();
+      this._curveGhost = null;
+    }
   } // drawCurveHandles()
+
+  /**
+   * The length of one virtual unit (half the distance between two staff lines, the unit
+   * of @ho, @vo etc.) in the coordinates of the SVG, measured on the staff lines nearest to
+   * the element.
+   * @param {Element} g element in the notation
+   * @returns {number}
+   */
+  getVirtualUnit(g) {
+    const staff = g?.closest('.measure')?.querySelector('.staff') || document.querySelector('#verovio-panel .staff');
+    const ys = [...(staff?.querySelectorAll(':scope > path') || [])]
+      .map((line) => parseFloat(line.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/g)?.[1]))
+      .filter((y) => !isNaN(y));
+    const distance = ys.length > 1 ? Math.abs(ys[1] - ys[0]) : 0;
+    return distance > 0 ? distance / 2 : 90; // Verovio's default
+  } // getVirtualUnit()
+
+  /**
+   * Shows where a handle is going, without Verovio: as it takes too long to draw the
+   * notation anew at every movement, a ghost stands in for it, a copy of what is drawn,
+   * shifted (middle handle) or stretched and sheared so that the moved end goes along and
+   * the other end stays. The squares go with it. The ghost stays until Verovio has drawn
+   * the notation anew (the new SVG has none), or until it is shown with no offset.
+   * @param {string} which 'start' | 'middle' | 'end'
+   * @param {number} ho offset to the right of what is drawn, in virtual units
+   * @param {number} vo offset upwards of what is drawn, in virtual units
+   */
+  showCurveHandleGhost(which, ho, vo) {
+    document.getElementById('curve-handle-ghost')?.remove();
+    this._curveGhost = null;
+    const geometry = this._curveHandleGeometry;
+    if (!geometry) return;
+    const { parts, pageMargin, unit, rects, home } = geometry;
+    const dx = ho * unit;
+    const dy = -vo * unit; // y runs downwards in the SVG
+    // the squares: the moved one all the way, the middle one half-way with an end
+    rects.forEach((rect, i) => {
+      const handle = rect.dataset.handle;
+      const share = which === 'middle' || handle === which ? 1 : handle === 'middle' ? 0.5 : 0;
+      rect.setAttribute('x', home[i].x + share * dx);
+      rect.setAttribute('y', home[i].y + share * dy);
+    });
+    if (!ho && !vo) return;
+    const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    ghost.id = 'curve-handle-ghost';
+    ghost.setAttribute('class', 'curve-handle-ghost');
+    // an element that runs over a system break: only the part with the moved end changes
+    const moved = which === 'middle' ? parts : [which === 'start' ? parts[0] : parts[parts.length - 1]];
+    moved.forEach((part) => {
+      const copy = part.g.cloneNode(true);
+      [copy, ...copy.querySelectorAll('*')].forEach((el) => {
+        el.removeAttribute('id');
+        el.classList.remove('highlighted');
+      });
+      const xs = part.start.x;
+      const length = part.end.x - xs;
+      let matrix = [1, 0, 0, 1, dx, dy]; // shifted
+      if (which === 'start' && Math.abs(length) > 1) {
+        // the start goes along, the end stays
+        matrix = [1 - dx / length, -dy / length, 0, 1, dx * (1 + xs / length), dy * (1 + xs / length)];
+      } else if (which === 'end' && Math.abs(length) > 1) {
+        matrix = [1 + dx / length, dy / length, 0, 1, (-dx * xs) / length, (-dy * xs) / length];
+      }
+      copy.setAttribute('transform', 'matrix(' + matrix.join(' ') + ')');
+      ghost.appendChild(copy);
+    });
+    pageMargin.insertBefore(ghost, document.getElementById('curve-handle-overlay'));
+    this._curveGhost = { id: geometry.id, which: which, ho: ho, vo: vo, g: parts[0].g };
+  } // showCurveHandleGhost()
+
+  /**
+   * The offset a ghost shows for that handle at present, i.e., what was moved and is
+   * not drawn by Verovio yet (written to the encoding or not).
+   * @param {string} which 'start' | 'middle' | 'end'
+   * @returns {{ho: number, vo: number}}
+   */
+  shownCurveHandleOffset(which) {
+    const shown = this._curveGhost;
+    const geometry = this._curveHandleGeometry;
+    return shown && geometry && shown.id === geometry.id && shown.which === which && shown.g === geometry.parts[0].g
+      ? { ho: shown.ho, vo: shown.vo }
+      : { ho: 0, vo: 0 };
+  } // shownCurveHandleOffset()
+
+  /**
+   * Moves the selected handle by a step, as Alt + arrow keys do. Only the ghost moves
+   * (showCurveHandleGhost()); the steps are added up and written to the encoding in one go,
+   * for Verovio to draw, when the Alt key is released (commitCurveHandleNudge()): also at
+   * any other key or mouse press, when the window loses the focus, or after two seconds
+   * without a further step. Esc drops the steps not yet written.
+   * @param {string} direction "up" | "down" | "left" | "right"
+   * @param {number} increment in virtual units
+   * @returns {boolean} false if no handles are shown (the offset is then written at once)
+   */
+  nudgeCurveHandle(direction, increment = 0.5) {
+    const id = this.getCurveHandleElementId();
+    if (!id || id !== this.curveHandle.id || this._curveHandleGeometry?.id !== id) return false;
+    if (!cmd.canShiftVisualOffset(direction)) return true; // not on this handle of this element
+    const which = this.curveHandle.which;
+    const ho = direction === 'right' ? increment : direction === 'left' ? -increment : 0;
+    const vo = direction === 'up' ? increment : direction === 'down' ? -increment : 0;
+    const shown = this.shownCurveHandleOffset(which);
+    if (!this._curveNudge) this._curveNudge = { which: which, ho: 0, vo: 0 };
+    this._curveNudge.ho += ho;
+    this._curveNudge.vo += vo;
+    this.showCurveHandleGhost(which, shown.ho + ho, shown.vo + vo);
+
+    if (!this._curveNudgeListening) {
+      this._curveNudgeListening = true;
+      document.addEventListener('keyup', (ev) => ev.key === 'Alt' && this.commitCurveHandleNudge(), true);
+      document.addEventListener(
+        'keydown',
+        (ev) => {
+          if (!this._curveNudge || ev.key === 'Alt') return;
+          const step = ev.altKey && ev.key.startsWith('Arrow') && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey;
+          if (!step) this.commitCurveHandleNudge(ev.key !== 'Escape');
+        },
+        true
+      );
+      document.addEventListener('mousedown', () => this.commitCurveHandleNudge(), true);
+      window.addEventListener('blur', () => this.commitCurveHandleNudge());
+    }
+    clearTimeout(this._curveNudgeTimeout);
+    this._curveNudgeTimeout = setTimeout(() => this.commitCurveHandleNudge(), 2000);
+    return true;
+  } // nudgeCurveHandle()
+
+  /**
+   * Writes the steps added up by nudgeCurveHandle() to the encoding, or drops them.
+   * @param {boolean} apply false to drop them
+   */
+  commitCurveHandleNudge(apply = true) {
+    clearTimeout(this._curveNudgeTimeout);
+    const nudge = this._curveNudge;
+    if (!nudge) return;
+    this._curveNudge = null;
+    if (apply) {
+      // the ghost and the squares stay where they are until the notation is drawn anew
+      if (nudge.ho || nudge.vo) cmd.moveVisualOffset(nudge.ho, nudge.vo);
+    } else {
+      const shown = this.shownCurveHandleOffset(nudge.which);
+      this.showCurveHandleGhost(nudge.which, shown.ho - nudge.ho, shown.vo - nudge.vo);
+    }
+  } // commitCurveHandleNudge()
+
+  /**
+   * Moves a handle with the mouse: the ghost follows it (showCurveHandleGhost()), in steps
+   * of half a virtual unit as the keys. Only when the button is released, the offset goes
+   * into the encoding and Verovio draws the notation. Esc gives the drag up.
+   * @param {MouseEvent} ev the press on the handle
+   * @param {string} which 'start' | 'middle' | 'end'
+   */
+  startCurveHandleDrag(ev, which) {
+    this.commitCurveHandleNudge();
+    const geometry = this._curveHandleGeometry;
+    if (!geometry) return;
+    const step = 0.5; // virtual units, as the keys
+    // directions in which this handle of this element can be moved at all
+    const horizontal = cmd.canShiftVisualOffset('right');
+    const vertical = cmd.canShiftVisualOffset('up');
+    // what an earlier move shows already, not drawn by Verovio yet
+    const base = this.shownCurveHandleOffset(which);
+    const dragged = geometry.rects.find((rect) => rect.dataset.handle === which);
+    const from = { x: ev.clientX, y: ev.clientY };
+    let ho = 0;
+    let vo = 0;
+
+    const snap = (distance) => Math.round(distance / geometry.unit / step) * step;
+    const move = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      ho = horizontal ? snap((e.clientX - from.x) * geometry.invCTM.a) : 0;
+      vo = vertical ? -snap((e.clientY - from.y) * geometry.invCTM.d) : 0;
+      dragged?.classList.add('dragged');
+      this.showCurveHandleGhost(which, base.ho + ho, base.vo + vo);
+    };
+    const end = (apply) => {
+      document.removeEventListener('mousemove', move, true);
+      document.removeEventListener('mouseup', up, true);
+      document.removeEventListener('keydown', key, true);
+      this._endCurveHandleDrag = null;
+      dragged?.classList.remove('dragged');
+      if (apply && (ho || vo)) {
+        // the ghost and the squares stay where they are until the notation is drawn anew
+        cmd.moveVisualOffset(ho, vo);
+      } else if (this._curveHandleGeometry === geometry) {
+        this.showCurveHandleGhost(which, base.ho, base.vo);
+      }
+    };
+    const up = (e) => {
+      e.stopPropagation();
+      // the click that follows may land beside the square: it is not one on the notation
+      const swallow = (click) => click.stopPropagation();
+      document.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener('click', swallow, true), 0);
+      end(true);
+    };
+    const key = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      end(false);
+    };
+    this._endCurveHandleDrag?.(false); // a drag that never saw its mouse button released
+    this._endCurveHandleDrag = end;
+    document.addEventListener('mousemove', move, true);
+    document.addEventListener('mouseup', up, true);
+    document.addEventListener('keydown', key, true);
+  } // startCurveHandleDrag()
 
   updateHighlight(cm) {
     // clear existing highlighted classes

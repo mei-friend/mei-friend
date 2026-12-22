@@ -2765,6 +2765,26 @@ export function removeInEditor(cm, xmlNode) {
   }
 } // removeInEditor()
 
+// Offset attributes that MEI allows on an element but Verovio (6.5.0) does not render there:
+// these are neither written nor offered (probed 2026-12-22, each attribute on its own)
+const visualOffsetNotRendered = {
+  bracketSpan: ['ho'],
+  gliss: ['ho', 'vo'],
+  hairpin: ['ho'],
+  lv: ['ho', 'startvo', 'endvo'],
+  tie: ['ho', 'startvo', 'endvo'],
+};
+
+/**
+ * Whether an element of that name takes the attribute found by visualOffsetAttribute()
+ * @param {{name: string, elements: string[]}} attribute
+ * @param {string} nodeName
+ * @returns {boolean}
+ */
+function takesVisualOffset(attribute, nodeName) {
+  return attribute.elements.includes(nodeName) && !visualOffsetNotRendered[nodeName]?.includes(attribute.name);
+} // takesVisualOffset()
+
 /**
  * The offset attribute that shiftVisualOffset() changes on an element, and the elements
  * that take it: @vo (up, down) or @ho (left, right); on a slur or tie whose start or end
@@ -2796,12 +2816,12 @@ export function canShiftVisualOffset(v, direction = 'up') {
   if (!v.xmlDoc) return false;
   return v.selectedElements.some((id) => {
     const element = v.xmlDoc.querySelector('[*|id="' + id + '"]');
-    return element && visualOffsetAttribute(v, id, direction).elements.includes(element.nodeName);
+    return element && takesVisualOffset(visualOffsetAttribute(v, id, direction), element.nodeName);
   });
 } // canShiftVisualOffset()
 
 /**
- * Modifies visual offset of element (@vo, @ho); on a slur or tie with its start or end
+ * Modifies visual offset of element (@vo, @ho); on a slur, tie etc. with its start or end
  * handle selected, the offset of that end (@startvo, @startho, @endvo, @endho)
  * @param {Viewer} v
  * @param {CodeMirror} cm
@@ -2814,6 +2834,31 @@ export function shiftVisualOffset(v, cm, direction = 'up', increment = 0.5) {
     console.warn('Editor shiftVisualOffset(): unknown direction "' + direction + '".');
     return;
   }
+  changeVisualOffset(v, cm, [{ direction: direction, increment: increment }]);
+} // shiftVisualOffset()
+
+/**
+ * Modifies the visual offset in both directions at once, as one undo step (a handle
+ * dragged with the mouse, see Viewer.startCurveHandleDrag())
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @param {number} ho to the right, in virtual units (negative: to the left)
+ * @param {number} vo upwards, in virtual units (negative: downwards)
+ */
+export function moveVisualOffset(v, cm, ho = 0, vo = 0) {
+  const moves = [];
+  if (ho) moves.push({ direction: 'right', increment: ho });
+  if (vo) moves.push({ direction: 'up', increment: vo });
+  if (moves.length > 0) changeVisualOffset(v, cm, moves);
+} // moveVisualOffset()
+
+/**
+ * Applies the moves to the visual offset attributes of the selected elements
+ * @param {Viewer} v
+ * @param {CodeMirror} cm
+ * @param {Array<{direction: string, increment: number}>} moves
+ */
+function changeVisualOffset(v, cm, moves) {
   withSingleUndoStep(cm, () => {
     v.allowCursorActivity = false;
     cm.blockChanges = true;
@@ -2821,39 +2866,45 @@ export function shiftVisualOffset(v, cm, direction = 'up', increment = 0.5) {
     for (let id of v.selectedElements) {
       let element = v.xmlDoc.querySelector('[*|id="' + id + '"]');
       if (!element) {
-        console.warn('Editor shiftVisualOffset(): element with id "' + id + '" not found.');
+        console.warn('Editor changeVisualOffset(): element with id "' + id + '" not found.');
         continue;
       }
-      const attribute = visualOffsetAttribute(v, id, direction);
-      if (!attribute.elements.includes(element.nodeName)) {
-        console.warn(
-          'Editor shiftVisualOffset(): element ' +
+      let changed = false;
+      for (const { direction, increment } of moves) {
+        const attribute = visualOffsetAttribute(v, id, direction);
+        if (!takesVisualOffset(attribute, element.nodeName)) {
+          console.warn(
+            'Editor changeVisualOffset(): element ' +
+              id +
+              ' of type ' +
+              element.nodeName +
+              ' takes no @' +
+              attribute.name +
+              '.'
+          );
+          continue;
+        }
+        let offset = parseFloat(element.getAttribute(attribute.name) || '0');
+        offset = ['up', 'right'].includes(direction) ? offset + increment : offset - increment;
+        offset = Math.round(offset * 1000) / 1000;
+        Math.abs(offset) < 0.0001
+          ? element.removeAttribute(attribute.name)
+          : element.setAttribute(attribute.name, offset.toString());
+        console.info(
+          'Editor changeVisualOffset(): element ' +
             id +
-            ' of type ' +
-            element.nodeName +
-            ' has no @' +
+            ' @' +
             attribute.name +
-            ' attribute.'
+            ' ' +
+            direction +
+            ' by ' +
+            increment +
+            ' to ' +
+            offset
         );
-        continue;
+        changed = true;
       }
-      let offset = parseFloat(element.getAttribute(attribute.name) || '0');
-      offset = ['up', 'right'].includes(direction) ? offset + increment : offset - increment;
-      Math.abs(offset) < 0.0001
-        ? element.removeAttribute(attribute.name)
-        : element.setAttribute(attribute.name, offset.toString());
-      console.info(
-        'Editor shiftVisualOffset(): element ' +
-          id +
-          ' @' +
-          attribute.name +
-          ' ' +
-          direction +
-          ' by ' +
-          increment +
-          ' to ' +
-          offset
-      );
+      if (!changed) continue;
       replaceInEditor(cm, element, true);
       addApplicationInfo(v, cm);
     } // for selectedElements
@@ -2861,7 +2912,7 @@ export function shiftVisualOffset(v, cm, direction = 'up', increment = 0.5) {
     cm.blockChanges = false;
     handleEditorChanges();
   });
-} // shiftVisualOffset()
+} // changeVisualOffset()
 
 function isEmpty(str) {
   return !/\S/g.test(str);

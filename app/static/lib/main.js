@@ -2464,10 +2464,14 @@ export let cmd = {
       cmd.toggleMidiPlaybackControlBar();
     }
   },
-  shiftVisualOffsetUp: () => e.shiftVisualOffset(v, cm, 'up'),
-  shiftVisualOffsetDown: () => e.shiftVisualOffset(v, cm, 'down'),
-  shiftVisualOffsetLeft: () => e.shiftVisualOffset(v, cm, 'left'),
-  shiftVisualOffsetRight: () => e.shiftVisualOffset(v, cm, 'right'),
+  // on an element with handles the keys move a ghost first, see Viewer.nudgeCurveHandle()
+  shiftVisualOffsetUp: () => v.nudgeCurveHandle('up') || e.shiftVisualOffset(v, cm, 'up'),
+  shiftVisualOffsetDown: () => v.nudgeCurveHandle('down') || e.shiftVisualOffset(v, cm, 'down'),
+  shiftVisualOffsetLeft: () => v.nudgeCurveHandle('left') || e.shiftVisualOffset(v, cm, 'left'),
+  shiftVisualOffsetRight: () => v.nudgeCurveHandle('right') || e.shiftVisualOffset(v, cm, 'right'),
+  // a handle dragged with the mouse (Viewer.startCurveHandleDrag()), in virtual units
+  canShiftVisualOffset: (direction) => e.canShiftVisualOffset(v, direction),
+  moveVisualOffset: (ho, vo) => e.moveVisualOffset(v, cm, ho, vo),
 }; // cmd{}
 
 // add event listeners when controls menu has been instantiated
